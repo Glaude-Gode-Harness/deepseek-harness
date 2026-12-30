@@ -1,0 +1,76 @@
+{
+  "agent": "policy-router",
+  "checks": [
+    {
+      "id": "POL-001",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "b107584 stores only local evidence (inventory audit, baseline/reference manifests, optional derived node:sqlite ledger with --ledger) and forwards nothing. Scope is the owner-approved split scope (6 primary + 16 reference-only) with declared coverage gaps, per docs/decisions/2026-12-30-aios-plugin-inventory-scope.md. No retention/deletion period is recorded; owner must confirm it.",
+      "evidence": [
+        "spec/schemas/aios-plugin-distribution/migrations/0001_plugin_gate_ledger.sql:1-30 - local rebuildable derived cache (inventory_items, gate_runs); scripts/plugin-gate-ledger.mjs:115-128 emits {derived:true, authoritative:false}",
+        "plans/aios-plugin-distribution.plan.md:75 (REQ-011 derived local node:sqlite ledger), 205-208 (ledger never authority; relative paths only), 1000 (no secret/personal data/host paths)",
+        "docs/audits/aios-plugin-inventory-2026-12-29.json run inv-94e7d8fbbd7a723a generatedAt 2026-12-30T08:05:32.737Z, unchanged since b884df9: 22 repositories (6 primary + 16 reference-only, scopeOwnerApproved true), 63 items, 0 blocking, four declared coverageGaps; docs/audits/aios-plugin-inventory-2026-12-29.md:6-20",
+        "docs/decisions/2026-12-30-aios-plugin-inventory-scope.md:1-6,20-27 - owner human:Jason Trindade approved the split scope (6 primary bundle sources + 16 reference-only repositories); :60 records r5 still holds",
+        "settings/policy.json:84-131 - existing dataRetention/consent settings cover the account/email/SMS flows only; file unchanged since b884df9 and no retention/deletion period is recorded for the new audit, baseline/reference manifests or optional ledger",
+        "command: git diff 4944dbf..b107584 -- scripts/plugin-inventory.mjs scripts/reference-cache.mjs scripts/bundle-manifest-gate.mjs scripts/plugin-registry-check.mjs scripts/plugin-gate-ledger.mjs scripts/verify-baseline-manifest.mjs | Select-String '^\\+' | Select-String 'fetch\\(|node:https|node:http|smtp|twilio|sendgrid|outreach|unsubscribe|consent' -> no matches (no network/forwarding added, including the 0fb0c3a git-helper containment which only disables fsmonitor/hooks for local git metadata)",
+        "README.md:210,224 - declared coverage gaps listed; --publish remains blocked until owner identity/licence/source decisions are recorded"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Owner human:Jason Trindade (or counsel) confirms the retention/deletion period and disposal record for the committed inventory audit, baseline/reference manifests, reference-cache report and the optional derived node:sqlite ledger (inventory_items, gate_runs), or records that no retention obligation applies to this local evidence; keep the existing account/email/SMS retention settings unchanged. The b107584 repairs (git-helper containment, 50-entry fileStructure self-declaration, refreshed sub-gate evidence) do not change this referral."
+    },
+    {
+      "id": "POL-002",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "b107584 handles only repo labels, relative paths, commit hashes, package metadata, classes, digests; audit has no personal/regulated fields, reference-only pins are not content-scanned, and host paths/secrets rejected. Scope: owner-approved split scope with declared coverage gaps (docs/decisions/2026-12-30-aios-plugin-inventory-scope.md). Owner must confirm no personal/regulated data is processed.",
+      "evidence": [
+        "docs/audits/aios-plugin-inventory-2026-12-29.json - repository/item fields are repo label, relative path, commit/tree SHA, package name/version/engines/kind/action/notes and digests; command: Select-String for email-like values across docs/audits/ and research/aios-plugin-distribution evidence at b107584 -> emailLikeMatches=0",
+        "scripts/plugin-inventory.mjs:92-127 - findUnsafeOutput/assertSafeOutput reject host absolute/UNC/home paths and secret-shaped values; plans/aios-plugin-distribution.plan.md:208 records ledger paths as repository labels/relative only",
+        "docs/audits/aios-plugin-inventory-2026-12-29.md:17,54 - reference-only repos (including Platform-Economics/Assumable-Loan-Marketplace) are pin-verified only, not content-scanned (GAP-REFERENCE-PIN-ONLY, itemCount 0)",
+        "scripts/reference-cache.mjs:32-40 requires the reference cache root outside the repository; docs/decisions/2026-12-30-aios-plugin-inventory-scope.md:1-6 records the owner-approved split scope and docs/audits/aios-plugin-inventory-2026-12-29.md:17-20 lists the declared coverage gaps",
+        "0fb0c3a git-helper containment: scripts/plugin-inventory.mjs passes -c safe.directory=* -c core.fsmonitor=false -c core.hooksPath=<temp> -c core.untrackedCache=false with GIT_OPTIONAL_LOCKS=0, GIT_TERMINAL_PROMPT=0 for local metadata reads only; command: node --test --test-isolation=none test/reference-cache.test.mjs test/plugin-gate-integration.test.mjs -> 8 pass, 0 fail, exit 0",
+        "plans/aios-plugin-distribution.plan.md:1000 states no personal data is recorded in the plan/manifest; no owner legal approval or confirmation that no personal/regulated data is processed is recorded at b107584",
+        "settings/policy.json - no privacy/data-handling approval covers the plugin inventory (file unchanged since b884df9)"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Owner human:Jason Trindade (or counsel) confirms the inventory/gate evidence processes no personal or regulated data beyond public repository labels, relative paths, commit hashes, package metadata and digests, and approves the minimization/redaction handling; if repo/author metadata is treated as personal data, record and apply the minimization, redaction or exclusion rule before Phase 2. The b107584 repairs add no new data surface."
+    },
+    {
+      "id": "POL-006",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "b107584 adds no outbound messaging or network path: inventory, gate, registry, ledger and reference-cache tools are local-only (REQ-013; prior --sync removed) and the plan states no outbound endpoint is added. Scope is the owner-approved split scope with declared coverage gaps (docs/decisions/2026-12-30-aios-plugin-inventory-scope.md). Owner must confirm no outreach-consent obligation applies now.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:708 - 'No outbound endpoint or integration is added; no Google/Cloudflare/Twilio-style network integration is introduced by this slice'; :77 REQ-013 forbids network/publish; :240 tools hold no network or publishing authority; :728 B-13 adds repo-local core.fsmonitor hook containment",
+        "command: git diff 4944dbf..b107584 -- scripts/plugin-inventory.mjs scripts/reference-cache.mjs scripts/bundle-manifest-gate.mjs scripts/plugin-registry-check.mjs scripts/plugin-gate-ledger.mjs scripts/verify-baseline-manifest.mjs | Select-String '^\\+' | Select-String 'fetch\\(|node:https|node:http|smtp|twilio|sendgrid|outreach|unsubscribe|consent' -> no matches",
+        "scripts/reference-cache.mjs:32-40,271-307 - verifies pins against a cache root outside the repo; the prior network --sync mode is removed (plans/aios-plugin-distribution.plan.md:626,929); 0fb0c3a git helpers add GIT_TERMINAL_PROMPT=0 and disable repo-local hooks/fsmonitor for local metadata only",
+        ".review/policy-referral-aios-plugin-distribution.md:26 asks whether any outreach-consent obligation applies and records that this slice does no messaging, network publication or outreach; :7 names human:Jason Trindade through the owner",
+        "docs/decisions/2026-12-30-aios-plugin-inventory-scope.md:1-6 records the owner-approved split scope; docs/audits/aios-plugin-inventory-2026-12-29.md:17-20 lists the declared coverage gaps; README.md:224 --publish remains blocked until owner decisions",
+        "research/aios-plugin-distribution/open-questions.json:44-46 - OQ-08 ship/hold/licence remains open; no sender identity, opt-in or unsubscribe configuration is added in 4944dbf..b107584"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Owner human:Jason Trindade confirms no outreach-consent obligation (opt-in, verification, unsubscribe, sender identity) applies to this local read-only Phase 1 slice, and before any Phase 2 publishing or outreach records the applicable consent basis, sender identity and unsubscribe rules; this change authorizes no messaging, and the b107584 repairs do not alter that boundary."
+    },
+    {
+      "id": "POL-007",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "b107584 adds no artwork/font files; it gates/packs the existing root and three example icon.svg files (935/334/908/2291 B) and adds image-free DETAIL docs. No icon licence/attribution record exists; OQ-08 ship/licence stays open. Scope: owner-approved split scope with declared coverage gaps (docs/decisions/2026-12-30-aios-plugin-inventory-scope.md). Owner must confirm icons are original/licensed.",
+      "evidence": [
+        "icon.svg (935 B), examples/hello-desktop-app/icon.svg (334 B), examples/pulsegrid/icon.svg (908 B), examples/will-run/icon.svg (2291 B) - shipped SVG icons unchanged since b884df9, with no copyright/licence/attribution header (licence-header scan returned 0 matches)",
+        "command: git diff --name-status 4944dbf..b107584 | Select-String -Pattern '\\.(svg|png|jpe?g|webp|gif|ico|woff2?|ttf|otf|eot)$' -> 0 matches (this slice adds no new artwork/font files; it gates and packs the existing icons via REQ-005 and unchanged package files)",
+        "plans/aios-plugin-distribution.plan.md:69 REQ-005 icon gate; :962 artwork/licence notes turned over to the legal policy reviewer; :974 OQ ship/hold/licence matrix open",
+        "research/aios-plugin-distribution/open-questions.json:44-46 - OQ-08 licensing unresolved, UNLICENSED bundles require owner decision; README.md:224 --publish remains blocked until owner identity/licence/source decisions",
+        "settings/policy.json:203-214 - assets section covers only the hosted /invite page (repo file unchanged since b884df9); no artwork licence/origin/attribution record exists for the four icons",
+        "docs/DETAIL.md, examples/hello-desktop-app/docs/DETAIL.md, examples/pulsegrid/docs/DETAIL.md, examples/will-run/docs/DETAIL.md - asset/URL scan at b107584 returned 0 matches (no feature images or external links added; docs unchanged since b884df9)",
+        "docs/decisions/2026-12-30-aios-plugin-inventory-scope.md:1-6,60 records the owner-approved split scope and that r5 still holds; docs/audits/aios-plugin-inventory-2026-12-29.md:17-20 declares the coverage gaps"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Owner/licence reviewer human:Jason Trindade confirms the root and three example icon.svg files are original or licensed for redistribution and records source/licence/attribution in settings/policy.json (or replaces/removes uncleared icons) before shipping; clear any feature image before adding it to a DETAIL document, and do not publish while OQ-08 licence decisions remain open. No artwork surface was added in b107584."
+    }
+  ]
+}

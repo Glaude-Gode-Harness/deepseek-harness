@@ -1,0 +1,119 @@
+{
+  "agent": "security-reviewer",
+  "checks": [
+    {
+      "id": "SEC-001",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No authentication or authorization boundary is changed. The slice adds local read-only inventory, bundle/registry gate and reference-cache tooling, tests, plan/evidence and package metadata; it touches no auth handler, session, role/permission or policy code, so a boundary regression test is not triggered.",
+      "evidence": [
+        "git diff --stat 4944dbf b107584 -- index.js client.js cordis.patch.yml sidecar services settings/policy.json settings/cloudflare.json api handlers auth -> empty output (these paths are untouched through the final candidate)",
+        "git show --stat 0fb0c3a -> plan.md, manifest.json, 4 gate/verify scripts and 2 test files only; git show --stat b107584 -> .review/gate-result-aios-plugin-distribution-{documentation,schema}.json only",
+        "scripts/bundle-manifest-gate.mjs:161-300 and scripts/plugin-registry-check.mjs:70-134 validate bundle/registry metadata only; no authentication or authorization decision is added",
+        "node scripts/plugin-registry-check.mjs --self-test -> ok:true (1 valid, 14 invalid), exit 0; node scripts/bundle-manifest-gate.mjs --all -> 4 PASS local bundles, exit 0"
+      ],
+      "reviewer": "security-reviewer"
+    },
+    {
+      "id": "SEC-002",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "The slice adds no sandbox, approval or policy widening and forwards no upstream escalation: new tools are local, read-only or explicit-opt-in, reference-cache no longer clones or fetches, and cordis.patch.yml plus policy/settings files are unchanged. The 0fb0c3a git flags only narrow helper execution.",
+      "evidence": [
+        "git diff --stat 4944dbf b107584 -- cordis.patch.yml settings/policy.json settings/cloudflare.json index.js client.js sidecar services -> empty output",
+        "scripts/reference-cache.mjs:375-414,516-592 — --sync and git init/fetch/checkout/remote modes remain removed; only --verify, --check, --pin-baseline and --re-pin exist and the tool never materializes, fetches or moves a checkout",
+        "scripts/plugin-inventory.mjs:236-275,1122-1143 — scans/records only; writes are explicit --json-out/--md-out/--ledger or fixed docs/audits defaults; no settings, policy or approval file is written",
+        "scripts/bundle-manifest-gate.mjs:225-232,326-380 and scripts/plugin-registry-check.mjs:309-341 — local validation plus optional explicit --ledger only; no permission, sandbox or approval field is set",
+        "0fb0c3a adds only defensive git -c flags (core.fsmonitor=false, core.hooksPath=<fresh temp dir>, core.untrackedCache=false, submodule.recurse=false) and GIT_OPTIONAL_LOCKS=0/GIT_TERMINAL_PROMPT=0; no escalation path is added"
+      ],
+      "reviewer": "security-reviewer"
+    },
+    {
+      "id": "SEC-003",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "fsmonitor/hook execution blocker is fixed and verified. Independent temp-repo probes showed raw git status (repo and cache checkout) triggers repo-local core.fsmonitor, while readRepositoryState, scanInventory and verifyReferenceCache do not; submodule fsmonitor and pager/diff/textconv/filter/gpg/hooksPath configs produced no execution, and core.worktree failed closed.",
+      "evidence": [
+        "scripts/plugin-inventory.mjs:236-274 — runGit passes -c safe.directory=*, -c core.fsmonitor=false, -c core.hooksPath=<fresh mkdtemp hooks dir>, -c core.untrackedCache=false, -c submodule.recurse=false and env GIT_OPTIONAL_LOCKS=0/GIT_TERMINAL_PROMPT=0; hooksDir is created under the mkdtemp dir and removed with it in finally",
+        "scripts/reference-cache.mjs:58-95, scripts/plugin-registry-check.mjs:170-191 and scripts/verify-baseline-manifest.mjs:29-73 carry the same core.fsmonitor/hooksPath/untrackedCache/submodule.recurse disabling flags and env for all their git helper commands",
+        "Independent probe A: temp repo with .git/config core.fsmonitor=<sh hook>; raw git status created marker (true); readRepositoryState(repo) returned {ok:true} with marker absent (hookRan:false); scanInventory returned {complete:true} with marker absent",
+        "Independent probe B/C: repo configs for core.pager, pager.status, diff.external, diff.*.textconv, filter.*.clean/smudge, log.showSignature/gpg.program, core.sshCommand, core.hooksPath and a superproject submodule whose own config sets core.fsmonitor all produced no hook during hardened readRepositoryState (raw super git status triggered the submodule hook: true; hardened subHookRan:false); core.worktree pointing outside made readRepositoryState fall back to contained dot-git state {ok:true,source:dot-git-fallback,dirty:true} and reference-cache verification failed closed {verified:false,error:'cache path is not a git work tree'}",
+        "Independent probe E (reference cache): raw git status in a cache checkout with core.fsmonitor created marker (true); verifyReferenceCache returned {verified:true} with hookRan:false",
+        "test/plugin-gate-integration.test.mjs:114-158 and test/reference-cache.test.mjs:342-356 — B-13 and reference-cache regression fixtures added: raw status triggers the sentinel hook, then readRepositoryState/scanInventory/verifyReferenceCache never create it",
+        "node --test --test-isolation=none test/bundle-manifest-gate.test.mjs test/plugin-registry-check.test.mjs test/plugin-inventory.test.mjs test/plugin-gate-ledger.test.mjs test/plugin-gate-integration.test.mjs -> tests 21, pass 21, fail 0 (B-13 included); reference-cache+baseline suites -> tests 10, pass 10, fail 0 (reference-cache 6/6 including fsmonitor regression, baseline 4/4)",
+        "Prior path containment still holds: B-13 HEAD ref traversal, junction .git and manifest backslash fixtures pass; baseline-tree-manifest symlink/backslash test passes; node scripts/plugin-inventory.mjs --check -> ok:true, runId inv-94e7d8fbbd7a723a, 22 repositories, 63 items; node scripts/verify-baseline-manifest.mjs -> 424/424 matched",
+        "scripts/plan-gate.mjs:103,110 uses its own spawnSync git only against -C ROOT (the trusted reviewed workspace) for rev-parse/cat-file; no scanned/cache repository reaches it and manifest baseCommit must resolve to a 40-hex commit",
+        "node scripts/reference-cache.mjs --check exits 1 with REFERENCE-CACHE-ROOT-REQUIRED because AIOS_REFERENCE_CACHE is not set in this reviewer session; not a code failure; the reference-cache suite exercises verify/check with temp caches (6/6 pass)"
+      ],
+      "reviewer": "security-reviewer"
+    },
+    {
+      "id": "SEC-004",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "This slice acquires and uses no credential and emits none. Inventory resolves only path-valued env vars and records env names/supplied flags, output is sanitized against secret shapes, and the three pattern hits in changed files are synthetic test fixtures rather than values.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json:1677-1697 — secretsAndCredentials.fileReadsAllowed=false, ownerEntryOnly=true; credentialRefs are names only; deploymentAccess acquires no credential (revocation: not applicable)",
+        "scripts/plugin-inventory.mjs:695,737,1053 — reads process.env[entry.env] only for AIOS_SOURCE_ROOT_* path vars and AIOS_REFERENCE_CACHE; records only {label, env, supplied}, never the path or credential value",
+        "scripts/reference-cache.mjs:521 — AIOS_REFERENCE_CACHE is the only env var read (a filesystem cache path); no credential env or secret file is read",
+        "scripts/plugin-inventory.mjs:105-127,1068,1120,1128-1129 — findUnsafeOutput/assertSafeOutput reject host paths and secret-shaped values; B-01 sanitizer test asserts rejection without echoing the value",
+        "git-show value-pattern scan of 50 changed files at b107584 (ghp_/github_pat_/sk-/xox/Bearer/cfut_/cfat_/AIza/SG./credential-assignment) -> 3 hits, all synthetic: scripts/verify.mjs:1341 'sk-live-real-cloudflare' rejection fixture; test/plugin-inventory.test.mjs:521-522 'token=abcdefghijklmnopqrstuvwxyz123456' and 'Bearer abcdefghijklmnopqrstuvwxyz' sanitizer fixtures",
+        "grep for host-path and secret patterns in research/aios-plugin-distribution/reference-cache-verification.json and docs/audits/aios-plugin-inventory-2026-12-29.* -> 0 matches; git diff b884df9 b107584 added lines -> 240 lines, 0 matching host-path patterns",
+        "node scripts/plugin-inventory.mjs --check -> ok:true, runId inv-94e7d8fbbd7a723a, 22 repositories, 63 items, 0 blocking"
+      ],
+      "reviewer": "security-reviewer"
+    },
+    {
+      "id": "SEC-005",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "All delete/overwrite targets in the changed tooling remain mkdtemp-created temp paths removed in finally (including the new empty hooks dir), explicit CLI/default evidence paths, or the baseline guarded by REFERENCE-BASELINE-EXISTS unless --re-pin; verification modes stay read-only and untrusted content selects no write target.",
+      "evidence": [
+        "scripts/plugin-inventory.mjs:236-274,1122-1143 — temp git dir and new hooks subdir are mkdtemp-created and removed in finally; writes go only to explicit --json-out/--md-out/--ledger or fixed docs/audits defaults; no untrusted field selects a write target",
+        "scripts/bundle-manifest-gate.mjs:130-158,343-380 and scripts/plugin-registry-check.mjs:172-191,309-341 — only mkdtemp temp cleanup and explicit --ledger target; SQLite inserts are parameterized",
+        "scripts/reference-cache.mjs:389-391,443,496,642-643 — existing baseline overwrite refuses unless --re-pin; report written only with explicit --out; --verify without --out and --check write nothing",
+        "scripts/verify-baseline-manifest.mjs:31-73,193-196,262 — specs file and recursive delete occur only in mkdtemp temp dirs; no repository file is overwritten",
+        "test/plugin-inventory.test.mjs non-mutating check test and test/reference-cache.test.mjs --verify/--check test pass: audit bytes unchanged, --check fails on drift without rewriting, --verify without --out does not touch the report",
+        "node scripts/plugin-inventory.mjs --check -> ok:true (read-only); git status --short after checks/tests -> only unrelated docs/updates/2026-12-30-P-27-04.json and .md"
+      ],
+      "reviewer": "security-reviewer"
+    },
+    {
+      "id": "SEC-007",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Credentials remain vault/credential-seam-only and none is used here: the slice acquires no token, reads no secret or parameter file, records only credential ref names, and reads only path-valued env vars; the manifest keeps fileReadsAllowed=false and ownerEntryOnly=true with no deployment.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json:1677-1697 — credentialRefs CLOUDFLARE_API_TOKEN/CLOUDFLARE_ACCOUNT_ID are names only; fileReadsAllowed=false, ownerEntryOnly=true; deploymentAccess route is no deployment/publish/install/profile mutation; revocation not applicable because no credential is acquired",
+        "plans/aios-plugin-distribution.plan.md:667-668 — ref names only, no value read or printed, no token acquired; vault readiness is not SEC-008 closure",
+        "scripts/plugin-inventory.mjs:695,737 and scripts/reference-cache.mjs:521 — env reads are AIOS_SOURCE_ROOT_* and AIOS_REFERENCE_CACHE path values only; no credential env or credential-file read",
+        "git diff --name-status 4944dbf b107584 -> no .dsh, agents, vault or credential/parameter file changed; settings/plugin-inventory-scope.json is the only settings change",
+        "node scripts/security-structure-check.mjs --gate -> workspace-blocking 0, owner/host-blocked 15 (pre-existing profile links), RESULT: PASS"
+      ],
+      "reviewer": "security-reviewer"
+    },
+    {
+      "id": "SEC-008",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Within the owner-approved temporary Phase 1 exception only: no new secret or parameter file is added (tracked tree clean, .gitignore baseline unchanged), and plan/manifest truthfully keep GATE-SEC008 unclosed with the 3 host MCP token files residual; the exception expires at Phase 1 handback and is not full closure.",
+      "evidence": [
+        "docs/audits/SEC-008-owner-exception-2026-12-30.md — owner-approved temporary exception for AI OS plugin-distribution Phase 1 plan review/implementation only; expires at Phase 1 handback; does not authorize reading/copying/printing token values, credential or profile edits, install, publish, deploy or migration; full SEC-008 closure remains owner/Host follow-up",
+        "plans/aios-plugin-distribution.manifest.json:1685,1699-1702 — sweepRule records the exception scope and expiry; securityHold keeps the T-792/T-800 hold with the GATE-SEC008 exception, remediationComplete=false and accepted=false",
+        "plans/aios-plugin-distribution.plan.md:667-668,686,940,976 — GATE-SEC008 remains open for the 3 host residual MCP token files; exception limited to local Phase 1; release status not started",
+        "docs/audits/disposal-record-2026-12-29-vault-sweep.md:6,50,60-63 — three host MCP token files (cloudflare-mcp, findings-mcp, board-mcp) remain in the DSH home as residual; values are not recorded",
+        "git diff --name-only --diff-filter=A 4944dbf b107584 -> 30 added files, all plans/docs/research/spec/scripts/tests/settings/.review evidence, none a secret/parameter/token file; git ls-files vault extensions sidecar -> vault/watchdog-schema.json, static extension files (no config.js) and sidecar/bridge.mjs; git diff --name-only 4944dbf b107584 -- .gitignore is empty and the existing baseline covers env/secret/token/vault paths",
+        "git status --short -> only the unrelated concurrent docs/updates/2026-12-30-P-27-04.json and .md changes; no secret or parameter file in the reviewed tree",
+        "Owner exception verified from the committed exception document plus the plan, manifest and disposal records (board task T-836 is cited in those records; not independently read in this session)"
+      ],
+      "reviewer": "security-reviewer"
+    }
+  ]
+}
