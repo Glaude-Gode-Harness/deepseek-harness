@@ -21,7 +21,7 @@
       "kind": "review-hook-mirror",
       "path": ".review/gate-result.json",
       "action": "modify",
-      "reason": "Hook-path byte mirror of the b107584 completed-work pass; never the evidence of record.",
+      "reason": "Hook-path byte mirror of the latest completed-work pass (ed4579b reconciliation; previously b107584); never the evidence of record.",
       "acknowledgedIn": "plans/aios-plugin-distribution.plan.md §9 and §17; docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md"
     },
     {
@@ -113,6 +113,41 @@
       "path": "docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md",
       "action": "create",
       "reason": "Reconciliation audit: recovered fc945d2 record, fail-to-pass supersession, evidence-only diff b107584..4658297, disposition of the 10 non-fileStructure files, P-27-04 reset history, and the four new controls.",
+      "acknowledgedIn": "plans/aios-plugin-distribution.plan.md §9 and §17; docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md"
+    },
+    {
+      "kind": "review-record",
+      "path": ".review/gate-result-aios-plugin-distribution-completed-reconciliation.json",
+      "action": "create",
+      "reason": "Completed-work pass record for the fresh review of reconciliation candidate ed4579b (45 checks = 41 pass + 4 advisory policy, 0 fail, 0 blocking); target ed4579b; supersedes b107584 as current coverage.",
+      "acknowledgedIn": "plans/aios-plugin-distribution.plan.md §9 and §17; docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md"
+    },
+    {
+      "kind": "review-return",
+      "path": ".review/returns-completed-reconciliation/mechanics-reviewer.json",
+      "action": "create",
+      "reason": "Independent reviewer return merged into the ed4579b completed-work pass record (45/45 checks covered).",
+      "acknowledgedIn": "plans/aios-plugin-distribution.plan.md §9 and §17; docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md"
+    },
+    {
+      "kind": "review-return",
+      "path": ".review/returns-completed-reconciliation/repository-reviewer.json",
+      "action": "create",
+      "reason": "Independent reviewer return merged into the ed4579b completed-work pass record (45/45 checks covered).",
+      "acknowledgedIn": "plans/aios-plugin-distribution.plan.md §9 and §17; docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md"
+    },
+    {
+      "kind": "review-return",
+      "path": ".review/returns-completed-reconciliation/security-reviewer.json",
+      "action": "create",
+      "reason": "Independent reviewer return merged into the ed4579b completed-work pass record (45/45 checks covered).",
+      "acknowledgedIn": "plans/aios-plugin-distribution.plan.md §9 and §17; docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md"
+    },
+    {
+      "kind": "review-return",
+      "path": ".review/returns-completed-reconciliation/policy-router.json",
+      "action": "create",
+      "reason": "Independent reviewer return merged into the ed4579b completed-work pass record (45/45 checks covered).",
       "acknowledgedIn": "plans/aios-plugin-distribution.plan.md §9 and §17; docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md"
     }
   ]

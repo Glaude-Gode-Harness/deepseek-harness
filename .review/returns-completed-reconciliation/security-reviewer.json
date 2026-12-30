@@ -1,0 +1,117 @@
+{
+  "agent": "security-reviewer",
+  "checks": [
+    {
+      "id": "SEC-001",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No authentication or authorization boundary is changed: the diff adds review-ledger/reconciliation controls, tests and evidence, with no auth, session, route or permission code touched. The new review-gate controls are covered by 9 positive/negative regression tests in test/review-ledger.test.mjs.",
+      "evidence": [
+        "git diff --name-status 4944dbf..8e6aecc -> 67 changed paths: scripts/review-ledger.mjs, test/review-ledger.test.mjs, plan/manifest, package.json scripts and evidence only; no auth, session, route or permission module changed",
+        "git diff 4944dbf..8e6aecc -- cordis.patch.yml settings/policy.json settings/cloudflare.json .dsh -> empty; the only settings addition is value-free settings/plugin-inventory-scope.json",
+        "test/review-ledger.test.mjs:218-348 -> 9 regression tests: reconciled fail-to-pass chain, non-evidence STALE, latest-fail refusal, ledger rewrite, record deletion, commit rewrite/delete, orphan code, evidence-root acknowledgement, head-moving rewrite reason/content check",
+        "node scripts/security-structure-check.mjs --gate --json -> exit 0, workspaceBlocking.total=0, ownerHost=15 (OUT-OF-TREE-LINK only)",
+        "node --test test/review-ledger.test.mjs -> blocked in this subagent sandbox (spawn EPERM); node --test --test-isolation=none -> 9 tests fail at fixture git init (spawnSync git EPERM); static test review used"
+      ],
+      "reviewer": "security-reviewer"
+    },
+    {
+      "id": "SEC-002",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No sandbox, approval or policy escalation: ed4579b only adds the read-only review-ledger gate and its test to npm run check. The new script spawns local git via fixed argv (no shell/exec/eval), forces GIT_TERMINAL_PROMPT=0 and GIT_OPTIONAL_LOCKS=0, and changes no cordis, policy, permission or dependency configuration.",
+      "evidence": [
+        "git diff ed4579b^ ed4579b -- package.json -> only inserts 'node scripts/review-ledger.mjs check' into check and 'test/review-ledger.test.mjs' into the test list; no existing check removed or relaxed",
+        "test/plugin-gate-integration.test.mjs:12-39 -> B-12 regression asserts the baseline check commands remain present in package.json scripts.check",
+        "git diff 4944dbf..8e6aecc -- cordis.patch.yml settings/policy.json settings/cloudflare.json .dsh -> empty; no permission, sandbox or approval setting added; package.json adds no dependency",
+        "scripts/review-ledger.mjs:27-31,80-118 -> Node builtins only; spawnSync('git', fixed argv array) with no shell option; env GIT_OPTIONAL_LOCKS=0, GIT_TERMINAL_PROMPT=0; -c core.fsmonitor=false -c core.untrackedCache=false; no network call",
+        "node scripts/security-structure-check.mjs --gate --json -> exit 0, workspaceBlocking.total=0, 15 owner/host OUT-OF-TREE-LINK findings only"
+      ],
+      "reviewer": "security-reviewer"
+    },
+    {
+      "id": "SEC-003",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Untrusted content stays data: scripts/review-ledger.mjs parses the ledger, manifest, acknowledgement, history and git output as JSON/text only, with no shell, eval or instruction execution; paths are safeRelative-validated and record paths stay under .review/. test/plugin-gate-integration.test.mjs B-13 asserts adversarial manifest/locale/registry/inventory/git-metadata text stays inert.",
+      "evidence": [
+        "scripts/review-ledger.mjs:27-31,80-118,137-142 -> builtins only; spawnSync('git', fixed argv array) without shell; JSON.parse/readFile only; safeRelative rejects backslash, absolute, drive, '.' and '..' segments; recordPath confined to .review/",
+        "Select-String scripts/review-ledger.mjs,test/review-ledger.test.mjs -Pattern 'eval\\(|new Function|shell:\\s*true' -> no matches; spawnSync only at review-ledger.mjs:81,106 and test:32,54",
+        "scripts/review-ledger.mjs:120-131,206-220,319,405,550 -> untrusted revision/path values reach git only as fixed-argv rev-parse <rev>^{commit}, validated paths after '--', or HEAD:<validated-path>; no shell interpolation",
+        "test/plugin-gate-integration.test.mjs:41-163 -> B-13 sentinel assertions: injection/tool-shaped text in package.json, locale/en.json, DETAIL.md, registry JSON, NOTES.md and audit JSON creates no sentinel file; unknown registry field fails closed; git ref traversal and symlinked .git rejected; repo-local core.fsmonitor hook not run; safeManifestPath rejects traversal",
+        "scripts/plugin-inventory.mjs:246-256, scripts/reference-cache.mjs:68-77, scripts/plugin-registry-check.mjs:179-185, scripts/verify-baseline-manifest.mjs:40-49 -> -c core.fsmonitor=false, core.hooksPath=<fresh temp dir>, core.untrackedCache=false, submodule.recurse=false, GIT_OPTIONAL_LOCKS=0, GIT_TERMINAL_PROMPT=0",
+        "node scripts/review-ledger.mjs check --json and node --test test/review-ledger.test.mjs -> blocked in this sandbox (spawnSync git EPERM); static inspection used; security-structure gate ran exit 0"
+      ],
+      "reviewer": "security-reviewer"
+    },
+    {
+      "id": "SEC-004",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No credential enters output, logs, model content or query strings: the new script and test read no credential env or secret file and emit only relative paths, counts and repo-relative revisions; a tracked-content scan found no token or key values and the security gate reports 0 workspace-blocking findings.",
+      "evidence": [
+        "scripts/review-ledger.mjs:22-26,64-78,697-729 -> reads only manifest, .review JSON/JSONL and local git output; JSON summary sets root '.' and emits counts, repo-relative paths and revisions only; no network or query string",
+        "scripts/review-ledger.mjs:80-118 and test/review-ledger.test.mjs:31-39,53-57 -> no credential env or secret file read; process.env only inherited for local git with GIT_TERMINAL_PROMPT=0; spawns use fixed argv",
+        "grep across tracked *.mjs,*.js,*.json,*.jsonl,*.md,*.yml,*.yaml for long ghp_/gho_/github_pat_/sk-/xox/AKIA/private-key-header values -> no matches",
+        "node scripts/security-structure-check.mjs --gate --json -> exit 0, workspaceBlocking.total=0, ownerHost=15 OUT-OF-TREE-LINK only; no in-repo secret/credential finding",
+        "git diff --name-status 4944dbf..8e6aecc -> adds no .env, token, credential, key or parameter file",
+        "grep for C:/, /Users/, /home/, file:// in scripts/review-ledger.mjs and test/review-ledger.test.mjs -> no matches; the ed4579b audit Scope-line host path is corrected by evidence-only 8e6aecc (diff ed4579b..8e6aecc touches only docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md)"
+      ],
+      "reviewer": "security-reviewer"
+    },
+    {
+      "id": "SEC-005",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "New code is read-only: scripts/review-ledger.mjs has no fs write/delete calls and runs only read-only git commands. The test deletes only mkdtemp-created fixture roots it recorded; reference-cache --verify/--check write nothing without an explicit --out; inventory writes only explicit or fixed evidence paths.",
+      "evidence": [
+        "scripts/review-ledger.mjs -> Select-String for writeFile/appendFile/rmSync/unlink/mkdir/rename/copyFile/createWriteStream/fs.open -> no matches; only readFileSync/readFile and read-only git status/diff/log/show/rev-parse/merge-base/cat-file/reflog",
+        "test/review-ledger.test.mjs:22-26,122-125 -> createdRoots holds only fs.mkdtempSync(path.join(os.tmpdir(),'review-ledger-')) paths; after() rmSync removes only those recorded fixture roots",
+        "test/review-ledger.test.mjs:257,276,316 -> rmSync, git rm and git reset --hard target only the mkdtemp fixture repo or fixed failPath; no repository path is a target",
+        "scripts/reference-cache.mjs:606-644 -> --check and --verify without --out return before any write; the report is written only when the operator passes explicit --out",
+        "scripts/plugin-inventory.mjs:1122-1142,1305-1309 -> writes only explicit --json-out/--md-out/--ledger or fixed docs/audits defaults; temp cleanup in finally",
+        "git status --short at 8e6aecc before and after this review -> clean; node --test test/review-ledger.test.mjs -> blocked (spawn EPERM), targets inspected statically"
+      ],
+      "reviewer": "security-reviewer"
+    },
+    {
+      "id": "SEC-007",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "This slice acquires no credential: the new script and test read no secret or parameter file and no credential env; the manifest keeps credential ref names only with fileReadsAllowed=false and ownerEntryOnly=true, and no deployment or publish step exists. The security gate is clean with 0 workspace-blocking.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json secretsAndCredentials -> credentialRefs [CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID] names only; fileReadsAllowed=false, ownerEntryOnly=true; source is DSH Host credential service/Vault by reference; sweepRule states no credential acquired; deploymentAccess revocation 'Not applicable: no credential is acquired in this slice'",
+        "scripts/review-ledger.mjs:27-31,80-118 -> reads only manifest, .review ledger/acknowledgement/history JSON and local git output; no .env, token, credential or secret file or credential env read; GIT_TERMINAL_PROMPT=0",
+        "test/review-ledger.test.mjs:31-65,122-216 -> fixtures use only mkdtemp repos and synthetic data; no credential reference",
+        "git diff 4944dbf..8e6aecc --name-status -> no .dsh/profile/vault/credential/parameter file changed; only settings/plugin-inventory-scope.json is value-free scope config",
+        "node scripts/security-structure-check.mjs --gate --json -> exit 0, workspaceBlocking.total=0, 15 owner/host OUT-OF-TREE-LINK only; no CREDENTIAL-FILE-READ/SECRET-FILE-REF/IN-REPO-SECRET-FILE finding",
+        "docs/updates/2026-12-30-P-27-04.json -> D-SEC008 decided A by owner at 2026-12-30T08:08:48.837Z; value-free artifact"
+      ],
+      "reviewer": "security-reviewer"
+    },
+    {
+      "id": "SEC-008",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No new stray secret/parameter file enters the repository: the diff adds none, .gitignore is unchanged and blocks env/token/credential files, and the gate reports 0 workspace-blocking. Pass only under the owner-approved Phase 1 exception (D-SEC008=A, owner, 2026-12-30); the three host MCP token files remain the residual and full closure is owner/Host follow-up.",
+      "evidence": [
+        "docs/audits/SEC-008-owner-exception-2026-12-30.md:9-29 -> temporary exception for the three host-side MCP token files for local Phase 1 plan review/implementation only; no reading/copying/printing/moving/deleting values; expires at Phase 1 handback; full closure remains owner/Host follow-up",
+        "docs/updates/2026-12-30-P-27-04.json -> D-SEC008 status decided, decision A, decidedBy owner, decidedAt 2026-12-30T08:08:48.837Z; docs/updates/2026-12-30-P-27-04.md:12 records GATE-SEC008 PASS by owner decision",
+        "docs/audits/disposal-record-2026-12-29-vault-sweep.md -> value-free record: 3 MCP token files (token-cloudflare-mcp, token-findings-mcp, token-board-mcp) kept in DSH home as active config inputs, residual for SEC-008; no secret values recorded",
+        "git diff --name-status 4944dbf..8e6aecc -> adds no .env/.secrets.env/*.token/.credentials.yaml/credential-store/backup file; settings/plugin-inventory-scope.json is value-free scope config",
+        ".gitignore -> unchanged across 4944dbf..8e6aecc (empty diff); blocks .env*, .secrets.env, *.token, *-token.txt, .credentials.yaml, *.pem, *.key, vault/*, *.sweep-*.tmp",
+        "node scripts/security-structure-check.mjs --gate --json -> exit 0, workspaceBlocking.total=0, 15 owner/host OUT-OF-TREE-LINK findings only; no in-repo secret-file finding",
+        "plans/aios-plugin-distribution.manifest.json securityHold -> remediationComplete=false, accepted=false; active T-792/T-800 hold; exception local Phase 1 only",
+        "git log --format='%h %s' -- docs/updates/2026-12-30-P-27-04.json docs/updates/2026-12-30-P-27-04.md -> 6ee91d0 (recorded decision) and 4944dbf (baseline) only; no later content change"
+      ],
+      "reviewer": "security-reviewer"
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "agent": "mechanics-reviewer",
+  "checks": [
+    {
+      "id": "PLG-001",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Host and plugin versions recorded before reliance: plan header pins DSH 0.4.0-rc.1, Node v24.6.0, repo 0.1.0 and reference commit acac3e77; plan/manifest pin @local/dsh-review-gate 1.3.0 checklist 1.1; live checks confirm dsh 0.4.0-rc.1, node v24.6.0, review-gate 1.3.0, checklist 1.1/55 items.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:11 -> records running DSH 0.4.0-rc.1, Node.js v24.6.0, repository @local/dsh-aios-desktop-native@0.1.0, reference dsh-bundles commit acac3e77d723a812a0654bac5dc36ae05e5c003d",
+        "plans/aios-plugin-distribution.plan.md:814-815 -> plan-review and completed-work-review pinned to plugin @local/dsh-review-gate 1.3.0 checklist 1.1",
+        "plans/aios-plugin-distribution.manifest.json:248,1603-1606 -> checklistVersion 1.1 and skill plan-review plugin @local/dsh-review-gate versionPin 1.3.0 checklist 1.1",
+        "dsh --version -> 0.4.0-rc.1 (exit 0); node --version -> v24.6.0; package.json -> @local/dsh-aios-desktop-native@0.1.0",
+        "<plugin-install>/dsh-review-gate/package.json -> @local/dsh-review-gate 1.3.0; contracts/checklist.json -> schema_version 1.1; live review_gate_contract -> schemaVersion 1.1 total 55"
+      ],
+      "reviewer": "mechanics-reviewer"
+    },
+    {
+      "id": "PLG-003",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Read-only holds at ed4579b: new review-ledger script/test write nothing to the reviewed tree (temp fixtures only); npm run check uses non-mutating --check modes; --scan is explicit evidence generation and never writes scanned roots; checkout stayed clean; 8e6aecc is an evidence-only host-path correction.",
+      "evidence": [
+        "scripts/review-ledger.mjs:1-31,80-103,330-377 -> declares read-only never writes a tracked file; grep for writeFile|appendFile|mkdir|rmSync|unlink|rename|copyFile|truncate -> 0 matches; git helper sets GIT_OPTIONAL_LOCKS=0, core.fsmonitor=false, core.untrackedCache=false",
+        "test/review-ledger.test.mjs:1-6,24-26,122-125 -> fixtures created by mkdtempSync under os.tmpdir(); after() removes only createdRoots; real repository never modified",
+        "package.json:50,60,66,75 -> npm run check runs review-ledger.mjs check, plugin-inventory.mjs --check and reference:verify=reference-cache.mjs --check; no writing scan mode is in check",
+        "scripts/reference-cache.mjs:55-94,605-615,639-644 -> --check calls read-only checkReferenceEvidence; report written only when explicit --out is given; git temp files live in os.tmpdir()",
+        "scripts/plugin-inventory.mjs:1145-1231,1286-1294,1305-1310 -> --check only reads/validates; --scan is the explicit generation mode writing only the declared audit output or explicit --json-out/--md-out/--ledger; test/plugin-inventory.test.mjs:442 asserts scan and evidence writes do not mutate scanned roots",
+        "README.md:195,225,228 -> npm run check runs non-mutating evidence checks; --scan writes deterministic inventory evidence and --check validates without writing; successful check leaves tracked evidence byte-identical",
+        "node scripts/review-ledger.mjs check -> exit 1: REVIEW-LEDGER GATE FAIL: git status --porcelain=v1 -z -uall could not run: spawnSync git EPERM (sandbox blocks child git spawn); node --check scripts/review-ledger.mjs -> exit 0; pure-JS import of summarizeRecord/isEvidenceOnly/safeRelative -> exit 0",
+        "git status --porcelain=v1 -> clean before and after this review; git diff --name-status ed4579b..8e6aecc -> M docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md only (host path removed; no code/test/plan/manifest change)"
+      ],
+      "reviewer": "mechanics-reviewer"
+    },
+    {
+      "id": "PLG-004",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Findings carry evidence and remediation: recovered fc945d2 fail record has 13 blocker fails, each with an evidence array and concrete fix; all 45 checks and all sub-gate/reviewer-return checks carry evidence; ledger and scanner errors name the path/commit and required remediation.",
+      "evidence": [
+        ".review/gate-result-aios-plugin-distribution-completed-work-fc945d2.json -> 45 checks (28 pass, 13 fail/blocker, 4 policy); computed failWithoutFix 0 and checksWithoutEvidence 0; every blocker has evidence and a fix (e.g. PLG-003 fix 526 chars, PLG-005 fix 530 chars)",
+        ".review/gate-result-aios-plugin-distribution-completed.json -> decision pass, 45 checks, 0 fail, checksWithoutEvidence 0; sub-gate records documentation (10/10) and schema (12/12) all carry evidence arrays, 0 fails",
+        ".review/returns-completed-aios/mechanics-reviewer.json, repository-reviewer.json, security-reviewer.json, policy-router.json -> 9/25/7/4 checks respectively, 0 checks without evidence, 0 fail without fix",
+        "scripts/review-ledger.mjs:356-359,371-373,464,599,632,691 -> failure messages carry path/commit and remediation such as 'supersede with a new record, never delete', 'ORPHAN: changed file(s)...', 'HISTORY-REWRITE ... has no recorded reason and content check'",
+        "scripts/plugin-registry-check.mjs:29,72,217,358 -> errors pushed as {ruleId, path, message} and printed as 'REGISTRY FAIL <ruleId> <path>: <message>'",
+        "scripts/plugin-inventory.mjs:812,837,882,908,948 -> blocking.push entries carry id, severity, repo and required remediation; docs/audits/aios-plugin-inventory-2026-12-29.json -> blocking []"
+      ],
+      "reviewer": "mechanics-reviewer"
+    },
+    {
+      "id": "PLG-005",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Coverage gaps declared and enforced: inventory audit emits COMPLETE only together with four declared coverageGaps (reference pin-only 16, primary snapshot 6, aliases 5, Phase 2 owner) each with a reason; --check rejects stripped/undeclared gaps; plan and README disclaim full coverage.",
+      "evidence": [
+        "docs/audits/aios-plugin-inventory-2026-12-29.json -> status COMPLETE, complete true, coverageGapsDeclared true, blocking []; coverageGaps[4] all declared true with descriptions: GAP-REFERENCE-PIN-ONLY count 16, GAP-PRIMARY-SNAPSHOT count 6, GAP-ALIASES-NOT-SCANNED count 5, GAP-PHASE2-OWNER",
+        "docs/audits/aios-plugin-inventory-2026-12-29.md:6-13,15-20 -> scope 22 repositories (6 primary, 16 reference-only), point-in-time snapshot semantics, and '## Known coverage gaps' listing all four gap ids with reasons",
+        "scripts/plugin-inventory.mjs:17,980-1011,1092,1193-1196,1217-1218 -> emits the four gap records; complete is true only when coverageGapsDeclared and completeness checks pass; verifyInventoryEvidence fails INVENTORY-EVIDENCE-GAPS when gaps are missing/stripped",
+        "test/plugin-inventory.test.mjs:386-414,427-438 -> asserts all four coverageGap ids in JSON and Markdown and rejects tampered coverageGaps with INVENTORY-EVIDENCE-GAPS",
+        "plans/aios-plugin-distribution.plan.md:29,66 -> COMPLETE / ELIGIBLE_FOR_OWNER_REVIEW emitted only with the four declared gaps; no clean-checkout or fleet-wide complete inventory claimed; OQ-05 resolved_for_phase_1_by_owner_approved_split_scope_with_declared_coverage_gaps",
+        "README.md:210 -> declares the four coverage gaps and that COMPLETE is emitted only with them; docs/decisions/2026-12-30-aios-plugin-inventory-scope.md -> owner-approved split scope; research/aios-plugin-distribution/open-questions.json -> OQ-05 resolution text"
+      ],
+      "reviewer": "mechanics-reviewer"
+    },
+    {
+      "id": "PLG-006",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Structured artifacts exist and cross-check for automation: ledger JSONL, 15-entry acknowledgements, 2 history operations, inventory audit JSON with 4 gaps, 7 JSON Schemas and 52-entry manifest; 67 changed paths = 52 declared + 15 acknowledged + 0 orphan; ledger counts/sha256 match records.",
+      "evidence": [
+        ".review/review-ledger.jsonl -> 2 JSONL entries: seq 1 record fail fc945d2, seq 2 supersede pass b107584 resolvedBlocking 13; record sha256 15b8331d... and acccf695... match both record files; node --input-type=module summarizeRecord comparison -> recordMatch true for both seq",
+        ".review/evidence-acknowledgements.json -> 15 acknowledged evidence paths each with kind/action/reason/acknowledgedIn; .review/history-operations.jsonl -> 2 operations each with reason and contentCheck",
+        "docs/audits/aios-plugin-inventory-2026-12-29.json -> structured schema/scanId/runId/generatedAt/scopeCounts/repositories/items/coverageGaps/blocking (22 repos, 63 items, 4 gaps); docs/audits/aios-plugin-inventory-2026-12-29.md -> rendered report",
+        "spec/schemas/aios-plugin-distribution -> 7 JSON Schema 2020-12 contracts (inventory-record, gate-run, bundle-manifest, bundle-locale, market-index, baseline-tree-manifest, reference-baseline-manifest); plans/aios-plugin-distribution.manifest.json -> planId aios-plugin-distribution, design.fileStructure 52 entries",
+        "scripts/review-ledger.mjs:711-720,731-741 -> --json emits JSON summary {ok, planId, root, ledgerEntries, problems, notes}; exports summarizeRecord/isEvidenceOnly/safeRelative; node --check scripts/review-ledger.mjs -> exit 0",
+        "static cross-check at HEAD 8e6aecc: git diff --name-only 4944dbf..HEAD -> 67 changed paths = 52 declared + 15 acknowledged + 0 orphan; evidenceOnlyThrough b107584..4658297 actual 10 files equals ledger list; reflog 10 commit entries only; git diff --quiet 6ee91d0 HEAD -- P-27-04 json/md -> exit 0",
+        "node scripts/review-ledger.mjs check -> exit 1 spawnSync git EPERM (sandbox blocks child git); node --test --test-isolation=none test/review-ledger.test.mjs -> fixture 'git init -q -b main failed: undefined' (same sandbox block); static inspection and direct git commands used instead",
+        "git diff --name-status ed4579b..8e6aecc -> M docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md only; Scope line now repository-relative; evidence-only follow-up to target ed4579b"
+      ],
+      "reviewer": "mechanics-reviewer"
+    },
+    {
+      "id": "PLG-007",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: this slice delivers inventory/reference tooling and packaging fixes to four existing self-contained bundles; no base skill set or vertical overlay is declared in plan, manifest or package.json (grep 0 matches; no SKILL.md or new package created).",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:42-59 -> scope is read-only inventory/gate/registry tooling, packaging fixes, schema/tests/docs and a gated Phase 2 blueprint; out of scope is migrating bundles or changing index/client behaviour; not a base-plus-vertical skill package",
+        "git diff --name-status 4944dbf..ed4579b -> no SKILL.md and no new package.json; only M for package.json and the three example package.json files; 0 D and 0 R",
+        "package.json and examples/*/package.json -> dsh keys bundle/client only; no base skill set, baseSkills or verticals field",
+        "Select-String plans/aios-plugin-distribution.plan.md, plans/aios-plugin-distribution.manifest.json, package.json, examples/*/package.json for vertical|baseSkill|base_skill|skillSet|ownerSeat -> 0 matches",
+        "research/aios-plugin-distribution/pinned/owner-direction-2026-12-29.md:13 -> 'A bundle is a package with dsh.bundle; a profile is a composition with dsh.profile. We ship bundles, not a profile.'",
+        "plans/aios-plugin-distribution.manifest.json skills[] -> 9 role-to-skill resolutions over repo skills plus plugin plan-review; not a base/vertical composition declaration"
+      ],
+      "reviewer": "mechanics-reviewer"
+    },
+    {
+      "id": "PLG-008",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: no base or vertical partition exists, so no skill is defined twice; four distinct repo SKILL.md files and four existing review-gate plugin skills are unchanged, and manifest skills[] are role-to-skill bindings only.",
+      "evidence": [
+        "git diff --name-status 4944dbf..ed4579b -> no SKILL.md added, removed or changed; no base or vertical overlay files",
+        ".dsh/skills -> 4 distinct repo skills (cloudflare-deploy-access, critical-security-audit, planning-runbook, schema-first), each with SKILL.md; git diff --name-status 4944dbf..HEAD -- .dsh/skills -> empty (unchanged)",
+        "plans/aios-plugin-distribution.manifest.json skills[] -> 9 role bindings over 4 distinct repo skills plus plugin plan-review; no duplicate skill definition and no base/vertical partition",
+        "Select-String plans/aios-plugin-distribution.plan.md, plans/aios-plugin-distribution.manifest.json, package.json, examples/*/package.json for vertical|baseSkill|base_skill|skillSet|ownerSeat -> 0 matches",
+        "<plugin-install>/dsh-review-gate/skills -> existing chatgpt-plugin-marketplace, completed-work-review, local-review-team, plan-review; unchanged by this slice"
+      ],
+      "reviewer": "mechanics-reviewer"
+    },
+    {
+      "id": "PLG-009",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: no vertical overlay is introduced; the diff has 0 deletions/renames, and package.json check retains every baseline command while adding review-ledger and new gate/test commands; B-12 test asserts preservation and no base gate is removed or downgraded.",
+      "evidence": [
+        "git diff --name-status 4944dbf..ed4579b -> 45 A, 22 M, 0 D, 0 R; no base skill, question or gate deleted",
+        "git diff 4944dbf..ed4579b -- package.json -> check retains node --check client.js/index.js, verify.mjs, plan-gate.mjs, update-artifact.mjs check, the three baseline test files, security-structure-check.mjs --gate and game:test, and adds review-ledger.mjs check plus new gate/test commands",
+        "test/plugin-gate-integration.test.mjs:12-37 -> B-12 asserts every baseline check command is retained and new commands integrated; asserts reference:verify is non-mutating --check and check does not use --sync",
+        "plans/aios-plugin-distribution.manifest.json -> GATE-AIOS-PLUGIN-PH1 adds B-01..B-13 conditions; no base gate id removed",
+        "plans/aios-plugin-distribution.plan.md:76 -> REQ-012 says npm run check MUST run the new gate/tests without removing or weakening any existing check",
+        "Select-String plans/aios-plugin-distribution.plan.md, plans/aios-plugin-distribution.manifest.json, package.json, examples/*/package.json for vertical|baseSkill|skillSet -> 0 matches (no vertical overlay)"
+      ],
+      "reviewer": "mechanics-reviewer"
+    },
+    {
+      "id": "PLG-010",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: no new bundle or registry is created for an owned subject; four existing uniquely named packages are modified in place, ai-os-plugins/bundles/market do not exist, and the plan keeps one target home and one official registry as owner-gated Phase 2.",
+      "evidence": [
+        "git diff --name-status 4944dbf..ed4579b -> no new package.json; only M for root package.json and examples/hello-desktop-app, examples/pulsegrid, examples/will-run; 0 A package.json",
+        "Test-Path ai-os-plugins -> False; Test-Path bundles -> False; Test-Path market -> False",
+        "four distinct package names: @local/dsh-aios-desktop-native, @local/dsh-hello-desktop-app, @local/dsh-pulsegrid, @local/dsh-will-run; scripts/bundle-manifest-gate.mjs:310-317 -> BUNDLE-UNIQUE-NAME fails duplicate shipping package name",
+        "plans/aios-plugin-distribution.plan.md:428,459,482 -> Phase 2 ai-os-plugins target repository is blueprint only and not created; one repository with separate bundle directories and one official format-1 registry; existing dsh-bundles publisher entries stay with current publisher unless the owner explicitly merges them",
+        "plans/aios-plugin-distribution.plan.md:140,148 -> owner must choose target repo/owner/plane with no split ownership; target repository name, owner and governance plane remain blocking owner decisions"
+      ],
+      "reviewer": "mechanics-reviewer"
+    }
+  ]
+}
