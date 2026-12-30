@@ -1065,6 +1065,101 @@
         "requirements": [
           "REQ-012"
         ]
+      },
+      {
+        "path": "lib/containers.js",
+        "action": "create",
+        "responsibility": "T-866 first-class Container model: aios.container/1 validation, lifecycle, attachments, connection binding, role/group scope, effective-tool evaluator, legacy mirror helpers",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "index.js",
+        "action": "modify",
+        "responsibility": "T-866 Host: aios_containers storage domain, /api/aios-containers, container guard, container_status tool, principal resolution, legacy shim authority, OAuth connections and actions",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "client.js",
+        "action": "modify",
+        "responsibility": "T-866 first-class Containers app outside Open Chat, Open Chat Container view, required-name create and rename, Watchdog OAuth and tool-allowlist controls",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "spec/desktop-shell-api.json",
+        "action": "modify",
+        "responsibility": "T-866 container service contract, guard rule IDs, deprecated legacy mirror, naming and OAuth connection contract",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "docs/WATCHDOG.md",
+        "action": "modify",
+        "responsibility": "T-866 OAuth 0.4.0-rc.1 connections, per-connection tool scope, Container binding and corrected limitations",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "test/containers.test.mjs",
+        "action": "create",
+        "responsibility": "T-866 Container model tests: validation, lifecycle, attachments, bound MCP tools, per-tool scope, role/group scope, migration",
+        "requirements": [
+          "REQ-012"
+        ]
+      },
+      {
+        "path": "test/connections.test.mjs",
+        "action": "create",
+        "responsibility": "T-866 OAuth connection entry, legacy token inference, tool scope and fail-closed validation tests",
+        "requirements": [
+          "REQ-012"
+        ]
+      },
+      {
+        "path": "test/container-guard.test.mjs",
+        "action": "create",
+        "responsibility": "T-866 Host guard tests: principal resolution, structured deny ruleId+unlock, role/lifecycle enforcement, container_status probe",
+        "requirements": [
+          "REQ-012"
+        ]
+      },
+      {
+        "path": "test/container-acceptance.test.mjs",
+        "action": "create",
+        "responsibility": "T-866 acceptance tests T1 close/reload, T2/T3 new and two sessions, T4 model change, T5 compaction, T8 worker scope, rename/required name, legacy mirror authority",
+        "requirements": [
+          "REQ-012"
+        ]
+      },
+      {
+        "path": "docs/decisions/2026-12-30-container-first-class.md",
+        "action": "create",
+        "responsibility": "T-866 owner-confirmed decision D-CONTAINER-01..10: persisted kernel record, guard enforcement, tab as view, deprecated legacy mirror, naming, worker limit, OAuth boundary",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "docs/decisions/2026-12-30-container-role-matrix.md",
+        "action": "create",
+        "responsibility": "T-866 OPEN owner decision record for admin/user/worker/group role matrix (no matrix decided)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
       }
     ],
     "moduleMap": [

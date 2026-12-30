@@ -1,7 +1,7 @@
 {
   "schema": "aios.evidence-acknowledgements/1",
   "planId": "aios-plugin-distribution",
-  "recordedAt": "2026-12-30T11:14:57.350Z",
+  "recordedAt": "2026-12-30T22:15:47.650Z",
   "policy": "Changed files since design.baseCommit that are not declared in design.fileStructure must be acknowledged here. Only review/audit evidence under the review-evidence roots may be acknowledged as evidence. Owner-facing governance artifacts under docs/updates/ and docs/decisions/ are NOT evidence-only: they must be acknowledged with kind \"governance-artifact\", and each must be an owner-approved decision or be covered by the latest completed-work review pass. Code, tests, specs, plans, scripts, package/config and docs outside those roots must be declared in design.fileStructure instead of being acknowledged here.",
   "allowedEvidenceRoots": [
     ".review/",
@@ -224,6 +224,118 @@
       "action": "create",
       "reason": "Read-only connection map of the 27 enabled bundles and the plugins the AI OS Desktop shell actually calls at runtime (T-858). Analysis only; no decision, no profile mutation.",
       "acknowledgedIn": "docs/audits/aios-base-plugin-inventory-2026-12-30.md; docs/audits/aios-base-plugin-plan-2026-12-30.md; board task T-858"
+    },
+    {
+      "kind": "inventory-evidence",
+      "path": "docs/audits/aios-controlled-bundle-and-plugin-inventory-2026-12-30.md",
+      "action": "create",
+      "reason": "Reviewer verification artifact: 27 enabled bundles with locations, controlled @local/dsh-aios-desktop-native contents and seam map (inline apps vs separate bundles vs MCP/plugins), and base/plugin/example/reference classification of the 63 migration-scan items. Facts only; no decision or profile mutation.",
+      "acknowledgedIn": "docs/audits/aios-plan-and-diagrams-review-2026-12-30.md"
+    },
+    {
+      "kind": "inventory-evidence",
+      "path": "docs/audits/aios-plugin-inventory-63-classification-2026-12-30.csv",
+      "action": "create",
+      "reason": "Machine-readable reviewer overlay for the 63 items in run inv-94e7d8fbbd7a723a: layer, asset type, repo/path location, version, targetAction and duplicate/alias notes. It does not edit the audit or targetAction.",
+      "acknowledgedIn": "docs/audits/aios-controlled-bundle-and-plugin-inventory-2026-12-30.md"
+    },
+    {
+      "kind": "reviewer-analysis",
+      "path": "docs/audits/aios-plan-and-diagrams-review-2026-12-30.md",
+      "action": "create",
+      "reason": "Independent review-only analysis of plan, ledger and three diagrams: factual corrections to Diagram C seq 5 and FlowGate/Diagram B status, missing inventory, board traceability and packaging advisories. No code, plan, profile or board mutation.",
+      "acknowledgedIn": "docs/audits/aios-controlled-bundle-and-plugin-inventory-2026-12-30.md"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-plan-and-diagrams-review-findings-2026-12-30.json",
+      "action": "create",
+      "reason": "Machine-readable verification of the AIOS plan-and-diagrams review findings: 29 numbered claims with verdicts, assessments and per-finding sources of truth. No source artifact changed.",
+      "acknowledgedIn": "docs/audits/aios-plan-and-diagrams-review-2026-12-30.md; board T-859/T-860; knowledge K-774"
+    },
+    {
+      "kind": "analysis-evidence",
+      "path": "docs/audits/aios-glaude-harness-package-breakdown-2026-12-30.json",
+      "action": "create",
+      "reason": "Read-only package map for repo planning: 451 base packages in 56 groups, 10 enabled base bundles, 17 additional enabled bundles, 3 examples, 14 migration bundle rows, supporting Workers, and a proposed overlay layout. Not an owner decision.",
+      "acknowledgedIn": "docs/audits/aios-target-architecture-core-app-split-2026-12-30.md; board T-861; knowledge K-775"
+    },
+    {
+      "kind": "candidate-record",
+      "path": "docs/audits/aios-flowgate-candidate-record-2026-12-30.json",
+      "action": "create",
+      "reason": "FlowGate external candidate record FLOWGATE-CANDIDATE-001: published and main pins, 0.2.x-only compatibility, local bundle-gate failures, provenance split and inclusion steps. Status candidate, enabled false; no install or profile change.",
+      "acknowledgedIn": "docs/audits/aios-target-architecture-core-app-split-2026-12-30.md; docs/audits/aios-core-app-extraction-plan-2026-12-30.md; board T-862; OQ-FLOWGATE-001"
+    },
+    {
+      "kind": "architecture-target",
+      "path": "docs/audits/aios-target-architecture-core-app-split-2026-12-30.md",
+      "action": "create",
+      "reason": "Owner-directed target boundary for base, core shell, base user administration, containers, registry, FlowGate candidate, extracted apps and separate bundles. Recorded for review; not an approved implementation plan and no extraction authorized.",
+      "acknowledgedIn": "docs/audits/aios-core-app-extraction-plan-2026-12-30.md; board T-863"
+    },
+    {
+      "kind": "planning-draft",
+      "path": "docs/audits/aios-core-app-extraction-plan-2026-12-30.md",
+      "action": "create",
+      "reason": "Draft Phase 2 extraction plan: owner-decision gate, shared aiosDesktopApps contract, Open Chat pilot, remaining app order, per-app bundle and clean-profile acceptance, and fresh-review rule. Not a formal plan and no code extraction authorized.",
+      "acknowledgedIn": "docs/audits/aios-target-architecture-core-app-split-2026-12-30.md; board T-863"
+    },
+    {
+      "kind": "board-sync-snapshot",
+      "path": "docs/audits/aios-p22-remote-before-import-2026-12-30.json",
+      "action": "create",
+      "reason": "Remote D1 P-22 before-import snapshot (project, G-132, T-647, T-648, automation config) captured 2026-12-30T22:27:06Z from race-team-findings; rollback and comparison baseline for the T-864 import.",
+      "acknowledgedIn": "board task T-864; knowledge K-778"
+    },
+    {
+      "kind": "board-sync-source",
+      "path": "docs/audits/aios-p22-g192-local-source-2026-12-30.json",
+      "action": "create",
+      "reason": "Local P-22/G-192 goal plus the 11 selected task records and the excluded local-only IDs (T-853, T-854, T-855) captured from the primary local board before the import.",
+      "acknowledgedIn": "board task T-864; knowledge K-778"
+    },
+    {
+      "kind": "board-sync-payload",
+      "path": "docs/audits/aios-p22-g192-import-payload-2026-12-30.json",
+      "action": "create",
+      "reason": "Mapped D1 import payload for G-192 plus the 11 tasks, preserving task IDs, titles, briefs, statuses and timestamps; non-secret data.",
+      "acknowledgedIn": "board task T-864; knowledge K-778"
+    },
+    {
+      "kind": "board-sync-result",
+      "path": "docs/audits/aios-p22-g192-import-result-2026-12-30.json",
+      "action": "create",
+      "reason": "Sanitized result record: remote goal mapping G-192 to G-245 (remote G-192 belongs to proj-race-team), imported task IDs, full readback verification, local-vs-remote match, and minted-token audit with ids only (no token values).",
+      "acknowledgedIn": "board task T-864; knowledge K-778"
+    },
+    {
+      "kind": "board-sync-snapshot",
+      "path": "docs/audits/aios-p22-g192-remote-after-import-2026-12-30.json",
+      "action": "create",
+      "reason": "Remote D1 P-22 after-import snapshot: project, goals G-132/G-245, all 13 tasks including the 11 imported tasks (T-864 in review revision 2), the untouched proj-race-team G-192 row, and the 13 board events created for the imported tasks.",
+      "acknowledgedIn": "board task T-864; knowledge K-778"
+    },
+    {
+      "kind": "architecture-finding",
+      "path": "docs/audits/aios-container-dependency-inversion-finding-2026-12-30.md",
+      "action": "create",
+      "reason": "Architecture finding F-CONTAINER-INVERSION-001 and owner-directed dependency-inversion decision: Open Chat owns the Container tab and chat-scoped pins, the docs pin is a prompt reminder only, and the per-agent policy is empty; target is a kernel Container service with persisted identity/resources/lifecycle and guard enforcement. Read-only record for owner review; no product code, extraction or credential change.",
+      "acknowledgedIn": "board G-199/T-865; knowledge K-779; Peer Review #1"
+    },
+    {
+      "kind": "container-service-contract-draft",
+      "path": "docs/audits/aios-container-service-contract-2026-12-30.md",
+      "action": "create",
+      "reason": "DRAFT Container service contract for owner review: aios.container/1 record, lifecycle, container-to-session/worker/app relation, resource graph, effective-tools rule (role/scope grants intersect container policy and bound connection tool allowlists), guard deny with ruleId and unlock, connection registry and OAuth boundary, migration from aios_chat_container, phased delivery and an open owner-decision register. Not approved, not implemented, authorizes no extraction.",
+      "acknowledgedIn": "board G-199/T-865; knowledge K-779; Peer Review #1"
+    },
+    {
+      "kind": "implementation-evidence",
+      "path": "docs/audits/aios-container-service-implementation-2026-12-30.md",
+      "action": "create",
+      "reason": "Implementation and live-test evidence for T-866: first-class Container service (lib/containers.js, aios_containers, /api/aios-containers, container_status), container/role/scope guard with structured ruleId+unlock, OAuth-capable Watchdog connections, and Containers/Watchdog UI. Records the live container/session IDs, the real CONTAINER-MCP-UNBOUND denial and restore, test totals (100 pass incl. 25 new), plan-gate/verify/security/bundle results, and the expected review-ledger STALE+ORPHAN status for an unreviewed non-evidence change.",
+      "acknowledgedIn": "board G-199/T-866; knowledge K-779"
     }
   ],
   "governanceArtifactRoots": [

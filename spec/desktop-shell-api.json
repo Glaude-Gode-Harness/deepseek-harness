@@ -352,6 +352,7 @@
       "chat-browser",
       "chat-canvas",
       "project-manager",
+      "container",
       "memory",
       "watchdog",
       "api",
@@ -395,6 +396,7 @@
       "chat-browser",
       "chat-canvas",
       "project-manager",
+      "container",
       "memory",
       "watchdog",
       "api",
@@ -408,8 +410,24 @@
       "chat-browser",
       "chat-canvas",
       "project-manager",
+      "container",
       "video-reviewer"
     ],
+    "containers": {
+      "appId": "container",
+      "title": "Containers",
+      "firstClass": "The Container is a persisted kernel object owned by the Host container service, not an Open Chat tab. The standalone Container app opens from the home tiles, the user Menu drawer, the Admin drawer and /api/aios-containers. The Open Chat Container tab renders the same record as a view and can attach/detach the current session.",
+      "route": "GET/HEAD/POST /api/aios-containers (owner-only connection.fetch route). GET lists containers, the active role/principal, role grants and MCP servers. POST actions: create, attach_session, detach_session, attach_app, detach_app, set_status, bind_connection, unbind_connection, set_docs, set_repo, update, set_role_grants, delete.",
+      "storage": "DSH storage domain aios_containers: single document {version:1, revision, defaultContainerId, containers:{id: record}, roleGrants:{role:{tools,connections}}}. Legacy aios_chat_container pins are migrated idempotently at Host start and kept in sync by /api/aios-chat/container; a docs pin alone never attaches a session.",
+      "record": "aios.container/1: {schema, id: cnt_<hex>, name, revision, owner, status: active|paused|closed, mode: developer|player, key, createdAt, updatedAt, resources:{repo, docs, artifacts, connections[]}, policy:{allowedTools|null, deniedTools[]}, access:{grants[]}, attachments:{sessions:[{sessionId, principalId, role, kind: session|worker, parentSessionId?, attachedAt}], apps:[{appId, attachedAt}]}}.",
+      "lifecycle": "create -> active; active <-> paused; active|paused -> closed (terminal). A closed container cannot accept sessions or be reactivated; it can be deleted. A session attaches to at most one container; attaching it elsewhere moves it. Worker sessions attach under an already-attached parent and detach with it by default.",
+      "guard": "The Host registers a second ctx.tools.guard. Unattached sessions are outside container enforcement. For an attached session the effective policy is role/scope grants (profile role + group membership roles) intersect container policy intersect bound MCP connections (and any per-connection allowedTools), with the existing Watchdog per-agent policy remaining a restriction-only layer. Denials return ToolGuardDenial with info {name:'ContainerPolicy', code: ruleId, reason: unlock}; rules are CONTAINER-ACCESS-DENIED, CONTAINER-PRINCIPAL-UNRESOLVED, CONTAINER-PAUSED, CONTAINER-CLOSED, CONTAINER-MCP-UNBOUND, CONTAINER-MCP-TOOL-DENIED, CONTAINER-TOOL-DENIED, CONTAINER-TOOL-NOT-ALLOWED and CONTAINER-SCOPE-DENIED. container_status is read-only and always allowed so a denied agent can explain its state.",
+      "roleScopeDefault": "Default roleGrants.admin and roleGrants.user are both {tools:null, connections:null} (inherit all until the owner records a role matrix), so role scope never invents a matrix. The admin UI in the Container app can set a role's tool/MCP allowlists; container binding always applies for every role, and role scope can only narrow.",
+      "agentTool": "container_status {tool?}: reports the attached container, resources, principal/role, effective grants and, when tool is supplied, the guard decision (ruleId, reason, unlock). It never mutates a container.",
+      "openChatView": "The Open Chat Container tab reads the persistent container record from /api/aios-chat/container (container, attached), shows the record identity/status and offers Attach this session / Detach this session / open the Containers app; the legacy docs pin still writes both the pin and the container docs resource.",
+      "legacyStore": "aios_chat_container is retained as a DEPRECATED compatibility mirror, never authoritative. aios_containers wins on read: containerSnapshot returns the container docs resource first and only falls back to a legacy pin when no container record exists for the key. The legacy endpoint writes the authoritative container record first; if that fails the request fails and the legacy pin is not written, so the stores cannot silently diverge. Startup migration copies any existing pins into containers once. Removal of the legacy store is deferred until Open Chat no longer reads pins.",
+      "naming": "Creating a container requires a non-blank name in both the Containers UI and POST /api/aios-containers (a blank create is 400 'A container name is required.'). The UI disables Create until a name is entered; the legacy pin upsert may derive a name from the workspace/session key. A manager can rename a container in place (POST update {name}); the record id, revision and attachments stay on the same record and denial messages use the current name."
+    },
     "optionsMenu": {
       "trigger": "user menu (Menu button) → Admin controls (administrators only)",
       "items": [
@@ -418,6 +436,7 @@
         "Deliverables",
         "Starter App",
         "Memory",
+        "Containers",
         "Watchdog",
         "User Manager"
       ],
@@ -531,12 +550,13 @@
           ],
           "hostRoute": "/api/aios-chat/container (owner-only connection.fetch route; GET/HEAD/POST)",
           "storage": "DSH storage domain aios_chat_container: single document {version, revision, pins}; pin key is workspaceId, normalized cwd, or sessionId; pin stores {docsRepo, updatedAt}.",
+          "service": "The tab is a view over the first-class container service (aios_containers, /api/aios-containers). GET /api/aios-chat/container returns the resolved container record and attached flag; POST writes the authoritative container record first and then mirrors the docs pin into the deprecated aios_chat_container document. A docs pin alone never attaches the session. If the authoritative write fails the request fails and the legacy pin is untouched. Attach/Detach use POST /api/aios-containers.",
           "workspace": "The selected session summary supplies cwd and workspaceId (readSessionRows preserves both); shown as provider DSH workspace, location cwd.",
           "repo": "Host readRepositoryAt(cwd) runs git rev-parse --is-inside-work-tree, --show-toplevel, --abbrev-ref HEAD and git remote get-url (origin, else first remote); the remote is normalized to https without user info and the provider is inferred (GitHub/GitLab/host). No repo is invented when the workspace is not a Git checkout.",
           "docsPin": "normalizeDocsRepo accepts owner/repo shorthand (expands to https://github.com/owner/repo) or an http(s) repository URL without credentials, stripping query/fragment and .git. Saving runs git -c credential.helper= ls-remote -- <repo> HEAD as a bounded read-only reachability check modeled on DSH github-connection.ts. ChatSurface.submitText prepends a <system-reminder> naming the pinned docsRepo as the authoritative source of truth to outgoing user messages; cleanChatText removes it from the visible transcript.",
           "dataSource": "Reads the existing owner-only /api/aios-watchdog/connections route, which lists ctx.mcpManager.list() servers with state, tool count and any staged endpoint, plus provider status/credential Set/Not-set rows.",
           "publishing": "Shows GitHub and Cloudflare provider state and credential Set/Not-set status from the existing connection bridge; the GitHub destination is the detected repository remote and the Cloudflare destination is shown only when the Cloudflare MCP connection exists. No provider destination is invented.",
-          "actions": "Pin docs repo / Clear pin call POST /api/aios-chat/container; Connect / manage in Watchdog opens the existing Watchdog app. The container never reads credential values.",
+          "actions": "Pin docs repo / Clear pin call POST /api/aios-chat/container; Attach this session / Detach this session call POST /api/aios-containers; Connect / manage in Watchdog opens the existing Watchdog app; the Containers button opens the first-class Container app. The container never reads credential values.",
           "pluginReferenceCompatibility": "The master-branch plugin-reference.ts @[label](dsh-plugin:...) mention expansion is not present in the installed 0.2.2-rc.5 runtime; the container uses its own pin context and is compatible with adding that runtime layer later."
         }
       }
@@ -623,12 +643,15 @@
               "args",
               "cwd",
               "tokenRef or null",
+              "auth (none|token|oauth)",
+              "oauth {credentialKey, clientId?, scope?} or null",
+              "allowedTools (per-connection tool patterns) or null",
               "enabled"
             ],
             "tokenHandling": "Only the Vault secret name (tokenRef) is stored. Enabled HTTP connections send the mcpManager header template Authorization: Bearer ${credential:REF}; the manager resolves the Vault value at runtime. No token value is stored in the connection document, returned to the browser, or logged.",
             "nameRule": "[A-Za-z0-9_-]{1,32}",
-            "actions": "save{name,transport,url|command,args,cwd,tokenRef,mode stage|enable}; enable; disable; remove. POSTs check the connection document revision for conflicts.",
-            "limits": "No edit-existing action in this UI (remove/re-add); no OAuth flow or stdio env fields; connections exist only while this desktop Host plugin is loaded; these servers are hosted through the DSH MCP manager, not DSH Settings > Connectors (the Connectors service is not present in this desktop composition)."
+            "actions": "save{name,transport,url|command,args,cwd,auth,tokenRef,oauth,allowedTools,mode stage|enable}; enable; disable; remove; authorize (mcpManager.startAuthorization); sign_out (mcpManager.signOut); probe (mcpManager.probe). POSTs check the connection document revision for conflicts.",
+            "limits": "No edit-existing action in this UI (remove/re-add); no stdio env fields; connections exist only while this desktop Host plugin is loaded; these servers are hosted through the DSH MCP manager, not DSH Settings > Connectors (the Connectors service is not present in this desktop composition)."
           },
           "providers": [
             "cloudflare",
@@ -657,7 +680,7 @@
           "shows": "Staged and live MCP connections with state and tool count, Watchdog provider connections with On/Off + credential readiness, and MCP status.",
           "liveDesktopState": "watchdog MCP Connected with 7 tools; Runner Off, Cloudflare Off, GitHub Off, Findings On, Approvals On; missing runner.relay, cloudflare, github. CLOUDFLARE_API_TOKEN set, CLOUDFLARE_ACCOUNT_ID not set. The runnable runner is configured on the WSL web Host. The staged connection registry is empty after the test connection was removed.",
           "inlineSecret": "The connection form for streamable-http with auth=token shows the Vault token ref plus a password-masked Secret value input and Save secret button. Save secret posts {credentialRef: tokenRef, value, provider, reason, scope} to the existing owner-only /api/watchdog-admin/credentials route, remembers no value, clears secretValue after success, and never logs or returns it.",
-          "oauth": "Unsupported by the installed DSH mcp-manager 0.2.2-rc.5: its McpManagedServerEntry/register config has no oauth fields, so the form shows an OAuth-not-available note and offers only no-auth or Vault token auth."
+          "oauth": "Supported by the installed DSH mcp-manager and dsh-mcp-client 0.4.0-rc.1: a streamable-http connection with auth=oauth is registered with entry.oauth {credentialKey (mcp-client/<id>), optional clientId, optional scope} and no static Authorization header. The Connections form offers OAuth, saves oauth {clientId, scope}, and exposes Authorize (mcpManager.startAuthorization) with an Open authorization page link when the manager returns authorizationUrl; Sign out calls mcpManager.signOut. waiting-authorization renders as Authorization required. Credentials live in the DSH OAuth credential record, never in the connection document."
         },
         "permissions": {
           "route": "GET/HEAD/POST /api/aios-watchdog/permissions",

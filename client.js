@@ -919,6 +919,78 @@ window.__ModuleLoader__.load({
       'app.memory.desc': 'Knowledge library from the project office, inside the desktop.',
       'app.watchdog.title': 'Watchdog',
       'app.watchdog.desc': 'Device security checks, suspicious activity, and agent governance.',
+      'app.container.title': 'Containers',
+      'app.container.desc': 'First-class containers outside Open Chat: resources, sessions, role scope and tool policy.',
+      'admin.container': 'Containers',
+      'admin.containerDesc': 'Manage first-class containers, attachments, bound MCP servers and role scope.',
+      'container.title': 'Containers',
+      'container.subtitle': 'Persistent execution environments. Attach a session to bind its MCP tools, role scope and resources.',
+      'container.principal': 'Acting user',
+      'container.role': 'Role',
+      'container.attached': 'Attached to this session',
+      'container.notAttached': 'Not attached',
+      'container.none': 'No containers yet. Create one to give this session a persistent home for its repo, docs, MCP connections and role scope.',
+      'container.loading': 'Loading containers…',
+      'container.error': 'Containers unavailable: {message}',
+      'container.refresh': 'Refresh',
+      'container.createHeading': 'Create a container',
+      'container.name': 'Name',
+      'container.namePlaceholder': 'e.g. AI OS repository',
+      'container.rename': 'Rename',
+      'container.renamePlaceholder': 'Container name',
+      'container.renamed': 'Container renamed.',
+      'container.nameRequired': 'Enter a name for the container.',
+      'container.docsPlaceholder': 'Docs repo (optional)',
+      'container.connections': 'Bound MCP servers',
+      'container.connectionsNote': 'Only selected MCP servers are available to sessions attached to this container.',
+      'container.noConnections': 'No MCP servers are connected right now.',
+      'container.createAndAttach': 'Create & attach this session',
+      'container.create': 'Create container',
+      'container.created': 'Container created and attached to this session.',
+      'container.createdUnattached': 'Container created. Attach this session when you are ready.',
+      'container.attach': 'Attach this session',
+      'container.detach': 'Detach this session',
+      'container.activate': 'Activate',
+      'container.pause': 'Pause',
+      'container.close': 'Close',
+      'container.delete': 'Delete',
+      'container.state.active': 'Active',
+      'container.state.paused': 'Paused',
+      'container.state.closed': 'Closed',
+      'container.owner': 'Owner',
+      'container.revision': 'Revision {revision}',
+      'container.boundConnections': 'Bound MCP servers',
+      'container.toolPolicy': 'Container tool policy',
+      'container.toolPolicyInherit': 'Inherited from role scope',
+      'container.toolPolicyAllowed': 'Only: {list}',
+      'container.toolPolicyDenied': 'Denied: {list}',
+      'container.sessions': 'Attached sessions',
+      'container.apps': 'Attached apps',
+      'container.noSessions': 'No sessions attached.',
+      'container.docs': 'Docs repo',
+      'container.repo': 'Repository',
+      'container.noDocs': 'No docs repo pinned.',
+      'container.noRepo': 'No repository recorded.',
+      'container.attachNote': 'Attaching binds this session to the container: MCP tools outside the bound servers are denied, and role scope + container policy narrow the rest.',
+      'container.pausedNote': 'Paused and closed containers deny tool execution for attached sessions (container_status stays readable).',
+      'container.roleScopeHeading': 'Role scope',
+      'container.roleScopeNote': 'Role scope narrows attached containers and never widens beyond bound MCP servers. Empty means inherit all. Patterns use * (for example read, mcp__watchdog__*, mcp__board__*).',
+      'container.roleScopeRole': 'Role',
+      'container.roleScopeTools': 'Tools',
+      'container.roleScopeConnections': 'MCP servers',
+      'container.roleScopeAll': 'All (inherit)',
+      'container.roleScopeSave': 'Save role scope',
+      'container.roleScopeSaved': 'Role scope saved for {role}.',
+      'container.effective': 'Effective policy',
+      'container.openWatchdog': 'Manage connections in Watchdog',
+      'container.actionError': 'Container action failed: {message}',
+      'container.conflict': 'The container changed since it was loaded. Refresh and retry.',
+      'container.closeConfirm': 'Close this container? Attached sessions lose tool execution.',
+      'container.detached': 'Session detached from the container.',
+      'container.attachedNotice': 'Session attached to the container.',
+      'container.enforced': 'Tool guard enforced',
+      'container.notEnforced': 'Tool guard not enforced: {message}',
+      'container.toolCount': '{count} tools',
 
       'home.orbLabel': 'AI OS voice shell',
       'home.statusReady': 'Ready',
@@ -1435,9 +1507,20 @@ window.__ModuleLoader__.load({
       'watchdog.connectionAuth': 'Auth',
       'watchdog.connectionAuthNone': 'None',
       'watchdog.connectionAuthToken': 'Vault token ref',
+      'watchdog.connectionAuthOAuth': 'OAuth (browser sign-in)',
       'watchdog.connectionTokenRef': 'Secret name (Vault)',
       'watchdog.connectionAuthHint': 'Stores only the Vault secret name; the secret stays in the Host credential store.',
-      'watchdog.connectionOAuthNote': 'OAuth MCP connections are not available in this DSH runtime; use a Vault token secret or a no-auth MCP server.',
+      'watchdog.connectionOAuthClientId': 'OAuth client id (optional; empty uses dynamic registration)',
+      'watchdog.connectionOAuthScope': 'OAuth scope (optional; empty uses the server challenge)',
+      'watchdog.connectionOAuthNote': 'OAuth uses the DSH MCP OAuth client (0.4.0-rc.1). Save and enable the connection, then choose Authorize to open the sign-in page. No secret value is stored here.',
+      'watchdog.connectionAuthorizeAction': 'Authorize',
+      'watchdog.connectionSignOutAction': 'Sign out',
+      'watchdog.connectionAuthorizeNotice': 'OAuth authorization started. Open the authorization page shown on the connection.',
+      'watchdog.connectionSignOutNotice': 'OAuth authorization removed',
+      'watchdog.connectionOAuthAuthorizeLink': 'Open authorization page',
+      'watchdog.mcpAuthorizationRequired': 'Authorization required',
+      'watchdog.connectionAllowedTools': 'Tool allowlist (optional, comma separated)',
+      'watchdog.connectionAllowedToolsNote': 'Empty allows every tool on this server. Container policy and role scope still apply.',
       'watchdog.connectionSecretValue': 'Secret value (stored in Vault)',
       'watchdog.connectionSecretSave': 'Save secret',
       'watchdog.connectionSecretSaving': 'Saving…',
@@ -2062,6 +2145,7 @@ window.__ModuleLoader__.load({
       { id: 'chat-browser', titleKey: 'app.chat-browser.title', descKey: 'app.chat-browser.desc', tone: 'brand', glyph: 'browser', windowed: true, builtin: 'chat-browser', window: { w: 1040, h: 660 } },
       { id: 'chat-canvas', titleKey: 'app.chat-canvas.title', descKey: 'app.chat-canvas.desc', tone: 'info', glyph: 'canvas', windowed: true, builtin: 'chat-canvas', window: { w: 1040, h: 660 } },
       { id: 'project-manager', titleKey: 'app.project-manager.title', descKey: 'app.project-manager.desc', tone: 'success', glyph: 'lab', windowed: true, builtin: 'project-manager', window: { w: 1080, h: 700 } },
+      { id: 'container', titleKey: 'app.container.title', descKey: 'app.container.desc', tone: 'success', glyph: 'files', windowed: true, builtin: 'container', window: { w: 1040, h: 720 } },
       { id: 'video-reviewer', titleKey: 'app.video-reviewer.title', descKey: 'app.video-reviewer.desc', tone: 'info', glyph: 'video', windowed: true, builtin: 'video-reviewer', window: { w: 1120, h: 720 } },
       { id: 'profile', optionsOnly: true, titleKey: 'app.profile.title', descKey: 'app.profile.desc', tone: 'info', glyph: 'profile', windowed: true, builtin: 'profile', window: { w: 860, h: 660 } },
       { id: 'platform-accounts', optionsOnly: true, titleKey: 'app.platform-accounts.title', descKey: 'app.platform-accounts.desc', tone: 'info', glyph: 'profile', windowed: true, builtin: 'platform-accounts', window: { w: 980, h: 720 } },
@@ -3440,8 +3524,11 @@ window.__ModuleLoader__.load({
       return key ? key.replace(/[_-]+/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()) : 'Provider'
     }
 
-    function ContainerPanel({ t, sessionId, workspaceId, cwd, onDocsPinChange, onOpenWatchdog }) {
+    function ContainerPanel({ t, sessionId, workspaceId, cwd, onDocsPinChange, onOpenWatchdog, onOpenContainer }) {
       const [container, setContainer] = useState(null)
+      const [containerRecord, setContainerRecord] = useState(null)
+      const [containerAttached, setContainerAttached] = useState(false)
+      const [containerBusy, setContainerBusy] = useState('')
       const [connections, setConnections] = useState(null)
       const [connectionsError, setConnectionsError] = useState('')
       const [loading, setLoading] = useState(true)
@@ -3469,6 +3556,8 @@ window.__ModuleLoader__.load({
             const payload = await containerResult.value.json()
             if (!aliveRef.current) return
             setContainer(payload)
+            setContainerRecord(payload && payload.container ? payload.container : null)
+            setContainerAttached(Boolean(payload && payload.attached))
             const pin = payload && payload.pin && typeof payload.pin.docsRepo === 'string' ? payload.pin.docsRepo : ''
             setDocsInput(pin)
             if (typeof onDocsPinChange === 'function') onDocsPinChange(pin)
@@ -3584,6 +3673,33 @@ window.__ModuleLoader__.load({
           return ref + ': ' + (credentialRow && credentialRow.configured ? t('openChat.container.credentialSet') : t('openChat.container.credentialMissing'))
         }).join(' · ')
       }
+      const changeAttachment = async (action) => {
+        if (containerBusy || !containerRecord || !sessionId) return
+        setContainerBusy(action)
+        setNotice('')
+        setNoticeKind('')
+        try {
+          const response = await fetch('/api/aios-containers', {
+            method: 'POST', credentials: 'same-origin',
+            headers: { 'content-type': 'application/json', accept: 'application/json' },
+            body: JSON.stringify({ action, containerId: containerRecord.id, sessionId, workspaceId, cwd }),
+          })
+          const payload = await response.json().catch(() => null)
+          if (!response.ok || !payload || payload.ok !== true) throw new Error(payload && payload.error ? String(payload.error) : 'HTTP ' + response.status)
+          if (!aliveRef.current) return
+          setContainerRecord(Array.isArray(payload.containers) ? (payload.containers.find((entry) => entry.id === containerRecord.id) || null) : containerRecord)
+          setContainerAttached(action === 'attach_session')
+          setNoticeKind('ok')
+          setNotice(t(action === 'attach_session' ? 'container.attachedNotice' : 'container.detached'))
+        } catch (problem) {
+          if (aliveRef.current) {
+            setNoticeKind('error')
+            setNotice(t('container.actionError', { message: problem instanceof Error ? problem.message : String(problem) }))
+          }
+        } finally {
+          if (aliveRef.current) setContainerBusy('')
+        }
+      }
 
       return h('div', { className: 'aiosn-insights-scroll', role: 'region', 'aria-label': t('openChat.tab.container') },
         // No big title, session line or explainer: the data starts at the top
@@ -3597,6 +3713,19 @@ window.__ModuleLoader__.load({
         notice && h('div', { className: 'aiosn-status' + (noticeKind === 'error' ? ' is-error' : ''), role: noticeKind === 'error' ? 'alert' : 'status' }, notice),
         loading && !container && h('div', { className: 'aiosn-chat-empty' }, t('openChat.container.loading')),
         container && h(React.Fragment, null,
+          containerRecord && h('section', { className: 'aiosn-insight-card', 'data-aiosn-container-view': 'true' },
+            renderHeader(t('container.title'), containerRecord.status),
+            h('div', { className: 'aiosn-container-rows' },
+              row(t('container.name'), containerRecord.name),
+              row(t('container.revision', { revision: String(containerRecord.revision) }), containerRecord.id),
+              row(t('container.attached'), containerAttached ? t('container.attached') : t('container.notAttached')),
+            ),
+            h('div', { className: 'aiosn-container-actions' },
+              sessionId && !containerAttached && h('button', { type: 'button', className: 'aiosn-primary-btn', disabled: Boolean(containerBusy), onClick: () => { void changeAttachment('attach_session') } }, t('container.attach')),
+              sessionId && containerAttached && h('button', { type: 'button', className: 'aiosn-secondary-btn', disabled: Boolean(containerBusy), onClick: () => { void changeAttachment('detach_session') } }, t('container.detach')),
+              onOpenContainer && h('button', { type: 'button', className: 'aiosn-secondary-btn', onClick: onOpenContainer }, t('container.title')),
+            ),
+          ),
           h('section', { className: 'aiosn-insight-card' },
             renderHeader(t('openChat.container.section.workspace'), t('openChat.container.workspace.provider')),
             cwd
@@ -8531,6 +8660,7 @@ window.__ModuleLoader__.load({
           cwd: active && active.cwd ? active.cwd : '',
           onDocsPinChange: setDocsPin,
           onOpenWatchdog: typeof onOpenApp === 'function' ? () => onOpenApp('watchdog') : null,
+          onOpenContainer: typeof onOpenApp === 'function' ? () => onOpenApp('container') : null,
         }),
       )
     }
@@ -10153,6 +10283,355 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function parseContainerPatternList(value) {
+      return String(value || '').split(/[,\n]/).map((entry) => entry.trim()).filter(Boolean)
+    }
+
+    function roleGrantText(data, role) {
+      const grant = data && data.roleGrants ? data.roleGrants[role] : null
+      return {
+        tools: grant && Array.isArray(grant.tools) ? grant.tools.join(', ') : '',
+        connections: grant && Array.isArray(grant.connections) ? grant.connections.join(', ') : '',
+      }
+    }
+
+    // First-class Container surface, outside Open Chat. Lists and mutates persisted
+    // aios.container/1 records through /api/aios-containers. A session becomes
+    // subject to the container's tool policy only when it is explicitly attached.
+    function ContainerApp({ t, sessionId, workspaceId, cwd, openApp }) {
+      const [state, setState] = useState({ status: 'loading', error: '', data: null })
+      const [busy, setBusy] = useState('')
+      const [notice, setNotice] = useState('')
+      const [error, setError] = useState('')
+      const [name, setName] = useState('')
+      const [docsInput, setDocsInput] = useState('')
+      const [picked, setPicked] = useState([])
+      const [renameId, setRenameId] = useState('')
+      const [renameText, setRenameText] = useState('')
+      const [roleDraft, setRoleDraft] = useState({ role: 'user', tools: '', connections: '' })
+      const [roleDirty, setRoleDirty] = useState(false)
+      const aliveRef = useRef(true)
+      const pickedInitRef = useRef(false)
+      const roleDirtyRef = useRef(false)
+
+      const load = useCallback(async () => {
+        setState((current) => ({ status: current.data ? 'refreshing' : 'loading', error: '', data: current.data }))
+        try {
+          const params = new URLSearchParams()
+          if (sessionId) params.set('sessionId', sessionId)
+          if (workspaceId) params.set('workspaceId', workspaceId)
+          if (cwd) params.set('cwd', cwd)
+          const response = await fetch('/api/aios-containers?' + params.toString(), { credentials: 'same-origin', headers: { accept: 'application/json' } })
+          const payload = await response.json().catch(() => null)
+          if (!response.ok || !payload || payload.ok !== true) throw new Error(payload && payload.error ? payload.error : 'HTTP ' + response.status)
+          if (!aliveRef.current) return
+          setState({ status: 'ready', error: '', data: payload })
+          if (!pickedInitRef.current) {
+            const servers = payload.connections && Array.isArray(payload.connections.servers) ? payload.connections.servers : []
+            setPicked(servers.filter((server) => server && server.state === 'connected').map((server) => server.name))
+            pickedInitRef.current = true
+          }
+          if (!roleDirtyRef.current) {
+            const roles = Array.isArray(payload.roleOptions) && payload.roleOptions.length ? payload.roleOptions : ['admin', 'user']
+            const role = roles.includes('user') ? 'user' : roles[0]
+            setRoleDraft(Object.assign({ role }, roleGrantText(payload, role)))
+          }
+        } catch (problem) {
+          if (aliveRef.current) setState((current) => ({ status: 'error', error: t('container.error', { message: problem instanceof Error ? problem.message : String(problem) }), data: current.data }))
+        }
+      }, [sessionId, workspaceId, cwd, t])
+
+      useEffect(() => {
+        aliveRef.current = true
+        void load()
+        return () => { aliveRef.current = false }
+      }, [load])
+
+      const post = async (body, noticeKey, noticeParams) => {
+        if (busy) return null
+        setBusy(body.action || 'busy')
+        setError('')
+        setNotice('')
+        try {
+          const response = await fetch('/api/aios-containers', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'content-type': 'application/json', accept: 'application/json' },
+            body: JSON.stringify(Object.assign({ sessionId, workspaceId, cwd, expectedRevision: state.data ? state.data.revision : undefined }, body)),
+          })
+          const payload = await response.json().catch(() => null)
+          if (!response.ok || !payload || payload.ok !== true) {
+            throw new Error(response.status === 409 ? t('container.conflict') : (payload && payload.error ? String(payload.error) : 'HTTP ' + response.status))
+          }
+          if (!aliveRef.current) return payload
+          setState({ status: 'ready', error: '', data: payload })
+          if (noticeKey) setNotice(t(noticeKey, noticeParams))
+          return payload
+        } catch (problem) {
+          if (aliveRef.current) setError(t('container.actionError', { message: problem instanceof Error ? problem.message : String(problem) }))
+          return null
+        } finally {
+          if (aliveRef.current) setBusy('')
+        }
+      }
+
+      const data = state.data || null
+      const containers = data && Array.isArray(data.containers) ? data.containers : []
+      const servers = data && data.connections && Array.isArray(data.connections.servers) ? data.connections.servers : []
+      const principal = data && data.principal ? data.principal : null
+      const roleOptions = data && Array.isArray(data.roleOptions) && data.roleOptions.length ? data.roleOptions : ['admin', 'user']
+      const serverByName = new Map(servers.map((server) => [server.name, server]))
+      const row = (label, value) => h('div', { className: 'aiosn-container-row' },
+        h('span', { className: 'aiosn-container-label' }, label),
+        h('span', { className: 'aiosn-container-value' }, value),
+      )
+      const serverStateText = (serverName) => {
+        const server = serverByName.get(serverName)
+        if (!server) return t('watchdog.connectionStaged')
+        const count = Number(server.toolCount) || 0
+        return String(server.state || 'unknown') + (count ? ' · ' + t('container.toolCount', { count: String(count) }) : '')
+      }
+      const togglePicked = (serverName) => {
+        setPicked((current) => current.includes(serverName) ? current.filter((entry) => entry !== serverName) : current.concat([serverName]))
+      }
+      const createContainer = async (attach) => {
+        const payload = await post({
+          action: 'create',
+          name: name.trim(),
+          docsRepo: docsInput.trim(),
+          connections: picked,
+          attachSession: attach && Boolean(sessionId),
+        }, attach && sessionId ? 'container.created' : 'container.createdUnattached')
+        if (payload) { setName(''); setDocsInput('') }
+      }
+      const containerAction = (container, action, extra, noticeKey) => post(Object.assign({ action, containerId: container.id }, extra || {}), noticeKey)
+      const renameContainer = async (container) => {
+        const desired = (renameId === container.id ? renameText : container.name).trim()
+        if (!desired || desired === container.name) return null
+        const payload = await post({ action: 'update', containerId: container.id, name: desired }, 'container.renamed')
+        if (payload) { setRenameId(''); setRenameText('') }
+        return payload
+      }
+      const bindConnection = (container, serverName) => {
+        const bound = container.resources && Array.isArray(container.resources.connections) ? container.resources.connections : []
+        return containerAction(container, bound.includes(serverName) ? 'unbind_connection' : 'bind_connection', { connection: serverName })
+      }
+      const changeStatus = (container, status) => {
+        if (status === 'closed' && typeof window !== 'undefined' && typeof window.confirm === 'function' && !window.confirm(t('container.closeConfirm'))) return null
+        return containerAction(container, 'set_status', { status })
+      }
+      const chooseRole = (role) => {
+        roleDirtyRef.current = false
+        setRoleDirty(false)
+        setRoleDraft(Object.assign({ role }, roleGrantText(data, role)))
+      }
+      const editRole = (patch) => {
+        roleDirtyRef.current = true
+        setRoleDirty(true)
+        setRoleDraft((current) => Object.assign({}, current, patch))
+      }
+      const saveRoleScope = async () => {
+        const tools = parseContainerPatternList(roleDraft.tools)
+        const connections = parseContainerPatternList(roleDraft.connections)
+        const payload = await post({
+          action: 'set_role_grants',
+          role: roleDraft.role,
+          grants: { tools: tools.length ? tools : null, connections: connections.length ? connections : null },
+        }, 'container.roleScopeSaved', { role: roleDraft.role })
+        if (payload) {
+          roleDirtyRef.current = false
+          setRoleDirty(false)
+          setRoleDraft(Object.assign({ role: roleDraft.role }, roleGrantText(payload, roleDraft.role)))
+        }
+      }
+      const policyText = (container) => {
+        const policy = container.policy || {}
+        const parts = []
+        if (policy.allowedTools === null || policy.allowedTools === undefined) parts.push(t('container.toolPolicyInherit'))
+        else parts.push(t('container.toolPolicyAllowed', { list: policy.allowedTools.join(', ') }))
+        if (Array.isArray(policy.deniedTools) && policy.deniedTools.length > 0) parts.push(t('container.toolPolicyDenied', { list: policy.deniedTools.join(', ') }))
+        return parts.join(' · ')
+      }
+      const renderContainer = (container) => {
+        const attached = container.attachedToSession === true
+        const stateLabel = container.status === 'active' ? t('container.state.active') : container.status === 'paused' ? t('container.state.paused') : t('container.state.closed')
+        const bound = container.resources && Array.isArray(container.resources.connections) ? container.resources.connections : []
+        const docs = container.resources && container.resources.docs ? container.resources.docs.repo : ''
+        const repo = container.resources && container.resources.repo ? (container.resources.repo.remote || container.resources.repo.cwd || container.resources.repo.root || '') : ''
+        const sessions = container.attachments && Array.isArray(container.attachments.sessions) ? container.attachments.sessions : []
+        const apps = container.attachments && Array.isArray(container.attachments.apps) ? container.attachments.apps : []
+        const sessionText = sessions.length
+          ? sessions.map((entry) => entry.sessionId + (entry.kind === 'worker' ? ' (worker)' : '') + (entry.sessionId === sessionId ? ' ← ' + t('container.attached') : '')).join(', ')
+          : t('container.noSessions')
+        const choice = Array.from(new Set(servers.map((server) => server.name).concat(bound)))
+        return h('article', { key: container.id, className: 'aiosn-insight-card', 'data-aiosn-container': container.id },
+          h('div', { className: 'aiosn-insight-card-head' },
+            h('h3', null, container.name),
+            h('span', { className: 'aiosn-pill' + (container.status === 'active' ? ' is-running' : '') }, stateLabel),
+          ),
+          container.canManage === true && h('div', { className: 'aiosn-watchdog-form-row' },
+            h('input', {
+              className: 'aiosn-input', type: 'text', autoComplete: 'off',
+              value: renameId === container.id ? renameText : container.name,
+              placeholder: t('container.renamePlaceholder'), 'aria-label': t('container.renamePlaceholder'),
+              onChange: (event) => { setRenameId(container.id); setRenameText(event.target.value) },
+            }),
+            h('button', {
+              type: 'button', className: 'aiosn-secondary-btn',
+              disabled: Boolean(busy) || !(renameId === container.id ? renameText : container.name).trim() || (renameId === container.id ? renameText : container.name).trim() === container.name,
+              onClick: () => { void renameContainer(container) },
+            }, t('container.rename')),
+          ),
+          h('div', { className: 'aiosn-container-rows' },
+            row(t('container.owner'), container.owner),
+            row(t('container.revision', { revision: String(container.revision) }), container.id),
+            row(t('container.repo'), repo || t('container.noRepo')),
+            row(t('container.docs'), docs || t('container.noDocs')),
+            row(t('container.sessions'), sessionText),
+            apps.length > 0 && row(t('container.apps'), apps.map((entry) => entry.appId).join(', ')),
+            row(t('container.toolPolicy'), policyText(container)),
+            row(t('container.boundConnections'), bound.length ? bound.join(', ') : '—'),
+          ),
+          h('div', { className: 'aiosn-insights-note' }, t('container.attachNote')),
+          container.status !== 'active' && h('div', { className: 'aiosn-insights-note' }, t('container.pausedNote')),
+          choice.length > 0 && h('div', { className: 'aiosn-watchdog-form-note' }, t('container.connections')),
+          choice.length > 0 && h('div', { className: 'aiosn-watchdog-actions' },
+            choice.map((serverName) => h('label', { key: serverName, className: 'aiosn-watchdog-form-note' },
+              h('input', {
+                type: 'checkbox', checked: bound.includes(serverName),
+                disabled: Boolean(busy) || container.canManage !== true,
+                onChange: () => { void bindConnection(container, serverName) },
+              }),
+              ' ' + serverName + ' (' + serverStateText(serverName) + ')',
+            )),
+          ),
+          h('div', { className: 'aiosn-watchdog-actions' },
+            !attached && sessionId && container.status !== 'closed' && h('button', {
+              type: 'button', className: 'aiosn-primary-btn', disabled: Boolean(busy) || container.canAccess !== true,
+              onClick: () => { void containerAction(container, 'attach_session', { sessionId }, 'container.attachedNotice') },
+            }, t('container.attach')),
+            attached && h('button', {
+              type: 'button', className: 'aiosn-secondary-btn', disabled: Boolean(busy),
+              onClick: () => { void containerAction(container, 'detach_session', { sessionId }, 'container.detached') },
+            }, t('container.detach')),
+            container.status === 'paused' && container.canManage === true && h('button', {
+              type: 'button', className: 'aiosn-primary-btn', disabled: Boolean(busy),
+              onClick: () => { void changeStatus(container, 'active') },
+            }, t('container.activate')),
+            container.status === 'active' && container.canManage === true && h('button', {
+              type: 'button', className: 'aiosn-secondary-btn', disabled: Boolean(busy),
+              onClick: () => { void changeStatus(container, 'paused') },
+            }, t('container.pause')),
+            container.status !== 'closed' && container.canManage === true && h('button', {
+              type: 'button', className: 'aiosn-secondary-btn', disabled: Boolean(busy),
+              onClick: () => { void changeStatus(container, 'closed') },
+            }, t('container.close')),
+          ),
+        )
+      }
+      const renderRoleScope = () => h('section', { className: 'aiosn-insight-card' },
+        h('div', { className: 'aiosn-insight-card-head' },
+          h('h3', null, t('container.roleScopeHeading')),
+          h('span', { className: 'aiosn-pill' }, roleDraft.role),
+        ),
+        h('div', { className: 'aiosn-insights-note' }, t('container.roleScopeNote')),
+        principal && principal.role === 'admin' && h(React.Fragment, null,
+          h('div', { className: 'aiosn-watchdog-form-row' },
+            h('select', {
+              className: 'aiosn-select', value: roleDraft.role, 'aria-label': t('container.roleScopeRole'),
+              onChange: (event) => chooseRole(event.target.value),
+            }, roleOptions.map((role) => h('option', { key: role, value: role }, role))),
+          ),
+          h('div', { className: 'aiosn-watchdog-form-row' },
+            h('input', {
+              className: 'aiosn-input', type: 'text', autoComplete: 'off', value: roleDraft.tools,
+              placeholder: t('container.roleScopeTools') + ' (' + t('container.roleScopeAll') + ')',
+              'aria-label': t('container.roleScopeTools'),
+              onChange: (event) => editRole({ tools: event.target.value }),
+            }),
+            h('input', {
+              className: 'aiosn-input', type: 'text', autoComplete: 'off', value: roleDraft.connections,
+              placeholder: t('container.roleScopeConnections') + ' (' + t('container.roleScopeAll') + ')',
+              'aria-label': t('container.roleScopeConnections'),
+              onChange: (event) => editRole({ connections: event.target.value }),
+            }),
+          ),
+          h('div', { className: 'aiosn-watchdog-actions' },
+            h('button', {
+              type: 'button', className: 'aiosn-primary-btn', disabled: Boolean(busy) || !roleDirty,
+              onClick: () => { void saveRoleScope() },
+            }, t('container.roleScopeSave')),
+          ),
+        ),
+        principal && principal.role !== 'admin' && h('div', { className: 'aiosn-insights-note' }, t('container.effective') + ': ' + roleDraft.role + ' · ' + roleDraft.tools + ' · ' + roleDraft.connections),
+      )
+
+      return h('div', { className: 'aiosn-insights-scroll', role: 'region', 'aria-label': t('container.title'), 'data-aiosn-containers-app': 'true' },
+        h('div', { className: 'aiosn-container-toolbar' },
+          h('button', { type: 'button', className: 'aiosn-secondary-btn', disabled: state.status === 'loading' || state.status === 'refreshing', onClick: () => { void load() } }, t('container.refresh')),
+        ),
+        state.error && !data && h('div', { className: 'aiosn-status is-error', role: 'alert' }, state.error),
+        error && h('div', { className: 'aiosn-status is-error', role: 'alert' }, error),
+        notice && h('div', { className: 'aiosn-status is-success', role: 'status' }, notice),
+        (state.status === 'loading' || state.status === 'refreshing') && !data && h('div', { className: 'aiosn-chat-empty' }, t('container.loading')),
+        data && !data.available && h('div', { className: 'aiosn-status is-error', role: 'alert' }, data.error || t('container.error', { message: 'store unavailable' })),
+        data && data.enforced === false && h('div', { className: 'aiosn-status is-error', role: 'alert' }, t('container.notEnforced', { message: data.guardError || 'unavailable' })),
+        data && h(React.Fragment, null,
+          h('section', { className: 'aiosn-insight-card' },
+            h('div', { className: 'aiosn-insight-card-head' },
+              h('h3', null, t('container.principal')),
+              h('span', { className: 'aiosn-pill' }, principal ? principal.role : 'unknown'),
+            ),
+            principal && row(t('container.principal'), principal.id + (principal.groupRoles && principal.groupRoles.length ? ' · ' + principal.groupRoles.join(', ') : '')),
+            h('div', { className: 'aiosn-insights-note' }, t('container.subtitle')),
+            data.attached
+              ? h('div', { className: 'aiosn-insights-note' }, t('container.attached') + ' · ' + (data.activeContainerId || ''))
+              : h('div', { className: 'aiosn-insights-note' }, t('container.notAttached')),
+          ),
+          h('section', { className: 'aiosn-insight-card' },
+            h('div', { className: 'aiosn-insight-card-head' }, h('h3', null, t('container.createHeading'))),
+            h('div', { className: 'aiosn-watchdog-form-row' },
+              h('input', {
+                className: 'aiosn-input', type: 'text', autoComplete: 'off', value: name,
+                placeholder: t('container.namePlaceholder'), 'aria-label': t('container.name'),
+                onChange: (event) => setName(event.target.value),
+              }),
+              h('input', {
+                className: 'aiosn-input', type: 'text', autoComplete: 'off', value: docsInput,
+                placeholder: t('container.docsPlaceholder'), 'aria-label': t('container.docs'),
+                onChange: (event) => setDocsInput(event.target.value),
+              }),
+            ),
+            h('div', { className: 'aiosn-insights-note' }, t('container.connectionsNote')),
+            !name.trim() && h('div', { className: 'aiosn-insights-note' }, t('container.nameRequired')),
+            servers.length === 0
+              ? h('div', { className: 'aiosn-insights-note' }, t('container.noConnections'))
+              : h('div', { className: 'aiosn-watchdog-actions' },
+                  servers.map((server) => h('label', { key: server.name, className: 'aiosn-watchdog-form-note' },
+                    h('input', { type: 'checkbox', checked: picked.includes(server.name), onChange: () => togglePicked(server.name) }),
+                    ' ' + server.name + ' (' + serverStateText(server.name) + ')',
+                  )),
+                ),
+            h('div', { className: 'aiosn-watchdog-actions' },
+              h('button', {
+                type: 'button', className: 'aiosn-primary-btn', disabled: Boolean(busy) || !name.trim() || !sessionId,
+                onClick: () => { void createContainer(true) },
+              }, t('container.createAndAttach')),
+              h('button', {
+                type: 'button', className: 'aiosn-secondary-btn', disabled: Boolean(busy) || !name.trim(),
+                onClick: () => { void createContainer(false) },
+              }, t('container.create')),
+              openApp && h('button', { type: 'button', className: 'aiosn-secondary-btn', onClick: () => openApp('watchdog') }, t('container.openWatchdog')),
+            ),
+          ),
+          containers.length === 0
+            ? h('section', { className: 'aiosn-insight-card' }, h('div', { className: 'aiosn-insights-note' }, t('container.none')))
+            : containers.map(renderContainer),
+          renderRoleScope(),
+        ),
+      )
+    }
+
     function ProjectManagerApp({ t }) {
       const [period, setPeriod] = useState('30d')
       const [section, setSection] = useState('menu')
@@ -10309,7 +10788,7 @@ window.__ModuleLoader__.load({
     }
 
     function emptyConnectionForm() {
-      return { open: false, name: '', transport: 'streamable-http', url: '', command: '', args: '', cwd: '', auth: 'none', tokenRef: '', busy: false, secretValue: '', secretBusy: false, secretNotice: '', secretError: '' }
+      return { open: false, name: '', transport: 'streamable-http', url: '', command: '', args: '', cwd: '', auth: 'none', tokenRef: '', oauthClientId: '', oauthScope: '', allowedToolsText: '', busy: false, secretValue: '', secretBusy: false, secretNotice: '', secretError: '' }
     }
 
     function permissionRuleFromData(data, agentId) {
@@ -10733,6 +11212,10 @@ window.__ModuleLoader__.load({
             name: connectionForm.name, transport: connectionForm.transport, url: connectionForm.url,
             command: connectionForm.command, args: connectionForm.args, cwd: connectionForm.cwd,
             auth: connectionForm.auth, tokenRef: connectionForm.tokenRef,
+            oauth: { clientId: connectionForm.oauthClientId, scope: connectionForm.oauthScope },
+            allowedTools: connectionForm.allowedToolsText.trim()
+              ? connectionForm.allowedToolsText.split(',').map((entry) => entry.trim()).filter(Boolean)
+              : null,
           }
           const result = await postWatchdogJson('/api/aios-watchdog/connections', {
             action: 'save', draft, mode, revision: connectors.revision || undefined,
@@ -10793,7 +11276,13 @@ window.__ModuleLoader__.load({
           const revision = data.connectors && data.connectors.revision
           const result = await postWatchdogJson('/api/aios-watchdog/connections', { action, id: server.id, revision })
           if (!result.ok) throw new Error(result.payload && result.payload.error ? result.payload.error : 'HTTP ' + result.status)
-          setConnectionNotice(t(action === 'enable' ? 'watchdog.connectionEnabledNotice' : action === 'disable' ? 'watchdog.connectionDisabledNotice' : 'watchdog.connectionRemovedNotice'))
+          setConnectionNotice(t(
+            action === 'enable' ? 'watchdog.connectionEnabledNotice'
+              : action === 'disable' ? 'watchdog.connectionDisabledNotice'
+                : action === 'authorize' ? 'watchdog.connectionAuthorizeNotice'
+                  : action === 'sign_out' ? 'watchdog.connectionSignOutNotice'
+                    : 'watchdog.connectionRemovedNotice',
+          ))
         } catch (problem) {
           setConnectionError(t('watchdog.connectionActionError', { message: problem instanceof Error ? problem.message : String(problem) }))
         } finally {
@@ -11581,7 +12070,8 @@ window.__ModuleLoader__.load({
         const connectionStateLabel = (server) => server.state === 'on'
           ? t('watchdog.connectionLive')
           : server.state === 'connecting' ? t('watchdog.connectionConnecting')
-          : server.state === 'failed' ? t('watchdog.connectionFailed') : t('watchdog.connectionStaged')
+          : server.state === 'failed' ? t('watchdog.connectionFailed')
+            : server.state === 'authorization-required' ? t('watchdog.mcpAuthorizationRequired') : t('watchdog.connectionStaged')
         const updateForm = (patch) => setConnectionForm((current) => ({ ...current, ...patch }))
         const canSaveConnection = !connectionForm.busy && !connectionBusy && connectionForm.name.trim() !== ''
           && (connectionForm.transport === 'stdio' ? connectionForm.command.trim() !== '' : connectionForm.url.trim() !== '')
@@ -11639,6 +12129,7 @@ window.__ModuleLoader__.load({
                   },
                     h('option', { value: 'none' }, t('watchdog.connectionAuthNone')),
                     h('option', { value: 'token' }, t('watchdog.connectionAuthToken')),
+                    h('option', { value: 'oauth' }, t('watchdog.connectionAuthOAuth')),
                   ),
                   connectionForm.auth === 'token' && h('input', {
                     className: 'aiosn-input', type: 'text', autoComplete: 'off', value: connectionForm.tokenRef,
@@ -11661,6 +12152,26 @@ window.__ModuleLoader__.load({
                 ),
                 connectionForm.auth === 'token' && connectionForm.secretNotice && h('p', { className: 'aiosn-watchdog-form-note' }, connectionForm.secretNotice),
                 connectionForm.auth === 'token' && connectionForm.secretError && h('p', { className: 'aiosn-status is-error', role: 'alert' }, connectionForm.secretError),
+                connectionForm.auth === 'oauth' && h('div', { className: 'aiosn-watchdog-form-row' },
+                  h('input', {
+                    className: 'aiosn-input', type: 'text', autoComplete: 'off', value: connectionForm.oauthClientId,
+                    placeholder: t('watchdog.connectionOAuthClientId'), 'aria-label': t('watchdog.connectionOAuthClientId'),
+                    onChange: (event) => updateForm({ oauthClientId: event.target.value }),
+                  }),
+                  h('input', {
+                    className: 'aiosn-input', type: 'text', autoComplete: 'off', value: connectionForm.oauthScope,
+                    placeholder: t('watchdog.connectionOAuthScope'), 'aria-label': t('watchdog.connectionOAuthScope'),
+                    onChange: (event) => updateForm({ oauthScope: event.target.value }),
+                  }),
+                ),
+                h('div', { className: 'aiosn-watchdog-form-row' },
+                  h('input', {
+                    className: 'aiosn-input', type: 'text', autoComplete: 'off', value: connectionForm.allowedToolsText,
+                    placeholder: t('watchdog.connectionAllowedTools'), 'aria-label': t('watchdog.connectionAllowedTools'),
+                    onChange: (event) => updateForm({ allowedToolsText: event.target.value }),
+                  }),
+                ),
+                h('p', { className: 'aiosn-watchdog-form-note' }, t('watchdog.connectionAllowedToolsNote')),
                 h('p', { className: 'aiosn-watchdog-form-note' }, t('watchdog.connectionOAuthNote')),
               ),
           h('div', { className: 'aiosn-watchdog-actions' },
@@ -11687,6 +12198,9 @@ window.__ModuleLoader__.load({
           ),
           (server.transport || server.endpoint || server.error) && h('div', { className: 'aiosn-project-meta' },
             [server.transport, server.endpoint, server.error].filter(Boolean).join(' · ')),
+          server.authorization && server.authorization.authorizationUrl && h('div', { className: 'aiosn-project-meta' },
+            h('a', { className: 'aiosn-md-link', href: server.authorization.authorizationUrl, target: '_blank', rel: 'noopener noreferrer' }, t('watchdog.connectionOAuthAuthorizeLink')),
+          ),
           !server.inherited && h('div', { className: 'aiosn-watchdog-actions' },
             server.state === 'off'
               ? h('button', {
@@ -11697,6 +12211,14 @@ window.__ModuleLoader__.load({
                   type: 'button', className: 'aiosn-secondary-btn', disabled: connectionBusy === 'disable:' + server.id,
                   onClick: () => { void connectionAction('disable', server) },
                 }, t('watchdog.connectionStageAction')),
+            server.authMode === 'oauth' && server.state !== 'off' && h('button', {
+              type: 'button', className: 'aiosn-primary-btn', disabled: connectionBusy === 'authorize:' + server.id,
+              onClick: () => { void connectionAction('authorize', server) },
+            }, t('watchdog.connectionAuthorizeAction')),
+            server.authMode === 'oauth' && server.state !== 'off' && h('button', {
+              type: 'button', className: 'aiosn-secondary-btn', disabled: connectionBusy === 'sign_out:' + server.id,
+              onClick: () => { void connectionAction('sign_out', server) },
+            }, t('watchdog.connectionSignOutAction')),
             h('button', {
               type: 'button', className: 'aiosn-secondary-btn', disabled: connectionBusy === 'remove:' + server.id,
               onClick: () => { void connectionAction('remove', server) },
@@ -13256,6 +13778,18 @@ window.__ModuleLoader__.load({
         if (id === 'chat-browser') return h(ChatBrowserApp, { t, sessions, sessionScope: chatScope, onNewSession: ownerDemo ? undefined : startProfileSession })
         if (id === 'chat-canvas') return h(ChatCanvasApp, { t, sessions, sessionScope: chatScope, onNewSession: ownerDemo ? undefined : startProfileSession })
         if (id === 'project-manager') return h(ProjectManagerApp, { t })
+        if (id === 'container') {
+          const rows = readSessionRows(sessions, chatScope)
+          const mainId = chatScope && typeof chatScope === 'object' && typeof chatScope.mainSessionId === 'string' ? chatScope.mainSessionId : ''
+          const primary = (mainId && rows.find((row) => row.id === mainId)) || rows[0] || null
+          return h(ContainerApp, {
+            t,
+            sessionId: primary ? primary.id : '',
+            workspaceId: (primary && primary.workspaceId) || (chatScope && typeof chatScope === 'object' && chatScope.workspaceId ? chatScope.workspaceId : ''),
+            cwd: primary ? primary.cwd : '',
+            openApp,
+          })
+        }
         if (id === 'video-reviewer') return h(VideoReviewerApp, { t })
         if (id === 'platform-accounts') return h(PlatformAccountsApp, { t, onAccountUpdated: handleProfileUpdated })
         if (id === 'profile') {
@@ -13899,6 +14433,13 @@ window.__ModuleLoader__.load({
                   h('span', { className: 'aiosn-drawer-item-desc' }, t('admin.memoryDesc')),
                 ),
               ),
+              appById('container') && h('button', { type: 'button', className: 'aiosn-drawer-item', onClick: () => { setAdminDrawerOpen(false); openApp('container') } },
+                h('span', { className: 'aiosn-drawer-item-icon' }, h(AppGlyph, { kind: 'files', size: 18 })),
+                h('span', { className: 'aiosn-drawer-item-copy' },
+                  h('span', { className: 'aiosn-drawer-item-title' }, t('admin.container')),
+                  h('span', { className: 'aiosn-drawer-item-desc' }, t('admin.containerDesc')),
+                ),
+              ),
               appById('watchdog') && h('button', { type: 'button', className: 'aiosn-drawer-item', onClick: () => { setAdminDrawerOpen(false); openApp('watchdog') } },
                 h('span', { className: 'aiosn-drawer-item-icon' }, h(AppGlyph, { kind: 'shield', size: 18 })),
                 h('span', { className: 'aiosn-drawer-item-copy' },
@@ -13970,6 +14511,13 @@ window.__ModuleLoader__.load({
                 h('span', { className: 'aiosn-drawer-item-copy' },
                   h('span', { className: 'aiosn-drawer-item-title' }, t('userMenu.projects')),
                   h('span', { className: 'aiosn-drawer-item-desc' }, t('userMenu.projectsDesc')),
+                ),
+              ),
+              appById('container') && h('button', { type: 'button', className: 'aiosn-drawer-item', 'data-aiosn-container-entry': 'user-menu', onClick: () => { setUserDrawerOpen(false); openApp('container') } },
+                h('span', { className: 'aiosn-drawer-item-icon' }, h(AppGlyph, { kind: 'files', size: 18 })),
+                h('span', { className: 'aiosn-drawer-item-copy' },
+                  h('span', { className: 'aiosn-drawer-item-title' }, t('app.container.title')),
+                  h('span', { className: 'aiosn-drawer-item-desc' }, t('app.container.desc')),
                 ),
               ),
               appById('video-reviewer') && h('button', { type: 'button', className: 'aiosn-drawer-item', onClick: () => { setUserDrawerOpen(false); openWindow('video-reviewer') } },

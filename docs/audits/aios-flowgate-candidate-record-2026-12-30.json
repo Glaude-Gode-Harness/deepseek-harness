@@ -1,0 +1,465 @@
+{
+  "schema": "aios.plugin-candidate/1",
+  "id": "FLOWGATE-CANDIDATE-001",
+  "candidate": "FlowGate",
+  "package_name": "dsh-flowgate",
+  "generated_at_utc": "2026-12-30T22:14:38Z",
+  "status": "candidate",
+  "decision": "not_decided",
+  "summary": "FlowGate is an external DSH plugin candidate for seven-stage process gating. It is not installed in the desktop profile, not among the 47 available or 27 enabled bundles, and not among the 63 scanned migration items. The current npm release is 0.1.0 with engines.dsh >=0.2.1-rc.5 <0.3.0, so it is incompatible with the running DSH 0.4.0-rc.1 host. The published npm tarball fails the local bundle gate on engines, locale, detail and icon, while patch, name, version, pack, dependency and publish-identity checks pass. Repository main is nine commits ahead of the published v0.1.0 tag and still reports version 0.1.0. Treat it as a candidate needing a fixed base pin, a read-only licence/provenance/telemetry review before code, a port, packaging work and clean-profile proof.",
+  "briefing_verification": [
+    {
+      "claim": "FlowGate is not installed; the profile's 47 available and 27 enabled bundles do not include it; the 10 base and 17 additional enabled bundles are all accounted for.",
+      "verdict": "accurate",
+      "evidence": "Desktop profile dependencies, cordis patch and node_modules have no flowgate entry; the last live plugin_manager read returned total 47, enabled 27; the inventory and 63-item CSV contain zero flowgate matches."
+    },
+    {
+      "claim": "FlowGate is not loaded or called; the referenced audit found zero flow_* calls and the observed compliance came from sandbox and Watchdog, not FlowGate.",
+      "verdict": "accurate_for_the_audited_session",
+      "evidence": "docs/audits/flowgate-session-constraint-audit-2026-12-29.md records no loaded dsh-flowgate, zero flow_* calls and says FlowGate contributed no measured constraint satisfaction in that session. This is session evidence, not a universal claim about every session."
+    },
+    {
+      "claim": "FlowGate is not in the 63-item scan; it lives at ChthollyWn/dsh-flowgate and npm dsh-flowgate as an external candidate.",
+      "verdict": "accurate",
+      "evidence": "The six primary scan repositories are AI-OS-Harness, AI-OS-SHELL, dsh-bundles, dsh-race-team, Glaude-Gode-Harness and glaude-gode-v2. FlowGate is a separate external GitHub and npm project."
+    },
+    {
+      "claim": "Its declared engines range ends below the running DSH version 0.4.0-rc.1 and would fail the bundle gate engines check.",
+      "verdict": "accurate_and_still_current",
+      "evidence": "GitHub main package.json and npm registry latest dsh-flowgate@0.1.0 both declare engines.dsh >=0.2.1-rc.5 <0.3.0. The local bundle gate reports FAIL BUNDLE-ENGINES against runtime 0.4.0-rc.1."
+    },
+    {
+      "claim": "The seven gates are not FlowGate; enforcement today is the separate set plan-gate, bundle-manifest-gate, plugin-inventory --check, reference-cache --verify, verify-baseline-manifest, review-ledger and review gate.",
+      "verdict": "accurate_as_the_current_controlled_repo_set",
+      "evidence": "The controlled repository's npm run check wires those separate gates; FlowGate is not installed and no flow_* call or FlowGate stage chain is part of the current runtime. FlowGate would add a stage-gating layer, not replace those controls."
+    },
+    {
+      "claim": "Including it requires a candidate record, compatibility work, licence and provenance review, and clean-profile testing.",
+      "verdict": "accurate_with_additional_packaging_and_provenance_gaps",
+      "evidence": "Beyond engines, the published tarball fails the local gate on locale, meta.detail and icon. Source main and npm 0.1.0 diverge by nine commits, with the main README describing v0.2 to v0.7 features that are not in the published package."
+    }
+  ],
+  "identity": {
+    "repository": "https://github.com/ChthollyWn/dsh-flowgate",
+    "npm_package": "https://www.npmjs.com/package/dsh-flowgate",
+    "default_branch": "main",
+    "license": "MIT",
+    "author": "ChthollyWn",
+    "created_at_utc": "2026-10-30T09:04:47Z",
+    "last_pushed_at_utc": "2026-11-01T09:13:56Z",
+    "stars": 0,
+    "open_issues": 1,
+    "latest_npm_version": "0.1.0",
+    "tags": [
+      {
+        "name": "v0.1.0",
+        "commit": "c193e9806bd8ded202086395582acd98e239f5b2",
+        "tree": "eeb7739133a4abab449b6338e4c8e0f445c96b30",
+        "commit_message": "release: finalize v0.1.0 publication metadata",
+        "commit_date_utc": "2026-10-31T14:24:32Z"
+      }
+    ]
+  },
+  "candidate_pins": {
+    "published_npm_0_1_0": {
+      "npm_version": "0.1.0",
+      "git_head": "c193e9806bd8ded202086395582acd98e239f5b2",
+      "tag": "v0.1.0",
+      "tag_commit": "c193e9806bd8ded202086395582acd98e239f5b2",
+      "source_tree": "eeb7739133a4abab449b6338e4c8e0f445c96b30",
+      "tarball_url": "https://registry.npmjs.org/dsh-flowgate/-/dsh-flowgate-0.1.0.tgz",
+      "tarball_shasum_sha1": "4d1d539c7f1b9a5c4be3733c1f5856d9c11090c2",
+      "tarball_integrity": "sha512-AvQhQapOlJF69bNMZ5u0+QlkXx3KWi/jiUAnUQsI7JwCtByVyq4j48v9lq9HGg949Ny83brYibjdWBzzOF0Jiw==",
+      "tarball_sha256": "33a5bf788fc58517e2290179e245fd2d3e1e04540bec4f76c0d24022fff57ed9",
+      "tarball_bytes": 1057654,
+      "file_count": 39,
+      "unpacked_bytes": 4048257,
+      "use": "Published, installable candidate; older than repository main."
+    },
+    "repository_main_unreleased": {
+      "branch": "main",
+      "commit": "0ac2d48f3dedbc655e29f9f9ffadc449fcea5384",
+      "tree": "4bb4d93c3a9c8da4fa24e3f3f8605e585f6c06be",
+      "commit_date_utc": "2026-11-01T09:13:52Z",
+      "package_version": "0.1.0",
+      "ahead_of_v0_1_0_by_commits": 9,
+      "tags_for_v0_2_through_v0_7": [],
+      "use": "Source-only candidate; requires build and explicit pin because no later npm release or tag exists."
+    }
+  },
+  "declared_compatibility": {
+    "engines_node": "^22.19.0 || >=24.0.0",
+    "engines_dsh": ">=0.2.1-rc.5 <0.3.0",
+    "running_node": "24.6.0",
+    "running_dsh": "0.4.0-rc.1",
+    "engines_dsh_satisfied_by_running_host": false,
+    "peer_dependencies": {
+      "@deepseek-ai/cordis": ">=4.0.2 <5.0.0",
+      "@deepseek-ai/dsh-session": ">=0.2.1-rc.5 <0.3.0"
+    },
+    "peer_dependencies_note": "The dsh-session peer range is also 0.2.x. The plugin was developed against 0.2.1-rc.5 and its README compatibility evidence is for DSH 0.2.1-rc.5. Widening engines.dsh alone is not sufficient; the client and host APIs must be ported and retested against the chosen 0.4.x base."
+  },
+  "local_bundle_gate": {
+    "candidate_evaluated": "npm dsh-flowgate@0.1.0 tarball, extracted to a temp directory; not installed in the profile",
+    "runtime": "0.4.0-rc.1",
+    "command": "node scripts/bundle-manifest-gate.mjs --bundle <extracted-package>",
+    "result": "FAIL",
+    "failures": [
+      {
+        "check": "BUNDLE-ENGINES",
+        "message": "engines.dsh must be exactly >=0.4.0-rc.1 <0.5.0-0 for runtime 0.4.0-rc.1"
+      },
+      {
+        "check": "BUNDLE-LOCALE",
+        "message": "exports[\"./locale/*.json\"] must resolve locale/en.json inside the package"
+      },
+      {
+        "check": "BUNDLE-DETAIL",
+        "message": "meta.detail must be a safe package-relative .md/.markdown path"
+      },
+      {
+        "check": "BUNDLE-ICON",
+        "message": "an icon path is required and must be package-relative"
+      }
+    ],
+    "implication": "The candidate needs compatibility work plus packaging remediation before it can pass the local bundle gate. A single engines.dsh edit would not make it pass.",
+    "result_local": "FAIL",
+    "result_publish_mode": "FAIL",
+    "same_four_failures_in_both_modes": true,
+    "publish_identity_checks_pass": true,
+    "is_local_private": false,
+    "local_identity_warning_expected": false,
+    "identity_correction": "FlowGate is dsh-flowgate@0.1.0, not @local/* and not private. BUNDLE-PUBLISH passes in both modes (identity is not local/private; publish identity/licence checks pass). No BUNDLE-LOCAL-IDENTITY warning occurred. This differs from the controlled shell and local example bundles. Do not publish FlowGate without owner approval, but do not describe it as a local/private candidate. If an overlay re-scopes it to @local or private, then local-only warning rules would apply to that new packaging.",
+    "all_checks_local_mode": [
+      {
+        "check": "BUNDLE-NAME",
+        "result": "pass",
+        "message": "dsh-flowgate"
+      },
+      {
+        "check": "BUNDLE-VERSION",
+        "result": "pass",
+        "message": "0.1.0"
+      },
+      {
+        "check": "BUNDLE-RESERVED-SCOPE",
+        "result": "pass",
+        "message": "no reserved official scope"
+      },
+      {
+        "check": "BUNDLE-PATCH",
+        "result": "pass",
+        "message": "patch file(s) present: ./cordis.patch.yml"
+      },
+      {
+        "check": "BUNDLE-ENGINES",
+        "result": "fail",
+        "message": "engines.dsh must be exactly >=0.4.0-rc.1 <0.5.0-0 for runtime 0.4.0-rc.1"
+      },
+      {
+        "check": "BUNDLE-LOCALE",
+        "result": "fail",
+        "message": "exports[\"./locale/*.json\"] must resolve locale/en.json inside the package"
+      },
+      {
+        "check": "BUNDLE-DETAIL",
+        "result": "fail",
+        "message": "meta.detail must be a safe package-relative .md/.markdown path"
+      },
+      {
+        "check": "BUNDLE-ICON",
+        "result": "fail",
+        "message": "an icon path is required and must be package-relative"
+      },
+      {
+        "check": "BUNDLE-PACK",
+        "result": "pass",
+        "message": "39 packed files include all required runtime/docs/icon/locale files"
+      },
+      {
+        "check": "BUNDLE-DEPENDENCY",
+        "result": "pass",
+        "message": "no unbundled runtime dependency"
+      },
+      {
+        "check": "BUNDLE-PUBLISH",
+        "result": "pass",
+        "message": "identity is not local/private"
+      }
+    ],
+    "publish_mode_checks_note": "Publish mode exits 1 with the same four failures; BUNDLE-PUBLISH passes with \"publish identity/licence checks pass\"."
+  },
+  "what_it_does": {
+    "purpose": "A hard-constraint development-process gate for DSH: stages S0 through S6, explainable blocking, cross-session state and evidence receipts.",
+    "stages": [
+      "S0 project entry and change setup",
+      "S1 requirements clarification",
+      "S2 context and baseline",
+      "S3 design, risk and task breakdown",
+      "S4 task execution with task-scope and TDD guards",
+      "S5 verification with fresh evidence receipts",
+      "S6 delivery and archive"
+    ],
+    "gates": {
+      "GR": "project roadmap approval, human",
+      "G0": "project entry, automatic",
+      "G1": "requirements, human",
+      "G2": "context, automatic",
+      "G3": "design and plan, human",
+      "G4": "per-task gate, automatic",
+      "G5": "verification, automatic",
+      "G6": "delivery, human"
+    },
+    "written_state": ".flowgate/ project state, change artifacts, ledger, evidence, reports and dashboards",
+    "human_controls": "Owner commands and authorization cards; the model has no approve, release or level-lowering tools.",
+    "network_claim": "README states no network, upload or telemetry; this claim was not independently audited in source.",
+    "relationship_to_existing_gates": "Complementary stage/sequence gating. It does not replace the controlled repository's plan gate, bundle gate, inventory check, reference cache, baseline manifest, review ledger or review gate. Plan-mode and approval control whether an action may run; FlowGate controls whether the current stage allows it.",
+    "published_vs_main_surface": {
+      "published_0_1_0_flow_names_observed": [
+        "flow_attach_evidence",
+        "flow_declare_rework",
+        "flow_diff",
+        "flow_dispatch_next",
+        "flow_investigate",
+        "flow_learn",
+        "flow_new_change",
+        "flow_propose_rule",
+        "flow_report_risk",
+        "flow_request_plan_change",
+        "flow_request_scope_change",
+        "flow_status",
+        "flow_submit",
+        "flow_submit_analysis",
+        "flow_task_done",
+        "flow_task_start",
+        "flow_verify"
+      ],
+      "main_readme_claims": "21 model tools (20 flow_* plus flow_dispatch_next), 15 skills and v0.7 repair-lane behavior",
+      "observed_difference": "The published 0.1.0 tarball still includes flow_learn and lacks the v0.6/v0.7 repair and incident tools shown on main: flow_fix_start, flow_fix_done, flow_fix_abort, flow_self_pause and flow_incident_close.",
+      "consequence": "The npm 0.1.0 package and repository main are not the same product surface. A candidate decision must state which one is under evaluation."
+    }
+  },
+  "inclusion_requirements": [
+    {
+      "step": 1,
+      "action": "Record the owner base-pin decision first.",
+      "detail": "Default recommendation: stay on a27af8b2 / 0.4.0-rc.1 for this port. If the owner chooses c66d095 / 0.4.1-alpha.1, that base upgrade needs its own compatibility check. Do not port FlowGate while the target is open.",
+      "owner_decision_required": true
+    },
+    {
+      "step": 2,
+      "action": "Choose the FlowGate candidate channel and pin.",
+      "detail": "Published candidate: npm 0.1.0, tag v0.1.0, commit c193e980, tree eeb77391, tarball sha256 33a5bf78. Source candidate: main 0ac2d48, tree 4bb4d93c, nine commits ahead, version still 0.1.0 and not published. Prefer an upstream release if one becomes available."
+    },
+    {
+      "step": 3,
+      "action": "Create or update the candidate record only.",
+      "detail": "Record name, version, source repo, commit SHA, tree hash, licence, status candidate, enabled false, target base pin, observed gate failures, owner-question ID OQ-FLOWGATE-001, next step and stale-date note. Keep it out of the base mirror, the 17 enabled bundles and the 63-item migration list."
+    },
+    {
+      "step": 4,
+      "action": "Complete licence, provenance and telemetry source review before touching code.",
+      "detail": "This is cheap and read-only. Verify the no-network/no-telemetry claim from source. Review THIRD_PARTY_NOTICES, method attributions and maintainer identity. Do not repeat the 24/24 compliance claim as fact. Record keep or reject before port work."
+    },
+    {
+      "step": 5,
+      "action": "Port FlowGate against the exact recorded base.",
+      "detail": "Reconcile engines.dsh, @deepseek-ai/dsh-session and other peer ranges, client injections and host APIs. Verify session package resolution, slot and route collisions, and interaction with existing repository gates as specified in port_verification."
+    },
+    {
+      "step": 6,
+      "action": "Remediate packaging against the actual bundle gate and re-run it.",
+      "detail": "The baseline local-mode run is already recorded: BUNDLE-ENGINES, BUNDLE-LOCALE, BUNDLE-DETAIL and BUNDLE-ICON fail; PATCH, NAME, VERSION, RESERVED-SCOPE, PACK, DEPENDENCY and PUBLISH pass. Add locale metadata, meta.detail and detail document, icon and files entries; re-run bundle-manifest-gate in local mode and confirm the dry-run pack contains all required paths."
+    },
+    {
+      "step": 7,
+      "action": "Test in an isolated clean profile, never the daily desktop profile.",
+      "detail": "Use FlowGate recommended flowgate-dev or flowgate-dogfood, or a fresh aios-clean-verify-style profile. Verify host startup, session creation, projection/lossless behaviour, guard enforcement, sandbox and Watchdog interaction, recovery and uninstall. Leave the daily desktop profile untouched."
+    },
+    {
+      "step": 8,
+      "action": "Record the owner decision after evidence.",
+      "detail": "Owner decision record must state one of three options: defer; fork and maintain a 0.4.x port; or submit compatibility work upstream. Attach base pin, candidate channel, provenance result, gate results, clean-profile evidence and the open owner-question ID. Only the owner authorizes enabling in the daily profile."
+    }
+  ],
+  "decision_options": [
+    {
+      "option": "defer",
+      "label": "Defer",
+      "consequence": "Keep FlowGate as an external candidate record only. No install, no profile change, no compatibility fork. Revisit if upstream publishes a 0.4.x-compatible release."
+    },
+    {
+      "option": "fork_and_maintain_0.4.x_port",
+      "label": "Fork and maintain a 0.4.x port",
+      "consequence": "Choose published v0.1.0 or main as the starting pin, fork or vendor under a controlled candidate path, port to the recorded base, fix packaging and pass isolated clean-profile tests. This creates a maintenance obligation."
+    },
+    {
+      "option": "submit_compatibility_work_upstream",
+      "label": "Submit compatibility work upstream",
+      "consequence": "Prepare an upstream issue or pull request for 0.4.x compatibility and packaging, pin the published tag meanwhile, and wait for an upstream release before enabling. No local maintained fork unless the upstream path stalls."
+    }
+  ],
+  "recommendation": "Do not enable FlowGate. Keep FLOWGATE-CANDIDATE-001 as candidate-only while the owner records the base-pin decision; recommended default is to stay on a27af8b2 / 0.4.0-rc.1. If pursued, do the read-only licence/provenance/telemetry review before touching code, choose published 0.1.0 or unreleased main, port against the exact recorded base, remediate the four gate failures, test in an isolated flowgate-dev, flowgate-dogfood or aios-clean-verify profile, and then record the owner decision among defer, fork and maintain, or submit upstream.",
+  "open_questions": [
+    "Base pin is recorded for this target as a27af8b2 / 0.4.0-rc.1. A later move to c66d095 / 0.4.1-alpha.1 remains a separate base-upgrade decision and compatibility check.",
+    "Should the candidate pin the published v0.1.0 surface or the nine-commits-newer main branch?",
+    "Will Glaude-Gode-Harness maintain a fork and 0.4.x port, submit compatibility work upstream, or defer until upstream updates?",
+    "What is the owner decision on admitting a third-party stage-gate plugin alongside the existing repository gates?"
+  ],
+  "evidence": [
+    "https://api.github.com/repos/ChthollyWn/dsh-flowgate",
+    "https://api.github.com/repos/ChthollyWn/dsh-flowgate/commits/main",
+    "https://api.github.com/repos/ChthollyWn/dsh-flowgate/tags?per_page=20",
+    "https://api.github.com/repos/ChthollyWn/dsh-flowgate/compare/v0.1.0...main",
+    "https://raw.githubusercontent.com/ChthollyWn/dsh-flowgate/main/package.json",
+    "https://raw.githubusercontent.com/ChthollyWn/dsh-flowgate/main/README.md",
+    "https://registry.npmjs.org/dsh-flowgate/latest",
+    "C:/Users/jason/.dsh/profiles/desktop/package.json",
+    "docs/audits/flowgate-session-constraint-audit-2026-12-29.md",
+    "docs/audits/aios-glaude-harness-package-breakdown-2026-12-30.json",
+    "https://api.github.com/repos/deepseek-ai/deepseek-harness/compare/master...Glaude-Gode-Harness:master"
+  ],
+  "enabled": false,
+  "in_stack": false,
+  "placement": "candidate-only; not in the base mirror, the 17 enabled bundles, or the 63-item migration list",
+  "owner_question_id": "OQ-FLOWGATE-001",
+  "owner_question": {
+    "id": "OQ-FLOWGATE-001",
+    "status": "open",
+    "question": "Should FlowGate be admitted as a supported candidate, and if so which adoption option and candidate channel apply?",
+    "decision": null,
+    "decided_by": null,
+    "decided_at": null
+  },
+  "next_step": "Complete the read-only licence, provenance and telemetry source review before any port. FlowGate remains candidate-only and is not adopted as core. App extraction is separately blocked on owner decisions for containers, registry and base user administration.",
+  "target_base_pin": {
+    "status": "owner_directed_target",
+    "selected": "a27af8b2 / 0.4.0-rc.1",
+    "recorded_at_utc": "2026-12-30T22:14:38Z",
+    "source": "Owner target-boundary statement recorded 2026-12-30: Base upstream deepseek-harness pinned a27af8b2 / 0.4.0-rc.1; fork is an identical mirror.",
+    "candidate_options": [
+      "a27af8b2 / 0.4.0-rc.1 (selected target base)",
+      "c66d095 / 0.4.1-alpha.1 (not selected; separate base-upgrade decision and compatibility check)"
+    ],
+    "note": "FlowGate, if pursued, is ported against a27af8b2 / 0.4.0-rc.1 only. A later move to c66d095 / 0.4.1-alpha.1 is a separate port and base-upgrade compatibility check."
+  },
+  "staleness": {
+    "created_at_utc": "2026-10-30T09:04:47Z",
+    "last_pushed_at_utc": "2026-11-01T09:13:56Z",
+    "as_of_utc": "2026-12-30T22:02:19Z",
+    "days_since_last_push": 59,
+    "note": "About two months stale as of 2026-12-30. Expect API drift against either 0.4.x base; this affects effort estimates, not the decision."
+  },
+  "base_pin_prerequisite": {
+    "is_prerequisite": true,
+    "status": "recorded_for_target",
+    "selected": "a27af8b2 / 0.4.0-rc.1",
+    "decision_owner": "owner",
+    "recommended_default": "stay on a27af8b2 / 0.4.0-rc.1",
+    "rule": "Port FlowGate against the recorded base a27af8b2 / 0.4.0-rc.1 only. A later move to 0.4.1-alpha.1 is a separate port and base upgrade.",
+    "engines_note": "The gate range >=0.4.0-rc.1 <0.5.0-0 accepts 0.4.1-alpha.1 by version range, but that does not prove runtime compatibility. Any base upgrade needs its own compatibility check; the FlowGate port must not silently serve as that check."
+  },
+  "gate_requirements": [
+    {
+      "requirement": "dsh.bundle.patch present, non-empty, patch file exists",
+      "current_status": "PASS BUNDLE-PATCH",
+      "action": "Keep present and packaged; add any new runtime entries to the patch and files list."
+    },
+    {
+      "requirement": "engines.dsh explicit SemVer matching the target base",
+      "current_status": "FAIL BUNDLE-ENGINES",
+      "action": "Set to the range required for the chosen base. Do not change until base pin is recorded."
+    },
+    {
+      "requirement": "exports[\"./locale/*.json\"] reachable and locale/en.json with meta.title and meta.description",
+      "current_status": "FAIL BUNDLE-LOCALE",
+      "action": "Add export, locale directory and non-empty title/description metadata."
+    },
+    {
+      "requirement": "meta.detail resolves to a safe package-relative markdown document inside the package, at most 1 MiB, included in files",
+      "current_status": "FAIL BUNDLE-DETAIL",
+      "action": "Add meta.detail, detail document, and package files entry."
+    },
+    {
+      "requirement": "icon path with allowed extension (svg, png, jpg, jpeg, webp), at most 256 KiB, included in packed files",
+      "current_status": "FAIL BUNDLE-ICON",
+      "action": "Add icon and icon or exports[\"./icon\"] entry."
+    },
+    {
+      "requirement": "files includes patch, runtime, locale, docs and icon",
+      "current_status": "PARTIAL: patch and runtime skills/lib are present; locale, detail doc and icon are absent",
+      "action": "Update files after adding locale, detail and icon."
+    },
+    {
+      "requirement": "dry-run pack contains all required runtime, docs, icon and locale paths",
+      "current_status": "PASS BUNDLE-PACK with 39 files before locale/detail/icon exist; this pass is not evidence those missing files are packaged",
+      "action": "Re-run the gate after adding metadata; confirm the dry-run pack lists all new paths."
+    },
+    {
+      "requirement": "naming and publish mode",
+      "current_status": "PASS BUNDLE-NAME, BUNDLE-RESERVED-SCOPE and BUNDLE-PUBLISH; candidate is not @local or private; no BUNDLE-LOCAL-IDENTITY warning",
+      "action": "Evaluate in local mode; do not publish without owner approval. If re-scoped @local or private in an overlay, expect local-only warnings for that new package."
+    }
+  ],
+  "port_verification": [
+    {
+      "item": "Confirm @deepseek-ai/dsh-session resolves at the target base version",
+      "method": "In the selected base, @deepseek-ai/dsh-session is packages/core/session (0.4.1-alpha.1 on fork master; installed base line 0.4.0-rc.1). Related session-format, session-projection and session-persistence packages are under packages/session/* and changed between base lines. Inspect resolved versions and peer ranges, then run the plugin host against that exact base."
+    },
+    {
+      "item": "Confirm client injections and slots do not collide",
+      "method": "Inspect the plugin client injections for ui-conversation, ui-sidebar-right, connection, locale and api-remotes. Test registration against the native shell 12-app registry and existing project-office, watchdog-admin, token-monitor and preview-panel slots and routes. Record slot IDs and any duplicate or override behavior."
+    },
+    {
+      "item": "Confirm no conflict with existing repository gates",
+      "method": "In an isolated profile and a disposable workspace, run plan-gate, bundle-manifest-gate, plugin-inventory --check, reference-cache --check, review-ledger check and the review gate with FlowGate installed. Verify FlowGate does not rewrite their evidence, change their outputs, or block their commands; verify its guard and recovery do not bypass the review gate."
+    },
+    {
+      "item": "Confirm port target is the recorded base only",
+      "method": "Record the base commit in the candidate record and test log. Do not port against one base and claim another. If moving from a27af8b2 to c66d095, rerun the port and compatibility tests."
+    }
+  ],
+  "provenance_review": {
+    "status": "pending_before_code_changes",
+    "note": "Read-only review must complete before any port or packaging code is touched. If licence, provenance or telemetry claims fail, port work would be wasted.",
+    "license": "MIT declared in package.json and LICENSE; confirm scope and THIRD_PARTY_NOTICES.",
+    "items": [
+      "Review LICENSE and THIRD_PARTY_NOTICES.md",
+      "Review method-source attributions for OpenSpec, Superpowers and gstack and the 15 skills",
+      "Review author and npm maintainer identity",
+      "Inspect source for network, upload and telemetry code; do not rely on the README claim",
+      "Resolve published 0.1.0 versus nine-commits-newer main and the v0.7 README mismatch",
+      "Do not repeat the upstream 24/24 compliance claim as fact until reproduced"
+    ]
+  },
+  "upstream_claims_not_adopted": [
+    {
+      "claim": "24/24 compliance or avoidance result",
+      "status": "not_reproduced"
+    },
+    {
+      "claim": "No network, upload or telemetry",
+      "status": "readme_claim_not_source_verified"
+    }
+  ],
+  "owner_decision_record": {
+    "id": "FLOWGATE-OWNER-DECISION-001",
+    "status": "not_recorded",
+    "question_id": "OQ-FLOWGATE-001",
+    "required_fields": [
+      "decision option",
+      "base pin",
+      "candidate channel and pins",
+      "provenance result",
+      "gate results",
+      "clean-profile evidence",
+      "decided_by",
+      "decided_at"
+    ],
+    "options": [
+      "defer",
+      "fork_and_maintain_0.4.x_port",
+      "submit_compatibility_work_upstream"
+    ]
+  }
+}

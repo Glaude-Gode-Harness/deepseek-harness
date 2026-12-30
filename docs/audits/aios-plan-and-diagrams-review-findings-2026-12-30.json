@@ -1,0 +1,1095 @@
+{
+  "schema": "aios.review-finding-verification/1",
+  "id": "aios-plan-and-diagrams-review-findings-2026-12-30",
+  "title": "AIOS plan-and-diagrams review findings: verification and sources of truth",
+  "generated_at_utc": "2026-12-30T20:36:55Z",
+  "generated_at_local": "2026-12-30T12:36:55-08:00",
+  "reviewed_head": "1e86a6d",
+  "subject_review": {
+    "path": "docs/audits/aios-plan-and-diagrams-review-2026-12-30.md",
+    "title": "Reviewer analysis: AIOS plugin-distribution plan and the three diagrams (2026-12-30)",
+    "line_count": 164,
+    "sha256": "614cafb96bf100ad0c6400d434042bee6860f88079ae8215132747d32e005c87"
+  },
+  "prior_review": {
+    "path": "docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md",
+    "title": "AI OS plugin-distribution review reconciliation, 2026-12-30",
+    "sha256": "80d89f0f84a26a31e3133a86f94e50ec40695f01db95923b77a6b18499b95d43",
+    "role": "Last formal reconciliation record before the subject review; used to test whether the new review's claims agree with the previously recorded state."
+  },
+  "lead_summary": {
+    "description": "Pasted text beginning 'Confirmed on all four blocking items and our earlier diagrams are part of what was wrong'. Supplied in chat, not a repository file.",
+    "status": "Checked claim by claim against the subject review and live evidence."
+  },
+  "verdict_counts": {
+    "accurate": 23,
+    "partly_accurate": 3,
+    "inaccurate": 1,
+    "unverified": 1,
+    "material_omission": 1,
+    "total": 29
+  },
+  "material_error": {
+    "finding_number": 18,
+    "verdict": "inaccurate",
+    "summary": "R-4 says both P-22 board readbacks return only T-647 and T-648 under G-132 and that T-836, T-837, T-856, T-857, T-858 and G-192 do not exist on either board. The local Coding Lab board has all five tasks under active G-192. Only the remote D1 board lacks them.",
+    "corrective_action": "Repair or sync the remote D1 board, or declare which board is authoritative. Do not create duplicate local rows."
+  },
+  "findings": [
+    {
+      "number": 1,
+      "topic": "Overall endorsement",
+      "claim": "Confirmed on all four blocking items.",
+      "verdict": "partly_accurate",
+      "assessment": "R-1, R-2 and R-3 are substantiated. R-4 is correct only for the remote board. Endorsing all four without qualification accepts a false local-board claim.",
+      "source_of_truth": [
+        {
+          "kind": "subject_review",
+          "reference": "docs/audits/aios-plan-and-diagrams-review-2026-12-30.md#L37-L92",
+          "locator": "Verdict and R-1 through R-4",
+          "establishes": "The review raises four blocking findings."
+        },
+        {
+          "kind": "prior_review",
+          "reference": "docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md#L208",
+          "locator": "Section 9.3 Board verification",
+          "establishes": "Prior board verification records local T-837 = review and G-192 = active."
+        },
+        {
+          "kind": "live_check",
+          "reference": "live_checks: V-14 and V-15",
+          "locator": "Local pm_board and remote mcp__board P-22 readbacks",
+          "establishes": "The local board contains the cited rows; the remote board does not."
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "topic": "Repository gates",
+      "claim": "Phase 1 code and repository gates pass: plan gate, review ledger, bundle gate, inventory check, reference cache 16/16, and npm run check exit 0 with cache.",
+      "verdict": "accurate",
+      "assessment": "Re-ran read-only outside the sandbox. Plan gate PASS; review ledger PASS with 5 entries; bundle gate 4/4 PASS; inventory check exit 0; reference cache 16/16; composite npm run check exit 0.",
+      "source_of_truth": [
+        {
+          "kind": "live_check",
+          "reference": "live_checks: V-01",
+          "locator": "node scripts/plan-gate.mjs",
+          "establishes": "Plan gate exit 0; AIOS manifest shows 55 files, 8 diagrams, 12 verified citations and 7 open questions."
+        },
+        {
+          "kind": "live_check",
+          "reference": "live_checks: V-02",
+          "locator": "node scripts/review-ledger.mjs check",
+          "establishes": "Review-ledger PASS with 5 entries and an evidence-only pass extension."
+        },
+        {
+          "kind": "live_check",
+          "reference": "live_checks: V-03",
+          "locator": "node scripts/bundle-manifest-gate.mjs --all",
+          "establishes": "Four local bundle gates pass with local/private warnings."
+        },
+        {
+          "kind": "live_check",
+          "reference": "live_checks: V-05, V-06, V-08",
+          "locator": "Inventory check, reference cache and composite check",
+          "establishes": "Inventory exit 0; reference 16/16; npm run check exit 0 with AIOS_REFERENCE_CACHE set."
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "topic": "Nature of the verdict",
+      "claim": "Implementation is technically green; the verdict concerns documentation accuracy and owner acceptance, not code rejection.",
+      "verdict": "accurate",
+      "assessment": "The review verdict explicitly separates technically green Phase 1 code from the documentation and acceptance verdict, and states that it found no new code or packaging blocker.",
+      "source_of_truth": [
+        {
+          "kind": "subject_review",
+          "reference": "docs/audits/aios-plan-and-diagrams-review-2026-12-30.md#L37-L46",
+          "locator": "Verdict",
+          "establishes": "Not approved as a current-state or owner-accepted record; Phase 1 implementation technically green; diagrams and acceptance are the defects."
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "topic": "Owner acceptance",
+      "claim": "Owner acceptance is absent and T-837 remains in review.",
+      "verdict": "accurate",
+      "assessment": "All five ledger rows are review events; local T-837 is review; plan lines 3 and 168 and P-22-02 line 175 say in review. Minor uncaught defect: plan line 7 still calls T-837 in_progress, inconsistent with the board and the other plan lines.",
+      "source_of_truth": [
+        {
+          "kind": "repository_record",
+          "reference": ".review/review-ledger.jsonl#L1-L5",
+          "locator": "Seq 1 through seq 5",
+          "establishes": "The ledger contains five record/supersede review events and no owner-acceptance event."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "plans/aios-plugin-distribution.plan.md#L3",
+          "locator": "Status line",
+          "establishes": "Plan status is in_review."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "plans/aios-plugin-distribution.plan.md#L168",
+          "locator": "Documentation gate record",
+          "establishes": "Plan remains in_review pending completed-work review and owner acceptance."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "docs/updates/2026-12-30-P-22-02.json#L175",
+          "locator": "notDoneUntil",
+          "establishes": "T-837 remains in review; only the owner accepts it."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "plans/aios-plugin-distribution.plan.md#L7",
+          "locator": "Board line",
+          "establishes": "Stale label: plan line 7 says T-837 in_progress."
+        },
+        {
+          "kind": "live_check",
+          "reference": "live_checks: V-14",
+          "locator": "Local pm_board P-22 task T-837",
+          "establishes": "Local board status for T-837 is review."
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "topic": "Diagram C ledger row",
+      "claim": "Seq 5 is a completed-work PASS at 1c47c89 with 41 pass, 4 policy and 0 fail; it is not owner acceptance.",
+      "verdict": "accurate",
+      "assessment": "Ledger seq 5 and its governance-correction record show 45 checks = 41 pass + 4 needs_policy_legal_verification + 0 fail, decision pass, target 1c47c89. No owner acceptance is recorded.",
+      "source_of_truth": [
+        {
+          "kind": "repository_record",
+          "reference": ".review/review-ledger.jsonl#L5",
+          "locator": "Seq 5",
+          "establishes": "Seq 5 is a supersede review event with decision pass at target 1c47c89."
+        },
+        {
+          "kind": "gate_record",
+          "reference": ".review/gate-result-aios-plugin-distribution-governance-correction.json",
+          "locator": "checks array and target.revision",
+          "establishes": "45 checks: 41 pass, 4 policy, 0 fail; review_type completed_work; target 1c47c89."
+        },
+        {
+          "kind": "subject_review",
+          "reference": "docs/audits/aios-plan-and-diagrams-review-2026-12-30.md#L53-L59",
+          "locator": "R-1 Actual ledger",
+          "establishes": "The five events are review events; no owner-acceptance event exists."
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "topic": "Diagram C rule status",
+      "claim": "Review freeze is a recorded rule only; append-only and evidence-only extension are enforced.",
+      "verdict": "accurate",
+      "assessment": "Review-ledger code enforces one append-only record/supersede chain and evidence-only staleness rules. It contains no freeze check. The prior reconciliation audit calls freeze enforcement a follow-up and says it is still a recorded rule only in this revision.",
+      "source_of_truth": [
+        {
+          "kind": "repository_record",
+          "reference": "scripts/review-ledger.mjs#L534-L544",
+          "locator": "checkReviewLedger event validation",
+          "establishes": "Event must be record on seq 1 and supersede thereafter; no freeze event or enforcement exists."
+        },
+        {
+          "kind": "prior_review",
+          "reference": "docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md#L215",
+          "locator": "Governance-correction review residual items",
+          "establishes": "Code enforcement of the review freeze remains a follow-up; the freeze is a recorded rule only in this revision."
+        },
+        {
+          "kind": "subject_review",
+          "reference": "docs/audits/aios-plan-and-diagrams-review-2026-12-30.md#L64-L65",
+          "locator": "R-1 related rule overstatement",
+          "establishes": "Freeze is recorded only; append-only and evidence-only extension are enforced."
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "topic": "Diagram B FlowGate status",
+      "claim": "FlowGate is not loaded or active; the actual controls are separate repository gates and the review gate.",
+      "verdict": "accurate",
+      "assessment": "Verified for the current desktop profile: no dsh-flowgate in profile dependencies or patch, no installed package. The prior FlowGate audit records zero flow_* calls. The review's wording 'not evidenced as active/loaded' is more precise than the summary's 'not loaded'. The host-range statement is carried from the repo-rule-guard plan, not re-derived from an installed package.",
+      "source_of_truth": [
+        {
+          "kind": "live_check",
+          "reference": "live_checks: V-18",
+          "locator": "Desktop profile dependencies, cordis patch and node_modules",
+          "establishes": "No dsh-flowgate entry or installed package."
+        },
+        {
+          "kind": "prior_review",
+          "reference": "docs/audits/flowgate-session-constraint-audit-2026-12-29.md#L10",
+          "locator": "Executive finding",
+          "establishes": "FlowGate was not evidenced as active in the audited session; no dsh-flowgate in bundle list, no module resolution, zero flow_* calls."
+        },
+        {
+          "kind": "prior_review",
+          "reference": "docs/audits/flowgate-session-constraint-audit-2026-12-29.md#L22",
+          "locator": "Observed session metrics",
+          "establishes": "FlowGate flow_* calls: 0."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "plans/repo-rule-guard.plan.md#L66",
+          "locator": "FlowGate design-reference statement",
+          "establishes": "FlowGate is a design reference; profile and runtime config have no entry; declared host range ends below running DSH."
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "topic": "ctx.tools.guard identity",
+      "claim": "ctx.tools.guard is the Watchdog per-agent permission guard, not a seven-stage FlowGate.",
+      "verdict": "accurate",
+      "assessment": "index.js installs tools.guard against policyRuntime under the label aios-desktop-native.watchdog-permissions-guard. A code search found no FlowGate implementation in the bundle JavaScript.",
+      "source_of_truth": [
+        {
+          "kind": "repository_record",
+          "reference": "index.js#L2451-L2467",
+          "locator": "ctx.inject(['tools']) block",
+          "establishes": "tools.guard evaluates policyRuntime and is labeled aios-desktop-native.watchdog-permissions-guard."
+        },
+        {
+          "kind": "code_search",
+          "reference": "grep: FlowGate|SessionResourceManifest|flow_|dsh-flowgate over workspace *.js",
+          "locator": "Bundle JavaScript files",
+          "establishes": "No FlowGate stage chain or implementation in the controlled bundle JavaScript."
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "topic": "Diagram A layer wording",
+      "claim": "Layer 2 names 12 inline apps in client.js, not base plugins; there is no kernel artifact; aiosDesktopApps is a UI registration service; Will Run is the only enabled separate app plugin.",
+      "verdict": "accurate",
+      "assessment": "The APPS array has 12 ids: open-chat, chat-browser, chat-canvas, project-manager, video-reviewer, profile, platform-accounts, memory, watchdog, api, design, deliverables. aiosDesktopApps is provided as a live UI registry. No kernel artifact or export exists. The profile enables @local/dsh-will-run but not Hello or Pulsegrid. There is no admin app id.",
+      "source_of_truth": [
+        {
+          "kind": "repository_record",
+          "reference": "client.js#L2060-L2072",
+          "locator": "APPS array",
+          "establishes": "12 inline app entries and their ids."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "client.js#L14118",
+          "locator": "Client service provision",
+          "establishes": "The shell provides aiosDesktopApps as a Client registry."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "package.json#L9-L16",
+          "locator": "exports",
+          "establishes": "Bundle exports are host, client, patch, package, locale and icon; no kernel export."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "docs/audits/aios-controlled-bundle-and-plugin-inventory-2026-12-30.md#L117-L149",
+          "locator": "Sections 3.4 and 3.5",
+          "establishes": "12 inline apps; only Will Run enabled separate app plugin; no admin app id; aiosDesktopApps is a UI registry not a catalog."
+        },
+        {
+          "kind": "live_check",
+          "reference": "live_checks: V-11",
+          "locator": "Profile enabled bundle list",
+          "establishes": "@local/dsh-will-run is enabled; Hello and Pulsegrid are not in the enabled profile list."
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "topic": "Reference repository count",
+      "claim": "Layer 4 should say 16 reference-only repositories, not 16 to 17.",
+      "verdict": "accurate",
+      "assessment": "Scope v1.3.0 records 6 primary and 16 reference-only repositories. The transition record shows 17 after an addition, then 16 after a starter-2 alias was collapsed. Cache verification is 16/16.",
+      "source_of_truth": [
+        {
+          "kind": "repository_record",
+          "reference": "settings/plugin-inventory-scope.json",
+          "locator": "ownerDecision.scopeTransition.final; referenceOnly length; ownerFollowUps",
+          "establishes": "Final counts 6 primary + 16 reference-only; 17th entry collapsed to an alias."
+        },
+        {
+          "kind": "live_check",
+          "reference": "live_checks: V-06",
+          "locator": "reference-cache.mjs --check",
+          "establishes": "16 referenced, 16 checked, 16 verified."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "docs/audits/aios-controlled-bundle-and-plugin-inventory-2026-12-30.md#L283-L306",
+          "locator": "Section 5 Reference-only pins",
+          "establishes": "16 pinned repositories and alias notes."
+        }
+      ]
+    },
+    {
+      "number": 11,
+      "topic": "Replacement gate table",
+      "claim": "Replace Diagram B with the reviewer's G0 to G6 as-built table: G0 Scope, plan gate, inventory check, bundle gate, review ledger, G6 not complete.",
+      "verdict": "partly_accurate",
+      "assessment": "The direction is right, but the shorthand does not match the reviewer's seven-row table. The actual table has G0 Scope, G1 Research and pins, G2 Schema, G3 Plan, G4 Build and file audit, G5 Verify and gates, G6 Release. The shorthand collapses G1, G2 and G4 and should not be used as the replacement table.",
+      "source_of_truth": [
+        {
+          "kind": "subject_review",
+          "reference": "docs/audits/aios-plan-and-diagrams-review-2026-12-30.md#L136-L144",
+          "locator": "Gate evidence that does exist",
+          "establishes": "Seven-row G0 to G6 mapping to actual artifacts and results."
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "topic": "Live bundle counts",
+      "claim": "47 available bundles and 27 enabled: 10 upstream, 1 controlled shell, 1 will-run, 12 other local, 3 third-party or vendored.",
+      "verdict": "accurate",
+      "assessment": "Live plugin_manager list_bundles reports total 47, enabled 27, disabled 20. The profile dependency classification matches the stated split.",
+      "source_of_truth": [
+        {
+          "kind": "live_check",
+          "reference": "live_checks: V-11",
+          "locator": "plugin_manager list_bundles",
+          "establishes": "total 47; enabled 27; disabled 20."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "docs/audits/aios-controlled-bundle-and-plugin-inventory-2026-12-30.md#L20-L59",
+          "locator": "Section 2 Live bundle inventory",
+          "establishes": "27 enabled bundles with class breakdown: 10 upstream, 1 controlled shell, 1 separate app, 12 other local, 3 third-party or vendored."
+        }
+      ]
+    },
+    {
+      "number": 13,
+      "topic": "Two inventories and 63-item classification",
+      "claim": "27 installed bundles and 63 migration-scan items are different populations. The 63 items are 2 base, 14 bundles, 46 skills, 1 template and 0 reference; the controlled bundle is not in the 63.",
+      "verdict": "accurate",
+      "assessment": "The CSV has 63 rows with layer counts 60 plugin, 2 base, 1 example. Raw audit kinds are 14 bundle, 47 skill, 2 harness; the reviewer overlay splits out one template skill, reconciling 46 + 1. Neither the audit nor the CSV contains the controlled bundle. Counts from the two populations must not be added.",
+      "source_of_truth": [
+        {
+          "kind": "repository_record",
+          "reference": "docs/audits/aios-plugin-inventory-63-classification-2026-12-30.csv",
+          "locator": "63 data rows; layer and asset_type columns",
+          "establishes": "63 rows: 60 plugin, 2 base, 1 example; asset types 14 bundle, 46 skill, 2 harness, 1 template skill."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "docs/audits/aios-plugin-inventory-2026-12-29.json",
+          "locator": "items array; repositories array",
+          "establishes": "63 items; kinds bundle 14, skill 47, harness 2; 16 reference repositories have itemCount 0."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "docs/audits/aios-controlled-bundle-and-plugin-inventory-2026-12-30.md#L198-L211",
+          "locator": "Section 4.1 classification table",
+          "establishes": "Overlay counts 2 base, 14 bundle, 46 skill, 1 template and 0 reference."
+        },
+        {
+          "kind": "live_check",
+          "reference": "live_checks: V-16 and V-17",
+          "locator": "CSV recompute; audit and scope parse; grep for controlled bundle",
+          "establishes": "Counts reconcile; zero occurrences of the controlled bundle in audit JSON or CSV."
+        }
+      ]
+    },
+    {
+      "number": 14,
+      "topic": "Reference layer",
+      "claim": "16 pinned reference repositories, 0 scanned items, verified 16/16 separately.",
+      "verdict": "accurate",
+      "assessment": "The audit reports 16 reference repositories with itemCount 0; reference cache check reports 16 verified and 0 unverified.",
+      "source_of_truth": [
+        {
+          "kind": "repository_record",
+          "reference": "docs/audits/aios-plugin-inventory-2026-12-29.json",
+          "locator": "repositories array",
+          "establishes": "16 repositories have itemCount 0."
+        },
+        {
+          "kind": "live_check",
+          "reference": "live_checks: V-06",
+          "locator": "node scripts/reference-cache.mjs --check",
+          "establishes": "16 referenced, 16 verified, 0 unverified, 0 global errors."
+        }
+      ]
+    },
+    {
+      "number": 15,
+      "topic": "Pack composition counts",
+      "claim": "174-file dry-run pack equals 6 root, 5 lib, 2 locale, 68 docs, 44 spec and 49 examples, including 29 internal governance/audit docs.",
+      "verdict": "partly_accurate",
+      "assessment": "Accurate for the reviewed HEAD snapshot, but stale for the live tree. Live dry-run is 177 files: root 6, lib 5, locale 2, docs 71, spec 44, examples 49. The three new docs/audits review artifacts are themselves included by files: [docs], raising audits 14 to 17 and internal governance/audit docs 29 to 32. Examples remain 49 files with three nested package.json files.",
+      "source_of_truth": [
+        {
+          "kind": "repository_record",
+          "reference": "package.json#L17-L27",
+          "locator": "files array",
+          "establishes": "docs, spec and examples are all packed."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "docs/audits/aios-controlled-bundle-and-plugin-inventory-2026-12-30.md#L81-L92",
+          "locator": "Section 3.2 Files: workspace vs dry-run pack",
+          "establishes": "Reviewed snapshot: 174 files; 6 root, 5 lib, 2 locale, 68 docs, 44 spec, 49 examples; 29 internal docs; 3 nested package.json files."
+        },
+        {
+          "kind": "live_check",
+          "reference": "live_checks: V-10",
+          "locator": "npm pack --dry-run --json --ignore-scripts",
+          "establishes": "Live pack: 177 files; docs 71; audits 17; decisions 3; updates 12; examples 49."
+        },
+        {
+          "kind": "subject_review",
+          "reference": "docs/audits/aios-plan-and-diagrams-review-2026-12-30.md#L120-L126",
+          "locator": "A-2",
+          "establishes": "Review snapshot states 174 files and 29 internal docs."
+        }
+      ]
+    },
+    {
+      "number": 16,
+      "topic": "Inline apps and loopback MCP servers",
+      "claim": "12 built-in apps are inline; only Will Run is an enabled separate app plugin; two loopback MCP servers start with 7 watchdog tools and 2 identity tools.",
+      "verdict": "accurate",
+      "assessment": "Confirmed in client.js, the profile, and MCP server modules. WATCHDOG_MCP_TOOL_NAMES has 7 entries; IDENTITY_MCP_TOOL_NAMES has 2 entries; index.js injects mcpManager to start both servers.",
+      "source_of_truth": [
+        {
+          "kind": "repository_record",
+          "reference": "client.js#L2060-L2072",
+          "locator": "APPS array",
+          "establishes": "12 inline apps."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "lib/watchdog-mcp.js#L13-L21",
+          "locator": "WATCHDOG_MCP_TOOL_NAMES",
+          "establishes": "7 watchdog MCP tools."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "lib/identity-mcp.js#L20",
+          "locator": "IDENTITY_MCP_TOOL_NAMES",
+          "establishes": "2 identity MCP tools."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "index.js#L2813-L2823",
+          "locator": "watchdog MCP registration; see also identity registration at L2914-L2927",
+          "establishes": "The shell starts both loopback MCP servers."
+        },
+        {
+          "kind": "live_check",
+          "reference": "live_checks: V-11",
+          "locator": "Profile enabled bundle list",
+          "establishes": "Will Run is enabled; Hello and Pulsegrid are not."
+        }
+      ]
+    },
+    {
+      "number": 17,
+      "topic": "Duplicate pairs",
+      "claim": "13 duplicate pairs across the 63 items: 2 bundles and 11 skills under both bundle/skills and plugins/name/skills/name in glaude-gode-v2.",
+      "verdict": "accurate",
+      "assessment": "Recomputing from the CSV yields 13 duplicate names covering 26 rows: dsh-race-team, @local/dsh-project-office, and 11 glaude-gode-v2 skills at the two stated path patterns.",
+      "source_of_truth": [
+        {
+          "kind": "repository_record",
+          "reference": "docs/audits/aios-plugin-inventory-63-classification-2026-12-30.csv",
+          "locator": "name, repository and path columns",
+          "establishes": "13 duplicate names across 26 rows with the stated paths."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "docs/audits/aios-controlled-bundle-and-plugin-inventory-2026-12-30.md#L211",
+          "locator": "Duplicate identities paragraph",
+          "establishes": "Lists the two bundle pairs and 11 skill names."
+        },
+        {
+          "kind": "live_check",
+          "reference": "live_checks: V-16",
+          "locator": "CSV duplicate recompute",
+          "establishes": "13 duplicate names, 26 rows."
+        }
+      ]
+    },
+    {
+      "number": 18,
+      "topic": "Board traceability R-4",
+      "claim": "Both P-22 board readbacks return only T-647 and T-648 under G-132; T-836, T-837, T-856, T-857, T-858 and G-192 do not exist on either board; until then the only-human-moves-done rule cannot be verified.",
+      "verdict": "inaccurate",
+      "assessment": "Local Coding Lab pm_board(project='P-22') returns 75 tasks, including T-836, T-837, T-856, T-857 and T-858, all status review under active goal G-192. The prior reconciliation audit already verified T-837 = review and G-192 = active on the local board. Remote mcp__board P-22 returns only T-647 and T-648 under G-132, and T-837 returns task_not_found. The remote gap is real; the local absence claim is false. The done rule can be checked locally.",
+      "source_of_truth": [
+        {
+          "kind": "live_check",
+          "reference": "live_checks: V-14",
+          "locator": "pm_board(project='P-22')",
+          "establishes": "75 local tasks; cited five tasks all exist; statuses review; G-192 active."
+        },
+        {
+          "kind": "live_check",
+          "reference": "live_checks: V-15",
+          "locator": "mcp__board__project_task_list, project_goals_list and project_task_get for P-22",
+          "establishes": "Remote returns 2 tasks and 1 goal under G-132; T-837 task_not_found."
+        },
+        {
+          "kind": "prior_review",
+          "reference": "docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md#L208",
+          "locator": "Section 9.3 Board verification",
+          "establishes": "Prior review recorded local T-837 = review and G-192 = active."
+        },
+        {
+          "kind": "prior_review",
+          "reference": "docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md#L223",
+          "locator": "Section 9.4 factual inventory",
+          "establishes": "Prior review recorded T-856 on the local board as the factual inventory task."
+        },
+        {
+          "kind": "subject_review",
+          "reference": "docs/audits/aios-plan-and-diagrams-review-2026-12-30.md#L88-L92",
+          "locator": "R-4",
+          "establishes": "The claim under test."
+        }
+      ]
+    },
+    {
+      "number": 19,
+      "topic": "Duplicate resolution action",
+      "claim": "The 13 duplicate pairs need one canonical copy before migration, with the other copy aliased or removed.",
+      "verdict": "accurate",
+      "assessment": "Accurate as an open action. Both copies remain listed as separate items in the audit and CSV, and no canonical selection is recorded there.",
+      "source_of_truth": [
+        {
+          "kind": "repository_record",
+          "reference": "docs/audits/aios-plugin-inventory-63-classification-2026-12-30.csv",
+          "locator": "Duplicate rows",
+          "establishes": "Both copies are still listed as separate items."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "docs/audits/aios-controlled-bundle-and-plugin-inventory-2026-12-30.md#L211",
+          "locator": "Duplicate identities paragraph",
+          "establishes": "The audit lists both copies as separate items; no canonical choice is recorded."
+        }
+      ]
+    },
+    {
+      "number": 20,
+      "topic": "Policy questions",
+      "claim": "D-POL-001, D-POL-002, D-POL-006 and D-POL-007 remain open; r5 and seq 5 passing is not a pass on them.",
+      "verdict": "accurate",
+      "assessment": "P-22-01 has 11 open questions including the four policy items. P-22-02 defers all 11. The r5 record has 8 policy items; seq 5 has 4; none is decided.",
+      "source_of_truth": [
+        {
+          "kind": "repository_record",
+          "reference": "docs/updates/2026-12-30-P-22-01.json",
+          "locator": "decisions array",
+          "establishes": "11 questions, all status open; D-POL-001, D-POL-002, D-POL-006, D-POL-007 have null decision and decidedBy."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "docs/updates/2026-12-30-P-22-02.json",
+          "locator": "decision D-DEFER-01",
+          "establishes": "All 11 P-22-01 questions deferred, not answered."
+        },
+        {
+          "kind": "gate_record",
+          "reference": ".review/gate-result-aios-plugin-distribution-r5.json",
+          "locator": "checks array",
+          "establishes": "r5: 48 checks, 40 pass, 8 needs_policy_legal_verification."
+        },
+        {
+          "kind": "gate_record",
+          "reference": ".review/gate-result-aios-plugin-distribution-governance-correction.json",
+          "locator": "checks array",
+          "establishes": "Seq 5 record: 45 checks, 41 pass, 4 needs_policy_legal_verification."
+        }
+      ]
+    },
+    {
+      "number": 21,
+      "topic": "Owner acceptance sequence",
+      "claim": "Owner acceptance is a separate owner act after items 1 through 4, and T-837 is moved out of review only then.",
+      "verdict": "accurate",
+      "assessment": "Accurate as required process. No acceptance event exists; local T-837 is review; the human is the only acceptor.",
+      "source_of_truth": [
+        {
+          "kind": "repository_record",
+          "reference": ".review/review-ledger.jsonl#L1-L5",
+          "locator": "All entries",
+          "establishes": "No owner-acceptance event in the ledger."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "plans/aios-plugin-distribution.plan.md#L5",
+          "locator": "Owner and final acceptor",
+          "establishes": "Owner is final acceptor; only the human marks done."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "docs/updates/2026-12-30-P-22-02.json#L175",
+          "locator": "notDoneUntil",
+          "establishes": "T-837 remains in review; only the owner accepts it."
+        },
+        {
+          "kind": "live_check",
+          "reference": "live_checks: V-14",
+          "locator": "Local T-837 row",
+          "establishes": "T-837 status is review."
+        }
+      ]
+    },
+    {
+      "number": 22,
+      "topic": "Root tarball distribution risk",
+      "claim": "The root tarball includes three nested example packages and internal governance docs; it is private and BUNDLE-LOCAL-IDENTITY warned; publication needs a separate distribution decision.",
+      "verdict": "accurate",
+      "assessment": "Accurate. package.json is private and files includes docs, spec and examples. Local bundle gate warns; publish mode exits 1 because packages are private and @local. The live internal-doc count is 32 rather than 29, per finding 15.",
+      "source_of_truth": [
+        {
+          "kind": "repository_record",
+          "reference": "package.json#L3-L5",
+          "locator": "private flag",
+          "establishes": "Package is private."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "package.json#L17-L27",
+          "locator": "files array",
+          "establishes": "docs, spec and examples are packed."
+        },
+        {
+          "kind": "live_check",
+          "reference": "live_checks: V-03 and V-04",
+          "locator": "Local and publish bundle gates",
+          "establishes": "Local gate passes with BUNDLE-LOCAL-IDENTITY warning; publish mode exits 1 with private and @local failures."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "docs/audits/aios-controlled-bundle-and-plugin-inventory-2026-12-30.md#L77",
+          "locator": "Bundle gate row",
+          "establishes": "PASS with BUNDLE-LOCAL-IDENTITY warning; not publish-ready."
+        }
+      ]
+    },
+    {
+      "number": 23,
+      "topic": "Reference cache requirement",
+      "claim": "npm run check requires AIOS_REFERENCE_CACHE and fails closed at reference:verify with REFERENCE-CACHE-ROOT-REQUIRED; the requirement is documented.",
+      "verdict": "accurate",
+      "assessment": "Without the env var, reference-cache check exits 1 with REFERENCE-CACHE-ROOT-REQUIRED. With it, check is 16/16 and npm run check exits 0. README documents the requirement.",
+      "source_of_truth": [
+        {
+          "kind": "repository_record",
+          "reference": "README.md#L200",
+          "locator": "Reference cache requirement",
+          "establishes": "npm run check requires AIOS_REFERENCE_CACHE; without it fails with REFERENCE-CACHE-ROOT-REQUIRED."
+        },
+        {
+          "kind": "live_check",
+          "reference": "live_checks: V-07",
+          "locator": "node scripts/reference-cache.mjs --check without AIOS_REFERENCE_CACHE",
+          "establishes": "Exit 1 with REFERENCE-CACHE-ROOT-REQUIRED."
+        },
+        {
+          "kind": "live_check",
+          "reference": "live_checks: V-06 and V-08",
+          "locator": "Reference check and npm run check with AIOS_REFERENCE_CACHE",
+          "establishes": "16/16 and composite exit 0."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "package.json#L50",
+          "locator": "check script",
+          "establishes": "npm run check includes reference:verify."
+        }
+      ]
+    },
+    {
+      "number": 24,
+      "topic": "Sandbox EPERM",
+      "claim": "Sandbox EPERM on Node spawning git; run outside the sandbox; not a repository defect.",
+      "verdict": "accurate",
+      "assessment": "Accurate in substance. Under the workspace sandbox, plan-gate, review-ledger and npm pack failed with EPERM; outside the sandbox all passed. The summary's wording 'on node --test spawning git' is narrower than observed: Node child git and npm processes are affected.",
+      "source_of_truth": [
+        {
+          "kind": "live_check",
+          "reference": "live_checks: V-09",
+          "locator": "Sandbox and outside-sandbox gate runs",
+          "establishes": "In-sandbox failures were EPERM; outside-sandbox runs passed."
+        },
+        {
+          "kind": "subject_review",
+          "reference": "docs/audits/aios-plan-and-diagrams-review-2026-12-30.md#L128-L132",
+          "locator": "A-3 Operational notes",
+          "establishes": "Node spawnSync git was blocked under the Windows sandbox; run outside; do not record as repository defect."
+        }
+      ]
+    },
+    {
+      "number": 25,
+      "topic": "DSH Discover index",
+      "claim": "The remote DSH Discover index returned 404 and the local index held 3 @glaudegode entries; not re-tested.",
+      "verdict": "unverified",
+      "assessment": "Carried from T-856 and not re-tested by the review or this verification. Separately, the live Coding Lab plugin library now reports 671 entries with ingest failure at entries[108], versus 670 and entries[107] in the review.",
+      "source_of_truth": [
+        {
+          "kind": "repository_record",
+          "reference": "docs/audits/aios-base-plugin-inventory-2026-12-30.md#L23",
+          "locator": "Known limits",
+          "establishes": "Remote market index URL returned HTTP 404 on 2026-12-30; local copy has 3 entries."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "docs/audits/aios-base-plugin-inventory-2026-12-30.md#L137",
+          "locator": "Marketplace surfaces table",
+          "establishes": "Configured remote URL, 404 result, local index entries."
+        },
+        {
+          "kind": "live_check",
+          "reference": "live_checks: V-12",
+          "locator": "plugin_library status",
+          "establishes": "Separate Coding Lab library: 671 entries; ingest failed at entries[108]."
+        }
+      ]
+    },
+    {
+      "number": 26,
+      "topic": "Gate-evidence table",
+      "claim": "The G0 to G6 gate-evidence table is accurate: scope, research, schema, plan, build, verify and release gate artifacts and results.",
+      "verdict": "accurate",
+      "assessment": "Accurate with current-count drift. G0 scope owner-approved 6 + 16; G1 research, provenance and pins exist; G2 schema record 12/12; G3 r5 40 pass + 8 policy and live plan gate pass; G4 55 declared and ledger pass, now 89 paths = 55 + 34 + 0 because three review artifacts were added; G5 all gates pass; G6 seq 5 pass, owner acceptance absent and no publish, so not complete.",
+      "source_of_truth": [
+        {
+          "kind": "subject_review",
+          "reference": "docs/audits/aios-plan-and-diagrams-review-2026-12-30.md#L136-L144",
+          "locator": "Gate evidence that does exist",
+          "establishes": "The seven-row mapping and review-time results."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "settings/plugin-inventory-scope.json",
+          "locator": "ownerApproved, primaryBundleSources, referenceOnly",
+          "establishes": "G0 scope: 6 primary + 16 reference-only, owner-approved."
+        },
+        {
+          "kind": "gate_record",
+          "reference": ".review/gate-result-aios-plugin-distribution-schema.json",
+          "locator": "checks array",
+          "establishes": "G2 schema record: 12/12 pass."
+        },
+        {
+          "kind": "gate_record",
+          "reference": ".review/gate-result-aios-plugin-distribution-r5.json",
+          "locator": "checks array",
+          "establishes": "G3 r5: 40 pass, 8 policy."
+        },
+        {
+          "kind": "live_check",
+          "reference": "live_checks: V-01, V-02, V-03, V-05, V-06, V-08",
+          "locator": "Live read-only gates",
+          "establishes": "G3 plan gate, G4 ledger, G5 bundle, inventory, reference and composite checks pass."
+        },
+        {
+          "kind": "repository_record",
+          "reference": ".review/review-ledger.jsonl#L5",
+          "locator": "Seq 5",
+          "establishes": "G6 completed-work pass exists; no owner acceptance; no publish."
+        }
+      ]
+    },
+    {
+      "number": 27,
+      "topic": "Owner-focus addendum omission",
+      "claim": "The pasted summary presents the blocking items and distribution priorities without the review's owner-focus correction.",
+      "verdict": "material_omission",
+      "assessment": "Material omission. The review's opening addendum says the current plan is an enabler, not the main-focus plan. Container persists only docsRepo; its runtime effect is a system reminder; OQ-09 is non-blocking in the plan; no resource-pin graph, node model or performance evidence exists. Video Reviewer, Browser capture, CUA and Watchdog are separate surfaces. The addendum is supported by code and docs, and the summary does not mention it.",
+      "source_of_truth": [
+        {
+          "kind": "subject_review",
+          "reference": "docs/audits/aios-plan-and-diagrams-review-2026-12-30.md#L9-L35",
+          "locator": "Owner focus correction",
+          "establishes": "Main-focus assessment and Container, Video Reviewer, Browser, CUA and Watchdog boundaries."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "plans/aios-plugin-distribution.plan.md#L56",
+          "locator": "Out of scope",
+          "establishes": "Changing index.js, client.js, Open Chat, shell/kernel boundaries or Container tab is out of scope."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "plans/aios-plugin-distribution.plan.md#L154",
+          "locator": "OQ-aios-plugin-distribution-09",
+          "establishes": "Resource and Container-tab declaration is a non-blocking Phase 2 product decision for this gate."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "index.js#L840-L873",
+          "locator": "Container document normalization",
+          "establishes": "Container pins only docsRepo."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "client.js#L8140-L8143",
+          "locator": "docsReminder",
+          "establishes": "The docs pin is injected as a system-reminder on outgoing user messages."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "docs/WATCHDOG.md#L72-L75",
+          "locator": "Native device layer limits",
+          "establishes": "Read-only device checks; Auto-watch refetches every 30 seconds only while the window is open."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "docs/VIDEO_REVIEWER.md#L20-L28",
+          "locator": "Video Reviewer surfaces",
+          "establishes": "Video Reviewer is an inline app with a tool, API and ledger."
+        }
+      ]
+    },
+    {
+      "number": 28,
+      "topic": "T-856 draft gap",
+      "claim": "The T-856 draft lacks the controlled-bundle seam map and the 63-item base/plugin/example/reference classification.",
+      "verdict": "accurate",
+      "assessment": "T-856 lists 27 enabled bundles, 12 app ids and marketplace surfaces, but does not give per-app route/service dependencies or the 63-item overlay. The companion inventory supplies those.",
+      "source_of_truth": [
+        {
+          "kind": "repository_record",
+          "reference": "docs/audits/aios-base-plugin-inventory-2026-12-30.md#L14",
+          "locator": "Bundle counts",
+          "establishes": "T-856 records 47 entries and 27 enabled."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "docs/audits/aios-base-plugin-inventory-2026-12-30.md#L75",
+          "locator": "Built-in apps",
+          "establishes": "T-856 lists the 12 app ids but not their route and service dependencies."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "docs/audits/aios-base-plugin-inventory-2026-12-30.md#L137-L139",
+          "locator": "Marketplace surfaces",
+          "establishes": "T-856 covers marketplace surfaces, not the 63-item overlay."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "docs/audits/aios-controlled-bundle-and-plugin-inventory-2026-12-30.md#L1-L5",
+          "locator": "Purpose",
+          "establishes": "Companion artifact supplies the seam map and 63-item classification missing from T-856."
+        }
+      ]
+    },
+    {
+      "number": 29,
+      "topic": "Status of companion facts",
+      "claim": "The 63-item classification and controlled-bundle inventory are factual review artifacts, not another set of options.",
+      "verdict": "accurate",
+      "assessment": "Accurate as evidence and recommendation, with a status caveat: they are reviewer artifacts only, do not answer P-22-01 questions, select a registry or authorize Phase 2.",
+      "source_of_truth": [
+        {
+          "kind": "subject_review",
+          "reference": "docs/audits/aios-plan-and-diagrams-review-2026-12-30.md#L160-L164",
+          "locator": "What this review does not decide",
+          "establishes": "Review artifacts do not answer P-22-01, select a target or authorize Phase 2; inventory files are review artifacts only."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "docs/audits/aios-controlled-bundle-and-plugin-inventory-2026-12-30.md#L1-L5",
+          "locator": "Status and purpose",
+          "establishes": "Read-only reviewer artifact, facts only; no recommendations, scope decision or owner decision."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "docs/updates/2026-12-30-P-22-01.json",
+          "locator": "decisions array",
+          "establishes": "11 questions remain open; the inventory does not answer them."
+        },
+        {
+          "kind": "repository_record",
+          "reference": "docs/audits/aios-plugin-inventory-63-classification-2026-12-30.csv",
+          "locator": "All 63 rows",
+          "establishes": "Machine-readable classification facts."
+        }
+      ]
+    }
+  ],
+  "live_checks": [
+    {
+      "id": "V-01",
+      "name": "plan_gate",
+      "command": "node scripts/plan-gate.mjs",
+      "environment": "Outside workspace sandbox",
+      "exit_code": 0,
+      "result": "PASS: plan manifest gate, 5 plans validated. aios-plugin-distribution manifest reports 55 files in structure, 8 diagrams, 12 verified citations and 7 open questions."
+    },
+    {
+      "id": "V-02",
+      "name": "review_ledger",
+      "command": "node scripts/review-ledger.mjs check",
+      "environment": "Outside workspace sandbox",
+      "exit_code": 0,
+      "result": "PASS: review-ledger and reconciliation controls, 5 ledger entries. Completed-work pass at 1c47c89 applies to candidate HEAD 1e86a6d via evidence-only diff (17 files). File-change audit: 89 changed paths = 55 declared + 34 acknowledged evidence + 0 orphan. The review snapshot was 86 paths = 55 + 31 + 0; the increase is the three new review artifacts."
+    },
+    {
+      "id": "V-03",
+      "name": "bundle_gate_local",
+      "command": "node scripts/bundle-manifest-gate.mjs --all",
+      "environment": "Outside workspace sandbox",
+      "exit_code": 0,
+      "result": "PASS for root, will-run, pulsegrid and hello-desktop-app; each emits BUNDLE-LOCAL-IDENTITY warning."
+    },
+    {
+      "id": "V-04",
+      "name": "bundle_gate_publish",
+      "command": "node scripts/bundle-manifest-gate.mjs --all --publish",
+      "environment": "Outside workspace sandbox",
+      "exit_code": 1,
+      "result": "GATE FAIL BUNDLE-PUBLISH: private:true and @local names are not publishable for all four bundles."
+    },
+    {
+      "id": "V-05",
+      "name": "inventory_check",
+      "command": "node scripts/plugin-inventory.mjs --check",
+      "environment": "Outside workspace sandbox",
+      "exit_code": 0,
+      "result": "Inventory evidence check exit 0; audit JSON reports status COMPLETE, 22 repositories, 63 items, 0 blocking and four declared coverage gaps."
+    },
+    {
+      "id": "V-06",
+      "name": "reference_cache_with_root",
+      "command": "AIOS_REFERENCE_CACHE=C:/Apps/ai-os-references node scripts/reference-cache.mjs --check",
+      "environment": "Outside workspace sandbox",
+      "exit_code": 0,
+      "result": "referenced 16, checked 16, verified 16, unverified 0, globalErrors 0."
+    },
+    {
+      "id": "V-07",
+      "name": "reference_cache_without_root",
+      "command": "node scripts/reference-cache.mjs --check (AIOS_REFERENCE_CACHE unset)",
+      "environment": "Workspace sandbox",
+      "exit_code": 1,
+      "result": "REFERENCE CACHE ERROR REFERENCE-CACHE-ROOT-REQUIRED; names --cache-root and AIOS_REFERENCE_CACHE."
+    },
+    {
+      "id": "V-08",
+      "name": "composite_check",
+      "command": "AIOS_REFERENCE_CACHE=C:/Apps/ai-os-references npm run check",
+      "environment": "Outside workspace sandbox",
+      "exit_code": 0,
+      "result": "Composite check exit 0; final game suite 50 passed, 0 failed; individual plan, ledger, bundle, inventory and reference checks also passed."
+    },
+    {
+      "id": "V-09",
+      "name": "sandbox_eperm",
+      "command": "In-sandbox plan gate, review ledger, bundle gate and npm pack; then same checks outside sandbox",
+      "environment": "Workspace-write sandbox compared with danger-full-access",
+      "result": "In sandbox, Node spawnSync git failed with EPERM for plan-gate and review-ledger, and npm pack failed with EPERM on npm cache. Outside sandbox, the same checks passed. This is environmental, not a repository defect."
+    },
+    {
+      "id": "V-10",
+      "name": "dry_run_pack",
+      "command": "npm pack --dry-run --json --ignore-scripts",
+      "environment": "Outside workspace sandbox",
+      "exit_code": 0,
+      "result": "177 files. Root 6, lib 5, locale 2, docs 71, spec 44, examples 49. docs/audits 17, docs/decisions 3, docs/updates 12, internal docs total 32. Examples: hello 8, pulsegrid 13, will-run 28. Three nested package.json files."
+    },
+    {
+      "id": "V-11",
+      "name": "bundle_catalog",
+      "command": "plugin_manager list_bundles",
+      "environment": "Live DSH profile",
+      "result": "total 47; enabled 27; disabled 20. Enabled includes @local/dsh-will-run, @local/dsh-aios-desktop-native and 10 @deepseek-ai bundles. Hello and Pulsegrid are not enabled."
+    },
+    {
+      "id": "V-12",
+      "name": "plugin_library_status",
+      "command": "plugin_library status",
+      "environment": "Live service at 2026-12-30T16:48:53Z",
+      "result": "671 entries. lastIngest.ok false; error: entries[108] (dsh-rea): tools may contain at most 100 items. Review snapshot said 670 entries and entries[107]."
+    },
+    {
+      "id": "V-13",
+      "name": "pm_plugins_tags",
+      "command": "pm_plugins tags",
+      "environment": "Live local plugin board",
+      "result": "278 total; 252 enabled; 0 starred."
+    },
+    {
+      "id": "V-14",
+      "name": "local_board_p22",
+      "command": "pm_board(project='P-22')",
+      "environment": "Local Coding Lab board",
+      "result": "75 tasks. T-836, T-837, T-856, T-857 and T-858 all exist under G-192 with status review. G-192 is active. T-647 and T-648 also exist under G-132. T-859 was added as this verification task and T-860 as the JSON export task."
+    },
+    {
+      "id": "V-15",
+      "name": "remote_board_p22",
+      "command": "mcp__board__project_task_list(projectId='P-22'); project_goals_list(projectId='P-22'); project_task_get(T-837)",
+      "environment": "Remote D1 board",
+      "result": "2 tasks only: T-647 review and T-648 in_progress, both under G-132. Goals: 1, G-132 active. T-837: task_not_found."
+    },
+    {
+      "id": "V-16",
+      "name": "csv_recompute",
+      "command": "Node recompute over docs/audits/aios-plugin-inventory-63-classification-2026-12-30.csv",
+      "environment": "Read-only",
+      "result": "63 rows; layers: plugin 60, base 2, example 1; asset types: bundle 14, skill 46, harness 2, template skill 1. Duplicate names: 13, covering 26 rows."
+    },
+    {
+      "id": "V-17",
+      "name": "scope_and_audit_parse",
+      "command": "Node parse of settings/plugin-inventory-scope.json and docs/audits/aios-plugin-inventory-2026-12-29.json; grep for controlled bundle in audit and CSV",
+      "environment": "Read-only",
+      "result": "Scope 1.3.0 ownerApproved true; 6 primary, 16 reference-only, 5 aliases. Audit 63 items: bundle 14, harness 2, skill 47; 16 repositories have itemCount 0. Zero matches for aios-desktop-native or ai-os-desktop-2027 in audit JSON or CSV."
+    },
+    {
+      "id": "V-18",
+      "name": "flowgate_profile_check",
+      "command": "Profile dependency, cordis patch, node_modules and workspace JavaScript search for flowgate",
+      "environment": "Read-only",
+      "result": "No dsh-flowgate in desktop profile dependencies or cordis.patch.yml; no flowgate package under profile node_modules; no FlowGate implementation matches in workspace JavaScript."
+    }
+  ],
+  "limitations": [
+    "The three original .mermaid diagram files are not in the workspace. The factual corrections were verified against ledger, code and profile, not the original diagram images.",
+    "The DSH Discover remote URL and local market index were not re-fetched. That claim remains unverified and is carried from T-856.",
+    "UI-screen observations in the owner-focus addendum were not re-inspected in the live GUI. Underlying code and documentation claims were spot-checked.",
+    "Board, plugin library and pack counts are time-sensitive. The generated timestamp and artifact hashes pin this snapshot.",
+    "The local Coding Lab board and the remote D1 board are separate stores. The local board also contains T-859 and T-860, which were created after the reviewed events.",
+    "The subject review and companion inventory files were untracked review artifacts at verification time. Their current bytes are pinned by sha256."
+  ],
+  "records": {
+    "verification_task": "T-859",
+    "json_export_task": "T-860",
+    "knowledge_note": "K-774",
+    "task_status_at_generation": "T-859 review; T-860 in_progress"
+  },
+  "artifact_hashes_sha256": {
+    "docs/audits/aios-plan-and-diagrams-review-2026-12-30.md": "614cafb96bf100ad0c6400d434042bee6860f88079ae8215132747d32e005c87",
+    "docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md": "80d89f0f84a26a31e3133a86f94e50ec40695f01db95923b77a6b18499b95d43",
+    ".review/review-ledger.jsonl": "5d5358b4c3bb46c8e5f2c158a30c18cce241d1466148bfc1b60768fe9444e26d",
+    "plans/aios-plugin-distribution.plan.md": "91cb51b186ef4e0963870c00367cf262780cbe13acea442449b11ad458c85527",
+    "settings/plugin-inventory-scope.json": "fb5d7749ecb23fa081dbd0cca5e75c3dbe1356c5e5e3c1ceca48c813e45c64e2",
+    "docs/audits/aios-plugin-inventory-2026-12-29.json": "230371928b0d94db43134939c00e9ca0c89d86130ea05cb167070d4ccfb2fdd6",
+    "docs/audits/aios-plugin-inventory-63-classification-2026-12-30.csv": "41f13a1342668d37290d72d74929a991fdf341c132fcfb9f26f20d79b4fd4ef0",
+    "docs/audits/aios-controlled-bundle-and-plugin-inventory-2026-12-30.md": "3baec23569759e63368518b66c2722c66df85f7c469d136710b09b2f34c504e1",
+    "docs/audits/aios-base-plugin-inventory-2026-12-30.md": "3dbef1214a9dd80de89cb7b78d1f53fabafe5c84ebef6a9d4e097a0070bbce03",
+    "docs/updates/2026-12-30-P-22-01.json": "0fa10716704a8bc10c99e114ac97aaa8cdb13795858b16e8b1a677553e9ab572",
+    "docs/updates/2026-12-30-P-22-02.json": "992558fd1fd14d2438e381c8c547a1cfffdcbbb8763a3cf6f35ac22e5c649e32",
+    "index.js": "55715b48d6f04053b4cc8219048d01e7dcb5c9a955b32996e0f1bcf4fce03dc9",
+    "client.js": "71516ce3851219821f75bdf0761e1ff5364225df8e5b60e7dbc0d00ba161faad",
+    "package.json": "5b3877f5c167f9c5e1b5d6c9378632421d4916d3217f82ea8f3690580fbc7e13",
+    "scripts/review-ledger.mjs": "d25c3f61bf3d4a584fa56b4e34cc13de3e017f3799fea87f72f5d963dc9accf2",
+    "README.md": "229c91df7808ce7cdee6e7afb73508cb798fc4dbcbbb023f6ef3cf706bb30b0c",
+    "docs/WATCHDOG.md": "c5a55fbaed7e5c40995d26ebaf50317eb786d6e713ab4ef09687d41a65a831e0"
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "capturedAt": "2026-12-30T22:27:06.289Z",
+  "accountId": "6ebd6fd405000633fd2129468f69c9da",
+  "databaseId": "fdfa0143-9dff-4868-b8aa-b65d7da51023",
+  "databaseName": "race-team-findings",
+  "project": [
+    {
+      "id": "P-22",
+      "name": "AI OS Desktop & Multi-Repo",
+      "slug": "p-22",
+      "description": "AI OS Desktop & Multi-Repo Architecture: specs, plans, docs-only discovery, and plugin launch under Glaude Gode Harness parent repo with Governance, Harness, Plugins, Coding Workspace, Vendors, and AI OS Desktop child repos.",
+      "owner": "legacy-old-board",
+      "status": "active",
+      "archived_at": null,
+      "archive_reason": null,
+      "revision": 1,
+      "created_at": "2026-12-14T23:11:38.739Z",
+      "updated_at": "2026-12-14T23:11:38.739Z"
+    }
+  ],
+  "goals": [
+    {
+      "id": "G-132",
+      "project_id": "P-22",
+      "parent_goal_id": null,
+      "title": "AI OS Desktop Spec, Multi-Repo Plan, and Docs-Only Plugin Launch",
+      "description": "Research and document the AI OS Desktop (menu system, shell, kernel), propose and ratify the Multi-Repo architecture with Glaude Gode Harness as parent and Governance, Harness, Plugins, Coding Workspace, Vendors, and AI OS Desktop as child repos, provision the GitHub repo, workspace, and Cloudflare D1 database, and publish the docs-only discovery and plugin launch package.\n\nAcceptance:\n- Specification document covering AI OS menu system, shell, and kernel (evidence-linked to source).\n- Multi-repo architecture plan and repo topology proposal.\n- GitHub repo created/linked for AI OS Desktop plugin + docs, registered in pm_repo, and Cloudflare D1 database provisioned/linked.\n- Docs-only discovery + plugin package pushed to GitHub so it is installable via repo URL.",
+      "status": "active",
+      "revision": 1,
+      "created_at": "2026-12-14T23:11:45.322Z",
+      "updated_at": "2026-12-14T23:11:45.322Z",
+      "target_at": null,
+      "started_at": null,
+      "completed_at": null,
+      "success_criteria_json": "[]"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T-647",
+      "project_id": "P-22",
+      "goal_id": "G-132",
+      "parent_task_id": null,
+      "stage_id": null,
+      "title": "Review AI OS menu, shell, kernel and author Spec + Multi-Repo Plan",
+      "brief": "Inspect AI OS voice-interface menu system, shell, and kernel; write docs/aios-desktop/SPEC.md and docs/aios-desktop/MULTI-REPO-PLAN.md with evidence links.",
+      "role": "",
+      "role_id": null,
+      "role_version": null,
+      "inputs_json": "[]",
+      "goal_text": null,
+      "tasks_json": "[]",
+      "acceptance": null,
+      "fallback": null,
+      "owner_session": "lead",
+      "status": "review",
+      "dependencies_json": "[]",
+      "revision": 1,
+      "created_at": "2026-12-14T23:12:14.998Z",
+      "updated_at": "2026-12-14T23:12:21.290Z",
+      "submitted_at": null,
+      "done_at": null,
+      "due_at": null,
+      "started_at": null,
+      "acceptance_json": "[]",
+      "knowledge_refs_json": "[]"
+    },
+    {
+      "id": "T-648",
+      "project_id": "P-22",
+      "goal_id": "G-132",
+      "parent_task_id": null,
+      "stage_id": null,
+      "title": "Provision GitHub repo, D1 database, workspace, and publish docs-only plugin launch",
+      "brief": "Create GitHub repo for AI OS Desktop plugin + docs-only discovery, provision Cloudflare D1 database, register workspace in pm_repo, and push docs + plugin to GitHub.",
+      "role": "",
+      "role_id": null,
+      "role_version": null,
+      "inputs_json": "[]",
+      "goal_text": null,
+      "tasks_json": "[]",
+      "acceptance": null,
+      "fallback": null,
+      "owner_session": "lead",
+      "status": "in_progress",
+      "dependencies_json": "[]",
+      "revision": 1,
+      "created_at": "2026-12-14T23:12:15.049Z",
+      "updated_at": "2026-12-14T23:12:21.328Z",
+      "submitted_at": null,
+      "done_at": null,
+      "due_at": null,
+      "started_at": null,
+      "acceptance_json": "[]",
+      "knowledge_refs_json": "[]"
+    }
+  ],
+  "config": [
+    {
+      "key": "enabled",
+      "value_json": "1",
+      "updated_at": "2026-12-16T03:11:32.972Z"
+    },
+    {
+      "key": "pilot_project_id",
+      "value_json": "\"proj-race-team\"",
+      "updated_at": "2026-12-16T03:11:32.972Z"
+    }
+  ]
+}

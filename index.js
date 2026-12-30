@@ -26,6 +26,7 @@ import {
   initialPolicyDocument,
   mcpServerOfTool,
   policyAgentKeyIsValid,
+  policyPatternIsValid,
   validatePolicyDocument,
 } from './lib/watchdog-policy.js'
 import {
@@ -49,9 +50,28 @@ import {
 } from './lib/profiles.js'
 import { IDENTITY_MCP_SERVER_NAME, createIdentityMcpVerifier, createIdentityTools, startIdentityMcpServer } from './lib/identity-mcp.js'
 import { applyDecision, renderMarkdown, validateArtifact, SCHEMA as UPDATE_ARTIFACT_SCHEMA } from './scripts/update-artifact.mjs'
+import {
+  CONTAINER_DIAGNOSTIC_TOOLS,
+  CONTAINER_MODES,
+  CONTAINER_STATUSES,
+  CONTAINERS_DOMAIN_NAME,
+  CONTAINERS_ROUTE,
+  applyContainerChange,
+  canAccessContainer,
+  containerByKey,
+  containerForSession,
+  describeContainerAccess,
+  evaluateContainerToolAccess,
+  generateContainerId,
+  initialContainersDocument,
+  migrateLegacyContainerPins,
+  resolveContainerRef,
+  upsertLegacyContainerPin,
+  validateContainersDocument,
+} from './lib/containers.js'
 
 const execFileAsync = promisify(execFile)
-const ROUTE_PREFIXES = ['/aios-watchdog', '/aios-browser', '/aios-chat', '/api/aios-chat', '/aios-video-reviewer']
+const ROUTE_PREFIXES = ['/aios-watchdog', '/aios-browser', '/aios-chat', '/api/aios-chat', '/api/aios-containers', '/aios-video-reviewer']
 const SECURITY_ROUTE = '/aios-watchdog/security'
 const VAULT_ROUTE = '/aios-watchdog/credentials'
 const CONNECTIONS_ROUTE = '/api/aios-watchdog/connections'
@@ -475,8 +495,21 @@ function initialConnectionDocument() {
   return { version: 1, revision: 0, connections: {} }
 }
 
-function normalizeStoredConnection(name, raw) {
-  if (!CONNECTION_NAME_PATTERN.test(name)) throw new Error('Connection name must be 1-32 letters, digits, underscore or dash.')
+function normalizeConnectionToolScope(value) {
+  if (value === null || value === undefined) return null
+  if (!Array.isArray(value)) throw new Error('allowedTools must be an array or null.')
+  const out = []
+  for (const entry of value) {
+    if (!policyPatternIsValid(entry)) throw new Error('allowedTools contains an invalid tool pattern.')
+    if (!out.includes(entry)) out.push(entry)
+    if (out.length > 200) throw new Error('allowedTools has too many patterns.')
+  }
+  return out
+}
+
+/** Normalize one staged MCP connection, including Vault-token and OAuth auth. */
+export function normalizeStoredConnection(name, raw) {
+  if (!CONNECTION_NAME_PATTERN.test(String(name || ''))) throw new Error('Connection name must be 1-32 letters, digits, underscore or dash.')
   const source = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}
   const transport = source.transport === 'stdio' ? 'stdio' : source.transport === 'streamable-http' ? 'streamable-http' : null
   if (!transport) throw new Error('Connection transport must be streamable-http or stdio.')
@@ -484,8 +517,31 @@ function normalizeStoredConnection(name, raw) {
   const command = typeof source.command === 'string' ? source.command.trim() : ''
   const args = Array.isArray(source.args) ? source.args.filter((item) => typeof item === 'string').slice(0, 60) : []
   const cwd = typeof source.cwd === 'string' ? source.cwd.trim().slice(0, 500) : ''
-  const tokenRef = typeof source.tokenRef === 'string' && source.tokenRef.trim() ? source.tokenRef.trim() : null
-  if (tokenRef && !CONNECTION_TOKEN_REF_PATTERN.test(tokenRef)) throw new Error('tokenRef must be a Vault secret name.')
+  const tokenRefInput = typeof source.tokenRef === 'string' && source.tokenRef.trim() ? source.tokenRef.trim() : null
+  if (tokenRefInput && !CONNECTION_TOKEN_REF_PATTERN.test(tokenRefInput)) throw new Error('tokenRef must be a Vault secret name.')
+  const authInput = typeof source.auth === 'string' ? source.auth.trim().toLowerCase() : (typeof source.authMode === 'string' ? source.authMode.trim().toLowerCase() : '')
+  let auth
+  if (transport === 'stdio') {
+    if (authInput === 'oauth') throw new Error('OAuth is only supported for streamable-http connections.')
+    auth = 'none'
+  } else if (authInput === 'oauth') auth = 'oauth'
+  else if (authInput === 'token') auth = 'token'
+  else if (authInput === 'none') auth = 'none'
+  else auth = tokenRefInput ? 'token' : 'none'
+  let oauth = null
+  if (auth === 'oauth') {
+    const rawOAuth = source.oauth && typeof source.oauth === 'object' && !Array.isArray(source.oauth) ? source.oauth : {}
+    const credentialKey = typeof rawOAuth.credentialKey === 'string' && rawOAuth.credentialKey.trim()
+      ? rawOAuth.credentialKey.trim()
+      : 'mcp-client/aios-watchdog-' + name
+    if (!/^mcp-client\/[A-Za-z0-9._/-]{1,160}$/.test(credentialKey)) throw new Error('OAuth credentialKey must start with "mcp-client/".')
+    const clientId = typeof rawOAuth.clientId === 'string' ? rawOAuth.clientId.trim() : ''
+    if (clientId.length > 200) throw new Error('OAuth clientId is too long.')
+    const scope = typeof rawOAuth.scope === 'string' ? rawOAuth.scope.trim() : ''
+    if (scope.length > 500) throw new Error('OAuth scope is too long.')
+    oauth = { credentialKey, clientId: clientId || null, scope: scope || null }
+  }
+  const allowedTools = normalizeConnectionToolScope(source.allowedTools !== undefined ? source.allowedTools : source.toolScope)
   if (transport === 'streamable-http') {
     let parsed
     try { parsed = new URL(url) } catch (error) { throw new Error('Streamable HTTP connections need a valid http(s) URL.') }
@@ -502,13 +558,16 @@ function normalizeStoredConnection(name, raw) {
     command: transport === 'stdio' ? command : '',
     args: transport === 'stdio' ? args : [],
     cwd: transport === 'stdio' ? cwd : '',
-    tokenRef: transport === 'streamable-http' ? tokenRef : null,
+    auth,
+    tokenRef: transport === 'streamable-http' && auth === 'token' ? tokenRefInput : null,
+    oauth,
+    allowedTools,
     enabled: source.enabled === true,
     updatedAt: typeof source.updatedAt === 'string' && source.updatedAt ? source.updatedAt : new Date().toISOString(),
   }
 }
 
-function validateConnectionDocument(raw) {
+export function validateConnectionDocument(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('connection document must be an object')
   if (raw.version !== 1) throw new Error('unsupported connection document version')
   if (!Number.isInteger(raw.revision) || raw.revision < 0) throw new Error('revision must be a non-negative integer')
@@ -523,10 +582,13 @@ function validateConnectionDocument(raw) {
   return { version: 1, revision: raw.revision, connections }
 }
 
-function buildStoredConnection(input) {
+export function buildStoredConnection(input) {
   const source = input && typeof input === 'object' && !Array.isArray(input) ? input : {}
   const name = String(source.name || '').trim()
   const transport = source.transport === 'stdio' ? 'stdio' : 'streamable-http'
+  const authInput = typeof source.auth === 'string' ? source.auth.trim().toLowerCase() : 'none'
+  const auth = transport === 'streamable-http' && (authInput === 'token' || authInput === 'oauth') ? authInput : 'none'
+  const rawOAuth = source.oauth && typeof source.oauth === 'object' && !Array.isArray(source.oauth) ? source.oauth : {}
   const draft = {
     transport,
     url: transport === 'streamable-http' ? String(source.url || '').trim() : '',
@@ -535,7 +597,12 @@ function buildStoredConnection(input) {
       ? (Array.isArray(source.args) ? source.args.map(String).filter(Boolean).slice(0, 60) : String(source.args || '').split(/\s+/).filter(Boolean).slice(0, 60))
       : [],
     cwd: transport === 'stdio' ? String(source.cwd || '').trim().slice(0, 500) : '',
-    tokenRef: transport === 'streamable-http' && source.auth === 'token' ? String(source.tokenRef || '').trim() : null,
+    auth,
+    tokenRef: transport === 'streamable-http' && auth === 'token' ? String(source.tokenRef || '').trim() : null,
+    oauth: auth === 'oauth'
+      ? { clientId: typeof rawOAuth.clientId === 'string' ? rawOAuth.clientId.trim() : '', scope: typeof rawOAuth.scope === 'string' ? rawOAuth.scope.trim() : '', ...(typeof rawOAuth.credentialKey === 'string' ? { credentialKey: rawOAuth.credentialKey.trim() } : {}) }
+      : null,
+    allowedTools: source.allowedTools !== undefined ? source.allowedTools : null,
     enabled: false,
     updatedAt: new Date().toISOString(),
   }
@@ -553,7 +620,8 @@ function connectionEndpoint(connection) {
   return connection.command.split(/[\\/]/).filter(Boolean).pop() || connection.command
 }
 
-function connectionToMcpEntry(connection) {
+/** Build the DSH mcp-manager registration entry for one stored connection. */
+export function connectionToMcpEntry(connection) {
   const entry = {
     transport: connection.transport,
     startupTimeoutMs: 15000,
@@ -565,7 +633,14 @@ function connectionToMcpEntry(connection) {
     entry.cwd = connection.cwd
   } else {
     entry.url = connection.url
-    if (connection.tokenRef) entry.headers = { Authorization: 'Bearer ${credential:' + connection.tokenRef + '}' }
+    if (connection.auth === 'oauth' && connection.oauth) {
+      const oauth = { credentialKey: connection.oauth.credentialKey }
+      if (connection.oauth.clientId) oauth.clientId = connection.oauth.clientId
+      if (connection.oauth.scope) oauth.scope = connection.oauth.scope
+      entry.oauth = oauth
+    } else if (connection.tokenRef) {
+      entry.headers = { Authorization: 'Bearer ${credential:' + connection.tokenRef + '}' }
+    }
   }
   return entry
 }
@@ -772,6 +847,7 @@ function createConnectionRuntime() {
         let state = 'off'
         let error = null
         let toolCount = 0
+        let authorization = null
         if (connection.enabled) {
           state = 'on'
           if (!runtime.mcpManager) {
@@ -779,18 +855,32 @@ function createConnectionRuntime() {
             error = 'DSH MCP manager is unavailable.'
           } else {
             const view = views.get(connection.name)
+            if (view && view.authorization && typeof view.authorization === 'object') {
+              authorization = {
+                id: view.authorization.id || null,
+                phase: view.authorization.phase || 'unknown',
+                authorizationUrl: typeof view.authorization.authorizationUrl === 'string' ? view.authorization.authorizationUrl : null,
+                lastError: typeof view.authorization.lastError === 'string' ? view.authorization.lastError : null,
+              }
+            }
             if (view && view.status && typeof view.status === 'object') {
               const status = view.status
               if (status.state === 'failed') {
                 state = 'failed'
                 error = status.lastError || (status.result && status.result.cleanupError) || 'Connection failed.'
-              } else if (status.state === 'waiting-credentials' || status.state === 'waiting-authorization') {
+              } else if (status.state === 'waiting-credentials') {
                 state = 'failed'
                 error = status.lastError || status.state
+              } else if (status.state === 'waiting-authorization') {
+                state = 'authorization-required'
+                error = status.lastError || ('OAuth authorization required (' + (status.reason || 'missing') + ').')
               } else if (status.state === 'connecting' || status.state === 'reconnecting') {
                 state = 'connecting'
               } else if (status.state === 'connected') {
                 toolCount = Number.isFinite(status.toolCount) ? status.toolCount : 0
+              } else if (status.state === 'closed') {
+                state = 'failed'
+                error = (status.result && status.result.cleanupError) || 'Connection closed.'
               }
             } else if (runtime.registerErrors.get(connection.name)) {
               state = 'failed'
@@ -806,7 +896,11 @@ function createConnectionRuntime() {
           error: error ? String(error).slice(0, 400) : null,
           transport: connection.transport,
           endpoint: connectionEndpoint(connection),
+          authMode: connection.auth,
           tokenRef: connection.tokenRef || null,
+          oauth: connection.oauth ? { credentialKey: connection.oauth.credentialKey, clientId: connection.oauth.clientId || null, scope: connection.oauth.scope || null } : null,
+          allowedTools: Array.isArray(connection.allowedTools) ? connection.allowedTools.slice() : null,
+          authorization,
           toolCount,
         })
       }
@@ -1034,11 +1128,128 @@ async function checkGitRemoteReachable(url) {
   } catch (error) { return false }
 }
 
-async function containerSnapshot(runtime, input) {
+/** Resolve the acting user from the active local profile; the host owner fallback is admin. */
+export function resolveActingPrincipal(profileRuntime) {
+  let doc = null
+  try { doc = profileRuntime && typeof profileRuntime.document === 'function' ? profileRuntime.document() : null } catch (error) { doc = null }
+  const active = activeProfileAccount(doc)
+  if (!active) return { id: 'local-owner', role: 'admin', groupRoles: [], groupIds: [] }
+  const groupRoles = []
+  const groupIds = []
+  for (const membership of Array.isArray(active.memberships) ? active.memberships : []) {
+    if (!membership || membership.status === 'suspended') continue
+    if (typeof membership.role === 'string' && membership.role) groupRoles.push(membership.role)
+    if (typeof membership.groupId === 'string' && membership.groupId) groupIds.push(membership.groupId)
+  }
+  return { id: active.id, role: active.role === 'admin' ? 'admin' : 'user', groupRoles, groupIds }
+}
+
+function createContainerServiceRuntime() {
+  const runtime = { domain: null, owned: false, opening: false, error: '', writeQueue: Promise.resolve() }
+  runtime.document = () => {
+    if (!runtime.domain) return null
+    try { return validateContainersDocument(runtime.domain.global.get()) } catch (error) { return null }
+  }
+  runtime.open = async (ctx) => {
+    if (runtime.domain || runtime.opening) return
+    runtime.opening = true
+    try {
+      const storageDomain = hostService(ctx, 'storageDomain')
+      if (!storageDomain || typeof storageDomain.open !== 'function') {
+        runtime.error = 'DSH storage domain service is unavailable.'
+        return
+      }
+      const schema = {
+        parse(raw) { return validateContainersDocument(raw) },
+        safeParse(raw) {
+          try { return { success: true, data: validateContainersDocument(raw) } } catch (error) { return { success: false, error } }
+        },
+      }
+      const spec = {
+        name: CONTAINERS_DOMAIN_NAME,
+        version: 1,
+        layout: 'single',
+        global: { initial: initialContainersDocument(), schema },
+        tables: {},
+      }
+      try {
+        runtime.domain = await storageDomain.open(spec)
+        runtime.owned = true
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error)
+        const alreadyOpen = error && (error.code === 'already-open' || /already open/i.test(message))
+        const existing = alreadyOpen && typeof storageDomain.get === 'function' ? storageDomain.get(CONTAINERS_DOMAIN_NAME) : null
+        if (!existing) {
+          runtime.error = 'Could not open the container store: ' + message
+          return
+        }
+        runtime.domain = existing
+        runtime.owned = false
+      }
+    } finally {
+      runtime.opening = false
+    }
+  }
+  const enqueue = (run) => {
+    const result = runtime.writeQueue.then(run, run)
+    runtime.writeQueue = result.then(() => undefined, () => undefined)
+    return result
+  }
+  runtime.mutate = (change, context) => enqueue(async () => {
+    const doc = runtime.document()
+    if (!doc) throw statusError(503, runtime.error || 'The container store is unavailable.')
+    const result = applyContainerChange(doc, change, context)
+    await runtime.domain.global.set(result.document)
+    return result
+  })
+  runtime.upsertLegacyPin = (input, context) => enqueue(async () => {
+    const doc = runtime.document()
+    if (!doc) throw statusError(503, runtime.error || 'The container store is unavailable.')
+    const result = upsertLegacyContainerPin(doc, input, context)
+    if (result.document.revision !== doc.revision) await runtime.domain.global.set(result.document)
+    return result
+  })
+  runtime.migrateLegacy = (legacyDoc, context) => enqueue(async () => {
+    const doc = runtime.document()
+    if (!doc || !legacyDoc || !legacyDoc.pins || Object.keys(legacyDoc.pins).length === 0) return null
+    const next = migrateLegacyContainerPins(doc, legacyDoc, context)
+    if (next.revision === doc.revision) return null
+    await runtime.domain.global.set(next)
+    return next
+  })
+  runtime.close = async () => {
+    const domain = runtime.domain
+    const owned = runtime.owned
+    runtime.domain = null
+    runtime.owned = false
+    if (domain && owned) {
+      try { await domain.close() } catch (error) { /* already closed */ }
+    }
+  }
+  return runtime
+}
+
+export async function containerSnapshot(runtime, input, serviceRuntime = null, profileRuntime = null) {
   const doc = runtime.document()
+  const serviceDoc = serviceRuntime ? serviceRuntime.document() : null
   const key = containerKeyOf(input)
-  const pin = doc && key ? doc.pins[key] || null : null
+  const sessionId = typeof input.sessionId === 'string' ? input.sessionId.trim() : ''
+  const legacyPin = doc && key ? doc.pins[key] || null : null
+  let record = null
+  if (serviceDoc) {
+    record = (sessionId ? containerForSession(serviceDoc, sessionId) : null)
+      || (key ? containerByKey(serviceDoc, key) : null)
+      || (input.containerId ? resolveContainerRef(serviceDoc, input.containerId) : null)
+  }
+  // aios_containers is authoritative. The legacy aios_chat_container pin is a
+  // deprecated compatibility mirror; a stale legacy write must never win over a
+  // stored container docs resource.
+  const containerDocs = record && record.resources && record.resources.docs
+    ? { docsRepo: record.resources.docs.repo, updatedAt: record.resources.docs.pinnedAt || record.updatedAt }
+    : null
+  const pin = containerDocs || legacyPin
   const repo = await readRepositoryAt(input.cwd)
+  const principal = resolveActingPrincipal(profileRuntime)
   return {
     ok: true,
     available: Boolean(doc),
@@ -1047,25 +1258,243 @@ async function containerSnapshot(runtime, input) {
     key,
     pin,
     repo,
+    container: record,
+    attached: Boolean(record && sessionId && record.attachments.sessions.some((entry) => entry.sessionId === sessionId)),
+    containerAccess: record ? describeContainerAccess(serviceDoc, record, principal) : null,
+    serviceRevision: serviceDoc ? serviceDoc.revision : null,
+    serviceError: serviceDoc ? null : (serviceRuntime ? (serviceRuntime.error || 'The container store is unavailable.') : null),
+    legacyStore: {
+      domain: CONTAINER_DOMAIN_NAME,
+      deprecated: true,
+      authoritative: false,
+      pinPresent: Boolean(legacyPin),
+      shadowedByContainer: Boolean(record && legacyPin && (!containerDocs || legacyPin.docsRepo !== containerDocs.docsRepo)),
+    },
+    principal: { id: principal.id, role: principal.role },
     workspace: {
       cwd: typeof input.cwd === 'string' ? input.cwd : '',
       workspaceId: typeof input.workspaceId === 'string' ? input.workspaceId : '',
-      sessionId: typeof input.sessionId === 'string' ? input.sessionId : '',
+      sessionId,
     },
   }
 }
 
-async function handleContainerAction(runtime, body) {
+export async function handleContainerAction(runtime, body, serviceRuntime = null, profileRuntime = null) {
   const input = body && typeof body === 'object' && !Array.isArray(body) ? body : {}
   const key = containerKeyOf(input)
   if (!key) throw statusError(400, 'A workspace, directory or session is required.')
   const docsRepo = normalizeDocsRepo(input.docsRepo)
   const expectedRevision = Number.isInteger(input.expectedRevision) ? input.expectedRevision : undefined
   if (!runtime.document()) throw statusError(503, runtime.error || 'The Chat Container store is unavailable.')
+  // Write the authoritative container record first; if that fails, the legacy
+  // compatibility pin is not written either, so the two stores cannot silently
+  // diverge on a failed request.
+  if (serviceRuntime && serviceRuntime.document()) {
+    try {
+      const repo = await readRepositoryAt(input.cwd)
+      const actor = resolveActingPrincipal(profileRuntime)
+      await serviceRuntime.upsertLegacyPin({ key, docsRepo, repo }, { actor, now: new Date().toISOString(), createId: generateContainerId })
+    } catch (error) {
+      throw statusError(503, 'The authoritative container record could not be updated: ' + (error instanceof Error ? error.message : String(error)))
+    }
+  }
   await runtime.mutate(key, docsRepo, expectedRevision)
-  const snapshot = await containerSnapshot(runtime, input)
+  const snapshot = await containerSnapshot(runtime, input, serviceRuntime, profileRuntime)
   snapshot.docsCheck = docsRepo ? { ok: await checkGitRemoteReachable(docsRepo) } : null
   return snapshot
+}
+
+async function collectContainersSnapshot(ctx, serviceRuntime, connectionRuntime, profileRuntime, options = {}) {
+  const doc = serviceRuntime ? serviceRuntime.document() : null
+  const principal = resolveActingPrincipal(profileRuntime)
+  const sessionId = typeof options.sessionId === 'string' ? options.sessionId.trim() : ''
+  const workspaceId = typeof options.workspaceId === 'string' ? options.workspaceId.trim() : ''
+  const cwd = typeof options.cwd === 'string' ? options.cwd : ''
+  const key = containerKeyOf({ sessionId, workspaceId, cwd })
+  let connections = { revision: null, servers: [] }
+  try {
+    const status = await collectWatchdogConnectionsStatus(ctx, connectionRuntime)
+    const merged = new Map()
+    for (const server of Array.isArray(status.mcpServers) ? status.mcpServers : []) {
+      if (server && server.name) merged.set(server.name, { name: server.name, state: server.state || 'unknown', toolCount: Number(server.toolCount) || 0, origin: 'mcp' })
+    }
+    const staged = status.connectors && Array.isArray(status.connectors.servers) ? status.connectors.servers : []
+    for (const server of staged) {
+      if (!server || !server.name) continue
+      const existing = merged.get(server.name)
+      if (existing) {
+        existing.staged = true
+        existing.stagedState = server.state
+        existing.error = server.error || null
+        existing.authMode = server.authMode || 'none'
+        existing.authorization = server.authorization || null
+      } else {
+        merged.set(server.name, { name: server.name, state: server.state || 'unknown', toolCount: Number(server.toolCount) || 0, origin: 'staged', staged: true, stagedState: server.state, error: server.error || null, authMode: server.authMode || 'none', authorization: server.authorization || null })
+      }
+    }
+    connections = {
+      revision: status.connectors ? status.connectors.revision : null,
+      available: status.connectors ? status.connectors.available !== false : true,
+      servers: Array.from(merged.values()).sort((a, b) => a.name.localeCompare(b.name)),
+    }
+  } catch (error) {
+    connections = { revision: null, servers: [], error: error instanceof Error ? error.message : String(error) }
+  }
+  const containers = doc ? Object.values(doc.containers).map((record) => ({
+    id: record.id,
+    name: record.name,
+    revision: record.revision,
+    owner: record.owner,
+    status: record.status,
+    mode: record.mode,
+    key: record.key,
+    createdAt: record.createdAt,
+    updatedAt: record.updatedAt,
+    resources: record.resources,
+    policy: record.policy,
+    access: record.access,
+    attachments: record.attachments,
+    attachedToSession: Boolean(sessionId && record.attachments.sessions.some((entry) => entry.sessionId === sessionId)),
+    canAccess: canAccessContainer(record, principal),
+    canManage: principal.role === 'admin' || record.owner === principal.id || record.access.grants.some((grant) => grant.level === 'manage' && ((grant.principalId && grant.principalId === principal.id) || (grant.role && (grant.role === principal.role || principal.groupRoles.includes(grant.role))) || (grant.groupId && principal.groupIds.includes(grant.groupId)))),
+    effective: describeContainerAccess(doc, record, principal),
+  })) : []
+  const active = sessionId ? containerForSession(doc, sessionId) : (key ? containerByKey(doc, key) : null)
+  return {
+    ok: true,
+    available: !!doc,
+    error: doc ? null : (serviceRuntime ? (serviceRuntime.error || 'The container store is unavailable.') : 'The container store is unavailable.'),
+    enforced: Boolean(serviceRuntime && serviceRuntime.guardInstalled),
+    guardError: serviceRuntime ? (serviceRuntime.guardError || null) : 'DSH tool guard is unavailable.',
+    revision: doc ? doc.revision : null,
+    defaultContainerId: doc ? doc.defaultContainerId : null,
+    activeContainerId: active ? active.id : null,
+    attached: Boolean(active && sessionId),
+    containers,
+    roleGrants: doc ? doc.roleGrants : initialContainersDocument().roleGrants,
+    principal: { id: principal.id, role: principal.role, groupRoles: principal.groupRoles },
+    roleOptions: Array.from(new Set(['admin', 'user', ...principal.groupRoles])),
+    connections,
+    workspace: { sessionId, workspaceId, cwd, key },
+    generatedAt: new Date().toISOString(),
+  }
+}
+
+export async function handleContainersAction(ctx, body, serviceRuntime, connectionRuntime, profileRuntime) {
+  if (!serviceRuntime || !serviceRuntime.document()) throw statusError(503, (serviceRuntime && serviceRuntime.error) || 'The container store is unavailable.')
+  const input = body && typeof body === 'object' && !Array.isArray(body) ? body : {}
+  const action = typeof input.action === 'string' ? input.action : ''
+  if (!action) throw statusError(400, 'A container action is required.')
+  const principal = resolveActingPrincipal(profileRuntime)
+  const context = { actor: { id: principal.id, role: principal.role }, now: new Date().toISOString(), createId: generateContainerId }
+  const doc = serviceRuntime.document()
+  const targetId = typeof input.containerId === 'string' && input.containerId ? input.containerId : (typeof input.id === 'string' && input.id ? input.id : '')
+  const target = targetId && doc.containers[targetId] ? doc.containers[targetId] : null
+  const requireTarget = () => {
+    if (!target) throw statusError(404, 'The container was not found.')
+    return target
+  }
+  const requireAccess = () => {
+    const record = requireTarget()
+    if (!canAccessContainer(record, principal)) throw statusError(403, 'Your role or account does not have access to this container.')
+    return record
+  }
+  const requireManage = () => {
+    const record = requireAccess()
+    const canManage = principal.role === 'admin' || record.owner === principal.id || record.access.grants.some((grant) => grant.level === 'manage' && ((grant.principalId && grant.principalId === principal.id) || (grant.role && (grant.role === principal.role || principal.groupRoles.includes(grant.role))) || (grant.groupId && principal.groupIds.includes(grant.groupId))))
+    if (!canManage) throw statusError(403, 'Only the container owner or an administrator can change this container.')
+    return record
+  }
+  let change
+  if (action === 'create') {
+    const name = typeof input.name === 'string' ? input.name.trim() : ''
+    if (!name) throw statusError(400, 'A container name is required.')
+    const docsRepo = input.docsRepo !== undefined ? normalizeDocsRepo(input.docsRepo) : ''
+    const repo = input.cwd ? await readRepositoryAt(input.cwd) : (input.repo || null)
+    const attach = input.attachSession !== false && typeof input.sessionId === 'string' && input.sessionId.trim()
+      ? input.sessionId.trim() : undefined
+    change = {
+      action: 'create',
+      name,
+      key: typeof input.key === 'string' && input.key.trim() ? input.key.trim() : containerKeyOf(input),
+      mode: input.mode,
+      docsRepo,
+      repo,
+      connections: input.connections !== undefined ? input.connections : [],
+      policy: input.policy,
+      grants: input.grants,
+      attachSessionId: attach,
+    }
+  } else if (action === 'attach_session' || action === 'detach_session' || action === 'attach_app' || action === 'detach_app') {
+    requireAccess()
+    change = Object.assign({}, input, { action, containerId: targetId, principalId: principal.id, role: principal.role })
+  } else if (action === 'set_status' || action === 'bind_connection' || action === 'unbind_connection' || action === 'set_docs' || action === 'set_repo' || action === 'update' || action === 'delete') {
+    requireManage()
+    change = Object.assign({}, input, { action, containerId: targetId })
+    if (action === 'set_docs') change.docsRepo = normalizeDocsRepo(input.docsRepo)
+  } else if (action === 'set_role_grants') {
+    if (principal.role !== 'admin') throw statusError(403, 'Only an administrator can change role scope.')
+    change = Object.assign({}, input, { action })
+  } else {
+    throw statusError(400, 'Unknown container action.')
+  }
+  const result = await serviceRuntime.mutate(change, context)
+  const snapshot = await collectContainersSnapshot(ctx, serviceRuntime, connectionRuntime, profileRuntime, {
+    sessionId: input.sessionId, workspaceId: input.workspaceId, cwd: input.cwd,
+  })
+  return Object.assign(snapshot, {
+    action,
+    containerId: result.containerId,
+    container: result.container,
+    ...(action === 'set_role_grants' ? { role: result.role, grants: result.grants } : {}),
+  })
+}
+
+/** Evaluate one tool execution against the attached container; called from the DSH tool guard. */
+export function evaluateContainerGuard(execution, serviceRuntime, profileRuntime, connectionRuntime) {
+  const doc = serviceRuntime ? serviceRuntime.document() : null
+  if (!doc) return undefined
+  const sessionId = execution && execution.agent && typeof execution.agent.id === 'string' ? execution.agent.id : ''
+  if (!sessionId) return undefined
+  const record = containerForSession(doc, sessionId)
+  if (!record) return undefined
+  const principal = resolveActingPrincipal(profileRuntime)
+  const connections = connectionRuntime ? connectionRuntime.document() : null
+  const verdict = evaluateContainerToolAccess({ doc, sessionId, toolName: execution.name, principal, connections })
+  if (verdict.allowed) return undefined
+  return {
+    reason: 'Container policy ' + verdict.ruleId + ': ' + verdict.reason + ' Unlock: ' + verdict.unlock,
+    info: { name: 'ContainerPolicy', code: verdict.ruleId, reason: verdict.unlock },
+  }
+}
+
+export function containerStatusForExecution(execution, serviceRuntime, profileRuntime, connectionRuntime, toolName) {
+  const doc = serviceRuntime ? serviceRuntime.document() : null
+  const principal = resolveActingPrincipal(profileRuntime)
+  if (!doc) return { ok: false, available: false, error: (serviceRuntime && serviceRuntime.error) || 'The container store is unavailable.', principal }
+  const sessionId = execution && execution.agent && typeof execution.agent.id === 'string' ? execution.agent.id : ''
+  const record = sessionId ? containerForSession(doc, sessionId) : null
+  if (!record) {
+    return {
+      ok: true, available: true, attached: false, principal,
+      note: 'This session is not attached to a container. Open Containers and attach it to bind MCP tools and role scope.',
+      containers: Object.values(doc.containers).map((entry) => ({ id: entry.id, name: entry.name, status: entry.status, boundConnections: entry.resources.connections.slice() })),
+    }
+  }
+  const access = describeContainerAccess(doc, record, principal)
+  const probe = toolName ? evaluateContainerToolAccess({ doc, sessionId, toolName, principal, connections: connectionRuntime ? connectionRuntime.document() : null }) : null
+  return {
+    ok: true,
+    available: true,
+    attached: true,
+    principal,
+    container: {
+      id: record.id, name: record.name, status: record.status, mode: record.mode, owner: record.owner, key: record.key,
+      resources: record.resources, policy: record.policy,
+    },
+    access,
+    probe,
+  }
 }
 
 function videoReviewerFile(file) {
@@ -1838,6 +2267,33 @@ async function handleConnectionsAction(ctx, body, connectionRuntime) {
     }
     return { ok: true, action, warning: null, connectors: connectionRuntime.snapshot(managerListOf(connectionRuntime)) }
   }
+  if (action === 'authorize' || action === 'sign_out' || action === 'probe') {
+    const name = typeof body.id === 'string' ? body.id : ''
+    if (!name) throw statusError(400, 'A connection name is required.')
+    if (!CONNECTION_NAME_PATTERN.test(name)) throw statusError(400, 'Invalid connection name.')
+    const doc = connectionRuntime.document()
+    if (!doc.connections[name]) throw statusError(404, 'The connection was not found.')
+    const manager = connectionRuntime.mcpManager
+    if (!manager) throw statusError(503, 'DSH MCP manager is unavailable.')
+    try {
+      if (action === 'authorize') {
+        if (typeof manager.startAuthorization !== 'function') throw new Error('OAuth authorization is unavailable in this DSH runtime.')
+        const authorization = await manager.startAuthorization(name)
+        return { ok: true, action, authorization, warning: null, connectors: connectionRuntime.snapshot(managerListOf(connectionRuntime)) }
+      }
+      if (action === 'sign_out') {
+        if (typeof manager.signOut !== 'function') throw new Error('OAuth sign-out is unavailable in this DSH runtime.')
+        await manager.signOut(name)
+        return { ok: true, action, warning: null, connectors: connectionRuntime.snapshot(managerListOf(connectionRuntime)) }
+      }
+      if (typeof manager.probe !== 'function') throw new Error('Connection probing is unavailable in this DSH runtime.')
+      const probe = await manager.probe(name)
+      return { ok: true, action, probe, warning: null, connectors: connectionRuntime.snapshot(managerListOf(connectionRuntime)) }
+    } catch (error) {
+      if (error && error.status) throw error
+      throw statusError(400, error instanceof Error ? error.message : String(error))
+    }
+  }
   throw statusError(400, 'Unknown connection action.')
 }
 
@@ -2415,6 +2871,7 @@ export function apply(ctx) {
   const policyRuntime = createPolicyRuntime()
   const connectionRuntime = createConnectionRuntime()
   const containerRuntime = createContainerRuntime()
+  const containerServiceRuntime = createContainerServiceRuntime()
   const videoReviewerRuntime = createVideoReviewerRuntime()
   const videoReviewStore = createVideoReviewStore()
   const profileRuntime = createProfilesRuntime()
@@ -2426,14 +2883,31 @@ export function apply(ctx) {
     void connectionRuntime.open(scope).catch((error) => {
       connectionRuntime.error = 'Could not open the staged connections store: ' + (error instanceof Error ? error.message : String(error))
     })
-    void containerRuntime.open(scope).catch((error) => {
-      containerRuntime.error = 'Could not open the Chat Container store: ' + (error instanceof Error ? error.message : String(error))
-    })
     void videoReviewStore.open(scope).catch((error) => {
       videoReviewStore.error = 'Could not open the Watchdog review ledger: ' + (error instanceof Error ? error.message : String(error))
     })
-    void profileRuntime.open(scope).catch((error) => {
-      profileRuntime.error = 'Could not open the local profile store: ' + (error instanceof Error ? error.message : String(error))
+    void Promise.all([
+      containerRuntime.open(scope).catch((error) => {
+        containerRuntime.error = 'Could not open the Chat Container store: ' + (error instanceof Error ? error.message : String(error))
+      }),
+      containerServiceRuntime.open(scope).catch((error) => {
+        containerServiceRuntime.error = 'Could not open the container store: ' + (error instanceof Error ? error.message : String(error))
+      }),
+      profileRuntime.open(scope).catch((error) => {
+        profileRuntime.error = 'Could not open the local profile store: ' + (error instanceof Error ? error.message : String(error))
+      }),
+    ]).then(async () => {
+      if (containerServiceRuntime.document() && containerRuntime.document()) {
+        try {
+          await containerServiceRuntime.migrateLegacy(containerRuntime.document(), {
+            actor: resolveActingPrincipal(profileRuntime),
+            now: new Date().toISOString(),
+            createId: generateContainerId,
+          })
+        } catch (error) {
+          containerServiceRuntime.error = 'Could not migrate legacy chat container pins: ' + (error instanceof Error ? error.message : String(error))
+        }
+      }
     })
   })
   ctx.inject(['workspaceRegistry'], (scope) => {
@@ -2452,6 +2926,7 @@ export function apply(ctx) {
     const tools = scope.tools || hostService(scope, 'tools')
     if (!tools || typeof tools.guard !== 'function') {
       policyRuntime.error = 'DSH tool guard is unavailable; per-agent permissions cannot be enforced.'
+      containerServiceRuntime.guardError = 'DSH tool guard is unavailable; container policy cannot be enforced.'
       return
     }
     scope.effect(() => {
@@ -2465,10 +2940,20 @@ export function apply(ctx) {
         if (policyRuntime.guardDispose === dispose) policyRuntime.guardDispose = null
       }
     }, 'aios-desktop-native.watchdog-permissions-guard')
+    scope.effect(() => {
+      const dispose = tools.guard((execution) => evaluateContainerGuard(execution, containerServiceRuntime, profileRuntime, connectionRuntime))
+      containerServiceRuntime.guardInstalled = typeof dispose === 'function'
+      containerServiceRuntime.guardError = null
+      return () => {
+        try { if (typeof dispose === 'function') dispose() } catch (error) { /* already removed */ }
+        if (containerServiceRuntime.guardInstalled) containerServiceRuntime.guardInstalled = false
+      }
+    }, 'aios-desktop-native.container-policy-guard')
   })
   ctx.effect(() => () => { void policyRuntime.close() }, 'aios-desktop-native.watchdog-policy-store')
   ctx.effect(() => () => { void connectionRuntime.close() }, 'aios-desktop-native.watchdog-connections-store')
   ctx.effect(() => () => { void containerRuntime.close() }, 'aios-desktop-native.chat-container-store')
+  ctx.effect(() => () => { void containerServiceRuntime.close() }, 'aios-desktop-native.containers-store')
   ctx.effect(() => () => { void videoReviewerRuntime.cleanup() }, 'aios-desktop-native.video-reviewer-process')
   ctx.effect(() => () => { void videoReviewStore.close() }, 'aios-desktop-native.video-review-store')
   ctx.effect(() => () => { void profileRuntime.close() }, 'aios-desktop-native.profile-store')
@@ -2675,7 +3160,7 @@ export function apply(ctx) {
               workspaceId: url.searchParams.get('workspaceId') || '',
               cwd: url.searchParams.get('cwd') || '',
             }
-            return jsonResponse(200, await containerSnapshot(containerRuntime, input))
+            return jsonResponse(200, await containerSnapshot(containerRuntime, input, containerServiceRuntime, profileRuntime))
           } catch (error) {
             return jsonResponse(500, { ok: false, error: error instanceof Error ? error.message : String(error) })
           }
@@ -2691,7 +3176,7 @@ export function apply(ctx) {
           return jsonResponse(400, { ok: false, error: 'A JSON object body is required.' })
         }
         try {
-          return jsonResponse(200, await handleContainerAction(containerRuntime, body))
+          return jsonResponse(200, await handleContainerAction(containerRuntime, body, containerServiceRuntime, profileRuntime))
         } catch (error) {
           return jsonResponse(error && error.status ? error.status : 500, {
             ok: false,
@@ -2700,6 +3185,35 @@ export function apply(ctx) {
         }
       },
     }), 'aios-desktop-native.chat-container-route')
+    scope.effect(() => connection.fetch.register({
+      path: CONTAINERS_ROUTE,
+      methods: ['GET', 'HEAD', 'POST'],
+      requestBody: 'streaming',
+      fetch: async (request) => {
+        const method = request && typeof request.method === 'string' ? request.method.toUpperCase() : 'GET'
+        if (method === 'GET' || method === 'HEAD') {
+          try {
+            const url = new URL(request.url, 'http://127.0.0.1')
+            return jsonResponse(200, await collectContainersSnapshot(ctx, containerServiceRuntime, connectionRuntime, profileRuntime, {
+              sessionId: url.searchParams.get('sessionId') || '',
+              workspaceId: url.searchParams.get('workspaceId') || '',
+              cwd: url.searchParams.get('cwd') || '',
+            }))
+          } catch (error) {
+            return jsonResponse(500, { ok: false, error: error instanceof Error ? error.message : String(error) })
+          }
+        }
+        if (method !== 'POST') return jsonResponse(405, { ok: false, error: 'The container service supports GET and POST.' })
+        let body
+        try { body = await request.json() } catch (error) { return jsonResponse(400, { ok: false, error: 'Invalid JSON body.' }) }
+        if (!body || typeof body !== 'object' || Array.isArray(body)) return jsonResponse(400, { ok: false, error: 'A JSON object body is required.' })
+        try {
+          return jsonResponse(200, await handleContainersAction(ctx, body, containerServiceRuntime, connectionRuntime, profileRuntime))
+        } catch (error) {
+          return jsonResponse(error && error.status ? error.status : 500, { ok: false, error: error instanceof Error ? error.message : String(error) })
+        }
+      },
+    }), 'aios-desktop-native.containers-route')
     scope.effect(() => connection.fetch.register({
       path: DECISIONS_ROUTE,
       methods: ['GET', 'HEAD', 'POST'],
@@ -2808,6 +3322,28 @@ export function apply(ctx) {
         return await videoReviewerRuntime.execute(input)
       },
     }), 'aios-desktop-native.video-reviewer-tool')
+  })
+
+  // Kernel Container introspection: every agent can ask which container it is in,
+  // what that container binds, and (optionally) whether a tool name would pass.
+  ctx.inject(['tools'], (scope) => {
+    const tools = scope.tools || hostService(scope, 'tools')
+    if (!tools || typeof tools.register !== 'function') return
+    scope.effect(() => tools.register({
+      name: 'container_status',
+      description: 'Report the first-class AI OS Container attached to this session: identity, lifecycle status, declared resources, bound MCP connections, the acting user and role, effective role/connection grants, and attached sessions/apps. Optional `tool` tests one tool name against the container policy, role scope and bound MCP connections and returns the structured ruleId and unlock hint that the guard would use. Read-only and always available (even when the container is paused or closed) so a denied agent can explain what it needs.',
+      parameters: {
+        type: 'object',
+        properties: {
+          tool: { type: 'string', description: 'Optional tool name to evaluate against the attached container policy (for example mcp__board__project_task_list).' },
+        },
+        additionalProperties: false,
+      },
+      output: { schema: { type: 'object', additionalProperties: true }, render: (_args, value) => [{ type: 'text', text: JSON.stringify(value, null, 2) }] },
+      async execute(args, exec) {
+        return containerStatusForExecution(exec, containerServiceRuntime, profileRuntime, connectionRuntime, args && typeof args.tool === 'string' ? args.tool : '')
+      },
+    }), 'aios-desktop-native.container-status-tool')
   })
 
   ctx.inject(['mcpManager'], (scope) => {

@@ -1029,6 +1029,34 @@ No secret values, credentials, personal data or host absolute paths are recorded
 - Manifest: `plans/aios-plugin-distribution.manifest.json`.
 - Delivered operator evidence: `docs/audits/aios-plugin-inventory-2026-12-29.json` and `docs/audits/aios-plugin-inventory-2026-12-29.md` (run `inv-94e7d8fbbd7a723a`, 22 repositories, 63 items, 0 blocking, four declared coverage gaps); `research/aios-plugin-distribution/reference-cache-verification.json` (16/16); `research/aios-plugin-distribution/reference-baseline-manifest.json`; `research/aios-plugin-distribution/baseline-tree-manifest.json` (424/424 raw blobs at `4944dbf`) and historical `research/aios-plugin-distribution/baseline-tree-manifest-unborn-417.json`; `research/aios-plugin-distribution/inventory-source-map.json` (runtime env labels, no host paths); command outputs in §17.
 
+## 23. T-866 Container service extension (owner-directed 2026-12-30)
+
+This section is the post-r5 delta for the owner-directed Container workstream (P-22 / G-199 / T-865 / T-866). It is added because the owner directed the system to be fixed and tested, and then reviewed the result. The original plan §3 non-goal ("Changing `index.js`, `client.js`, Open Chat app behaviour, shell/kernel boundaries or the Container tab") is superseded **only for this T-866 slice** by the owner's 2026-12-30 direction; r5 remains the formal plan-review pass and is not rewritten. The completed-work review for T-866 is recorded separately against the frozen commit.
+
+**Owner direction:** "we need to fix the MCP connections for watchdog as well. That would eliminate a lot of issues if the containers work and if the containers are moved outside of Open Chat into a first class object that can be used anywhere in the AI OS. Thats the main problem. Any agent with access to a container would then have access to the tools of their user role and scope." and "I want to fix the system and test the system." The owner review of 2026-12-30 confirmed the fix and the live T5/T6 proof and left the role matrix as the open owner decision.
+
+**Declared files added/modified for T-866:**
+
+| Path | Action | Responsibility |
+|---|---|---|
+| `lib/containers.js` | create | Pure `aios.container/1` model: record validation, lifecycle, attach/detach, connection binding, docs, role grants, access, effective-tool evaluation, legacy mirror helpers. |
+| `index.js` | modify | `aios_containers` storage domain, `/api/aios-containers`, Host container guard, `container_status` tool, principal resolution, legacy endpoint authority order, OAuth-capable connections and authorize/sign_out/probe actions. |
+| `client.js` | modify | First-class Containers app (home tile + Menu + Admin drawer), Open Chat Container view over the record, required-name create and Rename, Watchdog OAuth/tool-allowlist controls. |
+| `spec/desktop-shell-api.json` | modify | Machine-readable contract for the container service, guard rule IDs, legacy deprecated mirror, naming and OAuth connections. |
+| `docs/WATCHDOG.md` | modify | OAuth 0.4.0-rc.1 registration, per-connection tool scope, Container binding, corrected limitations. |
+| `package.json` | modify | `check` runs the four Container/connection test files and `lib/containers.js` syntax. |
+| `scripts/verify.mjs` | modify | Updated app/home/spec assertions for the first-class Containers app, OAuth support and the guard/tool registration. |
+| `test/containers.test.mjs` | create | Model tests: validation, lifecycle, attachment, policy, role/group scope, migration. |
+| `test/connections.test.mjs` | create | OAuth entry, legacy token inference, tool scope, fail-closed validation. |
+| `test/container-guard.test.mjs` | create | Host guard, principal resolution, structured denial, `container_status`. |
+| `test/container-acceptance.test.mjs` | create | Acceptance T1 close/reload, T2/T3 new + two sessions, T4 model change, T5 compaction, T8 worker scope, rename/required name, legacy mirror authority. |
+| `docs/decisions/2026-12-30-container-first-class.md` | create | Owner-confirmed decision D-CONTAINER-01..10: kernel record, guard enforcement, tab as view, legacy deprecated mirror, naming, worker limit, OAuth boundary; role matrix left open. |
+| `docs/decisions/2026-12-30-container-role-matrix.md` | create | OPEN owner decision record for `admin` / `user` / worker / group role matrix; no matrix is decided there. |
+
+**Evidence (acknowledged, not declared implementation files):** `docs/audits/aios-container-dependency-inversion-finding-2026-12-30.md`, `docs/audits/aios-container-service-contract-2026-12-30.md`, `docs/audits/aios-container-service-implementation-2026-12-30.md`, and the earlier T-865/T-866 evidence under `.review/` and `docs/audits/`.
+
+**Verification for this delta:** `node scripts/verify.mjs` PASS; `node scripts/plan-gate.mjs` PASS; `node --test ...` all unit tests pass including `test/containers.test.mjs`, `test/connections.test.mjs`, `test/container-guard.test.mjs`, `test/container-acceptance.test.mjs`; live Host guard denial and restoration recorded in `docs/audits/aios-container-service-implementation-2026-12-30.md`. The review-ledger STALE/ORPHAN status clears only after this plan/manifest declaration is committed and a fresh completed-work review pass is appended at that frozen commit.
+
 ---
 
 ## Appendix — pre-submission self-check

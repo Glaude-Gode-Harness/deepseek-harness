@@ -1,0 +1,213 @@
+{
+  "at": "2026-12-30T23:01:17.137Z",
+  "accountId": "6ebd6fd405000633fd2129468f69c9da",
+  "databaseId": "fdfa0143-9dff-4868-b8aa-b65d7da51023",
+  "databaseName": "race-team-findings",
+  "projectId": "P-22",
+  "sourceGoalId": "G-192",
+  "remoteGoalId": "G-245",
+  "goalIdMappingReason": "Remote goal id G-192 is already used by project proj-race-team (\"Memory record audit + repair: AGENTS.md file vs D1 (semantic memory_items for §3a rulings; memory_health recording)\"); keeping the pilot row unchanged, the P-22 goal was imported under the next free id G-245.",
+  "importedTaskIds": [
+    "T-836",
+    "T-837",
+    "T-856",
+    "T-857",
+    "T-858",
+    "T-859",
+    "T-860",
+    "T-861",
+    "T-862",
+    "T-863",
+    "T-864"
+  ],
+  "goalStatus": "active",
+  "countsBefore": {
+    "p22Goals": 1,
+    "p22Tasks": 2
+  },
+  "countsAfter": {
+    "goals": 2,
+    "tasks": 13,
+    "g245Tasks": 11
+  },
+  "verification": {
+    "goal": {
+      "id": "G-245",
+      "projectId": "P-22",
+      "title": "AI OS plugin distribution — bundle manifest gate and unified plugin repository",
+      "status": "active",
+      "descriptionLength": 828
+    },
+    "tasks": [
+      {
+        "id": "T-836",
+        "status": "review",
+        "title": "Author implementation plan: bundle manifest gate + unified AI OS plugin repo (inventory first, format-1 registry)",
+        "briefLength": 583
+      },
+      {
+        "id": "T-837",
+        "status": "review",
+        "title": "Implement Phase 1: bundle manifest gate, read-only plugin inventory, and format-1 registry validator",
+        "briefLength": 3028
+      },
+      {
+        "id": "T-856",
+        "status": "review",
+        "title": "Factual inventory: DeepSeek Harness base vs controlled AI OS Desktop bundle vs plugins/marketplace",
+        "briefLength": 2235
+      },
+      {
+        "id": "T-857",
+        "status": "review",
+        "title": "Plan draft: base, controlled AI OS Desktop shell, and user-created app plugins with a UI shell",
+        "briefLength": 2265
+      },
+      {
+        "id": "T-858",
+        "status": "review",
+        "title": "Analysis: plugins connected to the AI OS Desktop right now (connection map)",
+        "briefLength": 1671
+      },
+      {
+        "id": "T-859",
+        "status": "review",
+        "title": "Verify AIOS plan-and-diagrams review findings against prior review",
+        "briefLength": 1248
+      },
+      {
+        "id": "T-860",
+        "status": "review",
+        "title": "Write AIOS review findings JSON with per-finding sources of truth",
+        "briefLength": 649
+      },
+      {
+        "id": "T-861",
+        "status": "review",
+        "title": "Map deepseek-harness base layer and Glaude Gode Harness bundle packages for repo structure",
+        "briefLength": 1265
+      },
+      {
+        "id": "T-862",
+        "status": "review",
+        "title": "Verify FlowGate candidate status and inclusion requirements",
+        "briefLength": 984
+      },
+      {
+        "id": "T-863",
+        "status": "review",
+        "title": "Record target core/app split architecture and gated extraction plan",
+        "briefLength": 1659
+      },
+      {
+        "id": "T-864",
+        "status": "in_progress",
+        "title": "Import missing P-22/G-192 tasks into remote D1 board",
+        "briefLength": 2796
+      }
+    ],
+    "taskCount": 11,
+    "readback": "all goal and task columns match the imported values"
+  },
+  "mintedTokenId": "8d08da1485c60168a1faf57fd6b7abd2",
+  "mintedTokenExpiresOn": "2026-12-30T23:16:05Z",
+  "mintedTokenRevoked": true,
+  "note": "Only D1 Read, D1 Write and Account Settings Read were on the minted token, scoped to the governance account, with a 15-minute expiry. No token value was printed or written.",
+  "ownerProvidedTokenId": "641c6986313a5853a9db6416bb69f7a7",
+  "ownerProvidedTokenNote": "Owner-provided token used only to mint and revoke short-lived tokens. It remains active for the owner to revoke after this import; its value was never recorded.",
+  "mintedTokensAudit": [
+    {
+      "id": "f26c6f16029fda36c0448b3ebe915e90",
+      "purpose": "first import mint; D1 read probe returned 10000; revoked",
+      "revoked": true
+    },
+    {
+      "id": "8d08da1485c60168a1faf57fd6b7abd2",
+      "purpose": "import goal G-245 and 11 tasks",
+      "revoked": true
+    },
+    {
+      "id": "5fc326a1b0290c5321ad7146b0756d79",
+      "purpose": "UPDATE T-864 from in_progress to review",
+      "revoked": true
+    },
+    {
+      "id": "3c95159577a60fe15146f25c30e85def",
+      "purpose": "idempotent read-only snapshot and local/remote verification run",
+      "revoked": true
+    },
+    {
+      "id": "08f98a528adb820a2e8b66730d64a7b4",
+      "purpose": "brief refresh for T-864 evidence paths",
+      "revoked": true
+    }
+  ],
+  "additionalProbeToken": {
+    "name": "board-import-d1-probe-2026-12-30",
+    "purpose": "controlled probe that confirmed D1 write with Account Settings Read and an 8-second propagation wait",
+    "revoked": true,
+    "idRecorded": false,
+    "note": "Minted and revoked in its own finally block; the probe script did not print its id."
+  },
+  "t864UpdateMintedToken": {
+    "id": "5fc326a1b0290c5321ad7146b0756d79",
+    "purpose": "UPDATE T-864 from in_progress to review",
+    "revoked": true
+  },
+  "t864SyncMintedToken": {
+    "id": "3c95159577a60fe15146f25c30e85def",
+    "purpose": "idempotent read-only snapshot and verification run; T-864 update already applied",
+    "revoked": true
+  },
+  "t864RemoteSync": {
+    "at": "2026-12-30T23:06:58.192Z",
+    "localStatus": "review",
+    "localUpdatedAt": "2026-12-30T23:06:30.614Z",
+    "remoteStatus": "review",
+    "remoteRevision": 3,
+    "remoteSubmittedAt": "2026-12-30T23:01:46.433Z",
+    "briefMatchesLocal": true,
+    "boardEventRowsForImportedTasks": 13
+  },
+  "postImportSnapshot": "docs/audits/aios-p22-g192-remote-after-import-2026-12-30.json",
+  "evidenceFiles": {
+    "remoteBeforeImport": "docs/audits/aios-p22-remote-before-import-2026-12-30.json",
+    "localSource": "docs/audits/aios-p22-g192-local-source-2026-12-30.json",
+    "importPayload": "docs/audits/aios-p22-g192-import-payload-2026-12-30.json",
+    "importResult": "docs/audits/aios-p22-g192-import-result-2026-12-30.json",
+    "remoteAfterImport": "docs/audits/aios-p22-g192-remote-after-import-2026-12-30.json"
+  },
+  "finalRemoteCounts": {
+    "goals": [
+      "G-132",
+      "G-245"
+    ],
+    "taskCount": 13,
+    "taskIds": [
+      "T-647",
+      "T-648",
+      "T-836",
+      "T-837",
+      "T-856",
+      "T-857",
+      "T-858",
+      "T-859",
+      "T-860",
+      "T-861",
+      "T-862",
+      "T-863",
+      "T-864"
+    ]
+  },
+  "localRemoteMatch": true,
+  "t864BriefSync": {
+    "at": "2026-12-30T23:06:58.192Z",
+    "purpose": "brief refresh after evidence files moved to docs/audits; status remained review",
+    "mintedTokenId": "08f98a528adb820a2e8b66730d64a7b4",
+    "mintedTokenExpiresOn": "2026-12-30T23:16:48Z",
+    "revisionBefore": 2,
+    "revisionAfter": 3,
+    "updatedByThisRun": true,
+    "mintedTokenRevoked": true
+  }
+}

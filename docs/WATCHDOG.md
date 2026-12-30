@@ -281,18 +281,24 @@ The **Connections** view is backed by the owner-only connection-bridge Fetch rou
 `ctx.connection.fetch.register`, so the DSH connection bridge refuses non-owner
 peers before the handler). It shows three things:
 
-- **MCP connections** — a staged-connection registry owned by Watchdog. Add a
+- **MCP connections** — a staged-connection registry managed in Watchdog. Add a
   connection by name and transport:
-  - `streamable-http`: URL, optional Vault token ref. The same form can save a
-    new Vault secret for that ref using a password-masked **Secret value** and
-    **Save secret**; the value is posted to the existing owner
+  - `streamable-http`: URL and auth mode `none`, `Vault token ref`, or `OAuth`.
+    Token mode can save a new Vault secret for that ref using a password-masked
+    **Secret value** and **Save secret**; the value is posted to the existing owner
     `/api/watchdog-admin/credentials` route and cleared from the form after
-    success. It is never logged or returned;
+    success. It is never logged or returned. OAuth mode optionally stores a client
+    id and scope (empty uses dynamic registration and the server challenge); after
+    saving/enabling, **Authorize** starts the DSH MCP OAuth flow and the connection
+    row shows an **Open authorization page** link while authorization is pending.
+    A separate optional tool allowlist narrows that connection's tools;
   - `stdio`: command, space-separated arguments, working directory.
   **Save staged** stores the definition disabled; **Save & enable** registers it
   with DSH immediately. Staged rows show **Enable / Remove**; enabled rows show
-  **Stage / Remove**. A connection that cannot start is shown as **Failed** and
-  one still connecting is shown as **Connecting**.
+  **Stage / Remove**; OAuth rows also show **Authorize** and **Sign out**. A
+  connection that cannot start is shown as **Failed**, an OAuth connection waiting
+  for sign-in is **Authorization required**, and one still connecting is shown as
+  **Connecting**.
 - **Watchdog connections** — provider/adapter rows (Cloudflare, GitHub, Findings,
   Runner, Approvals) with **On/Off** and the required credential refs marked
   **Set/Not set**, plus an **Open Vault** button. Activation comes from the
@@ -306,29 +312,54 @@ The menu also includes **Reviews** (§1.6): the saved Video Reviewer review ledg
 The staged connection document is a DSH storage domain
 (`aios_watchdog_connections`, one global document with a revision and a connections
 map). Each stored entry holds name, transport, URL or command, args, cwd, optional
-`tokenRef`, and `enabled`; secret values are never part of it. Enabled connections
-are registered through `ctx.mcpManager.register(name, entry)` and restored when the
-Host plugin starts. Disabled connections are stored only and are not registered, so
-they expose no `mcp__<name>__*` tools. When an HTTP connection has a `tokenRef`, the
-registered entry sends the manager header template
+`tokenRef`, `auth` (`none` | `token` | `oauth`), `oauth` (`credentialKey` under
+`mcp-client/`, optional `clientId` and `scope`), `allowedTools` (tool patterns or
+null), and `enabled`; secret values and tokens are never part of it. Enabled
+connections are registered through `ctx.mcpManager.register(name, entry)` and
+restored when the Host plugin starts. Disabled connections are stored only and are
+not registered, so they expose no `mcp__<name>__*` tools. When an HTTP connection
+has a `tokenRef`, the registered entry sends the manager header template
 `Authorization: Bearer ${credential:<tokenRef>}` and DSH's MCP manager resolves the
-Vault value at runtime.
+Vault value at runtime. An OAuth connection instead registers the DSH 0.4
+`entry.oauth` object (`credentialKey`, optional `clientId`, optional `scope`) with no
+static `Authorization` header; the OAuth grant lives in the DSH credential record.
 
 The GET response also returns activation booleans/missing config names, provider
 rows, credential Set/Not-set booleans, staged connection rows, and MCP server
 name/state/toolCount/reason/registered/origin. It returns no credential values,
-headers, or request payloads. POST actions are `save`, `enable`, `disable`, and
-`remove`; the document revision rejects stale writes with 409.
+headers, or request payloads. POST actions are `save`, `enable`, `disable`,
+`remove`, `authorize` (`mcpManager.startAuthorization`), `sign_out`
+(`mcpManager.signOut`), and `probe` (`mcpManager.probe`); the document revision
+rejects stale writes with 409.
 
 **Limits:** this desktop Host does not include the DSH `connectors` service that
-backs DSH Settings > Connectors, so Watchdog owns this staging registry and hosts
+backs DSH Settings > Connectors, so Watchdog manages this staging registry and hosts
 enabled entries through the shared MCP manager. There is no edit-existing action in
-this UI (remove and re-add), no OAuth authorization flow, and no stdio environment
-field. The installed `mcp-manager` 0.2.2-rc.5 has no OAuth config, so only no-auth
-and Vault-token connections are offered; the form can create the referenced Vault
-secret inline. Enabled
-Watchdog-staged connections live while this Host plugin is loaded; they are not
-written into the profile composition as `mcp-server-*` rows.
+this UI (remove and re-add) and no stdio environment field. The installed
+`mcp-manager` / `mcp-client` **0.4.0-rc.1** support OAuth (`entry.oauth`), which the
+form now exposes; the older 0.2.2-rc.5 statement is obsolete. The form can create the
+referenced Vault secret inline. Enabled Watchdog-staged connections live while this
+Host plugin is loaded; they are not written into the profile composition as
+`mcp-server-*` rows.
+
+**Container binding:** MCP tools are not exposed to an attached agent merely because
+a connection exists. The first-class Container service (`lib/containers.js`,
+`aios_containers`, `/api/aios-containers`, the **Containers** app) binds a set of MCP
+server names to each container. For a session attached to a container, the Host
+container guard allows only bound MCP servers, then narrows by the connection's
+`allowedTools`, the container policy, and the acting user's role/connection grants.
+Tools outside the bound set are denied with `CONTAINER-MCP-UNBOUND` plus an unlock
+hint. Unattached sessions are outside container enforcement. See
+`docs/audits/aios-container-service-contract-2026-12-30.md` and
+`docs/audits/aios-container-service-implementation-2026-12-30.md`.
+
+`aios_containers` is authoritative; `aios_chat_container` is a deprecated, non-authoritative
+compatibility mirror for the Open Chat docs pin. The legacy endpoint writes the
+container record first and the container wins on read. A container name is required on
+create and can be changed in place in the Containers app (denial messages use the
+current name). The role matrix is still an open owner decision
+(`docs/decisions/2026-12-30-container-role-matrix.md`); until it is recorded both
+`admin` and `user` inherit all non-MCP tools and all bound MCP servers.
 
 ### 1.8 Permissions — per-agent tools and connections
 
@@ -661,13 +692,15 @@ source tree; the vault and access views live in the Native Watchdog.
   resolved only in-process by the approved Host wrapper/runner through
   `lib/vault-env.js`; there is no route or agent tool that resolves them or returns the
   values.
-- Full per-agent access control matrix: MCP permissions are server-level in the UI
-  (not per MCP tool), rules are keyed by DSH session id, and provider/workspace
-  scopes are not editable. The guard also does not hide tools from the model catalog.
+- Per-agent access control: the Watchdog Permissions UI grants MCP permissions at
+  server level and rules are keyed by DSH session id. Per-tool scoping is available
+  through the first-class Container policy (`policy.allowedTools` / `deniedTools`)
+  and a connection's `allowedTools`, and role scope is edited in the Containers app.
+  The guard blocks execution but does not hide tools from the model catalog.
 - Staged connection editing: existing Watchdog-staged connections cannot be edited
-  in place, OAuth and stdio environment fields are not exposed, and staged versions
-  are not DSH Settings > Connectors rows (the Connectors service is absent in this
-  desktop composition).
+  in place, and stdio environment fields are not exposed. OAuth is supported through
+  the installed DSH 0.4.0-rc.1 MCP manager; staged versions are not DSH Settings >
+  Connectors rows (the Connectors service is absent in this desktop composition).
 - Provider mutation execution on this Windows desktop Host: the Watchdog MCP server
   and owner approval surface are live, but this profile has Runner and Cloudflare
   Off and GitHub disabled. Enabling them requires owner-approved runner/provider
