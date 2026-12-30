@@ -1,7 +1,7 @@
 {
   "schema": "aios.evidence-acknowledgements/1",
   "planId": "aios-plugin-distribution",
-  "recordedAt": "2026-12-30T10:59:46.372Z",
+  "recordedAt": "2026-12-30T11:04:01.416Z",
   "policy": "Changed files since design.baseCommit that are not declared in design.fileStructure must be acknowledged here. Only review/audit evidence under the review-evidence roots may be acknowledged as evidence. Owner-facing governance artifacts under docs/updates/ and docs/decisions/ are NOT evidence-only: they must be acknowledged with kind \"governance-artifact\", and each must be an owner-approved decision or be covered by the latest completed-work review pass. Code, tests, specs, plans, scripts, package/config and docs outside those roots must be declared in design.fileStructure instead of being acknowledged here.",
   "allowedEvidenceRoots": [
     ".review/",
@@ -203,6 +203,20 @@
       "action": "create",
       "reason": "Rendered Markdown of the owner-approved deferral direction D-DEFER-01 (P-22-02).",
       "acknowledgedIn": "docs/updates/2026-12-30-P-22-02.json (owner direction D-DEFER-01); docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md section 9; reference ledger pass at 1c47c89"
+    },
+    {
+      "kind": "inventory-evidence",
+      "path": "docs/audits/aios-base-plugin-inventory-2026-12-30.md",
+      "action": "create",
+      "reason": "Draft factual inventory for owner review (T-856): upstream DeepSeek Harness base, controlled @local/dsh-aios-desktop-native shell bundle, 27 enabled bundles, aiosDesktopApps app-plugin contract, and the two marketplace-named surfaces. Not a decision.",
+      "acknowledgedIn": "docs/updates/2026-12-30-P-22-02.json (owner deferral D-DEFER-01); board tasks T-856/T-857; docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md section 9.4"
+    },
+    {
+      "kind": "planning-draft",
+      "path": "docs/audits/aios-base-plugin-plan-2026-12-30.md",
+      "action": "create",
+      "reason": "Draft planning note for owner review (T-857): base / controlled shell / app plugins with UI shell / capability plugins / distribution layers, lifecycle and open questions. Not a gated plan and not an answer to the deferred P-22-01 questions.",
+      "acknowledgedIn": "docs/updates/2026-12-30-P-22-02.json (owner deferral D-DEFER-01); board tasks T-856/T-857; docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md section 9.4"
     }
   ],
   "governanceArtifactRoots": [
