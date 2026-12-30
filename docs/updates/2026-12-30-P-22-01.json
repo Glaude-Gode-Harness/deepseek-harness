@@ -1,0 +1,828 @@
+{
+  "schema": "aios.project-update/1",
+  "id": "UPD-2026-12-30-P22-01",
+  "project": "P-22",
+  "generatedAt": "2026-12-30T09:07:21.933Z",
+  "author": "lead",
+  "status": "open-decisions",
+  "summary": "AI OS plugin-distribution Phase 1 (T-837) is implemented and independently passed. The owner has 4 policy/legal advisories, 7 Phase 2 questions and the T-837 acceptance decision to answer; the chat decision cards list every open question.",
+  "gates": [
+    {
+      "id": "GATE-COMMS",
+      "title": "Owner decision communication gate for AI OS plugin-distribution",
+      "status": "pass",
+      "checks": [
+        {
+          "id": "artifact",
+          "status": "pass",
+          "evidence": "This is a validated aios.project-update/1 JSON artifact (npm run update:check), not prose."
+        },
+        {
+          "id": "decision-structured",
+          "status": "pass",
+          "evidence": "All 12 decisions carry title, question, options with effects and deliverables, recommended option, logic and an open owner gate."
+        },
+        {
+          "id": "owner-visible",
+          "status": "pass",
+          "evidence": "Latest P-22 docs/updates artifact by generatedAt: surfaces as open decision cards in the Chat surface via listDecisionArtifacts, and is referenced by owner-action tasks on the governed P-22/G-192 board."
+        },
+        {
+          "id": "value-free",
+          "status": "pass",
+          "evidence": "No secret values or host absolute paths; repository paths are workspace-relative."
+        }
+      ]
+    },
+    {
+      "id": "GATE-POL-001",
+      "title": "Retention/disposal period for Phase 1 evidence",
+      "status": "open",
+      "ownerAction": "Owner selects D-POL-001; the lead records the retention/disposal rule."
+    },
+    {
+      "id": "GATE-POL-002",
+      "title": "Personal/regulated data handling confirmation",
+      "status": "open",
+      "ownerAction": "Owner selects D-POL-002; the lead records the handling/minimization rule."
+    },
+    {
+      "id": "GATE-POL-006",
+      "title": "Outreach-consent obligation confirmation",
+      "status": "open",
+      "ownerAction": "Owner selects D-POL-006; the lead records the consent basis for any future publish/outreach."
+    },
+    {
+      "id": "GATE-POL-007",
+      "title": "Icon ownership/licence confirmation",
+      "status": "open",
+      "ownerAction": "Owner selects D-POL-007 and, if A, records source/licence/attribution; if B, supplies replacement icons."
+    },
+    {
+      "id": "GATE-ACCEPT",
+      "title": "Owner acceptance of T-837",
+      "status": "open",
+      "ownerAction": "Owner selects D-ACCEPT; if A, the owner marks T-837 done."
+    },
+    {
+      "id": "GATE-OQ-01",
+      "title": "Phase 2 target repository/home decision",
+      "status": "open",
+      "ownerAction": "Owner selects D-OQ-01; the Phase 2 plan records the chosen home."
+    },
+    {
+      "id": "GATE-OQ-02",
+      "title": "Phase 2 published identity/source model decision",
+      "status": "open",
+      "ownerAction": "Owner selects D-OQ-02; the Phase 2 plan records the source model and identity."
+    },
+    {
+      "id": "GATE-OQ-03",
+      "title": "Git pin policy confirmation",
+      "status": "open",
+      "ownerAction": "Owner selects D-OQ-03; the Phase 2 generator plan applies the confirmed rule."
+    },
+    {
+      "id": "GATE-OQ-06",
+      "title": "Registry URL/hosting and publish authority decision",
+      "status": "open",
+      "ownerAction": "Owner selects D-OQ-06; the Phase 2 plan records URL and authority."
+    },
+    {
+      "id": "GATE-OQ-07",
+      "title": "Clean-profile install authorization",
+      "status": "open",
+      "ownerAction": "Owner selects D-OQ-07; the Phase 2 plan records authorization and operator."
+    },
+    {
+      "id": "GATE-OQ-08",
+      "title": "Ship/hold/licence matrix decision",
+      "status": "open",
+      "ownerAction": "Owner selects D-OQ-08; the Phase 2 plan records the matrix."
+    },
+    {
+      "id": "GATE-OQ-09",
+      "title": "Phase 2 resource/Container-tab design choice (non-blocking)",
+      "status": "open",
+      "ownerAction": "Owner selects D-OQ-09; the Phase 2 plan uses the answer."
+    }
+  ],
+  "updates": [
+    {
+      "id": "U-IMPL-01",
+      "title": "T-837 Phase 1 implementation, evidence and independent reviews delivered",
+      "state": "delivered",
+      "gate": {
+        "id": "GATE-COMMS",
+        "status": "pass"
+      },
+      "logic": "The bundle manifest gate, read-only inventory with declared coverage gaps, format-1 registry validator/parity and derived node:sqlite ledger are implemented with tests; root and three examples are remediated; the composite check and independent reviews are recorded. T-837 is in review on the governed board and the owner retains acceptance.",
+      "deliverables": [
+        {
+          "path": "plans/aios-plugin-distribution.plan.md",
+          "kind": "plan"
+        },
+        {
+          "path": "docs/audits/aios-plugin-inventory-2026-12-29.json",
+          "kind": "evidence"
+        },
+        {
+          "path": ".review/gate-result-aios-plugin-distribution-completed.json",
+          "kind": "evidence"
+        }
+      ],
+      "evidence": [
+        {
+          "gate": "GATE-COMMS",
+          "command": "npm run check at 27d4e87",
+          "result": "exit 0: plan gate PASS; baseline 424/424; bundle gate 4 local PASS (--publish blocked); inventory --check COMPLETE inv-94e7d8fbbd7a723a (22 repositories, 63 items, 0 blocking, 4 declared coverage gaps); reference --check 16/16; core tests 61/61; game 50/50; security gate workspaceBlocking 0."
+        },
+        {
+          "gate": "GATE-COMMS",
+          "source": ".review/gate-result-aios-plugin-distribution-completed.json",
+          "result": "Independent completed-work review: decision pass, 45 checks (41 pass + 4 policy advisories), 0 failures, gate exit 0; review_gate_decision allow true."
+        },
+        {
+          "gate": "GATE-COMMS",
+          "source": ".review/gate-result-aios-plugin-distribution-documentation.json and .review/gate-result-aios-plugin-distribution-schema.json",
+          "result": "documentationGate pass 10/10; schemaGate pass 12/12; r5 plan-review pass unchanged."
+        }
+      ]
+    },
+    {
+      "id": "U-OWNER-01",
+      "title": "Owner policy answers and T-837 acceptance are required; Phase 2 questions are open",
+      "state": "blocked",
+      "gate": {
+        "id": "GATE-ACCEPT",
+        "status": "open"
+      },
+      "blockedBy": "Owner answers to the open decisions in this artifact (D-POL-001, D-POL-002, D-POL-006, D-POL-007, D-ACCEPT and Phase 2 D-OQ-01, D-OQ-02, D-OQ-03, D-OQ-06, D-OQ-07, D-OQ-08, D-OQ-09)",
+      "logic": "Technical review passed, but the four policy/legal advisories remain outstanding owner/legal signoffs and the owner has not yet accepted T-837. Phase 2 questions are collected here for owner direction and do not block Phase 1 acceptance; no Phase 2 migration, publication, deployment, install or profile mutation is authorized.",
+      "next": "Owner selects options on the Chat decision cards or states choices in chat; the lead records each with npm run update:decide --by owner. T-837 moves to done only when the owner records D-ACCEPT=A."
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D-POL-001",
+      "title": "Retention and disposal for Phase 1 evidence",
+      "question": "What retention and disposal rule should apply to the Phase 1 local evidence (inventory audit JSON/Markdown, baseline and reference manifests, reference-cache verification report and the optional derived node:sqlite ledger)?",
+      "options": [
+        {
+          "id": "A",
+          "label": "No special retention period; keep evidence as versioned project history",
+          "effect": "Committed audit, baseline and reference evidence remain in repository history for auditability; the derived SQLite ledger is optional, local and rebuildable and is not committed. No personal data is involved.",
+          "deliverables": [
+            "Owner decision recorded in this artifact (D-POL-001=A)",
+            "Decision note that repository history is the retention record and the derived ledger is non-authoritative/rebuildable"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Set a 12-month retention period with a disposal record",
+          "effect": "Record a 12-month retention period from 2026-12-30 for the local evidence, add a value-free disposal record, and remove any derived ledger at expiry while keeping the committed historical audit/manifests.",
+          "deliverables": [
+            "Retention period and disposal record added to the decision record",
+            "Expiry action recorded for the optional derived ledger"
+          ]
+        },
+        {
+          "id": "C",
+          "label": "Remove the optional derived ledger now and retain committed evidence only",
+          "effect": "Do not retain any derived node:sqlite ledger; keep only the committed audit JSON/Markdown, baseline/reference manifests and verification report.",
+          "deliverables": [
+            "Derived ledger removed or left uncreated; note that it is rebuildable on demand",
+            "Owner decision recorded in this artifact (D-POL-001=C)"
+          ]
+        },
+        {
+          "id": "D",
+          "label": "Defer to legal/counsel",
+          "effect": "The policy item remains open for legal review; no retention change is made now.",
+          "deliverables": [
+            "Referral recorded for owner/counsel",
+            "Decision remains open until counsel responds"
+          ]
+        }
+      ],
+      "recommended": "A",
+      "logic": "Phase 1 evidence is repository metadata, workspace-relative paths, commit/tree hashes and digests, with no personal or regulated fields; the only derived store is an optional local SQLite cache that is rebuilt from authoritative JSON. Repository history already retains the committed evidence, so no separate period is needed unless counsel requires one (option B).",
+      "gate": {
+        "id": "GATE-POL-001",
+        "closesWhen": "Owner records D-POL-001 in this artifact; the lead then applies the chosen retention/disposal note.",
+        "evidenceRequired": "Owner decision D-POL-001 with option and timestamp; if B, a disposal record; if C, ledger removal/rebuild note."
+      },
+      "status": "open",
+      "decision": null,
+      "decidedBy": null,
+      "decidedAt": null
+    },
+    {
+      "id": "D-POL-002",
+      "title": "Personal or regulated data confirmation",
+      "question": "Do you confirm that the Phase 1 inventory/gate evidence processes no personal or regulated data beyond repository labels, relative paths, commit hashes, package metadata and digests, under the existing output sanitizer?",
+      "options": [
+        {
+          "id": "A",
+          "label": "Confirm no personal or regulated data is processed; keep the current sanitizer",
+          "effect": "The inventory records only repository labels, workspace-relative paths, commits, package metadata, classifications and digests; host paths and secret-shaped values are rejected before output. No customer, account, phone, email or financial fields are collected.",
+          "deliverables": [
+            "Owner confirmation recorded in the decision record (D-POL-002=A)",
+            "No change to the sanitizer or Phase 1 output schema"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Treat repository author/owner metadata as personal data and require minimization before Phase 2",
+          "effect": "Repository labels and author metadata are treated as personal data; add an explicit minimization/redaction/exclusion rule and apply it before Phase 2 inventory or publication.",
+          "deliverables": [
+            "Minimization/redaction rule added to the Phase 2 plan and schema contract",
+            "Owner decision recorded in this artifact (D-POL-002=B)"
+          ]
+        },
+        {
+          "id": "C",
+          "label": "Defer to legal/counsel",
+          "effect": "The question remains open for legal review; no minimization change is made now.",
+          "deliverables": [
+            "Referral recorded for owner/counsel",
+            "Decision remains open until counsel responds"
+          ]
+        }
+      ],
+      "recommended": "A",
+      "logic": "The inventory schema and outputs carry repository labels, relative paths, commit hashes, package name/version/engines/kind/action metadata and digests only; the sanitizer rejects host paths and secret-shaped values, and no account, customer or onboarding data is read. If counsel treats repository authorship metadata as personal data, option B adds minimization before Phase 2.",
+      "gate": {
+        "id": "GATE-POL-002",
+        "closesWhen": "Owner records D-POL-002 in this artifact; the lead records the handling rule in the decision record.",
+        "evidenceRequired": "Owner decision D-POL-002 with option and timestamp; if B, the minimization rule added to the Phase 2 plan."
+      },
+      "status": "open",
+      "decision": null,
+      "decidedBy": null,
+      "decidedAt": null
+    },
+    {
+      "id": "D-POL-006",
+      "title": "Outreach-consent obligation for this slice",
+      "question": "Do you confirm that no outreach-consent obligation (opt-in, sender identity, unsubscribe) applies to this local read-only Phase 1 slice, and that no messaging is authorized?",
+      "options": [
+        {
+          "id": "A",
+          "label": "Confirm no outreach-consent obligation applies now; no messaging is authorized",
+          "effect": "Phase 1 adds no outbound endpoint, email, SMS, chat, webhook or publication path; it only reads local repositories and local cache checkouts. No consent/sender/unsubscribe records are needed for this slice.",
+          "deliverables": [
+            "Owner confirmation recorded in the decision record (D-POL-006=A)",
+            "Boundary note that no messaging or network publication is authorized"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Record consent, sender identity and unsubscribe requirements now for any future publish or outreach",
+          "effect": "Before any Phase 2 publication or outreach, add a consent basis, sender identity, opt-in/verification and unsubscribe rules; this Phase 1 slice remains local-only.",
+          "deliverables": [
+            "Consent/sender/unsubscribe requirements added to the Phase 2 plan",
+            "Owner decision recorded in this artifact (D-POL-006=B)"
+          ]
+        },
+        {
+          "id": "C",
+          "label": "Defer to legal/counsel",
+          "effect": "The question remains open for legal review; no messaging is authorized either way.",
+          "deliverables": [
+            "Referral recorded for owner/counsel",
+            "Decision remains open until counsel responds"
+          ]
+        }
+      ],
+      "recommended": "A",
+      "logic": "The delivered tools make no network, messaging or publication calls and add no outbound endpoint; reference cache fetch/clone was removed and checks are local-only. Therefore no outreach-consent obligation applies now. Option B records the requirements for any later publication/outreach.",
+      "gate": {
+        "id": "GATE-POL-006",
+        "closesWhen": "Owner records D-POL-006 in this artifact; the lead records whether any future-publish consent rule is adopted.",
+        "evidenceRequired": "Owner decision D-POL-006 with option and timestamp; if B, the consent/sender/unsubscribe rule in the Phase 2 plan."
+      },
+      "status": "open",
+      "decision": null,
+      "decidedBy": null,
+      "decidedAt": null
+    },
+    {
+      "id": "D-POL-007",
+      "title": "Licensing of the four shipped SVG icons",
+      "question": "Do you confirm that the root and three example icon.svg files (935 / 334 / 908 / 2291 bytes, no licence header) are original or licensed for redistribution, and record the source/licence or a replacement decision?",
+      "options": [
+        {
+          "id": "A",
+          "label": "Confirm the four icons are original or licensed for redistribution and record that",
+          "effect": "The existing icons remain packaged; the owner records their source/licence and any attribution in the decision record. Publication still waits for the OQ-08 ship/hold/licence matrix.",
+          "deliverables": [
+            "Owner confirmation recorded for root icon.svg and the three example icon.svg files",
+            "Licence/attribution note recorded; OQ-08 matrix updated"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Replace the icons with owner-supplied licensed artwork before publication",
+          "effect": "Provide new licensed icons; update icon files and re-run the bundle gate before any publication.",
+          "deliverables": [
+            "Replacement icon.svg files and licence record",
+            "Bundle gate re-run and evidence refreshed"
+          ]
+        },
+        {
+          "id": "C",
+          "label": "Hold publication for icon licensing; keep local-only packaging",
+          "effect": "The icons remain local-only; publication stays blocked until licensing is cleared.",
+          "deliverables": [
+            "OQ-08 hold recorded",
+            "Publish mode remains blocked"
+          ]
+        },
+        {
+          "id": "D",
+          "label": "Defer to legal/counsel",
+          "effect": "The question remains open for legal review; publication stays blocked.",
+          "deliverables": [
+            "Referral recorded for owner/counsel",
+            "Decision remains open until counsel responds"
+          ]
+        }
+      ],
+      "recommended": "A",
+      "logic": "No new artwork or fonts are added by this slice; the gate and packaging now require and pack the four already-existing inline SVG icons, and the detail documents contain no external images. The only unresolved question is ownership/licence of those existing icons. Option A records the owner confirmation; B replaces them; C keeps publication blocked.",
+      "gate": {
+        "id": "GATE-POL-007",
+        "closesWhen": "Owner records D-POL-007 in this artifact; the lead updates the OQ-08/licence record and, if B, re-runs the bundle gate.",
+        "evidenceRequired": "Owner decision D-POL-007 with option and timestamp; if A, source/licence/attribution recorded; if B, replacement files and bundle-gate evidence."
+      },
+      "status": "open",
+      "decision": null,
+      "decidedBy": null,
+      "decidedAt": null
+    },
+    {
+      "id": "D-ACCEPT",
+      "title": "Accept T-837 Phase 1, or return it?",
+      "question": "Do you accept the AI OS plugin-distribution Phase 1 implementation (T-837, reviewed code candidate b107584, review result recorded at 27d4e87) as complete and authorize moving T-837 to done, or do you return it for changes?",
+      "options": [
+        {
+          "id": "A",
+          "label": "Accept T-837 and mark it done",
+          "effect": "T-837 moves from review to done. Phase 1 is complete; policy advisories remain outstanding owner/legal signoffs and Phase 2 still requires a separate reviewed plan and owner decisions. No install, publish, deploy, profile mutation or migration is authorized.",
+          "deliverables": [
+            "Board task T-837 marked done by the owner",
+            "Owner acceptance recorded in this artifact (D-ACCEPT=A)",
+            "Phase 1 handback recorded; SEC-008 temporary exception expires at handback"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Return T-837 for changes",
+          "effect": "State the required changes; T-837 stays in review and no done transition is recorded.",
+          "deliverables": [
+            "Owner change list recorded",
+            "T-837 remains in review pending rework and re-review"
+          ]
+        },
+        {
+          "id": "C",
+          "label": "Keep T-837 in review pending policy answers",
+          "effect": "T-837 stays in review while the owner answers the policy decisions; no changes are required yet.",
+          "deliverables": [
+            "Board T-837 remains in review",
+            "Owner decision recorded (D-ACCEPT=C)"
+          ]
+        }
+      ],
+      "recommended": "A",
+      "logic": "The implementation is delivered on baseline 4944dbf and independently reviewed: npm run check exits 0 at the final HEAD, documentationGate 10/10 and schemaGate 12/12 pass, and the completed-work review passes 45 checks with 0 failures (4 policy advisories are outstanding owner signoffs, not technical failures). Option A accepts Phase 1 while preserving the policy and Phase 2 boundaries.",
+      "gate": {
+        "id": "GATE-ACCEPT",
+        "closesWhen": "Owner records D-ACCEPT in this artifact; the lead moves T-837 to done only when the owner selects A and records acceptance.",
+        "evidenceRequired": "Owner decision D-ACCEPT with option and timestamp; if A, board T-837 transition to done by the owner."
+      },
+      "status": "open",
+      "decision": null,
+      "decidedBy": null,
+      "decidedAt": null
+    },
+    {
+      "id": "D-OQ-01",
+      "title": "Unified repository name, owner and governance plane",
+      "question": "Where should the unified plugin repository live, who owns it and which governance plane applies?",
+      "options": [
+        {
+          "id": "A",
+          "label": "Create one first-party home named ai-os-plugins under the owner System/Governance or Marketplace plane (recommended)",
+          "effect": "One repository with separate bundle directories; target name `ai-os-plugins`; plane chosen and recorded in the Phase 2 plan. No repository is created in Phase 1.",
+          "deliverables": [
+            "Owner decision recorded (D-OQ-01=A)",
+            "Phase 2 plan input naming owner, repository and governance plane"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Use Platform-Economics as a personal/experimental home",
+          "effect": "One personal home under Platform-Economics; the same target-repository blueprint applies, with personal ownership recorded.",
+          "deliverables": [
+            "Owner decision recorded (D-OQ-01=B)",
+            "Phase 2 plan input naming owner and personal/experimental plane"
+          ]
+        },
+        {
+          "id": "C",
+          "label": "Defer until the Phase 2 plan is written",
+          "effect": "No target home is chosen now; Phase 2 remains blocked until the owner decides.",
+          "deliverables": [
+            "Owner decision recorded (D-OQ-01=C)",
+            "Phase 2 planning continues to wait for a one-home decision"
+          ]
+        }
+      ],
+      "recommended": "A",
+      "logic": "The plan requires one home and no split ownership. The owner-provided three-plane model names System/Governance, User/Personal and Marketplace; System/Governance or Marketplace are the recommended first-party options, while Platform-Economics remains possible only if this stays personal/experimental.",
+      "gate": {
+        "id": "GATE-OQ-01",
+        "closesWhen": "Owner records D-OQ-01; the Phase 2 plan records the chosen owner, repository name and plane.",
+        "evidenceRequired": "Owner decision D-OQ-01 with option and timestamp; Phase 2 plan cites the chosen one home."
+      },
+      "status": "open",
+      "decision": null,
+      "decidedBy": null,
+      "decidedAt": null
+    },
+    {
+      "id": "D-OQ-02",
+      "title": "Published package scope/name and source model",
+      "question": "What published scope/name and source model should shipping bundles use: npm exact versions, git commit+path, or both?",
+      "options": [
+        {
+          "id": "A",
+          "label": "Owner npm scope with exact versions; first release published to npm",
+          "effect": "Replace @local/private identities with an owner-approved npm scope and licence; the registry uses npm sources with immutable exact top-level name@version. Publication requires owner credentials via the approved route.",
+          "deliverables": [
+            "Owner scope/name and licence recorded",
+            "Package manifest identity updated in the Phase 2 plan; publish gate remains blocked until then"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Git source only: immutable commit + path pin (recommended)",
+          "effect": "Keep packages non-npm; the registry uses git sources whose commit equals the last commit changing the bundle path. No npm scope or publish credential is needed; packages still need owner-approved licence/identity before publication.",
+          "deliverables": [
+            "Owner decision recorded (D-OQ-02=B)",
+            "Phase 2 generator plan for git commit+path entries and last-commit evidence"
+          ]
+        },
+        {
+          "id": "C",
+          "label": "Support both npm exact versions and git commit+path entries",
+          "effect": "The registry generator supports both source types; per-bundle source choice is recorded in the Phase 2 plan.",
+          "deliverables": [
+            "Owner decision recorded (D-OQ-02=C)",
+            "Phase 2 generator plan covering both npm and git sources"
+          ]
+        },
+        {
+          "id": "D",
+          "label": "Defer",
+          "effect": "Publishing remains blocked until scope and source model are decided.",
+          "deliverables": [
+            "Owner decision recorded (D-OQ-02=D)",
+            "Publish gate remains blocked"
+          ]
+        }
+      ],
+      "recommended": "B",
+      "logic": "Phase 1 already implements and tests the git commit+path policy, including the last-commit-changing-the-bundle-path rule, while npm publication requires an owner npm scope, licence and publish authority that are not yet recorded. Git sources let Phase 2 proceed without npm credentials; npm can be added later (option C).",
+      "gate": {
+        "id": "GATE-OQ-02",
+        "closesWhen": "Owner records D-OQ-02; the Phase 2 plan adopts the chosen published identity and source model.",
+        "evidenceRequired": "Owner decision D-OQ-02 with option and timestamp; if A/B/C, published identity/licence/source model recorded in the Phase 2 plan."
+      },
+      "status": "open",
+      "decision": null,
+      "decidedBy": null,
+      "decidedAt": null
+    },
+    {
+      "id": "D-OQ-03",
+      "title": "Git pin policy confirmation",
+      "question": "Do you confirm the git-source pin policy: the registry commit must equal the last commit changing the bundle path, recorded by the generator, with an immutable index?",
+      "options": [
+        {
+          "id": "A",
+          "label": "Confirm the last-commit-changing-bundle-path policy (recommended)",
+          "effect": "For each git-sourced bundle, the generator records the last commit that changed the bundle directory (not the registry-update commit); the index entry is immutable and the parity gate enforces it.",
+          "deliverables": [
+            "Owner confirmation recorded (D-OQ-03=A)",
+            "Phase 2 generator/parity plan uses last-commit path evidence"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Use a different pin rule specified by the owner",
+          "effect": "The owner states the alternative rule (for example release commit or tag); the Phase 2 generator and validator are adjusted accordingly.",
+          "deliverables": [
+            "Owner-specified pin rule recorded",
+            "Phase 2 generator/validator design updated"
+          ]
+        },
+        {
+          "id": "C",
+          "label": "Defer",
+          "effect": "Git pin policy remains unconfirmed; git publication stays blocked.",
+          "deliverables": [
+            "Owner decision recorded (D-OQ-03=C)",
+            "Publish gate remains blocked"
+          ]
+        }
+      ],
+      "recommended": "A",
+      "logic": "The installed validator only checks lowercase 40-hex commit syntax; the last-commit-changing-bundle-path policy is our generator policy and is already exercised by the Phase 1 parity logic. Confirming it lets Phase 2 encode the same rule in the generator and CI.",
+      "gate": {
+        "id": "GATE-OQ-03",
+        "closesWhen": "Owner records D-OQ-03; the Phase 2 generator/validator plan applies the confirmed rule.",
+        "evidenceRequired": "Owner decision D-OQ-03 with option and timestamp; if A, confirmation cited in the Phase 2 plan; if B, the alternative rule."
+      },
+      "status": "open",
+      "decision": null,
+      "decidedBy": null,
+      "decidedAt": null
+    },
+    {
+      "id": "D-OQ-06",
+      "title": "Registry URL/hosting and publish authority",
+      "question": "What registry URL/hosting and publish/push authority should be used for the official format-1 market index?",
+      "options": [
+        {
+          "id": "A",
+          "label": "Owner-operated static HTTPS index at an owner-chosen URL; owner publishes via the approved route (recommended)",
+          "effect": "The index URL is an owner-controlled HTTPS static location returning 200 with no redirects and strict UTF-8; the owner or owner-approved job publishes; agents never hold publish credentials.",
+          "deliverables": [
+            "Owner decision recorded (D-OQ-06=A)",
+            "Phase 2 plan records URL validation, publish authority and receipt format"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "GitHub raw or Pages URL under the owner organization",
+          "effect": "The index is served from the owner organization GitHub raw/Pages location with the same 2xx/no-redirect/UTF-8 validation and owner-routed publishing.",
+          "deliverables": [
+            "Owner decision recorded (D-OQ-06=B)",
+            "Phase 2 plan records the GitHub URL and validation result"
+          ]
+        },
+        {
+          "id": "C",
+          "label": "Defer",
+          "effect": "Registry hosting and publish authority remain unconfirmed; publication stays blocked.",
+          "deliverables": [
+            "Owner decision recorded (D-OQ-06=C)",
+            "Publish gate remains blocked"
+          ]
+        }
+      ],
+      "recommended": "A",
+      "logic": "The installed DSH Discover path requires a reachable HTTPS index with 2xx, no redirects and strict UTF-8. Choosing an owner-operated HTTPS location keeps publish authority with the owner and avoids coupling to an unconfirmed GitHub layout; option B is available if GitHub hosting is preferred.",
+      "gate": {
+        "id": "GATE-OQ-06",
+        "closesWhen": "Owner records D-OQ-06; the Phase 2 plan records the URL, hosting and publish authority.",
+        "evidenceRequired": "Owner decision D-OQ-06 with option and timestamp; if A/B, the registry URL and validation result recorded in the Phase 2 plan."
+      },
+      "status": "open",
+      "decision": null,
+      "decidedBy": null,
+      "decidedAt": null
+    },
+    {
+      "id": "D-OQ-07",
+      "title": "Clean-profile install verification authorization",
+      "question": "Do you authorize an owner-run clean-profile install test for Phase 2, and who performs it?",
+      "options": [
+        {
+          "id": "A",
+          "label": "Authorize an owner-run clean-profile install test in Phase 2 only (recommended)",
+          "effect": "When a separate Phase 2 plan is approved, the owner or an owner-designated operator creates a clean DSH profile and runs the install/activation verification; no agent mutates the real profile in Phase 1.",
+          "deliverables": [
+            "Owner decision recorded (D-OQ-07=A)",
+            "Phase 2 plan includes the owner-run clean-profile procedure and receipt"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "No clean-profile test authorization yet",
+          "effect": "Clean-profile verification remains unauthorized; Phase 2 publication stays blocked until authorization is recorded.",
+          "deliverables": [
+            "Owner decision recorded (D-OQ-07=B)",
+            "Phase 2 publish gate remains blocked"
+          ]
+        }
+      ],
+      "recommended": "A",
+      "logic": "Clean-profile activation is the only reliable proof that a published bundle installs and activates; Phase 1 must not mutate the real profile. Authorizing an owner-run test at Phase 2 lets the separate plan include an executable verification step without granting agents profile edit authority now.",
+      "gate": {
+        "id": "GATE-OQ-07",
+        "closesWhen": "Owner records D-OQ-07; the Phase 2 plan records whether clean-profile verification is authorized and the operator.",
+        "evidenceRequired": "Owner decision D-OQ-07 with option and timestamp; if A, the operator and procedure in the Phase 2 plan."
+      },
+      "status": "open",
+      "decision": null,
+      "decidedBy": null,
+      "decidedAt": null
+    },
+    {
+      "id": "D-OQ-08",
+      "title": "Ship / hold / licence matrix",
+      "question": "What ship/hold/licence disposition should apply to the candidate bundles and references (root bundle, will-run, pulsegrid, hello-desktop-app, AI-OS-SHELL, race-team-memory, mcp-supabase and other candidates)?",
+      "options": [
+        {
+          "id": "A",
+          "label": "Hold all non-root bundles and unlicensed candidates pending licence review; root may ship only after identity/licence approval (recommended)",
+          "effect": "The root bundle remains the first shippable candidate after owner identity/licence approval; examples stay reference-only or hold; UNLICENSED/conflicting-licence candidates and bundles with hardcoded paths are held or excluded. OQ-08 matrix is recorded before Phase 2 migration.",
+          "deliverables": [
+            "Ship/hold/archive matrix recorded in the decision record",
+            "Phase 2 plan excludes held/unlicensed bundles and records the allowed ship set"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Approve a specific ship set now (owner lists bundles in the decision note)",
+          "effect": "The owner names the exact bundles approved for publication; all others are held or archived until reviewed.",
+          "deliverables": [
+            "Owner-approved ship list recorded",
+            "Phase 2 plan and registry generator use only that list"
+          ]
+        },
+        {
+          "id": "C",
+          "label": "Hold all bundles",
+          "effect": "No bundle is approved for publication; Phase 2 migration is paused.",
+          "deliverables": [
+            "Owner decision recorded (D-OQ-08=C)",
+            "Phase 2 publication remains blocked"
+          ]
+        },
+        {
+          "id": "D",
+          "label": "Defer to legal/counsel",
+          "effect": "The matrix remains open for legal review; publication stays blocked.",
+          "deliverables": [
+            "Referral recorded for owner/counsel",
+            "Decision remains open until counsel responds"
+          ]
+        }
+      ],
+      "recommended": "A",
+      "logic": "The audit records UNLICENSED candidates and metadata gaps; examples may be reference-only, and the root still needs owner identity/licence before publication. Holding the unresolved set while allowing the root only after explicit approval is the lower-risk path; B is available for a named ship list.",
+      "gate": {
+        "id": "GATE-OQ-08",
+        "closesWhen": "Owner records D-OQ-08; the Phase 2 plan records the ship/hold/archive matrix and excludes held bundles.",
+        "evidenceRequired": "Owner decision D-OQ-08 with option and timestamp; if A/B, the ship/hold/archive matrix recorded."
+      },
+      "status": "open",
+      "decision": null,
+      "decidedBy": null,
+      "decidedAt": null
+    },
+    {
+      "id": "D-OQ-09",
+      "title": "Resource / Container-tab declaration design (non-blocking Phase 2)",
+      "question": "For Phase 2, should bundles declare a resource/Container-tab schema (repo, apiDocs, artifacts, secret scopes, integrations, MCP tools), or remain self-contained without that declaration?",
+      "options": [
+        {
+          "id": "A",
+          "label": "Design the resource schema and Container tab in the separate Phase 2 plan (recommended)",
+          "effect": "The Phase 2 plan defines the resource declaration schema and Container tab rendering when Open Chat extraction is designed; no secret values are stored in declarations.",
+          "deliverables": [
+            "Owner decision recorded (D-OQ-09=A)",
+            "Phase 2 plan includes resource schema and Container-tab design if required"
+          ]
+        },
+        {
+          "id": "B",
+          "label": "Keep bundles self-contained with no resource/Container declaration",
+          "effect": "The registry and bundle contracts stay minimal; no Container-tab resource surface is added.",
+          "deliverables": [
+            "Owner decision recorded (D-OQ-09=B)",
+            "Phase 2 plan omits the resource/Container declaration"
+          ]
+        },
+        {
+          "id": "C",
+          "label": "Defer",
+          "effect": "The design question remains open; it does not block Phase 1 or the rest of Phase 2.",
+          "deliverables": [
+            "Owner decision recorded (D-OQ-09=C)",
+            "Design remains a Phase 2 open question"
+          ]
+        }
+      ],
+      "recommended": "A",
+      "logic": "The Container tab and resource declaration are product-design decisions for the target repository and Open Chat extraction, not requirements for the Phase 1 manifest gate. Option A keeps them in the reviewed Phase 2 plan; the question is non-blocking either way.",
+      "gate": {
+        "id": "GATE-OQ-09",
+        "closesWhen": "Owner records D-OQ-09; the answer is used in the separate Phase 2 plan only.",
+        "evidenceRequired": "Owner decision D-OQ-09 with option and timestamp; the Phase 2 plan records whether the resource/Container design is included."
+      },
+      "status": "open",
+      "decision": null,
+      "decidedBy": null,
+      "decidedAt": null
+    }
+  ],
+  "communicationGate": {
+    "id": "GATE-COMMS",
+    "rule": "Owner decisions for the AI OS plugin-distribution slice are requested only through this validated aios.project-update/1 artifact, surfaced in the Chat decision cards and on the governed P-22/G-192 board; prose is not an accepted decision record.",
+    "checks": [
+      {
+        "id": "artifact",
+        "status": "pass",
+        "evidence": "Validated aios.project-update/1 JSON artifact via npm run update:check."
+      },
+      {
+        "id": "decision-structured",
+        "status": "pass",
+        "evidence": "12 decisions each carry options with effects/deliverables, recommended option, logic and an individual open gate; GATE-COMMS is pass."
+      },
+      {
+        "id": "owner-visible",
+        "status": "pass",
+        "evidence": "Latest P-22 docs/updates artifact by generatedAt: surfaces as 12 open decision cards in Chat via listDecisionArtifacts, and is referenced by owner-action tasks T-854 (policy + acceptance) and T-855 (Phase 2) on the governed P-22/G-192 board."
+      },
+      {
+        "id": "value-free",
+        "status": "pass",
+        "evidence": "No secret values or host absolute paths; paths are workspace-relative."
+      }
+    ],
+    "failedExamples": [
+      {
+        "ref": "chat completion summary after the completed-work review (2026-12-30)",
+        "result": "fail",
+        "failedChecks": [
+          "decision-structured",
+          "owner-visible"
+        ],
+        "why": "The policy advisories and open Phase 2 questions were reported only inside the review JSON and task detail; no validated owner decision artifact or Chat decision cards existed, so the owner could not answer them."
+      }
+    ]
+  },
+  "definitionOfDone": {
+    "scope": "AI OS plugin-distribution Phase 1 (T-837) acceptance and the four policy/legal owner signoffs. Phase 2 questions D-OQ-* are collected here for owner direction and do not block Phase 1 acceptance.",
+    "doneWhen": [
+      {
+        "id": "DOD-IMPL",
+        "condition": "T-837 Phase 1 implementation is delivered and npm run check exits 0 at the reviewed commit.",
+        "gate": "GATE-COMMS",
+        "evidence": "plans/aios-plugin-distribution.plan.md section 17; docs/audits/aios-plugin-inventory-2026-12-29.json; npm run check exit 0 at 27d4e87."
+      },
+      {
+        "id": "DOD-REVIEW",
+        "condition": "Independent completed-work review passes with 0 blocking failures and documentation/schema gates pass.",
+        "gate": "GATE-COMMS",
+        "evidence": ".review/gate-result-aios-plugin-distribution-completed.json; -documentation.json; -schema.json."
+      },
+      {
+        "id": "DOD-POL-001",
+        "condition": "Owner records the retention/disposal decision for Phase 1 evidence.",
+        "gate": "GATE-POL-001",
+        "evidence": "D-POL-001 decision recorded in this artifact with option and timestamp."
+      },
+      {
+        "id": "DOD-POL-002",
+        "condition": "Owner confirms personal/regulated-data handling or requires minimization.",
+        "gate": "GATE-POL-002",
+        "evidence": "D-POL-002 decision recorded in this artifact with option and timestamp."
+      },
+      {
+        "id": "DOD-POL-006",
+        "condition": "Owner confirms the outreach-consent position for this slice.",
+        "gate": "GATE-POL-006",
+        "evidence": "D-POL-006 decision recorded in this artifact with option and timestamp."
+      },
+      {
+        "id": "DOD-POL-007",
+        "condition": "Owner confirms icon ownership/licence or records the replacement/hold decision.",
+        "gate": "GATE-POL-007",
+        "evidence": "D-POL-007 decision recorded in this artifact with option and timestamp."
+      },
+      {
+        "id": "DOD-ACCEPT",
+        "condition": "Owner accepts T-837 and records the acceptance decision.",
+        "gate": "GATE-ACCEPT",
+        "evidence": "D-ACCEPT recorded by the owner; board T-837 moved to done by the owner."
+      }
+    ],
+    "notDoneUntil": [
+      "No Phase 2 repository creation, migration, publication, deployment, bundle install or DSH profile mutation until the separate Phase 2 plan is reviewed and owner-approved.",
+      "Phase 2 decisions D-OQ-01, D-OQ-02, D-OQ-03, D-OQ-06, D-OQ-07 and D-OQ-08 remain prerequisites for Phase 2; D-OQ-09 is a non-blocking Phase 2 design choice.",
+      "Policy decisions D-POL-001, D-POL-002, D-POL-006 and D-POL-007 remain outstanding owner/legal signoffs and are not claimed closed by the completed-work pass.",
+      "SEC-008 host residual remains open; the temporary Phase 1 exception expires at handback and is not full closure.",
+      "T-837 remains in review until the owner records acceptance; only the owner marks it done."
+    ],
+    "acceptedBy": "human:Jason Trindade (owner)"
+  },
+  "updatedAt": "2026-12-30T09:07:58.413Z"
+}
