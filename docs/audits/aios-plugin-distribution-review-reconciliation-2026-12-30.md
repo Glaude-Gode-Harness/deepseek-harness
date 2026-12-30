@@ -1,6 +1,6 @@
 # AI OS plugin-distribution review reconciliation — 2026-12-30
 
-**Scope:** AI OS plugin-distribution Phase 1 (T-837 / `GATE-AIOS-PLUGIN-PH1`), repository `C:\Apps\ai-os-desktop-2027` at the frozen baseline `HEAD = 4658297`.
+**Scope:** AI OS plugin-distribution Phase 1 (T-837 / `GATE-AIOS-PLUGIN-PH1`), repository-relative workspace root at the frozen baseline `HEAD = 4658297`.
 
 This record reconciles the review ledger with the delivered tree. It restores the deleted `fc945d2` completed-work record, records the fail → superseded-by-pass chain (`fc945d2` 13 blockers → `b107584` pass), proves the `b107584..4658297` diff is evidence-only, dispositions the 10 non-`fileStructure` files, and records the P-27-04 path-limited reset history and the four new controls.
 
