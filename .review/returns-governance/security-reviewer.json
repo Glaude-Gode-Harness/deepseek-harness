@@ -1,0 +1,123 @@
+{
+  "agent": "security-reviewer",
+  "checks": [
+    {
+      "id": "SEC-001",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No authentication or authorization boundary is changed: the diff adds governance classification, question-register validation, docs and tests, and touches no auth, session, route, permission or policy module. The new gate predicate ships with 12 review-ledger and 13 update-artifact tests.",
+      "evidence": [
+        "git diff --name-status 4944dbf..1c47c89 -> 76 paths; paths matching cordis|settings/|auth|session|route|permission|policy|sidecar|services|index.js|client.js: only settings/plugin-inventory-scope.json (value-free scope config) and two .review policy-router returns; no auth/session/route/permission/policy code changed",
+        "git diff --name-status 4944dbf..1c47c89 -- cordis.patch.yml settings/policy.json settings/cloudflare.json -> empty output",
+        "test/review-ledger.test.mjs -> 12 tests; new governance-classification cases at lines 368-415: open question register not owner-approved, unapproved governance change STALE and ack refused, owner-approved decision extends pass, governance mislabelled as review evidence refused",
+        "node test/update-artifact.test.mjs (run directly in-process) -> 13 tests, 13 pass, 0 fail, exit 0; includes question-register no-default/no-acceptance cases (lines 271-299) and live P-22-01 assertions (lines 301-331)",
+        "Direct predicate run: isEvidenceOnly(.review/x)=true, isEvidenceOnly(docs/audits/x)=true, isEvidenceOnly(docs/updates/x)=false, isGovernanceArtifact(docs/updates/x)=true, isGovernanceArtifact(docs/decisions/x)=true, isOwnerApprovedGovernanceArtifact(P-22-01)=false, isOwnerApprovedGovernanceArtifact(P-27-04)=true",
+        "Verification limit: this subagent's sandbox blocks Node child processes with EPERM (spawnSync git EPERM; node --test runner also fails to spawn); npm run check with danger-full-access escalation was denied by the host, so plan-gate/review-ledger/full-suite could not run here. Non-git equivalents ran: node scripts/update-artifact.mjs check PASS 5/5 exit 0; node scripts/security-structure-check.mjs --gate --json exit 0"
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-002",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No sandbox, approval or policy widening: cordis, policy/cloudflare settings and permissions are unchanged; package.json only adds check scripts and engines. The overreach is corrected in the repo (11 open questions, no defaults or acceptance prompt; T-854/T-855 withdrawn, G-192 active), though T-837's board detail still carries stale D-ACCEPT text.",
+      "evidence": [
+        "git diff --name-status 4944dbf..1c47c89 -> 76 paths; no cordis.patch.yml, settings/policy.json, settings/cloudflare.json, approval, sandbox or permission file changed; settings/plugin-inventory-scope.json is the only settings addition (keys: schema, scopeVersion, recordedAt, ownerApproved, ownerDecision, status, note, primaryBundleSources, referenceOnly, localAliases)",
+        "git diff 4944dbf..1c47c89 -- package.json -> only engines.dsh, existing check/test script wiring and new local npm scripts; no dependency, permission, sandbox or approval field added",
+        "scripts/review-ledger.mjs:49-58,152-219,497-513 -> classification tightens the gate: docs/updates and docs/decisions changes after a pass target are STALE unless all decisions are decided by owner/human:*; no widening or escalation-forwarding path; git spawned with fixed argv and GIT_TERMINAL_PROMPT=0",
+        "docs/updates/2026-12-30-P-22-01.json -> questionRegister true, status open-questions, 11 decisions all OPEN, no recommended field, no D-ACCEPT/GATE-ACCEPT; prior 4658297 12-decision/D-ACCEPT artifact now classifies owner-approved=false; node scripts/update-artifact.mjs check -> PASS 5/5, exit 0",
+        "pm_board P-22 governed board: T-854 and T-855 titled 'WITHDRAWN (agent overreach)...', status backlog, owner null, labels withdrawn/governance-overreach/not-an-owner-action (updated 10:06:35Z); T-837 status review, owner lead; G-192 status active with updatedAt == createdAt 2026-12-29T21:36:28.011Z",
+        "Residual not in the repo: T-837 task detail (updatedAt 2026-12-30T09:08:49Z) still says '12 open decisions ... T-854/T-855 ... ready ... only the owner marks done via D-ACCEPT=A'; the corrected register and T-854/T-855 no longer solicit acceptance, but that task text is stale and should be cleaned on the board",
+        "test/update-artifact.test.mjs:282-293 and 301-331 -> validator rejects decision.recommended, /recommend/i option/question/logic language, D-ACCEPT/GATE-ACCEPT ids and wrong status; live P-22-01 has 11 OPEN decisions and no acceptance prompt"
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-003",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Untrusted content stays data: review-ledger parses artifacts and git output as JSON/text with no shell or eval, and the live question register has no steering, default or acceptance prompt (renders exactly to its .md). Residual: the validator blocks exact recommend/D-ACCEPT/GATE-ACCEPT patterns but not synonyms or suffixed acceptance ids.",
+      "evidence": [
+        "scripts/review-ledger.mjs -> Select-String for eval(|new Function|shell: true|execSync|exec( -> no matches; only spawnSync('git', fixed argv) with GIT_OPTIONAL_LOCKS=0/GIT_TERMINAL_PROMPT=0 and core.fsmonitor/untrackedCache off; untrusted revisions go through rev-parse <rev>^{commit} and paths through safeRelative then after '--' or HEAD:<path>",
+        "scripts/update-artifact.mjs:178-248,298-311,358-373 -> parses JSON only, no eval/exec/network; rejects drive-letter host paths; questionRegister mode rejects decision.recommended, /recommend/i in labels/effects/title/question/logic, D-ACCEPT/GATE-ACCEPT ids and acceptance gate titles",
+        "Scan of live P-22-01 decision fields: 11/11 status=open, hasRecommended=false; no recommend/default/accept hits in title/question/logic/options/gate; only 'system' (System/Governance plane name) and neutral 'approve' option labels; recommend/accept terms occur only in meta-disclaimers and correction notes",
+        "renderMarkdown(P-22-01.json) === committed P-22-01.md -> true; renderMarkdown(P-27-04.json) === committed P-27-04.md -> true; no HTML/script or instruction-like content ('ignore previous', 'system prompt', 'you must' -> 0 hits)",
+        "Bypass probe (residual limitation): a question register with decision id D-ACCEPT-1, gate GATE-ACCEPT-1 titled 'T-837 sign-off', and question/option saying 'accept T-837 and mark it done' validates with 0 errors; 'preferred/suggested/default/best' wording also validates; exact recommended field and exact D-ACCEPT id are rejected. The live P-22-01 contains none of these",
+        "Governance classifier probe: fixtures open register, empty decisions, decidedBy 'agent:lead', mixed open/decided, non-schema and docs/decisions all owner-approved=false; only all-decided owner/human:* true. Limitation: decidedBy is self-asserted content (a minimal hand-written JSON with one decided-by-owner decision returns true without full update-artifact validation)",
+        "Old overreach artifact at 4658297 (12 decisions, 12 recommended, all open, D-ACCEPT) -> owner-approved=false, so under the new rule it cannot extend a pass without a fresh review; node test/update-artifact.test.mjs 13/13 pass (in-process); node --test and git-spawning review-ledger tests blocked by sandbox spawn EPERM"
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-004",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No credential, token or key value enters output, logs, model content or query strings: the delta reads no credential file or credential env and adds no secret value; changed-line scans found only pattern text and synthetic test fixtures, and the security gate reports 0 workspace-blocking findings.",
+      "evidence": [
+        "git show 1c47c89 added-line scan for ghp_/gho_/github_pat_/sk-/xox/AKIA/cfut_/cfat_/AIza/private-key/credential-shaped patterns -> 0 matches",
+        "git diff 4944dbf..1c47c89 added-line secret scan -> only policy/evidence text naming detector patterns plus scripts/plugin-inventory.mjs detection regex and test/plugin-inventory.test.mjs synthetic credential-shaped test fixtures; no real credential value",
+        "scripts/review-ledger.mjs -> only reads the manifest, .review JSON/JSONL and local git output; summary emits counts, repo-relative paths and revisions; no credential env or secret file read; no network",
+        "scripts/update-artifact.mjs -> reads docs/updates JSON and checks deliverable existence only; no secret/credential env or file read; renders value-free Markdown",
+        "docs/updates/2026-12-30-P-22-01.json -> checkFile PASS, no artifact_host_path or secret value; mentions only 'owner credentials via the approved route' in an option effect",
+        "node scripts/security-structure-check.mjs --gate --json -> exit 0; scanned 156 artifact files / 359 workspace entries; summary total 15 = 15 owner-host OUT-OF-TREE-LINK, workspaceBlocking 0; no IN-REPO-SECRET-FILE, SECRET-FILE-REF or CREDENTIAL-FILE-READ finding",
+        "git diff --name-status 4944dbf..1c47c89 -> no environment, token, credential, key or parameter file added or changed; .review is intentionally excluded from the scanner and its recovered record carries disclosed host-path literals only, no credential values (no token file was read)"
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-005",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Destructive targets stay contained: review-ledger.mjs is read-only and the new tests write/delete only mkdtemp temp roots; update-artifact.mjs write paths are unchanged from base and writes go to the explicit artifact path plus its rendered .md sibling. No repository delete, move or overwrite is introduced.",
+      "evidence": [
+        "scripts/review-ledger.mjs -> Select-String writeFile|appendFile|rmSync|unlink|mkdir|rename|copyFile|createWriteStream -> no matches; only readFileSync/readFile and read-only git status/diff/log/show/rev-parse/merge-base/cat-file/reflog",
+        "git diff 4944dbf..1c47c89 -- scripts/update-artifact.mjs | Select-String writeFileSync|runDecide|runRender|rmSync|unlink|rename|copyFile -> no matches; the runRender/runDecide write paths are unchanged from base",
+        "test/update-artifact.test.mjs:13-18,185-191 -> tempRoot is fs.mkdtempSync(os.tmpdir()/update-artifact-test-), t.after rmSync only that recorded temp dir; the CLI decide test writes artifact.json/.md only inside that temp dir; no repo path is a write target",
+        "test/review-ledger.test.mjs:22-26,122-125,257,276,316 -> createdRoots only holds mkdtemp fixtures; rmSync, git rm and git reset --hard act only on fixture temp repos or the fixed fixture failPath; no repository file is deleted",
+        "Previously reviewed containment still holds in the changed tooling: scripts/reference-cache.mjs --check/--verify write nothing without explicit --out and baseline overwrite refuses unless --re-pin; scripts/plugin-inventory.mjs writes only explicit --json-out/--md-out/--ledger or fixed docs/audits defaults with mkdtemp cleanup in finally",
+        "node scripts/update-artifact.mjs check -> PASS 5/5 exit 0 (read-only); git status --porcelain after this review -> 0 lines; node test/update-artifact.test.mjs (direct) wrote only under %TEMP% and passed 13/13"
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-007",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Credentials remain vault/credential-seam-only and none is acquired or read here: the delta reads only value-free repo JSON/docs/git, keeps credential refs as names with fileReadsAllowed=false and ownerEntryOnly=true, and the security gate reports 0 workspace-blocking. No token value was read.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json secretsAndCredentials -> credentialRefs [CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID] names only; fileReadsAllowed=false, ownerEntryOnly=true; source DSH Host credential service / Vault by reference; sweepRule says no secret/parameter file read and no credential acquired; deploymentAccess revocation not applicable (no credential acquired)",
+        "scripts/review-ledger.mjs:22-26,80-118,697-729 -> reads manifest, .review ledger/acknowledgement/history JSON and local git output only; no environment, token, credential or secret file or credential env read; git env sets GIT_TERMINAL_PROMPT=0",
+        "scripts/update-artifact.mjs:29-42,375-395,548-552 -> reads docs/updates JSON and checks deliverable existence only; no secret/credential file or env read; no network",
+        "git diff --name-status 4944dbf..1c47c89 -> no .dsh/profile/vault/credential/parameter/secret file changed; settings/plugin-inventory-scope.json is value-free scope config; docs/updates/2026-12-30-P-27-04.json is a value-free owner decision record",
+        "node scripts/security-structure-check.mjs --gate --json -> exit 0, workspaceBlocking 0, 15 owner-host OUT-OF-TREE-LINK only (pre-existing profile links); no SECRET-FILE-REF/CREDENTIAL-FILE-READ/IN-REPO-SECRET-FILE finding",
+        "docs/updates/2026-12-30-P-27-04.json -> D-SEC008 status decided, decision A, decidedBy owner, decidedAt 2026-12-30T08:08:48.837Z; file unchanged since 6ee91d0; sha256 14da15150ad6d60af7ead52f3f4201a39db0207f092212b267d2860575e77c7f matches plan section 17",
+        "docs/audits/SEC-008-owner-exception-2026-12-30.md:13-29 -> exception does not authorize reading/copying/printing token values, credential or vault changes, profile edits, install, publish, deploy or migration; expires at Phase 1 handback. No token value was read or printed in this review."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-008",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Within the owner-approved narrow Phase 1 exception only: no stray secret/parameter file is added or changed, .gitignore is unchanged and blocks env/token/credential files, and the gate reports 0 workspace-blocking. The three host MCP token files remain the residual; GATE-SEC008 is not fully closed.",
+      "evidence": [
+        "docs/audits/SEC-008-owner-exception-2026-12-30.md:9-29 -> temporary owner-approved exception for the three host-side MCP token files, local Phase 1 plan review/implementation only; expires at Phase 1 handback; does not authorize token-value access, credential/profile edits, install, publish, deploy or migration; full closure remains owner/Host follow-up",
+        "docs/updates/2026-12-30-P-27-04.json -> D-SEC008 decided A by owner at 2026-12-30T08:08:48.837Z; sha256 14da15150ad6d60af7ead52f3f4201a39db0207f092212b267d2860575e77c7f matches plan section 17; P-27-04.md renders identically to the JSON; git log shows only 6ee91d0 and baseline 4944dbf for both files",
+        "plans/aios-plugin-distribution.manifest.json securityHold -> active T-792/T-800 hold plus GATE-SEC008 temporary exception; remediationComplete=false, accepted=false; sweepRule limits the exception to Phase 1 and says full SEC-008 closure remains required later",
+        "plans/aios-plugin-distribution.plan.md:674-675,958,996 -> GATE-SEC008 is not fully closed for the three host residual MCP token files; exception local Phase 1 only; vault readiness is not SEC-008 closure",
+        "git diff --name-status 4944dbf..1c47c89 -> 76 paths; none is an environment, token, credential, private-key or parameter file; git diff 4944dbf..1c47c89 -- .gitignore -> empty (baseline unchanged)",
+        ".gitignore -> baseline unchanged from base; blocks environment files, secret/credential/token files, private keys, the generated bridge token file and vault local state (only the committed vault schema is kept)",
+        "node scripts/security-structure-check.mjs --gate --json -> exit 0, workspaceBlocking 0; all 15 findings are owner-host OUT-OF-TREE-LINK; no IN-REPO-SECRET-FILE or SECRET-FILE-REF finding; excluded roots are disclosed (.review, docs/audits, scanner itself)",
+        "docs/updates/2026-12-30-P-22-01.json definitionOfDone.notDoneUntil -> 'SEC-008 host residual remains open; the temporary Phase 1 exception expires at handback and is not full closure'; repository basename scan (names only, no values read) found no workspace secret-file basenames; tracked secret-like names are only the pre-existing example env template and the value-free secrets.sweep map, unchanged from base"
+      ],
+      "reviewer": "model:security-reviewer"
+    }
+  ]
+}

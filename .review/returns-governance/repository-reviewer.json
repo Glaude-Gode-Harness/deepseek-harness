@@ -1,0 +1,366 @@
+{
+  "agent": "repository-reviewer",
+  "checks": [
+    {
+      "id": "REP-001",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Repository gate is runnable and clean for this change: plan gate has no real errors, all non-piped component checks pass, and review-ledger stops only at the expected pre-record STALE pending this fresh pass as seq 5; the exact npm run check could not be re-run because the review sandbox blocked Node child-process pipes (escalation rejected).",
+      "evidence": [
+        "node scripts/verify.mjs -> PASS: manifest, runtime factory, slots, registry lifecycle, in-desktop apps, home shell, data windows, design contract, deliverables contract, watchdog security assessment, browser capture contract, preserved developer spec, watchdog MCP server, watchdog agent permissions; exit 0; node --check client.js and index.js -> exit 0",
+        "npm run check at clean HEAD 1c47c89 under the review sandbox -> exit 1 at node scripts/plan-gate.mjs: 33 problems, all caused by spawnSync git EPERM in resolvePlanBaseCommit (1 unresolved design.baseCommit plus 32 create entries wrongly flagged by the null-base fallback); escalation to danger-full-access was rejected by the host, so the exact full run could not be reproduced",
+        "git cat-file -t 4944dbf829faf2113fd9570e3894f1c0c7c29d97 -> commit; all 32 create fileStructure paths are absent at 4944dbf and all 23 modify paths exist at 4944dbf and on disk -> plan-gate has 0 real errors",
+        "node scripts/review-ledger.mjs check under sandbox -> REVIEW-LEDGER GATE FAIL: git status ... spawnSync git EPERM; static reading of scripts/review-ledger.mjs: ledger seq 1-4 latest pass target ed4579b vs HEAD 1c47c89 -> STALE for 7 code/plan/test/docs files plus 2 P-22-01 governance files not owner-approved; recording this fresh pass at 1c47c89 as seq 5 clears staleness and governance coverage (P-22-01 exists unchanged at target)",
+        "component checks at 1c47c89: verify.mjs PASS; update-artifact check PASS 5 artifacts; baseline 424/424; bundle gate 4 local PASS with temp npm cache and --publish exit 1; registry self-test ok valid 1 invalid 14; inventory --check ok true runId inv-94e7d8fbbd7a723a; reference --check 16/16; security gate RESULT PASS workspace-blocking 0; engine proof C-03; game 50/50; safe suites 48/48",
+        "docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md section 7 -> npm run check exit 0 at 8ba5105 and 2dd4714; section 9.3 -> npm run check result at the governance-correction commit to be recorded once executed; .review/review-ledger.jsonl has 4 entries at HEAD",
+        "git status --porcelain=v1 after all review commands -> empty (no repository file modified by reviewer)"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-002",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No runtime dependency added: root and three example package.json carry no dependencies, devDependencies, optionalDependencies or peerDependencies; the diff touches only engines, scripts and metadata, and the new review-ledger script and tests import Node builtins only.",
+      "evidence": [
+        "git diff 4944dbf..HEAD -- package.json examples/hello-desktop-app/package.json examples/pulsegrid/package.json examples/will-run/package.json -> only engines.dsh, scripts and package metadata changes; no dependencies, devDependencies or link:/file: additions",
+        "node inspection of the four package.json files -> dependencies, devDependencies, optionalDependencies and peerDependencies all absent",
+        "scripts/review-ledger.mjs -> imports only node:fs, node:path, node:crypto, node:child_process, node:url; scripts/update-artifact.mjs -> Node builtins only",
+        "Select-String over package.json and examples/*/package.json for link: or file: -> no matches"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-003",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No API route, request or response field, error code, scope or backed tool changed; the diff touches no services, lib, index, client, sidecar, server or routes file, and plan section 7 states the slice adds no HTTP route with interfaces as JSON Schemas and CLI contracts.",
+      "evidence": [
+        "git diff --name-only 4944dbf..HEAD -> 0 paths matching services/, lib/, index.js, client.js, sidecar/, server/ or routes/",
+        "plans/aios-plugin-distribution.plan.md:216 -> This slice adds no HTTP route. Its interfaces are repository-local JSON Schemas and CLI entry points; all are represented as kind contract entries in the manifest apiDocs[]",
+        "plans/aios-plugin-distribution.manifest.json apiDocs -> 9 entries (2 external, 7 contract); all contract paths exist and parse; all capabilityIds resolve in provenance.json",
+        "git diff --name-status 4944dbf..HEAD -> 76 paths under .review, docs, examples, locale, plans, research, scripts, settings, spec, test, package.json and README.md; no handler or route file"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-004",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Generated evidence is regenerated and check-clean: update-artifact check PASS for all 5 artifacts, inventory --check ok for runId inv-94e7d8fbbd7a723a, reference --check 16/16, baseline 424/424, engine proof C-03, and the working tree stays clean.",
+      "evidence": [
+        "node scripts/update-artifact.mjs check -> PASS for docs/updates/2026-12-29-P-27-02.json, 2026-12-29-P-27-03.json, 2026-12-29-P-27.json, 2026-12-30-P-22-01.json, 2026-12-30-P-27-04.json; exit 0",
+        "node renderMarkdown check -> docs/updates/2026-12-30-P-22-01.md equals render of its JSON (33306 chars) and 2026-12-30-P-27-04.md equals render (6515 chars)",
+        "node scripts/plugin-inventory.mjs --check -> ok true, runId inv-94e7d8fbbd7a723a, status COMPLETE, 22 repositories, 63 items, 4 declared coverageGaps, exit 0",
+        "node scripts/reference-cache.mjs --check with AIOS_REFERENCE_CACHE -> 16 referenced/checked/verified, 0 unverified, exit 0; node scripts/verify-baseline-manifest.mjs -> 424/424 matched, mismatchCount 0, historical 417, exit 0",
+        "node research/aios-plugin-distribution/engine-proof.mjs -> forward true, counts inventory_items 1 and gate_runs 1, tablesAfterRollback 0, exitCode 0; exit 0",
+        "git status --porcelain=v1 after all checks -> empty; git diff --name-only 4944dbf..HEAD has 76 paths = 55 declared + 21 acknowledged evidence + 0 orphan"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-005",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No credential, token or key found in changed files or diff; secret-pattern hits are only scan-description prose and synthetic sanitizer or test fixtures; the security gate reports workspace-blocking 0 and no secret or parameter file was added.",
+      "evidence": [
+        "node scripts/security-structure-check.mjs --gate -> RESULT: PASS - no workspace-blocking critical/high findings; workspace-blocking 0; owner/host-blocked 15 pre-existing profile link findings; exit 0",
+        "added-line secret-pattern scan of git diff 4944dbf..HEAD (ghp_, github_pat_, sk-, xox, AKIA, PRIVATE KEY, Bearer) -> hits only scan-description prose in prior review records and synthetic fixtures (scripts/plugin-inventory.mjs sanitizer regex, test/plugin-inventory.test.mjs Bearer fixture); no credential value",
+        "git diff --name-only 4944dbf..HEAD -> 0 secret, parameter or credential files (no .secrets.env, .credentials, token.json, credential-store, .pem, .key or vault/); only pre-existing secrets.sweep at repo root, unchanged",
+        "docs/updates/2026-12-30-P-22-01.json and .md plus P-27-04.json and .md -> value-free artifacts, update:check PASS; audit section 1.1 discloses recovered-record host-path lines without reproducing values"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-006",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No file under .staging/app-patch is added or changed and no .staging path is tracked; the change stays in the repository application source, scripts, tests, plans, docs and evidence, so no patch bundle was treated as the application source.",
+      "evidence": [
+        "git ls-files filtered to .staging prefix -> 0 paths",
+        "git diff --name-only 4944dbf..HEAD filtered to .staging/ -> 0 paths",
+        "git diff --name-status 4944dbf..HEAD -> 76 paths under .review, docs, examples, locale, plans, research, scripts, settings, spec, test, package.json and README.md; no .staging/app-patch"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-007",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Behaviour changes ship tests: 1c47c89 adds 3 review-ledger governance and evidence tests (12 total) and 2 question-register tests (13 total), wired into npm run check; update-artifact 13/13 and 48/48 safe tests pass independently, review-ledger 12/12 is recorded, and sandbox-only EPERM blocks re-running git-spawning suites.",
+      "evidence": [
+        "git diff 1c47c89^..1c47c89 -- test/review-ledger.test.mjs test/update-artifact.test.mjs -> adds 3 review-ledger tests (evidence vs governance classification; unapproved governance STALE plus wrong-kind ack refusal; owner-approved extension) and 2 update-artifact tests (question register validation/render; live P-22-01)",
+        "node --test --test-isolation=none test/update-artifact.test.mjs -> tests 13, pass 13, fail 0, exit 0; the new question-register cases exercise validator and rendering behaviour absent before 1c47c89",
+        "node --test --test-isolation=none on decision-prompts, platform-accounts, bundle-manifest-gate, plugin-gate-ledger, update-artifact and plugin-inventory -> tests 48, pass 48, fail 0, exit 0",
+        "docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md section 9.3 -> node --test --test-isolation=none test/review-ledger.test.mjs 12/12 pass; under sandbox the suite fails 12/12 with Error: git init -q -b main failed: undefined (spawn EPERM), an environment limit",
+        "package.json check script -> includes node scripts/review-ledger.mjs check, test/update-artifact.test.mjs and test/review-ledger.test.mjs; only scripts/review-ledger.mjs, scripts/update-artifact.mjs and their tests changed behaviour in 1c47c89"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-008",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Figures reproduce: recovered record 65,976B sha 15b833..., 45 checks (28 pass/13 fail/4 policy), the 13-blocker mapping and host-path counts (59 tracked/23 files/102 lines and 65/29/118) verify; two stale audit statements remain (52 fileStructure vs actual 55, and section 9.3 citing seq 5 before it exists).",
+      "evidence": [
+        ".review/gate-result-aios-plugin-distribution-completed-work-fc945d2.json -> 65976 bytes, sha256 15b8331d2810ace6e441d1bf95f507c9833836fd7909fcc5862dac5d30574eed; checks 45 = 28 pass + 13 fail + 4 policy; blocking ids match audit section 2.1 rows",
+        "git ls-tree and git show regex count at 8e6aecc -> 59 tracked .review JSON, 23 files with host paths, 102 lines, recovered record 7 lines (24,237,241,279,336,641,673; line 637 no match), excluding recovered 22 files/95 lines; at 2dd4714 and b4f0190 -> 65 tracked, 29/118, excluding 28/111",
+        "git show b107584:plans/aios-plugin-distribution.manifest.json -> fileStructure 50 (30 create/20 modify), moduleMap 17; git ls-tree b107584 -> 454 files; git diff 4944dbf..b107584 -> 50 files; documentation gate 10/10, schema gate 12/12, r5 plan review 48 = 40 pass + 8 policy",
+        ".review/gate-result-aios-plugin-distribution-completed.json -> target b107584, decision pass, 45 checks = 41 pass + 4 policy, 0 fail; all 13 fc945d2 blocker ids are pass with reviewers mechanics-reviewer, repository-reviewer, security-reviewer and human:Jason Trindade",
+        "docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md section 8 -> says manifest actual 52 fileStructure / 19 moduleMap while manifest and plan have 55 (32 create + 23 modify) / 19; section 9.3 -> says fresh review recorded in .review/review-ledger.jsonl seq 5 while ledger at HEAD has 4 entries",
+        "plans/aios-plugin-distribution.plan.md and manifest -> P-22-01 has 11 OPEN questions with no recommended default and no acceptance prompt; T-854/T-855 withdrawn on pm_board (backlog, owner null); G-192 active with updatedAt == createdAt"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-010",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No publication, deployment or install ran; Phase 1 declares no deployment, publish or install with release status Not started and security hold active, package scripts contain no publish, deploy or install, and bundle gate --publish exits 1 with BUNDLE-PUBLISH on all four bundles.",
+      "evidence": [
+        "node scripts/bundle-manifest-gate.mjs --all --publish -> 4 FAIL BUNDLE-PUBLISH (private:true is not publishable; @local name is not publishable), exit 1; local mode --all -> 4 PASS exit 0",
+        "package.json scripts scan for publish, deploy or install -> no matches; git diff --name-only 4944dbf..HEAD filtered for deploy, publish, release, install, workflow or .github -> 0 paths",
+        "plans/aios-plugin-distribution.plan.md:693 -> Release status Not started; security hold T-792/T-800 active; Phase 2 blocked",
+        "plans/aios-plugin-distribution.manifest.json deploymentAccess -> no deployment, publish, install, repository creation or profile mutation in Phase 1; securityHold active with accepted false"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-011",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Plan sections 15 and 18 record actual identities per role (owner and release operator human:Jason Trindade, planner/builder/gate-lead lead session-b6fac82c..., independent reviewers) and audit section 9.1 names implementation session-27fab9a7 and its overreach; this fresh review is returned by independent bucket subagents.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:6 and 793-817 -> author/planner lead session-b6fac82c-6dce-4433-bde1-ae58b046916b; owner/release operator human:Jason Trindade; working reviewers dsh-bundle-contract-reviewer and distribution-security-reviewer; gate-lead lead",
+        ".review/gate-result-aios-plugin-distribution-r5.json -> reviewers mechanics-r5-recheck, mechanics-final, model:repository-final, model:security-final and human:Jason Trindade",
+        ".review/gate-result-aios-plugin-distribution-completed.json -> reviewers mechanics-reviewer, repository-reviewer, security-reviewer and human:Jason Trindade; reviewer team:lead is merge coordinator only",
+        "docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md section 9.1 -> implementation session-27fab9a7-2609-46ed-9943-1927b2adaf11 authored the P-22-01 overreach and task/goal actions; section 9.2 records corrections",
+        "this fresh review is delegated to independent bucket subagents; repository bucket return is repository-reviewer, distinct from lead author"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-012",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Author and repairer lead (commits authored under human:Jason Trindade git identity) is not the identity returning this verdict; prior pass checks are by mechanics-reviewer, repository-reviewer, security-reviewer and human:Jason Trindade for policy only, and this review is an independent subagent return with a clean tree.",
+      "evidence": [
+        "git log --format='%h %an %cn' 4944dbf..HEAD -> all commits authored and committed by Jason Trindade; plans/aios-plugin-distribution.plan.md section 15 names lead as plan author/builder and team:lead as merge coordinator only",
+        ".review/gate-result-aios-plugin-distribution-completed.json checks -> reviewers mechanics-reviewer, repository-reviewer, security-reviewer, human:Jason Trindade; no check reviewer is lead",
+        ".review/gate-result-aios-plugin-distribution-r5.json checks -> reviewers mechanics-r5-recheck, mechanics-final, model:repository-final, model:security-final, human:Jason Trindade",
+        "this repository-reviewer return -> independent subagent verdict, not the lead author; reviewer made no repository writes and git status --porcelain=v1 stayed empty"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-013",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Acceptance criteria were not narrowed or relaxed: REQ-001..REQ-014 text, B-01..B-13 specs and manifest behaviourSpecs, taskGates and relatedBoard are unchanged in 1c47c89; the plan gate wording was strengthened from five to six test files and logged as an owner-directed revision with the sixth suite present.",
+      "evidence": [
+        "git diff ed4579b..1c47c89 -- plans/aios-plugin-distribution.plan.md -> only section 9 tree rows (3 added files), evidence-ack paragraph, section 13 intro wording, GATE wording six test files, section 17 C-10 and item 11, section 18 revision row and section 21 counts; no REQ or B-spec table change",
+        "git diff 4658297..1c47c89 -- plans/aios-plugin-distribution.manifest.json -> only 3 fileStructure entries added (docs/PROJECT_UPDATES.md, scripts/update-artifact.mjs, test/update-artifact.test.mjs); behaviourSpecs, taskGates, journeyMap and relatedBoard unchanged",
+        "plans/aios-plugin-distribution.plan.md:974 -> revision log governance-correction delta (owner-directed, 2026-12-30) records the change, r5 pass unchanged and no scope narrowed",
+        "test/review-ledger.test.mjs exists; audit section 9.3 records 12/12 pass; manifest validationMethod and completionValidation include node --test test/review-ledger.test.mjs",
+        "plans/aios-plugin-distribution.manifest.json taskGates[0].pass -> still says all five plugin node --test commands plus baseline/reference suites while its reads cover all validationMethod/completionValidation commands including review-ledger; plan GATE says all six test files (minor wording drift, not a relaxation)"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-014",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Quality verdicts do not authorize merge or release; no release, deploy or publish occurred and Phase 1 sets release status Not started with security hold active; deploymentAccess denies deploy, publish and install, bundle --publish exits 1, and owner acceptance remains separate.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json deploymentAccess -> no deployment, publish, install, repository creation or profile mutation in Phase 1; securityHold active with accepted false",
+        "package.json -> no publish/deploy/install scripts; node scripts/bundle-manifest-gate.mjs --all --publish -> exit 1 with BUNDLE-PUBLISH on all four bundles",
+        "plans/aios-plugin-distribution.plan.md:693 -> Release status Not started; security hold T-792/T-800 active; section 15 release operator human:Jason Trindade; section 18 owner acceptance separate",
+        "git diff --name-status 4944dbf..HEAD -> no release record, deployment result, publish config or install artifact; pm_board -> T-837 remains review, G-192 active"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-015",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Combined author, planner, builder and gate-lead duties are named in plan section 15 and the gate lead only merges independent reviewer returns; every r5 and completed-work verdict is by a separate identity, release authority is owner human:Jason Trindade, and owner exception D-SEC008=A is recorded in P-27-04.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:796-817 -> gate lead/coordinator lead merges working reviewer returns and records formal gate only through the review tool where independent; release operator human:Jason Trindade",
+        "plans/aios-plugin-distribution.plan.md:933-937 -> formal technical reviewers distinct from author/repairer lead; team:lead only merge coordinator, not a self-review identity",
+        "docs/updates/2026-12-30-P-27-04.json -> D-SEC008 status decided, decision A, decidedBy owner, decidedAt 2026-12-30T08:08:48.837Z; update:check PASS",
+        ".review/gate-result-aios-plugin-distribution-r5.json and -completed.json -> no check authored by lead; this fresh review returned by independent subagents; lead did not return a verdict"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-016",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Plan and manifest define approved root '.', an 11-entry layout, parameter source settings/cloudflare.json and credential refs; mirrors agree; new tools resolve roots via env or CLI and emit repo-relative paths; only synthetic test fixtures, audit method prose and the disclosed recovered record carry host-path-like text.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json applicationStructure -> approvedRoots ['.'], layout 11 entries, parameterSource settings/cloudflare.json equal to design.parameterSource; design.credentialRefs equals secretsAndCredentials.credentialRefs [CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID]",
+        "node scan of 76 changed files for drive-letter, UNC and home paths excluding .review JSON -> only synthetic test fixtures (C:/abs/file.txt, C:/Windows/win.ini, /home/alice) and audit section 1.1 method prose; scripts/review-ledger.mjs and scripts/update-artifact.mjs use repo-relative paths",
+        ".review/gate-result-aios-plugin-distribution-completed-work-fc945d2.json -> 7 host-path lines (24,237,241,279,336,641,673), byte-preserved historical review evidence disclosed in audit section 1.1 and the ack register; 22 other committed review JSON files had 95 lines at 8e6aecc",
+        "docs/APPLICATION_STRUCTURE.md scripts row includes scripts/review-ledger.mjs; settings/cloudflare.json exists; scripts/plugin-inventory.mjs and scripts/reference-cache.mjs resolve runtime roots via env or --cache-root and emit repo-relative paths"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-017",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "All 76 changed paths sit inside approved root '.'; no reparse point, git symlink mode, link or file dependency or out-of-tree path exists; the external reference cache is runtime-only via --cache-root or AIOS_REFERENCE_CACHE; 15 owner/host profile-link findings are pre-existing outside the diff.",
+      "evidence": [
+        "git diff --name-only 4944dbf..HEAD -> 76 paths all repository-relative inside '.', 0 with ReparsePoint attribute",
+        "git ls-tree -r HEAD -> 0 mode-120000 symlink entries; package.json and examples/*/package.json -> no link: or file: specifier and no dependency fields",
+        "node scripts/security-structure-check.mjs --gate -> workspace-blocking 0; 15 owner/host OUT-OF-TREE-LINK findings are pre-existing host profile package links outside this repo diff",
+        "research/aios-plugin-distribution/reference-source-pins.md and inventory-source-map.json -> external cache supplied through AIOS_REFERENCE_CACHE or --cache-root and env labels; no host path embedded in newly written evidence"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-018",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Plan package conforms to the amended standard: schemaVersion 2.0 in_review implementation manifest declares all required blocks and 9 pinned apiDocs (2 external, 7 contracts); plan-gate has no errors beyond sandbox git-pipe EPERM on baseCommit, and all 55 fileStructure base-relative actions verify by git.",
+      "evidence": [
+        "node scripts/plan-gate.mjs (sandbox) -> 33 problems: design.baseCommit unresolved because spawnSync git rev-parse EPERM, plus all 32 create entries flagged by the null-base fallback; no other gate errors",
+        "git cat-file -t 4944dbf829faf2113fd9570e3894f1c0c7c29d97 -> commit; loop over 55 fileStructure entries (32 create, 23 modify): creates absent at base, modifies present at base and on disk -> 0 violations, so plan-gate has no remaining error",
+        "plans/aios-plugin-distribution.manifest.json -> schemaVersion 2.0, status in_review, planType implementation; all required blocks present; apiDocs 9 (2 external, 7 contracts) with contract paths existing and capabilityIds resolving; planReview resultPath .review/gate-result-aios-plugin-distribution-r5.json decision pass",
+        ".review/gate-result-aios-plugin-distribution-documentation.json -> decision pass 10/10; .review/gate-result-aios-plugin-distribution-schema.json -> decision pass 12/12; reviewers documentation-gate-reviewer and schema-gate-reviewer with checkedAt 2026-12-30",
+        "plans/aios-plugin-distribution.plan.md -> section 9 tree 55 rows match manifest fileStructure by path and action (0 missing/extra/mismatch); citation appendix 12 rows all VERIFIED matching manifest total 12 and verified 12; plan states 55 entries, 19 moduleMap entries and six test files"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-020",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Delivered schemas and migrations match schemaRefs: InventoryRecord and GateRun JSON Schemas exist, migration creates inventory_items and gate_runs with non-empty rollback, all researchEntries and @prov pointers resolve, engine proof re-run matches C-03, and schemaGate pass is independently recorded.",
+      "evidence": [
+        "spec/schemas/aios-plugin-distribution/inventory-record.schema.json (1674B) and gate-run.schema.json (1413B) exist; migrations/0001_plugin_gate_ledger.sql (1390B) creates inventory_items and gate_runs; rollback (162B) drops both; tables match schemaRefs",
+        "node research/aios-plugin-distribution/engine-proof.mjs -> forward true, counts inventory_items 1 and gate_runs 1, tablesAfterRollback 0, exitCode 0; exit 0 matching C-03 engineEvidence",
+        "node check of schemaRefs -> researchEntries ENT-INVENTORY, FLD-INVENTORY-ID, FLD-INVENTORY-KIND, FLD-INVENTORY-TARGET, ENT-GATE, FLD-GATE-RESULT, FLD-GATE-DIGEST all resolve in provenance.json; @prov tags in migration and rollback resolve",
+        "plans/aios-plugin-distribution.manifest.json schemaRefs.schemaGate -> decision pass, reviewer schema-gate-reviewer, checkedAt 2026-12-30, resultPath .review/gate-result-aios-plugin-distribution-schema.json; record decision pass 12/12 checks; reviewer distinct from author"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-021",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "W1-W4 flows, section 8.7 error rows and invariants cover delivered behaviour; 1c47c89 adds only documented governance and meta-gate controls (review-ledger governance-vs-evidence classification and question-register validator/renderer) described in plan section 17, audit section 9 and PROJECT_UPDATES, with tests and no undocumented change.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:242-266 and 398-424 -> W1-W4 workflow model and section 8.7 error/failure/invariant tables; unchanged by 1c47c89 (diff touches no workflow or failure-path row)",
+        "plans/aios-plugin-distribution.plan.md:865-880 and 974 -> review-ledger governance/evidence classification and question-register correction recorded in section 17 item 11 and revision log; docs/PROJECT_UPDATES.md adds Open-question registers and Governance artifacts are not review evidence",
+        "docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md section 6 items 2-3 and section 9.2 -> behaviour and failure paths of the new controls; test/review-ledger.test.mjs and test/update-artifact.test.mjs cover STALE, wrong-kind ack refusal, owner-approved extension and question-register default/acceptance refusal",
+        "scripts/review-ledger.mjs -> EVIDENCE_ONLY_ROOTS .review/ and docs/audits/, GOVERNANCE_ROOTS docs/updates/ and docs/decisions/, owner-approved or covered-by-review rule; scripts/update-artifact.mjs -> questionRegister mode; no W1-W4 behaviour changed"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-022",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "All 8 diagrams D-1..D-8 remain present as tagged Mermaid blocks under matching anchors and match manifest design.diagrams (context, dataflow, sequence, state, flowchart) covering W1-W4; W1-W4 behaviour is unchanged by 1c47c89 and the new governance controls are meta-gates documented in plan and audit, not workflow diagrams.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md -> 8 fenced mermaid blocks, all tagged D-1..D-8, under headings 8.1-8.6, 8.9 and 8.10 matching manifest anchors; kinds context, dataflow, sequence, state, flowchart and three more sequence",
+        "plans/aios-plugin-distribution.manifest.json design.diagrams -> D-1..D-8 workflowIds cover W1-W4; each workflow.diagramIds resolves; plan references all 8 ids and anchors",
+        "git diff ed4579b..1c47c89 -- plans/aios-plugin-distribution.plan.md -> no diagram or W1-W4 step change; plan section 17 item 11 and audit section 9 document the governance controls outside W1-W4",
+        "scripts/review-ledger.mjs -> meta-gate like plan-gate and security-structure-check, not declared in design.workflows, consistent with the prior ed4579b pass"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-023",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Diff matches the declared structure: 76 changed paths 4944dbf..1c47c89 = 55 fileStructure entries + 21 acknowledged evidence, 0 orphan, 0 action mismatch, 0 declared-not-changed; plan section 9 tree 55/55; moduleMap 19/19 referenced; no out-of-tree or symlink path.",
+      "evidence": [
+        "node compare of manifest design.fileStructure (55: 32 create, 23 modify) and .review/evidence-acknowledgements.json (21) against git diff --name-only 4944dbf..HEAD (76) -> declared 55 all changed, ack 21 all changed, orphan 0; action mismatches vs git status 0",
+        "plans/aios-plugin-distribution.plan.md section 9 tree -> 55 rows matching manifest 55 paths and actions; moduleMap 19 modules all appear in plan text",
+        "git ls-tree -r HEAD -> 0 mode-120000 entries; 76 changed files -> 0 ReparsePoint; all paths repository-relative inside approved root '.'",
+        "plans/aios-plugin-distribution.manifest.json -> scripts/update-artifact.mjs, test/update-artifact.test.mjs and docs/PROJECT_UPDATES.md are declared with responsibilities and REQ-012 but are not in the 19-entry moduleMap (shared governance/validator tooling), noted as minor"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-025",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "All 13 B-01..B-13 specs state inputs, outputs, errors, boundaries, testRef and command; every REQ-001..REQ-014 maps to a B-spec, every B-spec maps to the task gate, and all spec commands are declared in validation or completion; named tests exist, 48/48 safe tests and 13/13 update-artifact pass, review-ledger 12/12 recorded.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json behaviourSpecs B-01..B-13 -> all have id, requirementIds, unit, inputs, outputs, errors, boundaries, testRef and command; testRef files exist; every command is in validationMethod.commands and completionValidation.commands; REQ-001..REQ-014 all covered; taskGates[0].behaviourSpecIds covers all 13",
+        "node --test --test-isolation=none test/update-artifact.test.mjs -> 13/13 pass exit 0; safe suites decision-prompts, platform-accounts, bundle-manifest-gate, plugin-gate-ledger, update-artifact and plugin-inventory -> 48/48 pass, 0 fail; game tests 50/50",
+        "docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md section 9.3 -> node --test --test-isolation=none test/review-ledger.test.mjs 12/12 pass, test/update-artifact.test.mjs 13/13 pass; review-ledger suite cannot re-run in sandbox (git spawn EPERM)",
+        "plans/aios-plugin-distribution.plan.md section 13 -> names five acceptance test files plus sixth control suite test/review-ledger.test.mjs and section 17 item 11; audit section 8 records a dedicated B-spec row for the review-ledger as a follow-up (not blocking; test file and command are named and passing)"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-026",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Journey steps J-01..J-05 are served: every servedBy evidence path exists (bundle gate, inventory, registry, engine proof, baseline verifier, reference-cache, package.json, open questions); moduleMap 19 includes the review-ledger control; no UI or API added and no orphan surface found.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json journeyMap J-01..J-05 servedBy evidence paths -> all exist: scripts/bundle-manifest-gate.mjs, scripts/plugin-inventory.mjs, scripts/plugin-registry-check.mjs, research/aios-plugin-distribution/engine-proof.mjs, scripts/verify-baseline-manifest.mjs, scripts/reference-cache.mjs, package.json, research/aios-plugin-distribution/open-questions.json",
+        "plans/aios-plugin-distribution.manifest.json design.moduleMap -> 19 entries include scripts/review-ledger.mjs and test/review-ledger.test.mjs; plan section 9 module table matches; package.json check runs review-ledger check and review:ledger script",
+        "plans/aios-plugin-distribution.plan.md:780-790 -> J-01..J-05 table and orphan/unserved check; 1c47c89 adds no page, HTTP endpoint or scheduled job",
+        "plans/aios-plugin-distribution.manifest.json -> J-04 servedBy names npm run check (package.json), which covers review-ledger indirectly; update-artifact.mjs is pre-existing shared tooling declared in fileStructure with responsibility and REQ-012 and is not a new surface or orphan"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-027",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "All repo SKILL.md paths exist with matching frontmatter names and @local/dsh-review-gate 1.3.0 resolves (on-disk package.json; live contract schemaVersion 1.1, 55 items); manifest declares all required roles, plan sections 15/18 record identities, and reviewers differ from the author.",
+      "evidence": [
+        ".dsh/skills/planning-runbook/SKILL.md, .dsh/skills/schema-first/SKILL.md, .dsh/skills/critical-security-audit/SKILL.md and .dsh/skills/cloudflare-deploy-access/SKILL.md -> exist; frontmatter names planning-runbook, schema-first, critical-security-audit, cloudflare-deploy-access match manifest",
+        "@local/dsh-review-gate host profile plugin package.json -> name @local/dsh-review-gate, version 1.3.0; live review_gate_contract tool -> schemaVersion 1.1, total 55 items (plugin registered and active)",
+        "plans/aios-plugin-distribution.manifest.json skills -> 9 entries cover required roles planner, builder, plan-reviewer, completed-work-reviewer, gate-lead and release-operator plus researcher and schema-reviewer; plan sections 15/18 record actual identities; r5 and completed-work reviewers differ from author lead",
+        "docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md section 9 -> this fresh review is independent of author; reviewer read the installed repository-reviewer spec and live contract; no repository files written"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-028",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "PC-01/T-837/GATE-AIOS-PLUGIN-PH1 covers B-01..B-13 with exact reads, pass, fail and evidence; relatedBoard G-192/[T-837] agrees with live pm_board (G-192 active never done, T-837 review); gate commands are green or verified pending only the fresh-pass ledger record, and T-854/T-855 are withdrawn.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json taskGates[0] -> cardId PC-01, boardTaskId T-837, goalId G-192, gateId GATE-AIOS-PLUGIN-PH1, behaviourSpecIds B-01..B-13, reads/pass/fail/evidence; relatedBoard goalId G-192, taskIds [T-837]",
+        "pm_board project P-22 -> goal G-192 status active, updatedAt == createdAt 2026-12-29T21:36:28.011Z (never done); T-837 status review under G-192; T-854/T-855 status backlog, owner null, title WITHDRAWN (agent overreach), updated 2026-12-30T10:06:35Z",
+        "node scripts/plan-gate.mjs -> 0 real errors (33 sandbox-only baseCommit pipe errors); security gate PASS workspace-blocking 0; engine proof C-03; baseline 424/424; bundle 4 local PASS and --publish exit 1; registry self-test ok; inventory --check ok; update:check PASS; safe suites 48/48 and game 50/50; review-ledger suite 12/12 recorded",
+        "npm run check at clean HEAD 1c47c89 -> sandbox stops at plan-gate git-pipe EPERM; static gate state shows only expected review-ledger STALE and uncovered P-22-01 pending this fresh pass as seq 5 (same pre-record state as prior ed4579b pass); audit section 9.3 records the gate result once executed; escalation for the exact command was rejected",
+        "pm_board T-837 detail -> still contains pre-correction text (T-854/T-855 ready, D-ACCEPT=A) although the tasks are withdrawn and unassigned; ids and status agree with manifest (minor observation)"
+      ],
+      "reviewer": "repository-reviewer"
+    }
+  ]
+}

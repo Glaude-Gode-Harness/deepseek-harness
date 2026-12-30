@@ -1,0 +1,89 @@
+{
+  "agent": "policy-router",
+  "checks": [
+    {
+      "id": "POL-001",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "Open: D-POL-001 poses the Phase 1 evidence retention/disposal rule as an open question with no recommended default and no acceptance prompt. It covers inventory/baseline/reference evidence and the optional SQLite ledger, not the recovered fc945d2 record, review ledger, history register or reconciliation audit; no rule reconciles disposal with the no-delete control. Owner/counsel must answer.",
+      "evidence": [
+        "docs/updates/2026-12-30-P-22-01.json:7,8,45-49,168-219,775-780 - questionRegister true, status open-questions; GATE-POL-001 open; D-POL-001 options A-D, decision/decidedBy/decidedAt null; correction supersedes the 4658297 decision artifact with recommended defaults and a D-ACCEPT prompt",
+        "docs/updates/2026-12-30-P-22-01.md:5,13,45-54 - header states 11 open questions, no recommended defaults and no acceptance prompt; GATE-POL-001 OPEN; D-POL-001 rendered OPEN (owner decides; no default)",
+        "command: node scripts/update-artifact.mjs check docs/updates/2026-12-30-P-22-01.json -> PASS docs\\updates\\2026-12-30-P-22-01.json, exit 0",
+        "docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md:162,192,199 - owner inputs remaining include D-POL-001 and owner decides whether and when to answer; 11 questions open with null decision fields; P-22-01 is not owner-approved",
+        "docs/updates/2026-12-30-P-22-01.json:170-219 - D-POL-001 options A-D cover only the Phase 1 inventory audit, baseline/reference manifests, reference-cache report and optional derived node:sqlite ledger; none addresses the recovered fc945d2 fail record, review ledger, history register, reconciliation audit or governance artifacts",
+        "scripts/review-ledger.mjs:65-67,447-449,461-463,607-624 - review evidence may not be deleted or rewritten; ledger is append-only and supersedes never erase",
+        ".review/review-ledger.jsonl:1-4 - seq 1 recovered fc945d2 fail record; seq 2-4 supersede passes each with needsPolicyLegalVerification 4 and no recorded policy answer",
+        ".review/gate-result-aios-plugin-distribution-completed-reconciliation-addendum.json:158-174 - POL-001 needs_policy_legal_verification, advisory; records that D-POL-001 does not cover the expanded review evidence; reviewer human:Jason Trindade",
+        ".review/history-operations.jsonl:1-2 - reset, deletion and recovery history recorded; no disposal or retention rule is recorded for review evidence",
+        "settings/policy.json:165-172 - complianceGate marks policy items advisory non-blockers and not legal determinations; no retention signoff is recorded"
+      ],
+      "reviewer": "human:Jason Trindade (owner)",
+      "fix": "Owner human:Jason Trindade (with counsel as needed) records D-POL-001 in docs/updates/2026-12-30-P-22-01.json for the full evidence set including the recovered fc945d2 fail record, review ledger, acknowledgement/history registers, reconciliation audit and governance artifacts, and states the retention/disposal rule or how disposal reconciles with the append-only no-delete review control."
+    },
+    {
+      "id": "POL-002",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "Open: D-POL-002 asks the owner to confirm that Phase 1 inventory/gate evidence processes no personal or regulated data beyond repository metadata and digests under the sanitizer; it is OPEN with no recommended default and no acceptance prompt. Review evidence also carries an operator session UUID and a reset/deletion/recovery timeline not covered by that wording. Owner/counsel must answer.",
+      "evidence": [
+        "docs/updates/2026-12-30-P-22-01.json:7,51-55,221-263,775-780 - GATE-POL-002 open; D-POL-002 options A-C, decision/decidedBy/decidedAt null; question asks about inventory/gate evidence under the existing output sanitizer; no recommended default and no acceptance prompt",
+        "docs/updates/2026-12-30-P-22-01.md:14,56-64 - GATE-POL-002 OPEN; D-POL-002 rendered OPEN (owner decides; no default)",
+        ".review/history-operations.jsonl:1-2 - operator session-27fab9a7-2609-46ed-9943-1927b2adaf11 on the path-limited index reset and the evidence-deletion/recovery records",
+        "docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md:186-188,192 - names the implementation session UUID and agent board task actions; records no customer, account, phone, email or financial data",
+        ".review/gate-result-aios-plugin-distribution-completed-reconciliation-addendum.json:176-194 - POL-002 needs_policy_legal_verification; records that D-POL-002 is worded for inventory evidence only and that the operator session UUID and reset/deletion/recovery history metadata remain open for owner confirmation or minimization",
+        "docs/audits/aios-plugin-inventory-2026-12-29.json: keys and item fields are itemId/runId/repo/path/name/version/kind/dshBundlePatch/enginesDsh/ownerPlane/targetAction/sourceCommit/notes/classificationStatus/createdAt, 22 repositories and 63 items; no email, phone, account or financial fields",
+        "docs/audits/aios-plugin-inventory-2026-12-29.md:13 - source roots are runtime-supplied labels; no host paths are stored in the report",
+        "plans/aios-plugin-distribution.plan.md:192,208-210 - inventory rows store repository label and repo-relative path only, never host absolute paths; audit JSON/Markdown is schema-valid and sanitized",
+        "settings/policy.json:84-131,165-172 - existing dataRetention covers account/email/SMS flows, not Phase 1 review evidence; complianceGate marks policy items advisory non-blockers, not legal determinations",
+        "command: email/session scan of .review/review-ledger.jsonl and .review/evidence-acknowledgements.json -> no session UUID or email; the session UUID appears in .review/history-operations.jsonl and the reconciliation audit"
+      ],
+      "reviewer": "human:Jason Trindade (owner)",
+      "fix": "Owner human:Jason Trindade (with counsel as needed) records D-POL-002 confirming whether the Phase 1 inventory/gate evidence and the expanded review evidence (operator session UUID and reset/deletion/recovery timeline in .review/history-operations.jsonl and the reconciliation audit) are acceptable as no-personal/regulated-data evidence or require minimization/redaction before Phase 2."
+    },
+    {
+      "id": "POL-006",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "Open, not resolved: D-POL-006 asks whether any outreach-consent obligation (opt-in, verification, unsubscribe, sender identity) applies to this local read-only slice and confirms no messaging is authorized; it is OPEN with no recommended default and no acceptance prompt. The target diff adds no outbound endpoint, email, SMS, webhook or publication path. Owner/counsel must answer.",
+      "evidence": [
+        "docs/updates/2026-12-30-P-22-01.json:7,57-61,265-307,775-780 - GATE-POL-006 open; D-POL-006 options A-C, decision/decidedBy/decidedAt null; question asks owner to confirm no outreach-consent obligation applies and no messaging is authorized; no recommended default and no acceptance prompt",
+        "docs/updates/2026-12-30-P-22-01.md:15,66-74 - GATE-POL-006 OPEN; D-POL-006 rendered OPEN (owner decides; no default)",
+        "command: git diff b4f0190..1c47c89 -- scripts test package.json | added-line scan for fetch\\(|node:https|node:http|https?://|smtp|sendgrid|twilio|webhook|unsubscribe|opt-in|outreach|newsletter|mailto|nodemailer -> 0 matches",
+        "command: full added-line scan of git diff b4f0190..1c47c89 for messaging/consent terms -> only docs/updates/2026-12-30-P-22-01.json/.md and audit text posing the open question; no code path or endpoint",
+        "scripts/review-ledger.mjs:34-38,100,125 - imports only node:fs, node:path, node:crypto, child_process spawnSync and node:url; invokes local git read-only commands; no network or messaging client",
+        "scripts/update-artifact.mjs diff b4f0190..1c47c89 - adds question-register validation/rendering and acceptance-prompt rejection; no outbound call",
+        "command: git show --stat 1c47c89 -> 11 files (docs, plans, scripts, tests, .review acknowledgements); package.json is not changed and no outbound endpoint is added",
+        ".review/policy-referral-aios-plugin-distribution.md:16 - prior referral records that this slice does no messaging, network publication or outreach",
+        "docs/updates/2026-12-30-P-22-01.json:162,681,691 - U-OWNER-01 states no Phase 2 publication, install or profile mutation is authorized; register carries no recommended defaults and no acceptance prompt",
+        "docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md:162,192 - owner inputs remaining include D-POL-006; owner decides whether and when to answer; Phase 2 remains out of scope"
+      ],
+      "reviewer": "human:Jason Trindade (owner)",
+      "fix": "Owner human:Jason Trindade (with counsel as needed) records D-POL-006 confirming that no outreach-consent obligation (opt-in, verification, unsubscribe, sender identity) applies to this local read-only Phase 1 slice and that no messaging or publication is authorized; any future Phase 2 publication or outreach requires a recorded consent basis before it starts."
+    },
+    {
+      "id": "POL-007",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "Open: D-POL-007 asks whether the root and three example icon.svg files (935/334/908/2291 bytes, no licence header) are original or licensed for redistribution and for the source/licence/attribution or replacement/hold decision; it is OPEN with no recommended default and no acceptance prompt. The four icons are unchanged from baseline and have no licence record. Owner/counsel must answer.",
+      "evidence": [
+        "docs/updates/2026-12-30-P-22-01.json:7,63-67,309-360,775-780 - GATE-POL-007 open; D-POL-007 options A-D, decision/decidedBy/decidedAt null; question asks whether the four icon.svg files (935/334/908/2291 bytes, no licence header) are original or licensed and for source/licence or a replacement; no recommended default and no acceptance prompt",
+        "docs/updates/2026-12-30-P-22-01.md:16,76-85 - GATE-POL-007 OPEN; D-POL-007 rendered OPEN (owner decides; no default)",
+        "command: git ls-tree -r --long 1c47c89 -> icon.svg 935 B, examples/hello-desktop-app/icon.svg 334 B, examples/pulsegrid/icon.svg 908 B, examples/will-run/icon.svg 2291 B",
+        "icon.svg and the three example icon.svg files start with <svg> and carry no copyright/licence/attribution header; git log for the four paths reaches only baseline commit 4944dbf",
+        "command: git diff --name-status 4944dbf..1c47c89 and b4f0190..1c47c89 filtered for .svg/.png/.jpg/.webp/.gif/.ico/.woff/.ttf/.otf/.eot -> 0 matches; the icons are unchanged by this slice",
+        "package.json:7,8 and examples/*/package.json:7,8 - root and three example packages declare MIT and icon ./icon.svg; no per-asset source/licence/attribution record exists",
+        "settings/policy.json:203-214 - assets record covers only the hosted /invite page; no licence/attribution record for the four bundle icons",
+        ".review/returns-completed-aios/policy-router.json:62-74 - prior policy-router return flagged the four icons as lacking a licence record; OQ-08 ship/hold/licence remains open",
+        "docs/updates/2026-12-30-P-22-01.json:582-633 - D-OQ-08 ship/hold/licence matrix remains OPEN with no recommended default; publication stays blocked while licensing is unresolved",
+        "docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md:162,192 - owner inputs remaining include D-POL-007; owner decides whether and when to answer"
+      ],
+      "reviewer": "human:Jason Trindade (owner)",
+      "fix": "Owner human:Jason Trindade (with counsel as needed) records D-POL-007 confirming the four icon.svg files are original or licensed for redistribution and records source/licence/attribution, or supplies replacement icons or holds publication; publication stays blocked while D-POL-007 and D-OQ-08 remain open."
+    }
+  ]
+}

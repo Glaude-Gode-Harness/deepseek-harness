@@ -1,7 +1,7 @@
 {
   "schema": "aios.evidence-acknowledgements/1",
   "planId": "aios-plugin-distribution",
-  "recordedAt": "2026-12-30T10:05:12.650Z",
+  "recordedAt": "2026-12-30T10:22:19.832Z",
   "policy": "Changed files since design.baseCommit that are not declared in design.fileStructure must be acknowledged here. Only review/audit evidence under the review-evidence roots may be acknowledged as evidence. Owner-facing governance artifacts under docs/updates/ and docs/decisions/ are NOT evidence-only: they must be acknowledged with kind \"governance-artifact\", and each must be an owner-approved decision or be covered by the latest completed-work review pass. Code, tests, specs, plans, scripts, package/config and docs outside those roots must be declared in design.fileStructure instead of being acknowledged here.",
   "allowedEvidenceRoots": [
     ".review/",
@@ -19,7 +19,7 @@
       "kind": "review-hook-mirror",
       "path": ".review/gate-result.json",
       "action": "modify",
-      "reason": "Hook-path byte mirror of the latest completed-work addendum for ed4579b (superseding reconciliation record; previously the seq 3 record and b107584); never the evidence of record.",
+      "reason": "Hook-path byte mirror of the latest completed-work pass for 1c47c89 (governance correction; previously ed4579b addendum); never the evidence of record.",
       "acknowledgedIn": "plans/aios-plugin-distribution.plan.md §9 and §17; docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md"
     },
     {
@@ -154,6 +154,41 @@
       "action": "create",
       "reason": "Superseding completed-work addendum for target ed4579b (45 checks = 41 pass + 4 advisory policy, 0 fail, 0 blocking); records the review-time working-tree disclosure, corrected section 1.1 line list, section 13 documentation follow-up and finding F-REVIEW-FREEZE-001; supersedes ledger seq 3 without rewriting it.",
       "acknowledgedIn": "docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md section 8; .review/review-ledger.jsonl seq 4"
+    },
+    {
+      "kind": "review-record",
+      "path": ".review/gate-result-aios-plugin-distribution-governance-correction.json",
+      "action": "create",
+      "reason": "Completed-work pass record for the fresh independent review of governance-correction commit 1c47c89 (45 checks = 41 pass + 4 advisory policy, 0 fail, 0 blocking); supersedes ed4579b as current coverage; target 1c47c89; ledger seq 5.",
+      "acknowledgedIn": "plans/aios-plugin-distribution.plan.md §9 and §17; docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md"
+    },
+    {
+      "kind": "review-return",
+      "path": ".review/returns-governance/mechanics-reviewer.json",
+      "action": "create",
+      "reason": "Independent mechanics-reviewer return merged into the 1c47c89 governance-correction completed-work pass record (45/45 checks covered; 41 pass + 4 policy advisory).",
+      "acknowledgedIn": "plans/aios-plugin-distribution.plan.md §9 and §17; docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md"
+    },
+    {
+      "kind": "review-return",
+      "path": ".review/returns-governance/repository-reviewer.json",
+      "action": "create",
+      "reason": "Independent repository-reviewer return merged into the 1c47c89 governance-correction completed-work pass record (45/45 checks covered; 41 pass + 4 policy advisory).",
+      "acknowledgedIn": "plans/aios-plugin-distribution.plan.md §9 and §17; docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md"
+    },
+    {
+      "kind": "review-return",
+      "path": ".review/returns-governance/security-reviewer.json",
+      "action": "create",
+      "reason": "Independent security-reviewer return merged into the 1c47c89 governance-correction completed-work pass record (45/45 checks covered; 41 pass + 4 policy advisory).",
+      "acknowledgedIn": "plans/aios-plugin-distribution.plan.md §9 and §17; docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md"
+    },
+    {
+      "kind": "review-return",
+      "path": ".review/returns-governance/policy-router.json",
+      "action": "create",
+      "reason": "Independent policy-router return merged into the 1c47c89 governance-correction completed-work pass record (45/45 checks covered; 41 pass + 4 policy advisory).",
+      "acknowledgedIn": "plans/aios-plugin-distribution.plan.md §9 and §17; docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md"
     }
   ],
   "governanceArtifactRoots": [
