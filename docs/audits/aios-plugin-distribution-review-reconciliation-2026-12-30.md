@@ -133,3 +133,21 @@ Verification at reconciliation time:
 - `node scripts/plan-gate.mjs` → PASS; `npm run update:check` → PASS (all 5 artifacts); `npm run check` at final HEAD `8ba5105` → exit 0 (70/70 core tests including the 9 new review-ledger tests, 50/50 game tests, review-ledger PASS with 3 ledger entries, file-change audit 52 declared + 20 acknowledged + 0 orphan, history operations 2 recorded / 0 unrecorded rewrites, security gate workspace-blocking 0), and the tracked evidence stayed unchanged.
 
 Owner action remaining: `D-POL-001`, `D-POL-002`, `D-POL-006`, `D-POL-007`, `D-ACCEPT` and `D-OQ-01/02/03/06/07/08/09` are open in `docs/updates/2026-12-30-P-22-01.json`; `T-837` remains in `review` and only the owner can accept it. Phase 2 remains out of scope.
+
+## 8. Review-window integrity finding — review freeze (F-REVIEW-FREEZE-001)
+
+**Finding (systemic process finding; not a blocker for target `ed4579b`).** The working tree moved while a formal review was open again. During the completed-work review of `ed4579b`, the reviewer observed uncommitted `M` edits to this audit (the section 1.1 disclosure) and `.review/evidence-acknowledgements.json` (the ack register). Read-only `git log` / `git diff` showed these were the lead's evidence edits, not the reviewer's writes. The lead committed them in `bd07330`; the review record and ledger seq 3 were committed in `8ba5105`; two further evidence-only audit wording commits, `759880e` and `b84e8b5`, landed while the review addendum was being prepared. The target remains `ed4579b`; every path in `git diff --name-status ed4579b..b84e8b5` is under `.review/` or `docs/audits/`, so the diff is evidence-only. The addendum record is `.review/gate-result-aios-plugin-distribution-completed-reconciliation-addendum.json` and ledger seq 4.
+
+**Reported pattern (thread history; not re-investigated in this addendum).** Groups status note vs decision record; Container "pinned" = empty pin store; baseline manifest 424 hashes never compared; reference pins "VERIFIED" not computed; failed review record deleted as "stray old-review files"; lead editing evidence while the reviewer was reviewing.
+
+**Common cause.** There is no review freeze: no rule says the working tree is immutable while a formal review is open except for the reviewer's own return file. Every review therefore has to reconstruct what changed underneath it. The gate exists; the discipline does not.
+
+**Review-freeze rule.**
+
+1. During an open review, the tree is frozen. Evidence-only fixes land as a new commit, and the reviewer's target is the commit, not the working tree.
+2. The reviewer's return is the only allowed write during the review window.
+3. If the tree moves mid-review, the reviewer reports the target and the delta; the review either extends to the delta or is re-run.
+
+**Disposition record.** The review addendum (ledger seq 4) records the review-time working-tree disclosure for the lead and the corrected dispositions: REP-016 pass with disclosure; REP-008 pass for target `ed4579b` with the follow-up disclosure error noted and corrected in `bd07330`; REP-025 pass with the section 13 documentation note; REP-021/REP-022 pass; REP-001/REP-028 pass with the STALE-to-PASS simulation at target `ed4579b`. `bd07330` corrected section 1.1 to the seven lines actually found by the scan (24, 237, 241, 279, 336, 641, 673) and states that line 637 is prose; the target `ed4579b` did not contain section 1.1. The section 13 documentation gap ("the five test files" and no B-spec row for the review-ledger) is a follow-up, not a blocker: `test/review-ledger.test.mjs` and its command are named and pass 9/9.
+
+**Enforcement status.** This is a recorded finding and rule only. Encoding a freeze check in `scripts/review-ledger.mjs` or the plan would be a non-evidence change and requires a fresh completed-work review; it is not claimed here.

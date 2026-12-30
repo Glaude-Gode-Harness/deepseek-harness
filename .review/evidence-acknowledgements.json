@@ -1,7 +1,7 @@
 {
   "schema": "aios.evidence-acknowledgements/1",
   "planId": "aios-plugin-distribution",
-  "recordedAt": "2026-12-30T09:26:35.085Z",
+  "recordedAt": "2026-12-30T09:47:16.263Z",
   "policy": "Changed files since design.baseCommit that are not declared in design.fileStructure must be acknowledged here as evidence under the allowed evidence roots. Code, tests, specs, plans, scripts, package/config and docs outside the evidence roots must be declared in design.fileStructure instead of being acknowledged here.",
   "allowedEvidenceRoots": [
     ".review/",
@@ -21,7 +21,7 @@
       "kind": "review-hook-mirror",
       "path": ".review/gate-result.json",
       "action": "modify",
-      "reason": "Hook-path byte mirror of the latest completed-work pass (ed4579b reconciliation; previously b107584); never the evidence of record.",
+      "reason": "Hook-path byte mirror of the latest completed-work addendum for ed4579b (superseding reconciliation record; previously the seq 3 record and b107584); never the evidence of record.",
       "acknowledgedIn": "plans/aios-plugin-distribution.plan.md §9 and §17; docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md"
     },
     {
@@ -149,6 +149,13 @@
       "action": "create",
       "reason": "Independent reviewer return merged into the ed4579b completed-work pass record (45/45 checks covered).",
       "acknowledgedIn": "plans/aios-plugin-distribution.plan.md §9 and §17; docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md"
+    },
+    {
+      "kind": "review-record",
+      "path": ".review/gate-result-aios-plugin-distribution-completed-reconciliation-addendum.json",
+      "action": "create",
+      "reason": "Superseding completed-work addendum for target ed4579b (45 checks = 41 pass + 4 advisory policy, 0 fail, 0 blocking); records the review-time working-tree disclosure, corrected section 1.1 line list, section 13 documentation follow-up and finding F-REVIEW-FREEZE-001; supersedes ledger seq 3 without rewriting it.",
+      "acknowledgedIn": "docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md section 8; .review/review-ledger.jsonl seq 4"
     }
   ]
 }

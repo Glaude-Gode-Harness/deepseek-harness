@@ -167,7 +167,7 @@
         "scripts/review-ledger.mjs:46-53,330-378,415-531 - only hook mirror, ledger, acknowledgement register and history register are mutable; other review evidence is immutable; append-only/prefix checks enforce supersede-never-erase",
         "docs/updates/2026-12-30-P-22-01.json:38-42,167-218 - GATE-POL-001/D-POL-001 status open, decision/decidedBy/decidedAt null; all options cover the Phase 1 inventory/baseline/reference/derived-ledger evidence, not the review ledger or history register",
         "settings/policy.json:165-172 - policy items are advisory non-blockers; no legal/retention signoff for the review ledger is recorded",
-        "git log at HEAD 8e6aecc: latest completed-work pass is still at b107584; no signed decision record closes D-POL-001"
+        "git log at review baseline 8e6aecc: latest completed-work pass was still b107584; seq3 now records the fresh pass at ed4579b (8ba5105); no signed decision record closes D-POL-001"
       ],
       "reviewer": "human:Jason Trindade",
       "fix": "Owner human:Jason Trindade (or counsel) records D-POL-001 for the expanded evidence set: confirm whether the recovered fc945d2 fail record, .review/review-ledger.jsonl, .review/evidence-acknowledgements.json, .review/history-operations.jsonl and the reconciliation audit are retained as versioned repository history with no disposal period, or state the period and disposal record; if a period is chosen, state how disposal is reconciled with the append-only/no-delete review-evidence control."
@@ -232,13 +232,14 @@
       "source": "repository_engineering_rule",
       "status": "pass",
       "severity": "blocker",
-      "summary": "Repository gate is runnable and clean for this change: plan gate PASS, all component checks pass individually, and the only npm run check stop is the expected review-ledger STALE pending this fresh completed-work record; appending a fresh pass at ed4579b in a temp copy makes review-ledger check PASS.",
+      "summary": "Pass with STALE→PASS note: plan gate PASS, component checks pass; npm run check at bd07330 stops only at expected review-ledger STALE (pass at b107584 predates ed4579b). Simulation: fresh pass at target ed4579b appended as ledger seq3 in a temp copy makes review-ledger check PASS; the real seq3 pass was recorded at 8ba5105.",
       "evidence": [
         "node scripts/plan-gate.mjs -> PASS: plan manifest gate - 5 plans validated, exit 0 (aios manifest: schema 2.0, 52 files, 13 behaviour specs, 8 diagrams, 12/12 citations VERIFIED)",
         "npm run check at HEAD bd07330 -> exit 1 at node scripts/review-ledger.mjs check: STALE: completed_work pass at b107584 does not cover candidate HEAD bd07330; non-evidence change(s): docs/APPLICATION_STRUCTURE.md, package.json, plans/aios-plugin-distribution.manifest.json, plans/aios-plugin-distribution.plan.md, scripts/review-ledger.mjs, test/review-ledger.test.mjs (expected pre-record state per plan L862 and audit sections 5 and 7; this fresh review supplies the pass to record as ledger seq 3)",
         "temp copy simulation: repo copied to %TEMP%/aios-sim, synthetic fresh pass record at ed4579b appended as ledger seq 3 and committed evidence-only, then node scripts/review-ledger.mjs check -> PASS: review-ledger and reconciliation controls - 3 ledger entries; file-change audit 68 changed path(s) = 52 declared + 16 acknowledged evidence + 0 orphan; 0 head-moving rewrites",
         "component checks at HEAD: node scripts/verify.mjs PASS; node scripts/security-structure-check.mjs --gate -> RESULT: PASS, workspace-blocking 0, exit 0; node research/aios-plugin-distribution/engine-proof.mjs -> C-03 JSON exit 0; node scripts/verify-baseline-manifest.mjs -> 424/424 matched exit 0; node scripts/bundle-manifest-gate.mjs --all -> 4 PASS exit 0, --publish -> BUNDLE-PUBLISH exit 1; node scripts/plugin-registry-check.mjs --self-test -> ok true valid 1/invalid 14 exit 0; node scripts/plugin-inventory.mjs --check -> ok true runId inv-94e7d8fbbd7a723a exit 0; node scripts/update-artifact.mjs check -> PASS 5 artifacts exit 0; node scripts/reference-cache.mjs --check --cache-root C:/Apps/ai-os-references -> 16/16 verified exit 0",
-        "git status --porcelain at HEAD bd07330 -> clean (0 lines) after checks"
+        "git status --porcelain at HEAD bd07330 -> clean (0 lines) after checks",
+        "8ba5105 -> real fresh completed-work pass at target ed4579b recorded as .review/gate-result-aios-plugin-distribution-completed-reconciliation.json + ledger seq3; review_gate_check pass; evidence-only commits 759880e and b84e8b5 follow"
       ],
       "reviewer": "repository-reviewer"
     },
@@ -331,13 +332,14 @@
       "source": "repository_engineering_rule",
       "status": "pass",
       "severity": "blocker",
-      "summary": "Reported figures verified: recovered record 65,976B sha 15b8..., 45 checks=28/13/4; pass record 41 pass+4 policy, review_gate_check exit 0, decision allow true; exact 10-file b107584..4658297 diff; P-27-04 hashes/reflog; 52 declared+15 ack=67 changed. Corrected section 1.1 matches (7 host-path lines; 23 files/102 lines). Minor: plan section 21 prose says 50 entries/17 modules vs 52/19.",
+      "summary": "Pass for target ed4579b: figures reproduced; section 1.1 did not exist at target. At review time the uncommitted section 1.1 cited 4 lines (24,637,641,673), wrong: 7 lines (24,237,241,279,336,641,673), 637 is prose. Corrected before commit in bd07330; ack register updated. Minor: plan section 21 says 50 entries/17 modules vs 52/19.",
       "evidence": [
         "node -e sha256/size of .review/gate-result-aios-plugin-distribution-completed-work-fc945d2.json -> bytes 65976, sha256 15b8331d2810ace6e441d1bf95f507c9833836fd7909fcc5862dac5d30574eed, matching ledger seq 1 and audit",
         "review_gate_check on recovered record -> outcome fail, exit 1, counts checks 45, pass 28, fail 13, needsPolicyLegalVerification 4, blocking 13 (PLG-003, PLG-005, REP-001, REP-004, REP-007, REP-021, REP-022, REP-023, REP-025, REP-026, REP-028, SEC-003, SEC-005); review_gate_check on pass record -> outcome pass, exit 0, 41 pass, 0 fail, 4 policy, 0 blocking; review_gate_decision -> allow true",
         "git diff --name-status b107584..4658297 -> exactly 10 files (6 .review, 4 docs/updates); ledger seq 2 evidenceOnlyThrough.files equal to actual diff (10/10)",
         "P-27-04: git reflog show HEAD -> commit: entries only, no reset:; git log --oneline -- docs/updates/2026-12-30-P-27-04.json/.md -> 4944dbf then 6ee91d0; JSON 7537B sha 14da1515..., MD 6553B sha 616be72d..., update:check PASS; D-SEC008 status decided, decision A, decidedBy owner, decidedAt 2026-12-30T08:08:48.837Z",
-        "section 1.1 at bd07330 / ack register: 7 host-path lines (24,237,241,279,336,641,673), 23 committed .review JSON files / 102 lines at 8e6aecc (22 other files / 95 lines) reproduced by drive-letter line count; minor stale prose at plans/aios-plugin-distribution.plan.md:1008 (says 50 fileStructure/17 moduleMap; manifest 52/19)"
+        "docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md:28-34 at bd07330/759880e/b84e8b5: 7 host-path lines (24,237,241,279,336,641,673); line 637 names drive-letter/home/UNC categories with no literal; 23 committed .review JSON files/102 lines at 8e6aecc (22 other files/95 lines) reproduced by drive-letter line count; minor stale prose at plans/aios-plugin-distribution.plan.md:1008 (says 50 fileStructure/17 moduleMap; manifest 52/19)",
+        "git log --oneline: ed4579b -> 8e6aecc (host-path audit line) -> bd07330 (uncommitted section 1.1 disclosure + ack register corrected before commit) -> 8ba5105 (fresh review + ledger seq3) -> 759880e -> b84e8b5 (audit host-relative wording); git diff --name-status ed4579b..b84e8b5 -> only .review/ and docs/audits/ evidence; working tree clean at inspection"
       ],
       "reviewer": "repository-reviewer"
     },
@@ -429,13 +431,14 @@
       "source": "repository_engineering_rule",
       "status": "pass",
       "severity": "blocker",
-      "summary": "Plan/manifest define approved root '.', 11-entry layout, parameterSource settings/cloudflare.json and credential refs; mirrors agree; new tools take runtime roots via env/CLI and emit repo-relative paths. Audit Scope host path at ed4579b is corrected in evidence-only 8e6aecc; recovered fc945d2 record's 7 host-path lines are disclosed historical evidence in section 1.1/ack.",
+      "summary": "Pass with disclosure: plan/manifest define approved root '.', 11-entry layout, parameterSource and credential refs; mirrors agree; new tools take runtime roots via env/CLI. Recovered fc945d2 record's 7 host-path lines are byte-preserved historical reviewer evidence, disclosed in section 1.1 and ack; .review excluded by scanner; workspace-blocking 0 at ed4579b/8e6aecc.",
       "evidence": [
         "manifest applicationStructure.approvedRoots ['.'], 11 layout entries, parameterSource settings/cloudflare.json == design.parameterSource; design.credentialRefs == secretsAndCredentials.credentialRefs [CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID]",
         "node scripts/plan-gate.mjs PASS scans plans/manifests/referenced artifacts for absolute host paths and secret-file references; docs/APPLICATION_STRUCTURE.md updated to include scripts/review-ledger.mjs",
         "git diff ed4579b..8e6aecc -> only docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md Scope line: host workspace path replaced by 'repository-relative workspace root'",
         "host-path scan of 67 changed files at HEAD bd07330: literal host paths only in recovered .review/gate-result-...fc945d2.json lines 24,237,241,279,336,641,673 (disclosed in audit section 1.1 and ack register; byte-preserved historical review evidence; 22 other committed review JSON files also have host paths); remaining hits are regex/test fixtures/prose",
-        "audit section 1.1 at bd07330 -> 7 lines, 23 committed .review JSON files/102 lines at 8e6aecc; counts reproduced by drive-letter line count"
+        "audit section 1.1 at bd07330 -> 7 lines, 23 committed .review JSON files/102 lines at 8e6aecc; counts reproduced by drive-letter line count",
+        "scripts/security-structure-check.mjs:89,92 -> .review and docs/audits excluded from workspace scan; security gate at ed4579b/8e6aecc workspace-blocking 0 (15 owner/host OUT-OF-TREE-LINK findings only)"
       ],
       "reviewer": "repository-reviewer"
     },
@@ -493,7 +496,8 @@
         "plans/aios-plugin-distribution.plan.md:242-266, 398-424 -> W1-W4 workflow model and section 8.7 error/invariant rows; unchanged by ed4579b (git diff 4658297..ed4579b shows no W1-W4 behaviour change)",
         "plans/aios-plugin-distribution.plan.md:631, 857-865, 897 -> scripts/review-ledger.mjs responsibility and four controls: append-only ledger/no-delete, completed-work target staleness, file-change audit, history-rewrite reason/content check",
         "docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md section 6 -> detailed control behaviour, failure cases and tests",
-        "scripts/review-ledger.mjs implements the four controls (append-only prefix/evidence immutability, target ancestor + evidence-only diff, declared-or-ack audit, reflog rewrite + content check); test/review-ledger.test.mjs 9/9 pass"
+        "scripts/review-ledger.mjs implements the four controls (append-only prefix/evidence immutability, target ancestor + evidence-only diff, declared-or-ack audit, reflog rewrite + content check); test/review-ledger.test.mjs 9/9 pass",
+        "meta-gate precedent: plan-gate and security-structure-check are not modelled as W1-W4 workflows or diagrammed; review-ledger follows the same accepted structure"
       ],
       "reviewer": "repository-reviewer"
     },
@@ -507,7 +511,8 @@
         "plans/aios-plugin-distribution.plan.md -> 8 fenced mermaid blocks tagged D-1..D-8 under headings 8.1-8.6, 8.9, 8.10 matching manifest design.diagrams ids/anchors/workflowIds; node scripts/plan-gate.mjs PASS reports 4 workflows/8 diagrams",
         "manifest design.diagrams -> D-1 context, D-2 dataflow, D-3/D-6/D-7/D-8 sequence, D-4 state, D-5 flowchart; linked to W1-W4",
         "git diff 4658297..ed4579b -- plans/aios-plugin-distribution.plan.md -> no diagram or W1-W4 step change; behaviour change is the review-process control documented at section 17 item 11 and audit section 6",
-        "scripts/review-ledger.mjs has no workflowIds and is not declared in design.workflows; consistent with plan-gate/security-structure-check meta-gates not being W1-W4 workflows"
+        "scripts/review-ledger.mjs has no workflowIds and is not declared in design.workflows; consistent with plan-gate/security-structure-check meta-gates not being W1-W4 workflows",
+        "meta-gate precedent: plan-gate and security-structure-check are not modelled as W1-W4 workflows or diagrammed; review-ledger follows the same accepted structure"
       ],
       "reviewer": "repository-reviewer"
     },
@@ -531,13 +536,14 @@
       "source": "repository_engineering_rule",
       "status": "pass",
       "severity": "blocker",
-      "summary": "All 13 B-01..B-13 specs state inputs/outputs/errors/boundaries, testRef and exact command; named tests exist and pass (prior b107584 61/61; new review-ledger 9/9); every B is in taskGates[0]; 15 validation/completion commands declare review-ledger check/test and were run. Note: B-12/testRef not expanded for the new controls; covered via plan section 17 item 11.",
+      "summary": "Pass with note: B-01..B-13 have testRef/command, named tests pass (prior 61/61; review-ledger 9/9) and all are in taskGates[0]; validation/completion commands declare review-ledger and were run. Doc gap: plan section 13 says 'the five test files' and has no B-spec row for review-ledger (sixth file exists); update section 13 follow-up; not blocking because section 17 item 11 names/runs it.",
       "evidence": [
         "manifest behaviourSpecs B-01..B-13 each have unit/inputs/outputs/errors/boundaries/testRef/command; all 5 testRef files exist; B-01..B-13 all in taskGates[0].behaviourSpecIds",
         "manifest validationMethod.commands and completionValidation.commands (15 each) include node scripts/review-ledger.mjs check and node --test test/review-ledger.test.mjs; plan section 17 item 11 names both and records 9/9 pass",
         "node --test --test-isolation=none test/review-ledger.test.mjs -> 9/9 pass exit 0; prior b107584 record -> core tests 61/61 pass; accepted suites plugin/bundle/registry/ledger/integration all exist",
         "node scripts/plan-gate.mjs -> PASS; plan reports 13 behaviour specs, 13/13 in task gate",
-        "note: plans/aios-plugin-distribution.plan.md:731 B-12 testRef remains test/plugin-gate-integration.test.mjs (does not reference review-ledger); manifest added new commands under validation/completion instead"
+        "note: plans/aios-plugin-distribution.plan.md:731 B-12 testRef remains test/plugin-gate-integration.test.mjs (does not reference review-ledger); manifest added new commands under validation/completion instead",
+        "plans/aios-plugin-distribution.plan.md:716 -> header says 'the five test files'; section 13 B-01..B-13 table has no B-spec row for review-ledger; test/review-ledger.test.mjs exists and section 17 item 11 names node scripts/review-ledger.mjs check and node --test test/review-ledger.test.mjs (9/9 pass); documentation update recommended, not a blocker"
       ],
       "reviewer": "repository-reviewer"
     },
@@ -574,12 +580,13 @@
       "source": "repository_engineering_rule",
       "status": "pass",
       "severity": "blocker",
-      "summary": "PC-01/T-837/GATE-AIOS-PLUGIN-PH1 covers B-01..B-13 with unique gate and exact reads/pass/fail/evidence; relatedBoard goal/report G-192/T-837 match live pm_board (T-837 in review under G-192). Gate executed: plan/security/engine/baseline/bundle/registry/inventory/tests pass; npm run check awaits only this fresh review's ledger record; temp simulation passes it.",
+      "summary": "Pass with STALE→PASS note: PC-01/T-837/GATE-AIOS-PLUGIN-PH1 covers B-01..B-13 with unique gate; relatedBoard G-192/T-837 recorded. Gate commands pass; npm run check awaits only this review's ledger record (STALE at b107584); simulation with pass at target ed4579b appended as seq3 makes it PASS; seq3 recorded at 8ba5105.",
       "evidence": [
         "manifest taskGates[0] -> cardId PC-01, boardTaskId T-837, goalId G-192, gateId GATE-AIOS-PLUGIN-PH1, behaviourSpecIds B-01..B-13, exact reads/pass/fail/evidence; relatedBoard {goalId G-192, taskIds [T-837]}",
         "live pm_board project P-22 -> goal G-192 exists; T-837 under G-192 status review (only owner marks done); board records reviewed candidate b107584 and Phase 1 evidence",
         "gate execution: plan-gate PASS; security gate PASS workspace-blocking 0; engine-proof exit 0; baseline 424/424; bundle 4 PASS / --publish exit 1; registry self-test ok; inventory --check ok; review-ledger tests 9/9; update:check PASS; reference --check 16/16",
-        "npm run check at HEAD bd07330 stops only at review-ledger STALE pending this fresh completed-work pass; temp copy with fresh pass at ed4579b recorded as seq 3 -> review-ledger check PASS (3 entries, 0 orphan); sandbox limits noted in REP-007"
+        "npm run check at HEAD bd07330 stops only at review-ledger STALE pending this fresh completed-work pass; temp copy with fresh pass at ed4579b recorded as seq 3 -> review-ledger check PASS (3 entries, 0 orphan); sandbox limits noted in REP-007",
+        "target revision ed4579b; simulation recorded fresh pass at target ed4579b as ledger seq3 -> review-ledger PASS; real seq3 pass recorded at 8ba5105"
       ],
       "reviewer": "repository-reviewer"
     },
@@ -695,5 +702,7 @@
       ],
       "reviewer": "security-reviewer"
     }
-  ]
+  ],
+  "reviewed_at": "2026-12-30T09:47:00.598Z",
+  "notes": "Addendum to the completed-work review at ed4579b; supersedes ledger seq 3 without rewriting it. Target unchanged; no new implementation changed. Working tree had uncommitted evidence edits at review time: §1.1 disclosure + ack register. Those were the lead's edits, not the reviewer's writes; git log and git diff verified read-only, and the reviewer did not stage or revert anything. The uncommitted §1.1 line list was wrong: it cited 24, 637, 641, 673 (4 lines); the scan finds 24, 237, 241, 279, 336, 641, 673 (7 lines); line 637 is prose with no host-path literal. Before commit the lead corrected §1.1 and the ack register to the 7-line list in bd07330. Target ed4579b did not contain §1.1, so this is not a REP-008 failure of the target. REP-016: pass with disclosure (recovered record byte-preserved historical reviewer evidence; .review excluded by scanner; workspace-blocking 0 at ed4579b/8e6aecc). REP-008: pass for target ed4579b; the §1.1 error existed only in uncommitted follow-up evidence and was corrected before commit. REP-025: pass with note; plan §13 still says 'the five test files' and has no B-spec row for the review-ledger; follow-up should update §13 (sixth test file exists); not a blocker because the test file and command are named and 9/9 pass. REP-021/022: pass; the review-ledger is a meta-gate like plan-gate and security-structure-check, not a W1-W4 workflow. REP-001/028: pass with STALE→PASS note; simulation at target ed4579b appended as seq3 makes review-ledger PASS; real seq3 recorded at 8ba5105. Systemic finding F-REVIEW-FREEZE-001: the tree moved while a review was in progress again (the lead's uncommitted §1.1 + ack edits; two evidence-only audit wording commits 759880e and b84e8b5 also landed while this addendum was prepared). Rule: during an open review the tree is frozen; evidence-only fixes land as a new commit and the reviewer's target is the commit, not the working tree; the reviewer's return is the only allowed write during the review window; if the tree moves mid-review, the reviewer reports the target + the delta and the review either extends to the delta or is re-run. Recorded in audit section 8 and knowledge F-REVIEW-FREEZE-001."
 }
