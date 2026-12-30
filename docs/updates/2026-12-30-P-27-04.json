@@ -4,7 +4,7 @@
   "project": "P-27",
   "generatedAt": "2026-12-30T05:00:00.000Z",
   "author": "lead",
-  "status": "open-decisions",
+  "status": "in-progress",
   "summary": "SEC-008 owner exception decision: keep the three host MCP credential files untouched and approve moving forward toward T-837 through the chat decision card.",
   "gates": [
     {
@@ -27,9 +27,14 @@
     {
       "id": "GATE-SEC008",
       "title": "SEC-008 host residual — owner exception / disposition",
-      "status": "open",
-      "closesWhen": "Owner records a decision on D-SEC008. If option A is chosen, GATE-SEC008 is recorded as an owner-approved documented exception for the three host MCP credential files kept in place, the plan/manifest/formal review records are updated, and the formal plan review is re-run before T-837 starts.",
-      "ownerAction": "Select A, B, or C on the SEC-008 chat decision card."
+      "status": "pass",
+      "checks": [
+        {
+          "id": "owner-decision",
+          "status": "pass",
+          "evidence": "decision: D-SEC008=A recorded by owner at 2026-12-30T08:08:48.837Z"
+        }
+      ]
     }
   ],
   "updates": [
@@ -37,7 +42,10 @@
       "id": "U-SEC008-01",
       "title": "SEC-008 owner exception — host MCP credential files stay in place",
       "state": "blocked",
-      "gate": { "id": "GATE-SEC008", "status": "open" },
+      "gate": {
+        "id": "GATE-SEC008",
+        "status": "open"
+      },
       "blockedBy": "D-SEC008 owner decision",
       "logic": "The fresh formal plan review for the AI OS plugin-distribution plan returned fail with 39 pass, 1 blocker (SEC-008), and 8 advisory policy/legal items. SEC-008 is the three host-side MCP credential files that remain active config inputs. The owner directed that those files stay untouched and asked for the multi-choice chat screen to approve moving forward. This artifact records the decision only; no credential file is read, moved, deleted, or changed.",
       "next": "Owner selects an option on the D-SEC008 card. Option A records an owner-approved documented exception, updates GATE-SEC008, the plan, manifest, and formal review record, then re-runs formal plan review; T-837 starts only if that review passes."
@@ -87,10 +95,10 @@
         "closesWhen": "Owner records a decision on D-SEC008 in chat. If A is chosen, record the owner-approved documented exception for the three host MCP credential files kept in place, update the plan/manifest/formal review record, and re-run formal plan review before T-837 starts.",
         "evidenceRequired": "Chat decision record with decidedBy owner and decision A/B/C, plus the updated formal review/plan/manifest exception record when A or B is selected."
       },
-      "status": "open",
-      "decision": null,
-      "decidedBy": null,
-      "decidedAt": null
+      "status": "decided",
+      "decision": "A",
+      "decidedBy": "owner",
+      "decidedAt": "2026-12-30T08:08:48.837Z"
     }
   ],
   "communicationGate": {
@@ -131,5 +139,5 @@
     ],
     "acceptedBy": "owner"
   },
-  "updatedAt": "2026-12-30T05:00:00.000Z"
+  "updatedAt": "2026-12-30T08:08:48.837Z"
 }
