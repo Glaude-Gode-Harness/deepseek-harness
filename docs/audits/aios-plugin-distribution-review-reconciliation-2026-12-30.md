@@ -23,7 +23,15 @@ The record has now been recovered from the audit session's review-merge evidence
 | Original written / deleted | `2026-12-30T08:06:27Z` / `2026-12-30T08:09:01Z` |
 | Ledger entry | `.review/review-ledger.jsonl` seq 1 (`record`) |
 
-The recovered record is preserved in the ledger and is not rewritten. A reviewer cannot overwrite or delete it without failing the append-only and evidence-immutability controls in §5.
+The recovered record is preserved in the ledger and is not rewritten. Recovery commit `ed4579b` is a **byte-exact recovery of the deleted failed review record**; no redaction, normalization or sanitized replacement was applied. A reviewer cannot overwrite or delete it without failing the append-only and evidence-immutability controls in §5.
+
+### 1.1 Recovered-evidence host-path disclosure and consistency check
+
+- **What the recovered record contains:** seven evidence lines in `.review/gate-result-aios-plugin-distribution-completed-work-fc945d2.json` contain host-path literals that were authored by the original reviewers: lines **24** (DSH review-gate plugin install path), **237**, **241**, **279** and **336** (`C:\\Apps\\ai-os-references` cache-root command evidence/fix text), and **641** and **673** (`AIOS_REFERENCE_CACHE=C:/Apps/ai-os-references` command evidence). Line 637 is a grep description containing the words "drive/Users/home paths" and no host-path literal; it is not counted. They are original reviewer evidence, not text written by this reconciliation.
+- **Policy:** REP-016's no-absolute-host-path rule applies to newly written evidence. A recovered existing review record is preserved verbatim; rewriting it to remove host paths would be the same class of action as deleting the failed review. No sanitized copy or replacement was created.
+- **Scanner exclusion:** `scripts/security-structure-check.mjs` excludes `.review` (line 89) and `docs/audits` (line 92) from the workspace scan because review/audit evidence may cite absolute paths and secret-file names. The security gate run at `ed4579b` and `8e6aecc` reports `workspace-blocking: 0` (15 owner/host OUT-OF-TREE-LINK findings only), confirming the recovered record does not create a workspace-blocking finding.
+- **Consistency check (committed `.review/**/*.json` at the reconciliation baseline `8e6aecc`, counting drive-letter/UNC patterns):** **23** committed review JSON files contain host-path literals, **102** matching lines in total. Excluding the recovered record, **22** already-committed review files contain host paths (95 lines), including earlier aios records (`.review/gate-result-aios-plugin-distribution.json` 6, `-r4.json` 4), agency-foundation records, merged results and reviewer returns. The recovered record's 7 lines are therefore consistent with existing committed review evidence, not the first occurrence.
+- **Current writing rule:** new evidence written by this reconciliation (ledger, acknowledgement register, history register, this audit, controls and tests) uses repository-relative paths only. One host absolute workspace path briefly appeared in the Scope line of this audit at `ed4579b`; it was corrected in the evidence-only follow-up commit `8e6aecc` (that one line only), and `git diff ed4579b..8e6aecc` is evidence-only.
 
 ## 2. Append-only supersession chain
 

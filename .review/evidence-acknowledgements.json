@@ -84,7 +84,7 @@
       "kind": "recovered-review-record",
       "path": ".review/gate-result-aios-plugin-distribution-completed-work-fc945d2.json",
       "action": "create",
-      "reason": "Recovered deleted fail record for fc945d2 (45 checks, 28 pass, 13 blocker fails, 4 policy advisories); preserved in ledger seq 1 and superseded by ledger seq 2.",
+      "reason": "Recovered deleted fail record for fc945d2 (45 checks, 28 pass, 13 blocker fails, 4 policy advisories); preserved byte-exact as original reviewer evidence. Host-path literals at lines 24, 237, 241, 279, 336, 641 and 673 (7 lines) are original reviewer evidence, not sanitized; line 637 is prose only. .review/ is excluded from the security scanner; 23 committed review JSON files contain host-path literals (102 lines; 22 other files/95 lines besides this record), so this is consistent with existing evidence (reconciliation audit §1.1).",
       "acknowledgedIn": "plans/aios-plugin-distribution.plan.md §9 and §17; docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md"
     },
     {
