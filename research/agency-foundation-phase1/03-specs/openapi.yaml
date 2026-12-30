@@ -1,0 +1,37 @@
+# Research-derived contract pointer — agency-foundation-phase1
+# This is NOT a second copy of the contract and NOT a standalone OpenAPI document.
+# The authoritative HTTP contract is spec/account-service-api.json (OpenAPI 3.1.0, info.version 0.1.0,
+# 16 paths / 19 operations / 32 component schemas). Per owner decision D-2 the approved contract stays
+# in spec/; this research entry records the derivation link, the endpoint provenance ids and where the
+# contract's authoritative machine-readable form lives.
+kind: research-contract-pointer
+status: pointer
+authoritativeContract: spec/account-service-api.json
+openapiVersion: "3.1.0"
+contractInfoVersion: "0.1.0"
+paths: 16
+operations: 19
+componentSchemas: 32
+digestNote: sha256 of the amended contract is recorded in plans/agency-foundation-phase1.plan.md section 27 (citation appendix).
+operations:
+  - { method: GET, path: /api/health, operationId: health, provenance: API-HEALTH }
+  - { method: POST, path: /api/auth/otp/start, operationId: authOtpStart, provenance: API-AUTH-OTP-START }
+  - { method: POST, path: /api/auth/otp/verify, operationId: authOtpVerify, provenance: API-AUTH-OTP-VERIFY }
+  - { method: POST, path: /api/auth/logout, operationId: authLogout, provenance: API-AUTH-LOGOUT }
+  - { method: GET, path: /api/me, operationId: getMe, provenance: API-GET-ME }
+  - { method: GET, path: /api/groups, operationId: listGroups, provenance: API-LIST-GROUPS }
+  - { method: POST, path: /api/groups, operationId: createGroup, provenance: API-CREATE-GROUP }
+  - { method: GET, path: /api/groups/{groupId}, operationId: getGroup, provenance: API-GET-GROUP }
+  - { method: PATCH, path: /api/groups/{groupId}/members/{userId}, operationId: updateMemberRole, provenance: API-UPDATE-MEMBER-ROLE }
+  - { method: DELETE, path: /api/groups/{groupId}/members/{userId}, operationId: removeMember, provenance: API-REMOVE-MEMBER }
+  - { method: GET, path: /api/groups/{groupId}/invitations, operationId: listInvitations, provenance: API-LIST-INVITATIONS }
+  - { method: POST, path: /api/groups/{groupId}/invitations, operationId: createInvitation, provenance: API-CREATE-INVITATION }
+  - { method: POST, path: /api/groups/{groupId}/invitations/{invitationId}/resend, operationId: resendInvitation, provenance: API-RESEND-INVITATION }
+  - { method: POST, path: /api/groups/{groupId}/invitations/{invitationId}/revoke, operationId: revokeInvitation, provenance: API-REVOKE-INVITATION }
+  - { method: GET, path: /api/invite/{token}, operationId: previewInvitation, provenance: API-PREVIEW-INVITATION }
+  - { method: POST, path: /api/invite/{token}/otp/start, operationId: inviteOtpStart, provenance: API-INVITE-OTP-START }
+  - { method: POST, path: /api/invite/{token}/accept, operationId: acceptInvitation, provenance: API-ACCEPT-INVITATION }
+  - { method: POST, path: /api/invite/{token}/decline, operationId: declineInvitation, provenance: API-DECLINE-INVITATION }
+  - { method: GET, path: /invite/{token}, operationId: invitePage, provenance: API-INVITE-PAGE }
+x-provenance: [CON-007, DEC-001, DEC-002, DEC-003, DEC-007]
+x-research-index: research/agency-foundation-phase1/research.md

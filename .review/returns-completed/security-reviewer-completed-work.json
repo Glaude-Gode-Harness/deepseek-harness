@@ -1,0 +1,102 @@
+{
+  "agent": "security-reviewer",
+  "checks": [
+    {
+      "id": "SEC-001",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "New phone-only authentication and group authorization boundary ships with regression tests: wrong OTP grants no user or session, session hashes, revocation and expiry enforce 401, role/roster and last-owner rules hold, and two concurrent accepts produce exactly one membership/session. npm run account:test passes 12/12.",
+      "evidence": [
+        "services/account-service/src/index.js:527-541 — authenticate re-checks session hash, revoked_at and expires_at > now; missing/invalid session yields 401",
+        "services/account-service/src/index.js:618-625 — requireGroupAccess requires active membership and role allowlist; non-members get 404",
+        "services/account-service/src/index.js:947-956 — accept rejects unknown fields via assertOnlyKeys and verifies OTP against row.target_phone_e164 from the invitation, not a client phone",
+        "spec/account-service-api.json:634-642 — InviteAcceptRequest allows only code and displayName; no phone, userId or role claim",
+        "services/account-service/test/api.test.mjs:82-132 — wrong OTP creates no user/session; session stores SHA-256 only; cookie flags; bearer/cookie auth; logout revocation; 31-day expiry 401",
+        "services/account-service/test/api.test.mjs:153-219 — roster privacy and role enforcement: customer sees no members; customer 403; admin cannot invite admin; admin removes customers only",
+        "services/account-service/test/api.test.mjs:221-257 — last-owner demotion/removal 409; co-owner transfer; owner-only role changes",
+        "services/account-service/test/api.test.mjs:333-398 — bound-phone accept, wrong OTP grants nothing, replay 410, two concurrent accepts [200,410] with one membership/session/event",
+        "services/account-service/test/api.test.mjs:491-509 — verify provider outage 503 fails closed; failed OTP start releases the throttle slot",
+        "npm run account:test -> tests 12, pass 12, fail 0, skipped 0 (EXIT=0)"
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-002",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not a plugin change: the slice adds a standalone Cloudflare Worker and D1 with Secrets Store bindings by reference. No DSH plugin manifest, sandbox rule, approval policy, agent tool or MCP server is modified; cordis.patch.yml and the dsh bundle block are unchanged.",
+      "evidence": [
+        "services/account-service/src/index.js:25-45 — ROUTE_MANIFEST contains only 19 HTTP routes; no tool, MCP, plugin or approval registration",
+        "services/account-service/src/index.js:1093-1097 — default export is a Cloudflare Workers fetch handler only",
+        "grep for sandbox, approval, watchdog, tools.guard, mcpManager and ctx. in services/account-service/src -> no matches",
+        "cordis.patch.yml:1-5 — unchanged plugin patch: additive aios-desktop-native entry with empty config {}",
+        "package.json:46-53 — adds only the account:test script; package.json:29-45 dsh bundle/client block unchanged; no dependency added",
+        "services/account-service/wrangler.jsonc:1-33 — new standalone Worker aios-account-service, D1 binding and Secrets Store bindings by reference; no sandbox/approval setting",
+        "settings/policy.json:7-19,165-172 — advisory recommended defaults; owner remains final authority; not an enforcement policy change",
+        "npm run check -> PASS (plugin checks plus plan manifest gate, EXIT=0)"
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-003",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No agent or LLM path consumes fetched or third-party content. Upstream verification responses are parsed as data, email is text/plain, and the hosted page writes all user-controlled group, inviter and preview values with textContent (never innerHTML) under a default-src 'none' CSP; the XSS test passes.",
+      "evidence": [
+        "services/account-service/src/index.js:369-504 — INVITE_PAGE_HTML is a static template; no untrusted value is interpolated server-side; token is read from location.pathname at line 424",
+        "services/account-service/src/index.js:426-452 — setText assigns textContent; title, who, agency, role, phone and expires are all rendered via setText",
+        "services/account-service/src/index.js:67-73 — CSP default-src 'none'; style-src/script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; nosniff/no-referrer/no-store",
+        "services/account-service/src/index.js:251-275 — SendGrid mail is text/plain; parseGroupName/parseDisplayName reject control chars (137-144), preventing header injection",
+        "services/account-service/src/index.js:212-249,340-347 — verification provider JSON and error text are parsed as data and mapped to HTTP status/message; never evaluated or executed",
+        "services/account-service/test/api.test.mjs:431-458 — XSS test with an '<img src=x onerror=alert(1)>' group name asserts textContent, no innerHTML, no onerror, no token in HTML, no external URLs and CSP headers",
+        "grep for innerHTML, eval, new Function, document.write, outerHTML and insertAdjacentHTML in services/account-service/src/index.js -> no matches",
+        "npm run account:test -> tests 12, pass 12, fail 0 (EXIT=0)"
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-004",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Source emits no log lines and returns no OTP; tokens are 256-bit random and stored only as SHA-256 hashes; audit events and HTML exclude tokens, codes and full contacts; secrets stay in Secrets Store; deployed Worker observability is null. Session and invite tokens appear only in the contract-required HTTP response/email, not model content or application logs.",
+      "evidence": [
+        "services/account-service/src/index.js:91-108 — randomToken uses 32 random bytes (256 bits) and a SHA-256 hex helper",
+        "services/account-service/src/index.js:544-552 — session token is stored only as its SHA-256 hash; returned only in the auth response",
+        "services/account-service/src/index.js:638-653 — invitation token is stored only as SHA-256 token_hash",
+        "services/account-service/src/index.js:212-249,251-275 — built-in verifier returns only expiresIn/verified and SendGrid key is resolved in memory for the Authorization header; no code or key returned",
+        "grep for console., process.stdout, process.stderr, node:fs and writeFile in services/account-service/src -> no matches (no application log lines)",
+        "services/account-service/src/index.js:1081-1085 — catch-all returns a generic 500; HttpError returns only {ok:false,error} with no stack, SQL, token or code",
+        "services/account-service/test/api.test.mjs:460-489 — audit events contain no invitation token, OTP code, phone or email; session token_hash is 64-hex",
+        "services/account-service/test/api.test.mjs:431-458 — served page does not contain the invite token (line 450) and has no external URLs",
+        "services/account-service/wrangler.jsonc:16-29 — SENDGRID_API_KEY and SENDGRID_APPROVED_SENDER are Secrets Store bindings by reference; no secret values in repo",
+        "Cloudflare API GET /accounts/fe3f4dc811744c3285d4bcf2f7e5b753/workers/scripts/aios-account-service/script-settings -> observability: null (no Workers Logs invocation URL logging on the deployed Worker)",
+        "services/account-service/src/index.js:25-45,1093-1097 — only HTTP routes and a fetch handler; no agent, MCP, tool or model surface",
+        "services/account-service/wrangler.jsonc:6 enables observability while invite tokens are in URL paths; deployed settings are null, so keep invocation logs off (for example logs.invocation_logs=false) on any wrangler redeploy",
+        "npm run account:test -> tests 12, pass 12, fail 0 (EXIT=0)"
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-005",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable to filesystem destructive operations: the changed Worker source has no fs/path imports and no file delete, move or overwrite. Its only deletes are SQL statements on otp_starts and group_members by bound ids after authentication, role checks and the last-owner guard; tests cover removal and refusal, and the plan-gate script is read-only.",
+      "evidence": [
+        "services/account-service/src/index.js:1-1097 — no node:fs or node:path imports and no filesystem delete, move or overwrite; data access is only through env.DB",
+        "grep for node:fs, from fs, node:path, unlink, rmSync, rename, rmdir, writeFile and readFile in services/account-service/src -> no matches",
+        "services/account-service/src/index.js:823-839 — removeMember authenticates/authorizes the actor (owner or admin; owner-only for owner/admin targets), verifies the target member, then runs a bound DELETE on group_members with the last-owner SQL guard",
+        "services/account-service/src/index.js:567-570 — releaseOtp deletes only the otp_starts row id created by its own reserveOtp call (bound id) and ignores errors",
+        "services/account-service/src/index.js:628-635 — invitation expiry is a guarded UPDATE of status='pending' by id, not a delete",
+        "services/account-service/test/api.test.mjs:209-212,244-251 — member removal removes the group listing and last-owner removal is refused with 409",
+        "scripts/plan-gate.mjs:1-196 — read-only manifest gate with no write/delete/move calls; npm run plan:check -> PASS: 2 plans validated (EXIT=0)",
+        "npm run check -> PASS (EXIT=0)"
+      ],
+      "reviewer": "model:security-reviewer"
+    }
+  ]
+}

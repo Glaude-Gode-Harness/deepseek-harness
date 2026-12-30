@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.ai-os/parity/parity-report.schema.json",
+  "title": "System-of-Record and Parity Audit Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["reportId", "generatedAt", "mode", "subsystems", "entities", "authorityBoundary", "consentBoundary", "dedupKeyContract", "findings", "ruleClaimMatrix", "activationGate", "repairOrder"],
+  "properties": {
+    "reportId": { "type": "string", "minLength": 8, "maxLength": 128 },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "mode": { "const": "read_only" },
+    "authorityBoundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["board", "goal", "neverRequireEquality", "statement"],
+      "properties": {
+        "board": { "const": "human_workflow_status" },
+        "goal": { "const": "automated_goal_phase" },
+        "neverRequireEquality": { "const": true },
+        "statement": { "type": "string", "minLength": 20 }
+      }
+    },
+    "consentBoundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seam", "redactionPoint", "mode", "ownerApprovedDeviationFromFeedbackOnly"],
+      "properties": {
+        "seam": { "const": "HostCanonicalEventSeam" },
+        "redactionPoint": { "const": "normalizer.preOutbox" },
+        "mode": { "const": "metadata_only_continuous" },
+        "ownerApprovedDeviationFromFeedbackOnly": { "const": true }
+      }
+    },
+    "dedupKeyContract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ledgerKey", "ledgerKeyIncludesFormatVersion", "opsRecordKey", "opsObservedAtBucket", "missingFieldEncoding"],
+      "properties": {
+        "ledgerKey": { "const": ["session.id", "event.seq"] },
+        "ledgerKeyIncludesFormatVersion": { "const": false },
+        "opsRecordKey": { "const": ["session.id", "source", "op", "ruleId", "turn", "step", "errorName", "observedAtUtcMinute"] },
+        "opsObservedAtBucket": { "const": "UTC minute YYYY-MM-DDTHH:mmZ" },
+        "missingFieldEncoding": { "const": "-" }
+      }
+    },
+    "subsystems": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "storageLocation", "authorityClass", "owner"],
+        "properties": {
+          "name": { "type": "string" },
+          "storageLocation": { "type": "string" },
+          "authorityClass": { "enum": ["authoritative", "derived_projection", "independent_workflow_store", "advisory"] },
+          "owner": { "type": "string" }
+        }
+      }
+    },
+    "entities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["entity", "canonicalOwner", "replicas", "parityCheck", "status"],
+        "properties": {
+          "entity": { "type": "string" },
+          "canonicalOwner": { "type": "string" },
+          "replicas": { "type": "array", "items": { "type": "string" } },
+          "parityCheck": { "type": "string" },
+          "status": { "enum": ["aligned", "drift", "insufficient_evidence", "not_applicable"] }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "recordIds", "entity", "severity", "fields", "subsystems", "message", "fix"],
+        "properties": {
+          "id": { "type": "string" },
+          "recordIds": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "entity": { "type": "string" },
+          "severity": { "enum": ["critical", "high", "medium", "advisory"] },
+          "fields": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "subsystems": { "type": "array", "items": { "type": "string" }, "minItems": 2 },
+          "message": { "type": "string" },
+          "fix": { "type": "string" }
+        }
+      }
+    },
+    "ruleClaimMatrix": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ruleId", "revision", "ruleIdResolution", "claims", "parityStatus"],
+        "properties": {
+          "ruleId": { "type": "string" },
+          "revision": { "type": "string" },
+          "ruleIdResolution": { "enum": ["resolved", "unresolved", "not_applicable"] },
+          "claims": { "type": "object", "additionalProperties": { "enum": ["present", "absent", "conflicting", "not_applicable"] } },
+          "parityStatus": { "enum": ["pass", "fail", "insufficient_evidence"] }
+        }
+      }
+    },
+    "activationGate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requirements", "lifecycle", "collectorRuleNodesSubject", "currentResult"],
+      "properties": {
+        "requirements": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "lifecycle": { "const": ["declare", "parity_fixtures", "behavioral_tests", "activate"] },
+        "collectorRuleNodesSubject": { "const": true },
+        "currentResult": { "enum": ["pass", "fail", "insufficient_evidence"] }
+      }
+    },
+    "repairOrder": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" }
+    }
+  }
+}

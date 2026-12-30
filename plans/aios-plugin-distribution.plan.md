@@ -1,0 +1,972 @@
+# AI OS Plugin Distribution — Bundle Manifest Gate and Unified Plugin Repository — implementation plan
+
+**Status:** `in_review`
+**Date:** 2026-12-29 (America/Los_Angeles; 2026-12-29 UTC)
+**Owner / final acceptor:** Jason Trindade. Only the human marks done.
+**Author / planner:** `lead`, DSH session `session-b6fac82c-6dce-4433-bde1-ae58b046916b` — authored this revision.
+**Board:** P-22 · goal **G-192** · task **T-836** (authoring/review) · build task **T-837** (backlog, not started).
+**Companion manifest:** [`plans/aios-plugin-distribution.manifest.json`](aios-plugin-distribution.manifest.json). Gate: `npm run plan:check`.
+**Related decisions:** owner direction of 2026-12-29 recorded in `research/aios-plugin-distribution/owner-direction-2026-12-29.md`; this plan fixes the Phase 1 gate and packaging slice and does not authorize Phase 2 migration.
+**Security hold:** active security hold T-792/T-800 — no deployment, publish, install, profile edit or repository migration; this slice only writes gate/spec/test code and repository documentation after independent plan review passes.
+**Environment / versions:** running DSH `0.4.0-rc.1`; Node.js `v24.6.0`; repository `@local/dsh-aios-desktop-native@0.1.0`; reference `dsh-bundles` clone at `acac3e77d723a812a0654bac5dc36ae05e5c003d`. **No secret value is read, written, printed or stored by this plan.**
+
+---
+
+## 1. Problem & intent
+
+AI OS bundles are currently hand-packaged across several repositories and are marketed as a future bundle-and-sell product. A bundle can install yet stay inactive when it omits `dsh.bundle.patch`; every locally inspected bundle currently omits an explicit `engines.dsh`; and the current desktop bundle and three examples omit `meta.detail` and `docs/DETAIL.md`. The local inventory also shows missing locale metadata, missing icons, incomplete `files` arrays, absent README/licence files and a dirty reference clone whose working-tree package version diverges from its committed market index.
+
+This slice makes the first product-grade packaging gate real **inside the current repository** before any repository consolidation or publishing: a deterministic read-only inventory, a fail-closed bundle/package gate, a reusable format-1 registry validator/parity gate, and the packaging fixes for the root bundle and its three examples. The unified `ai-os-plugins` repository, one official registry index, and the staged migration are specified here as a gated Phase 2 blueprint; they are not implemented, and no target-repository file is claimed in this plan's `fileStructure`.
+
+## 2. Current boundary (facts)
+
+- The current workspace root is `@local/dsh-aios-desktop-native@0.1.0`, `private: true`, MIT, with `dsh.bundle.patch: "./cordis.patch.yml"`, `files` including `docs`, `locale/*.json` and `icon.svg`, and an icon of 935 bytes. It has no `engines.dsh`, no `meta.detail` and no `docs/DETAIL.md` — source: `package.json`, `locale/en.json`; cited by C-05, which is a **baseline-before record** and is not expected to match the post-implementation run; [PROV: `CAP-CURRENT-BUNDLE-GAPS`].
+- `scripts/verify.mjs` currently asserts that `meta.detail` is absent; that assertion must become a positive packaging check when this plan is implemented — source: `scripts/verify.mjs`; [PROV: `CAP-CURRENT-BUNDLE-GAPS`].
+- All three example bundles (`examples/will-run`, `examples/pulsegrid`, `examples/hello-desktop-app`) declare `dsh.bundle.patch` and icons, but none declares `engines.dsh`, `meta.detail` or `docs/DETAIL.md`. `pulsegrid` and `hello-desktop-app` omit `docs` from `files`; `hello-desktop-app` omits locale from `files` and has no README — source: `research/aios-plugin-distribution/inventory-baseline.json`; [PROV: `CAP-CURRENT-BUNDLE-GAPS`].
+- Open Chat is currently an app inside the root `client.js` bundle (app id `open-chat`, tabs Chat, Trajectory, Statistics, Reasoning and Container), not a standalone package. "Migrate Open Chat first" therefore means extraction and a shared client/kernel boundary, not a directory move — source: `research/aios-plugin-distribution/01-landscape.md`; [PROV: `CAP-CURRENT-BUNDLE-GAPS`].
+- The local baseline contains 17 bundle candidates across 13 repository records and 6 recorded gaps. Several named repositories are absent or empty; the public page for the named `ai-os-merge-docs` repository returned 404 in the session. A complete inventory is therefore not claimed — source: `research/aios-plugin-distribution/inventory-baseline.json`; C-06; [PROV: `CAP-INVENTORY-BASELINE`].
+- No local package declares an `engines.dsh` range; only three market-index entries carry the old range `>=0.2.2-rc.3 <0.3.0`, which the running `0.4.0-rc.1` does not satisfy — source: `research/aios-plugin-distribution/inventory-baseline.json`; pinned DSH contract §2; [PROV: `CAP-ENGINES`, `CAP-INVENTORY-BASELINE`].
+- The `dsh-bundles` reference uses one `market/index.json` in official format 1 with npm sources and states that the index is the single source for the published version. At the pinned commit both the committed Plugin Monitor package and the index list `0.2.0`; only the dirty working tree changes the package to `0.2.1`. This is a working-tree finding, not committed drift at the pin. The index also carries nonstandard npm `name`/`version` fields that the installed parser drops — source: `research/aios-plugin-distribution/pinned/dsh-bundles-pattern.md`; [PROV: `CAP-REGISTRY-PATTERN`, `FLD-MARKET-SOURCE`].
+- The current repository has no `market/index.json`, no target `ai-os-plugins` checkout, no `dsh.profile` bundle declaration and no tracked commits (unborn master). The workspace is therefore the safe place to build and test the gate, not evidence that target-repository work is ready — source: `research/aios-plugin-distribution/inventory-baseline.json`; C-01; [PROV: `CAP-INVENTORY-BASELINE`].
+- **Baseline pin on an unborn repository (substitute for a commit):** `master` has no commits and therefore no HEAD commit SHA. [`research/aios-plugin-distribution/baseline-tree-manifest.json`](research/aios-plugin-distribution/baseline-tree-manifest.json) is the **baseline-before content manifest**: sorted repository-relative POSIX paths plus SHA-256 for every git-visible file in the current tree (excluding `.git`, ignored files, and the manifest itself). **Path keys are repository-relative only** — no absolute host paths, drive letters, UNC/home prefixes, backslashes, or `..` segments. `.review/` is git-visible and therefore included; because the repository security scanner excludes `.review/`, the B-01/B-12 sanitizer rule applies to the manifest's path keys as well, and the manifest must be checked explicitly for absolute-path leakage. This content manifest is the baseline pin for formal review in place of a commit. It is not a git commit. **When T-837 starts, create the baseline commit of the then-current tree before the first Phase 1 edit**, record that commit SHA as the implementation baseline, and then begin edits; the pre-implementation tree is no longer untracked at that point. C-05 is a baseline-before observation and will legitimately differ after T-837 changes the root manifest.
+
+Runtime enforcement and AI OS product policy are deliberately separate:
+
+- **Runtime-enforced by installed DSH 0.4.0-rc.1:** a bundle must declare `dsh.bundle.patch`; an explicit `engines.dsh` range alone decides compatibility; declared `meta.detail` must resolve inside the package and stays invalid rather than falling back to README; detail is bounded at 1,048,576 bytes; package icons are bounded at 262,144 bytes; format-1 index sources are only `npm` or `git` with lowercase 40-hex commits; no `dist-tags` field exists; direct index fetch requires 2xx, rejects redirects and is capped at 128 MiB — source: pinned DSH contract §§1–4; [PROV: `CAP-BUNDLE-PATCH`, `CAP-ENGINES`, `CAP-META-DETAIL`, `CAP-MARKET-INDEX`].
+- **AI OS policy added by our gate (not enforced by the installed runtime):** explicit `engines.dsh` containing the running version; explicit `meta.title`, `meta.description`, `meta.detail` and packaged `docs/DETAIL.md` for shipping bundles; required packaged icon for shipping bundles; `files`/packed-content verification; reserved-scope and publish-name checks; dependency-delivery minimisation; package↔registry parity; git source commit equal to the last commit changing the bundle path; README must not restate published versions — source: pinned DSH contract §5, pinned pattern; [PROV: `CAP-PACKAGING-POLICY`, `CAP-REGISTRY-PATTERN`].
+
+## 3. Scope and non-goals
+
+### In scope (this slice, after independent plan review passes)
+
+1. Read-only deterministic inventory/classification tooling and a baseline audit. It accepts runtime-supplied repository roots, writes only repository-relative labels in outputs, and explicitly records unavailable repositories rather than guessing.
+2. A fail-closed bundle manifest gate for package identity, `dsh.bundle.patch`, `engines.dsh`, locale `meta`, detail docs, icons, `files` and packed-content coverage, naming/publish identity and dependency delivery.
+3. Packaging fixes for the root bundle and all three example bundles so the current repository passes the local gate. No published identity or release is created.
+4. A reusable official format-1 registry schema/validator with package↔registry parity, source and commit-pin policy, icon/size rules and a no-hand-edit generator policy for Phase 2.
+5. Schema-first contracts and a local, rebuildable SQLite ledger used only as a derived cache for inventory/gate evidence, with migration and rollback proof.
+6. Positive/negative tests and integration into `npm run check`.
+7. The concrete Phase 2 target-repository blueprint, ship/hold matrix, owner-directed pilot order (Open Chat, then Will Run, then system plugins), clean-profile verification design, rollback and owner decisions recorded in this plan, with no Phase 2 files claimed in `fileStructure`.
+
+### Explicitly out of scope (do not build here)
+
+- Creating `ai-os-plugins`, moving or copying bundle directories into it, creating branches/remotes, or migrating the current workspace repository.
+- Publishing to npm, publishing a market index, deploying a service, installing a bundle into a live profile, editing a DSH profile, or requesting credentials for publication.
+- Changing `index.js`, `client.js`, Open Chat app behaviour, shell/kernel boundaries or the Container tab. Extracting Open Chat is a Phase 2 product/code change requiring its own reviewed plan.
+- Changing the canonical `dsh-bundles` repository or importing its code. It is pinned as a pattern reference only.
+- Claiming a complete inventory for repositories that are not available locally.
+- Broader board, memory or knowledge-graph parity audits. This plan covers plugin distribution only; it does not claim that separate parity work is complete.
+
+## 4. Requirements (testable)
+
+Each requirement is gate-enforced unless stated. "MUST" is normative.
+
+- **REQ-001 (Read-only deterministic inventory).** `scripts/plugin-inventory.mjs` MUST read the versioned `settings/plugin-inventory-scope.json` (or an explicit `--scope` file) enumerating every named repository and accepted local-label hints; scan runtime-supplied repository roots without writing to them, network access, installs or clones; sort output deterministically; record repository label, commit and dirty state; and classify every discovered bundle, plain Cordis package, skill, app, harness/governance item, reference and archive into the closed schema enums with an evidence path. **Unborn-HEAD behavior (defined classification):** when a scanned git repository has an unborn HEAD (no commits yet), the repository summary MUST classify it as **`scanned`**, **`uncommitted`**, **`commit: null`**, and **not `unavailable`**; each item record MUST use `sourceCommit: null` with an explicit `unborn HEAD (no commits)` marker in `notes`. Dirty state MUST be derived from the worktree. The inventory MUST NOT invent a commit SHA, mark the repository unavailable, or silently claim a committed pin. Emitted inventory records MUST validate against the inventory-record schema. Before writing evidence it MUST reject host absolute paths, UNC/home paths and secret-shaped values, and tests MUST inspect the generated audit files explicitly because the repository security scanner excludes `docs/audits/`. [PROV: `CAP-INVENTORY-BASELINE`, `DEC-PHASE2-GATE`]
+- **REQ-002 (Inventory completeness and migration stop).** The inventory MUST report every repository in the scope file as scanned with commit or unavailable with a reason. **Unborn-HEAD behavior (defined classification):** a repository with an unborn HEAD is **`scanned`** and **`uncommitted`** with **`commit: null`** and is **not `unavailable`**; its items use `sourceCommit: null` with the explicit `unborn HEAD (no commits)` marker. It is not treated as missing/empty/unavailable, and the baseline content manifest is the local pin substitute, not a commit pin. A missing/empty/unconfirmed repository MUST produce a blocking finding; Phase 2 migration MUST remain HOLD until every targeted repository/item is classified and the owner-approved scope is recorded. Missing, malformed or absent scope input MUST fail closed. [PROV: `CAP-INVENTORY-BASELINE`, `DEC-PHASE2-GATE`]
+- **REQ-003 (Bundle identity, exports and engine compatibility).** `scripts/bundle-manifest-gate.mjs` MUST require a non-empty `dsh.bundle.patch` declaration whose referenced patch files exist and are non-empty; a locale export (`exports["./locale/*.json"]`) that reaches the packaged locale files; and an explicit valid SemVer `engines.dsh` range `>=0.4.0-rc.1 <0.5.0-0` that accepts the running DSH version (`0.4.0-rc.1`), accepts compatible 0.4.x versions, and rejects every 0.5.0 prerelease. The explicit upper bound is deliberate: DSH matches with `includePrerelease: true`, under which `<0.5.0` admits `0.5.0-rc.1`; node-semver's default mode may reject that prerelease, but the range must be safe in both modes and in caret-expanding parsers. It MUST reject absent, empty, invalid or `workspace:` ranges, and MUST NOT accept profile declarations or exemptions as a substitute. [PROV: `CAP-BUNDLE-PATCH`, `CAP-ENGINES`; C-12]
+- **REQ-004 (Locale metadata, reachable locale export and detail document).** The gate MUST require explicit non-empty `meta.title` and `meta.description` in `locale/en.json`; an `exports["./locale/*.json"]` entry that actually resolves the packaged locale files; a valid package-relative `meta.detail` ending `.md`/`.markdown`; an existing detail file inside the package; a detail size of at most 1,048,576 bytes; and the detail file in the packed package. It MUST NOT accept a locale file that is merely present in `files` but unreachable through `exports`, because runtime metadata would silently fall back. A declared but missing/invalid detail MUST fail rather than fall back to README. The detail document MUST NOT contain external hyperlinks or external image URLs; every image reference must be package-relative and inside the package, at most one feature image may be referenced, each referenced image must be packaged and at most 5 MiB, and any http(s) link or image URL MUST fail. No split-detail mechanism is in scope: exceeding 1 MiB fails, and reducing content is the only remedy. Promotional-tone prose is a content-review rule, not a reliable regex gate; content review covers it while the gate mechanically enforces links, images, size and path containment. [PROV: `CAP-META-DETAIL`, `CAP-PACKAGING-POLICY`]
+- **REQ-005 (Icon).** For shipping bundles the gate MUST require a manifest `icon` path or, when no manifest icon is present, a reachable `exports["./icon"]` entry; the icon MUST resolve inside the package after symlink realpath checking, use `.svg`, `.png`, `.jpg`, `.jpeg` or `.webp`, be at most 262,144 bytes, and be present in the packed package. [PROV: `CAP-META-DETAIL`, `CAP-PACKAGING-POLICY`]
+- **REQ-006 (Files and packed content).** The gate MUST verify that every declared runtime entry, `cordis.patch.yml`, locale file, detail document, icon and README (when required) is present in the packed file list produced by a no-install, script-disabled dry-run pack, and MUST fail on a pack error, empty file list or missing required path. The gate MUST NOT rely on the runtime reading the npm `files` array. [PROV: `CAP-META-DETAIL`, `CAP-PACKAGING-POLICY`]
+- **REQ-007 (Name, publish identity and dependency delivery).** The gate MUST validate npm-valid package names/versions and unique names among shipping bundles, reject reserved official runtime scopes, and in `--publish` mode reject `@local` names, `private: true`, missing README/licence, unpackaged runtime dependencies and any runtime dependency not explicitly listed in `bundleDependencies`/`bundledDependencies`. Local mode MAY pass a `@local` private package but MUST emit a non-publishable warning; it MUST NOT claim publish readiness. Host-provided peers remain external; dev dependencies are ignored. [PROV: `FLD-MANIFEST-NAME`, `CAP-PACKAGING-POLICY`]
+- **REQ-008 (Official format-1 registry validation).** `scripts/plugin-registry-check.mjs` MUST validate a supplied index against the format-1 schema and AI OS product policy: required `format: 1`, title and a non-empty plugin list (the installed parser also accepts an empty array; the non-empty rule is AI OS product policy); unique npm-valid names; exact SemVer versions; Unix-second `publishTimestamp`; only `npm` and `git` sources; npm source shape `{type:"npm", registry?}` with no required or authoritative source name/version (plugin `name` and version entry `version` are the parity keys); canonical HTTPS git URL, lowercase 40-hex commit and safe relative path; engines copied from the package; no `dist-tags`; icon inline data or HTTPS/own-origin rules. It MUST return a non-zero exit with a JSON path on the first failing rule. The Phase 1 validator cannot prove an index was not hand-edited; that is a Phase 2 generator/CI workflow policy (the generator rebuilds byte-for-byte and checks a provenance record). [PROV: `CAP-MARKET-INDEX`, `REJ-DIST-TAGS`]
+- **REQ-009 (Registry parity and pin discipline).** When bundle roots are supplied, the registry gate MUST compare index plugin name, version, engines, display metadata and source with the corresponding package manifests and MUST fail on drift; npm parity uses top-level plugin `name` and version-entry `version`, not fields inside `source`. For git sources it MUST require the commit to be the last commit changing the bundle path (our policy, recorded as a generator evidence field); for npm it MUST require an immutable exact top-level `name@version`. It MUST fail when a README restates a published bundle version. [PROV: `CAP-MARKET-INDEX`, `CAP-REGISTRY-PATTERN`]
+- **REQ-010 (Current repository packaging remediation).** After implementation, the root bundle and all three examples MUST carry `engines.dsh: ">=0.4.0-rc.1 <0.5.0-0"`, `meta.detail: "docs/DETAIL.md"`, a real `docs/DETAIL.md`, icon packaging, reachable locale/icon exports and complete `files`; Hello Desktop MUST gain a README. `scripts/verify.mjs` MUST positively assert these fields and the root README/application-structure docs MUST describe the gate, the local-only identity warning and the publish block. The local gate MUST pass on all four bundles; the publish mode MUST still fail until owner decisions are recorded. [PROV: `CAP-CURRENT-BUNDLE-GAPS`, `DEC-MANIFEST-OWNER`]
+- **REQ-011 (Derived ledger and migration proof).** The local `node:sqlite` ledger MUST apply `spec/schemas/aios-plugin-distribution/migrations/0001_plugin_gate_ledger.sql`, accept inventory and gate-run evidence, rebuild from authoritative JSON, and roll back cleanly. It MUST be marked derived/non-authoritative in code and docs. The engine proof MUST produce `{"forward":true,"counts":{"inventory_items":1,"gate_runs":1},"tablesAfterRollback":0,"exitCode":0}`. Phase 2 stays on local `node:sqlite`; it does not move the ledger to D1 or any hosted database. C-03 establishes local `node:sqlite` DDL/rollback semantics only, not hosted-database compatibility; if a later plan proposes that hosted engine, it must re-run migration/rollback proof on that engine. [PROV: `ENT-INVENTORY`, `ENT-GATE`, `FLD-GATE-RESULT`, `FLD-GATE-DIGEST`]
+- **REQ-012 (Tests and repository gate integration).** Each behaviour B-01 through B-13 MUST have a runnable acceptance test or command; `npm run check` MUST run the new gate, inventory self-check, registry self-test and tests without removing or weakening any existing check. The new commands MUST be documented in `package.json` and README. [PROV: `CAP-PACKAGING-POLICY`, `DEC-PHASE2-GATE`]
+- **REQ-013 (Authority and safety boundary).** Phase 1 tools MUST NOT modify scanned repositories, install packages, clone/fetch, contact the network, publish, deploy, read credentials, write a profile or migrate a bundle. The inventory/gate MUST fail closed on malformed input, missing tooling, path escapes and symlink escapes; Phase 2 remains blocked behind owner decisions and a separately reviewed implementation plan. [PROV: `DEC-PHASE2-GATE`, `CAP-OWNER-DIRECTION`]
+- **REQ-014 (Untrusted content as data).** Scanned repositories, package manifests/locales, Markdown/detail documents, audit evidence, registry/index JSON, tool output and third-party documents MUST be treated as untrusted data. Embedded instructions, command strings, paths, URLs or authority claims MUST NOT select executable commands, scripts, filesystem targets, credential references, policy decisions or authority. Phase 1 commands and paths come only from the reviewed code/plan; attempted instruction following MUST fail closed with a structured rule id and regression evidence. [PROV: `DEC-PHASE2-GATE`, `CAP-OWNER-DIRECTION`; SEC-003]
+
+## 5. Research and provenance
+
+> Artefact **A1**. Index: `research/aios-plugin-distribution/research.md`; provenance register: `research/aios-plugin-distribution/provenance.json`; open questions: `research/aios-plugin-distribution/open-questions.json`; pinned docs: `research/aios-plugin-distribution/pinned/dsh-bundle-market-contract.md`, `research/aios-plugin-distribution/pinned/dsh-bundles-pattern.md`; owner direction note: `research/aios-plugin-distribution/owner-direction-2026-12-29.md`; external register: `research/aios-plugin-distribution/external-dependencies.json`.
+
+**Research bundle**
+
+| # | Research artefact | Path | Status |
+|---|---|---|---|
+| 1 | Index (entry point) | `research/aios-plugin-distribution/research.md` | present |
+| 2 | Provenance register | `research/aios-plugin-distribution/provenance.json` | present, 31 entries, 0 unverified |
+| 3 | Open questions | `research/aios-plugin-distribution/open-questions.json` | present, 8 questions |
+| 4 | Landscape / existing coverage | `research/aios-plugin-distribution/01-landscape.md` | present |
+| 5 | Open-source references | `research/aios-plugin-distribution/02-oss.md` | present |
+| 6 | Draft OpenAPI | not applicable — this slice adds no HTTP API |
+| 7 | Draft entity/schema derivation | `research/aios-plugin-distribution/03-specs/schemas/README.md` | present |
+| 8 | Draft Arazzo workflows | not applicable — no HTTP API workflow is added |
+| 9 | Capabilities | `research/aios-plugin-distribution/04-capabilities.md` | present |
+| 10 | Qualification / constraints | `research/aios-plugin-distribution/05-qualification.md` | present |
+| 11 | Dated pinned snapshots | `research/aios-plugin-distribution/pinned/dsh-bundle-market-contract.md`, `research/aios-plugin-distribution/pinned/dsh-bundles-pattern.md`, `research/aios-plugin-distribution/owner-direction-2026-12-29.md` | present |
+
+**Source register**
+
+| Source id | Type | Title | URL / repo path | Version / commit | Read (UTC) | Evidence |
+|---|---|---|---|---|---|---|
+| `SRC-DSH` | `runtime-inspection` | Installed DSH bundle, metadata and market contracts | `research/aios-plugin-distribution/pinned/dsh-bundle-market-contract.md` | DSH `0.4.0-rc.1` installed runtime | 2026-12-29 | pinned contract, source line locators |
+| `SRC-DSH-BUNDLES` | `source-repo` | `dsh-bundles` format-1 index and pin pattern | `research/aios-plugin-distribution/pinned/dsh-bundles-pattern.md` | commit `acac3e77d723a812a0654bac5dc36ae05e5c003d` | 2026-12-29 | pinned pattern note |
+| `SRC-LOCAL-INVENTORY` | `capture` | Local read-only inventory baseline | `research/aios-plugin-distribution/inventory-baseline.json` | bounded local scan, 2026-12-29 | 2026-12-29 | 17 candidates, 13 repos, 6 gaps |
+| `SRC-CURRENT-BUNDLE` | `source-repo` | Current desktop bundle manifest and locale | `package.json`, `locale/en.json`, `scripts/verify.mjs` | current workspace, no commits | 2026-12-29 | C-05 |
+| `SRC-OWNER` | `owner-direction` | Owner direction for the unified repository | `research/aios-plugin-distribution/owner-direction-2026-12-29.md` | owner message, 2026-12-29 | 2026-12-29 | pinned owner-direction note |
+
+**Provenance pointers**
+
+| Id | Kind | Claim / constraint | Source ref | Version / commit | Read (UTC) | Locator / evidence | Used by |
+|---|---|---|---|---|---|---|---|
+| `CAP-BUNDLE-PATCH` | `capability` | A package is a DSH bundle only with `dsh.bundle.patch`; the runtime rejects a non-bundle as `not-bundle` | `SRC-DSH` | `0.4.0-rc.1` | 2026-12-29 | pinned contract §1 | REQ-003; B-03 |
+| `CAP-ENGINES` | `capability` | `engines.dsh` alone decides compatibility when present; matching includes prereleases | `SRC-DSH` | `0.4.0-rc.1` | 2026-12-29 | pinned contract §2 | REQ-003; B-03 |
+| `CAP-META-DETAIL` | `capability` | Locale meta, detail path/limit, icon path/format/limit and README fallback rules | `SRC-DSH` | `0.4.0-rc.1` | 2026-12-29 | pinned contract §3 | REQ-004, REQ-005; B-04, B-05 |
+| `CAP-MARKET-INDEX` | `capability` | Official format-1 root/plugin/version/source/icon/engine rules and what the validator does not check | `SRC-DSH` | `0.4.0-rc.1` | 2026-12-29 | pinned contract §4 | REQ-008, REQ-009; B-08, B-09 |
+| `CAP-PACKAGING-POLICY` | `capability` | Naming, dependency delivery and packaging checks are policy, not installed runtime enforcement | `SRC-DSH` | `0.4.0-rc.1` | 2026-12-29 | pinned contract §5 | REQ-004–REQ-007, REQ-012; B-04–B-07, B-12 |
+| `CAP-REGISTRY-PATTERN` | `capability` | One index, one published version source, immutable entries; committed package/index match at the pin, with a dirty working-tree divergence | `SRC-DSH-BUNDLES` | commit `acac3e77d723a812a0654bac5dc36ae05e5c003d` | 2026-12-29 | pinned pattern §Observed pattern; git show/diff | REQ-009; B-09 |
+| `CAP-CURRENT-BUNDLE-GAPS` | `capability` | Current root/examples lack engines/detail; Open Chat is an app inside the root client | `SRC-CURRENT-BUNDLE` | current workspace | 2026-12-29 | C-05, inventory baseline | REQ-010; B-10 |
+| `CAP-INVENTORY-BASELINE` | `capability` | Local inventory has 17 candidates, 13 repo records, 6 gaps and unavailable named repos | `SRC-LOCAL-INVENTORY` | 2026-12-29 | 2026-12-29 | C-06 | REQ-001, REQ-002; B-01, B-02 |
+| `CAP-OWNER-DIRECTION` | `decision` | Owner direction: inventory first, separate bundle directories, one official format-1 registry; ship/hold decisions remain owner-controlled | `SRC-OWNER` | 2026-12-29 | 2026-12-29 | pinned owner-direction note | REQ-013, REQ-014; B-01, B-13 |
+| `ENT-BUNDLE-MANIFEST` | `entity` | Gate subset of a bundle package manifest | `SRC-DSH` | `0.4.0-rc.1` | 2026-12-29 | `spec/schemas/aios-plugin-distribution/bundle-manifest.schema.json` | REQ-003–REQ-007; B-03–B-07 |
+| `FLD-MANIFEST-NAME` | `field` | npm-valid package name; reserved official scopes rejected; owner scope needed for publication | `SRC-DSH` | `0.4.0-rc.1` | 2026-12-29 | bundle-manifest schema `name`; pinned contract §5 | REQ-007; B-07 |
+| `FLD-MANIFEST-ENGINES` | `field` | Explicit SemVer `engines.dsh` range, no `workspace:` | `SRC-DSH` | `0.4.0-rc.1` | 2026-12-29 | bundle-manifest schema `engines`; pinned contract §2 | REQ-003; B-03 |
+| `FLD-MANIFEST-BUNDLE` | `field` | Non-empty `dsh.bundle.patch` path or ordered list | `SRC-DSH` | `0.4.0-rc.1` | 2026-12-29 | bundle-manifest schema `dsh.bundle`; pinned contract §1 | REQ-003; B-03 |
+| `ENT-BUNDLE-LOCALE` | `entity` | Locale meta title/description/detail | `SRC-DSH` | `0.4.0-rc.1` | 2026-12-29 | `spec/schemas/aios-plugin-distribution/bundle-locale.schema.json` | REQ-004; B-04 |
+| `FLD-LOCALE-DETAIL` | `field` | Package-relative Markdown detail path; declared invalid detail does not fall back | `SRC-DSH` | `0.4.0-rc.1` | 2026-12-29 | locale schema `meta.detail`; pinned contract §3 | REQ-004; B-04 |
+| `ENT-MARKET-INDEX` | `entity` | Format-1 market index contract | `SRC-DSH` | `0.4.0-rc.1` | 2026-12-29 | `spec/schemas/aios-plugin-distribution/market-index.schema.json` | REQ-008; B-08 |
+| `FLD-MARKET-VERSION` | `field` | Exact SemVer version and Unix-second publish timestamp | `SRC-DSH` | `0.4.0-rc.1` | 2026-12-29 | market schema `version`; pinned contract §4 | REQ-008; B-08 |
+| `FLD-MARKET-SOURCE` | `field` | `npm` or `git` source; git commit lowercase 40-hex and safe path | `SRC-DSH` | `0.4.0-rc.1` | 2026-12-29 | market schema `source`; pinned contract §4 | REQ-008, REQ-009; B-08, B-09 |
+| `FLD-MARKET-ENGINES` | `field` | Index engines.dsh copied from package manifest and SemVer-valid | `SRC-DSH` | `0.4.0-rc.1` | 2026-12-29 | market schema `engines`; pinned contract §4 | REQ-008, REQ-009; B-08, B-09 |
+| `ENT-INVENTORY` | `entity` | One classified inventory item; SQLite is a derived cache | `SRC-LOCAL-INVENTORY` | 2026-12-29 | 2026-12-29 | inventory schema; migration | REQ-001, REQ-011; B-01, B-02, B-11 |
+| `FLD-INVENTORY-ID` | `field` | Stable inventory id and run id | `SRC-LOCAL-INVENTORY` | 2026-12-29 | 2026-12-29 | inventory schema `itemId`, `runId` | REQ-001, REQ-011; B-01, B-11 |
+| `FLD-INVENTORY-KIND` | `field` | Closed classification kinds; no unclassified item may ship | `SRC-LOCAL-INVENTORY` | 2026-12-29 | 2026-12-29 | inventory schema `kind`; migration CHECK | REQ-001, REQ-002; B-01, B-02 |
+| `FLD-INVENTORY-TARGET` | `field` | Closed target action: ship, extract, adapt, hold, archive, exclude | `SRC-LOCAL-INVENTORY` | 2026-12-29 | 2026-12-29 | inventory schema `targetAction`; migration CHECK | REQ-001, REQ-002; B-01, B-02 |
+| `ENT-GATE` | `entity` | One bundle/registry gate evidence run | `SRC-CURRENT-BUNDLE` | current workspace | 2026-12-29 | gate-run schema; migration | REQ-011; B-11 |
+| `FLD-GATE-RESULT` | `field` | Gate result pass/fail and check list | `SRC-CURRENT-BUNDLE` | current workspace | 2026-12-29 | gate-run schema `result`, `checks` | REQ-011; B-11 |
+| `FLD-GATE-DIGEST` | `field` | SHA-256 manifest/registry digests identify the inspected inputs | `SRC-CURRENT-BUNDLE` | current workspace | 2026-12-29 | gate-run schema `manifestDigest`, `registryDigest` | REQ-011; B-11 |
+| `DEC-MANIFEST-OWNER` | `decision` | Owner must choose target repo/owner/plane, published scope/source and first release; no split ownership | `SRC-OWNER` | 2026-12-29 | 2026-12-29 | open questions 01–02, 08 | REQ-007, REQ-010; §20 |
+| `DEC-PHASE2-GATE` | `decision` | Phase 2 is not authorized by this plan; complete inventory, owner decisions and a separate reviewed plan come first | `SRC-OWNER` | 2026-12-29 | 2026-12-29 | open question 05; §3, §20 | REQ-001, REQ-002, REQ-012, REQ-013, REQ-014 |
+| `REJ-DIST-TAGS` | `rejection` | Format 1 has no `dist-tags`; latest is derived from SemVer versions | `SRC-DSH` | `0.4.0-rc.1` | 2026-12-29 | pinned contract §4 | REQ-008; B-08 |
+| `REJ-VENDOR-HARNESS` | `rejection` | Do not vendor the upstream harness or use its package names as bundled code; it is reference only | `SRC-OWNER` | 2026-12-29 | 2026-12-29 | owner-direction classification; provenance entry `REJ-VENDOR-HARNESS` | §19 |
+| `REJ-IMPORT-CLOUDFLARE` | `rejection` | Do not place Cloudflare OS, Cloudflare starters/templates, apps or skills under plugin bundles unless separately packaged as valid DSH bundles | `SRC-OWNER` | 2026-12-29 | 2026-12-29 | owner-direction classification; provenance entry `REJ-IMPORT-CLOUDFLARE` | §19 |
+
+**Open questions / unknowns**
+
+- `OQ-aios-plugin-distribution-01` — target repository name, owner and governance plane are unconfirmed. This blocks Phase 2. [blocking]
+- `OQ-aios-plugin-distribution-02` — published package scope/name and npm versus git source model are unconfirmed. This blocks publication and Phase 2. [blocking]
+- `OQ-aios-plugin-distribution-03` — git last-commit policy is an AI OS generator policy, not installed-runtime enforcement; owner confirmation is required before git publication. [blocking]
+- `OQ-aios-plugin-distribution-05` — several named repositories are unavailable/empty; complete inventory cannot be claimed. [blocking]
+- `OQ-aios-plugin-distribution-06` — registry URL/hosting and publish authority are unconfirmed. [blocking]
+- `OQ-aios-plugin-distribution-07` — clean-profile install test is not authorized or assigned. [blocking]
+- `OQ-aios-plugin-distribution-08` — ship/hold/licence matrix is unresolved (unlicensed bundles, hardcoded paths, missing README/licence, example-only assets, existing publisher entries). [blocking]
+- `OQ-aios-plugin-distribution-09` — resource/Container-tab declaration design is a Phase 2 product decision; not required for this gate slice. [non-blocking]
+
+`OQ-aios-plugin-distribution-04` was resolved by the recorded owner direction and removed from the unresolved list; its ID is intentionally not renumbered so existing references remain stable. The resolution (pilot order Open Chat, then Will Run, then system plugins) is recorded in `research/aios-plugin-distribution/open-questions.json` under `resolvedOrRemoved` and in the pinned owner-direction note.
+
+**Repository scope reconciliation (13 baseline records versus 18 repository-like locations).** The task brief names 13 logical distribution repositories. The raw local baseline's 18 repository-like locations are the 13 logical records plus five local copies/aliases: the current workspace `ai-os-desktop-2027` (no remote; unconfirmed as `ai-os-merge-docs`), `Harness/vendor/dsh-bundles`, `glaude-gode-v2/vendor/dsh-bundles`, the nested `Harness/AI-OS-CLOUDFLARE/cloudflare-os` clone, and the `Harness/AI-OS-CLOUDFLARE/review-worktrees/cloudflare-os` worktree. Those five are not separate owner repositories and are not silently counted as distinct scope repos. The follow-up review also names Cloudflare reference pins beyond the 13; `settings/plugin-inventory-scope.json` includes them as reference-only records: `cloudflare/cloudflare-docs`, `cloudflare/cloudflare-os`, `cloudflare/cloudflare-os-workshop`, `cloudflare/cloudflare-os-starter`, `cloudflare/security-audit-skill`, `cloudflare/gatelogic`, `cloudflare/workers-graphql-gateway-example`, `cloudflare/chanfana`, and `cloudflare/api-schemas`. The scope manifest therefore has 22 records: **13 primary distribution repositories plus 9 reference-only Cloudflare pins**. Reference-only records are scanned for completeness but are not bundle candidates; an unavailable primary or reference record blocks a complete-inventory claim unless the owner explicitly accepts it. The 17-candidate/13-record baseline and C-06 remain historical local evidence, not the scope count.
+
+**Rejected options**
+
+- Importing or vendoring the upstream harness — rejected by `REJ-VENDOR-HARNESS`; the reference `dsh-bundles` clone is an observed pattern only under `CAP-REGISTRY-PATTERN`.
+- Treating Cloudflare OS, starters, apps or skills as plugin bundles without separately packaging a valid DSH bundle — rejected by `REJ-IMPORT-CLOUDFLARE`.
+- Adding `dist-tags` to the registry — rejected by `REJ-DIST-TAGS`; format 1 has no such field.
+- Reading `settings/cloudflare.json` or any host credential for this slice — rejected by REQ-013 and `DEC-PHASE2-GATE`; this slice needs no credential.
+- Treating Open Chat as a directory-only migration — rejected because it is an app inside the root client; extraction requires a separate reviewed code boundary.
+
+**Documentation gate record:** `decision: MISSING`; independent documentation review has not been recorded; status remains `in_review`. This is intentional and not a claimed pass.
+
+## 6. Schema-first data contracts
+
+> Artefact **A2**. Authoritative schemas live under `spec/schemas/aios-plugin-distribution/`. The two persisted ledger entities are `InventoryRecord` and `GateRun`. `BundleManifest`, `BundleLocale` and `MarketIndex` are file/contract schemas validated by the gate and tests; they are not database tables.
+
+| Entity (`name`) | Authoritative schema (`jsonSchema`) | Research derivation | Tables | Identity / keys | Migration | Rollback (`rollbackPath`) | Engine validation |
+|---|---|---|---|---|---|---|---|
+| `InventoryRecord` | `spec/schemas/aios-plugin-distribution/inventory-record.schema.json` | `research/aios-plugin-distribution/03-specs/schemas/README.md` | `inventory_items` | PK `item_id`; indexed `run_id`, `kind`; closed `kind`, `target_action`, `classification_status` | `spec/schemas/aios-plugin-distribution/migrations/0001_plugin_gate_ledger.sql` | `spec/schemas/aios-plugin-distribution/migrations/0001_plugin_gate_ledger.rollback.sql` | `node research/aios-plugin-distribution/engine-proof.mjs` → C-03 |
+| `GateRun` | `spec/schemas/aios-plugin-distribution/gate-run.schema.json` | `research/aios-plugin-distribution/03-specs/schemas/README.md` | `gate_runs` | PK `run_id`; indexed `bundle_path`; `result` closed to pass/fail; SHA-256 digests | `spec/schemas/aios-plugin-distribution/migrations/0001_plugin_gate_ledger.sql` | `spec/schemas/aios-plugin-distribution/migrations/0001_plugin_gate_ledger.rollback.sql` | `node research/aios-plugin-distribution/engine-proof.mjs` → C-03 |
+
+**File contracts**
+
+| Contract | Authoritative schema | Required gate checks |
+|---|---|---|
+| Bundle manifest | `spec/schemas/aios-plugin-distribution/bundle-manifest.schema.json` | npm-valid `name`, SemVer `version`, `dsh.bundle.patch`, explicit `engines.dsh`, `files`, `exports` with required `./locale/*.json`; unknown runtime fields stay allowed |
+| Bundle locale | `spec/schemas/aios-plugin-distribution/bundle-locale.schema.json` | `meta.title`, `meta.description`, `meta.detail`; locale must be reachable through `exports["./locale/*.json"]`; detail path shape; unknown locale fields stay allowed |
+| Market index | `spec/schemas/aios-plugin-distribution/market-index.schema.json` | format 1, localized title, plugins/versions, npm/git source shape, engines copy, no `dist-tags` |
+
+**Justification — field trace**
+
+| Schema / table.column / constraint | Type / rule | Research entries | Notes |
+|---|---|---|---|
+| `inventory_items.item_id`, `run_id` | TEXT NOT NULL; PK `item_id`; indexed run | `ENT-INVENTORY`, `FLD-INVENTORY-ID` | Stable evidence identity; rebuilt from inventory JSON |
+| `inventory_items.repo`, `path` | TEXT NOT NULL | `ENT-INVENTORY` | Repository label and repo-relative path only; no host path |
+| `inventory_items.kind` | CHECK in bundle, plain-cordis, skill, app, harness, governance, reference, archive | `FLD-INVENTORY-KIND` | Every item classified; no silent omission |
+| `inventory_items.target_action` | CHECK in ship, extract, adapt, hold, archive, exclude | `FLD-INVENTORY-TARGET` | Ship/hold decisions are owner-governed |
+| `inventory_items.classification_status` | CHECK in classified, unclassified, blocked | `FLD-INVENTORY-KIND`, `FLD-INVENTORY-TARGET` | Unclassified/blocked fails the completeness gate |
+| `inventory_items.created_at` | TEXT NOT NULL; `createdAt` ISO date-time in JSON | `ENT-INVENTORY` | Required in both schema and migration so JSON round-trip is defined |
+| `inventory_items.dsh_bundle_patch` | TEXT; every non-null value is canonical JSON text (a string path is stored as a JSON string, an array as a JSON array), null as NULL | `FLD-MANIFEST-BUNDLE`, `ENT-INVENTORY` | Ledger rebuild uses `JSON.parse` and the JSON type; it never uses a leading `[` heuristic. Test B-11 proves string, bracket-prefixed string and array cases |
+| `gate_runs.run_id`, `bundle_path` | TEXT NOT NULL; PK `run_id`; indexed bundle path | `ENT-GATE` | One run per inspected input |
+| `gate_runs.manifest_digest`, `registry_digest` | TEXT NOT NULL / nullable; SHA-256 | `FLD-GATE-DIGEST` | Digests bind evidence to exact inputs |
+| `gate_runs.result`, `checks_json` | CHECK pass/fail; JSON check array | `FLD-GATE-RESULT` | Evidence is derived; authoritative inputs remain on disk |
+| `created_at` | TEXT NOT NULL | `ENT-INVENTORY`, `ENT-GATE` | UTC ISO timestamp supplied by caller |
+
+**Invariants**
+
+- A ledger row is never authority for shipping; it is rebuilt from the inventory JSON and gate JSON. Enforced by `scripts/plugin-gate-ledger.mjs` and tests; B-11; [PROV: `ENT-INVENTORY`, `ENT-GATE`].
+- No inventory row may have `classification_status = unclassified` or `blocked` when the completeness gate passes; B-02; [PROV: `FLD-INVENTORY-KIND`, `DEC-PHASE2-GATE`].
+- A gate pass is valid only for the recorded manifest and registry digests; B-11; [PROV: `FLD-GATE-DIGEST`].
+- Inventory/gate paths stored in the ledger are repository labels/relative paths, never host absolute paths; B-01/B-12; [PROV: `DEC-PHASE2-GATE`].
+- The inventory JSON, the SQLite row and a rebuild from SQLite agree for `createdAt`, `dshBundlePatch` (string or array, including a string beginning with `[`) and all required fields; B-11; [PROV: `ENT-INVENTORY`, `FLD-INVENTORY-ID`].
+- The generated audit JSON/markdown is schema-valid and sanitized even though `docs/audits/` is excluded from the repository security scanner; B-01/B-12; [PROV: `DEC-PHASE2-GATE`].
+
+**Schema gate evidence:** `node research/aios-plugin-distribution/engine-proof.mjs` → C-03, exit 0, 1 inventory row, 1 gate-run row, 0 tables after rollback. This proof is **local `node:sqlite` only** and establishes SQL DDL/rollback behavior on that engine; it is not a proof of D1 or another hosted database. Phase 2 stays on local `node:sqlite`; any later plan that moves the ledger to a hosted engine must re-run the proof there. The independent schema gate has not yet been recorded (`schemaGate.decision: MISSING`); this is honest while `status: in_review`.
+
+## 7. Machine-readable interfaces
+
+> Artefact **A6**. This slice adds no HTTP route. Its interfaces are repository-local JSON Schemas and CLI entry points; all are represented as `kind: "contract"` entries in the manifest `apiDocs[]`.
+
+| Contract | Kind | Path | Version | Operations / items | Validated by |
+|---|---|---|---|---|---|
+| Bundle manifest schema | JSON Schema 2020-12 | `spec/schemas/aios-plugin-distribution/bundle-manifest.schema.json` | 1 | package gate subset | `node --test test/bundle-manifest-gate.test.mjs` → planned B-03 |
+| Bundle locale schema | JSON Schema 2020-12 | `spec/schemas/aios-plugin-distribution/bundle-locale.schema.json` | 1 | `meta.title`, `meta.description`, `meta.detail` | `node --test test/bundle-manifest-gate.test.mjs` → planned B-04 |
+| Market index schema | JSON Schema 2020-12 | `spec/schemas/aios-plugin-distribution/market-index.schema.json` | 1 | format-1 registry | `node --test test/plugin-registry-check.test.mjs` → planned B-08 |
+| Inventory record schema | JSON Schema 2020-12 | `spec/schemas/aios-plugin-distribution/inventory-record.schema.json` | 1 | classified item | `node --test test/plugin-inventory.test.mjs` → planned B-01 |
+| Gate run schema | JSON Schema 2020-12 | `spec/schemas/aios-plugin-distribution/gate-run.schema.json` | 1 | gate evidence | `node --test test/plugin-gate-ledger.test.mjs` → planned B-11 |
+| Ledger migration | SQL | `spec/schemas/aios-plugin-distribution/migrations/0001_plugin_gate_ledger.sql` | 0001 | 2 tables, 4 indexes | `node research/aios-plugin-distribution/engine-proof.mjs` → C-03 |
+| Ledger rollback | SQL | `spec/schemas/aios-plugin-distribution/migrations/0001_plugin_gate_ledger.rollback.sql` | 0001 | drop both tables | `node research/aios-plugin-distribution/engine-proof.mjs` → C-03 |
+
+**CLI contracts**
+
+| Command | Input | Success | Failure |
+|---|---|---|---|
+| `node scripts/plugin-inventory.mjs --scan` | defaults to `settings/plugin-inventory-scope.json`; optional `--scope` file, `--source <label>=<runtime path>` pairs, `--format json|markdown|both` | exit 0, deterministic schema-valid JSON/markdown, every item classified; unavailable repos reported; output path/secret sanitizer passes | non-zero on absent/malformed scope, unclassified/ambiguous item, missing/empty required repo with migration check, path escape, secret-shaped output or write attempt |
+| `node scripts/bundle-manifest-gate.mjs --all` | root and three example directories; optional `--json`, `--publish`, `--runtime-version` | exit 0 only when all four pass local gate with `>=0.4.0-rc.1 <0.5.0-0`-compatible engines, reachable locale/icon exports and packed files; JSON checks with pass/fail per rule | non-zero with rule id and JSON path/package path on first violation; `--publish` remains non-zero until owner identity is approved |
+| `node scripts/plugin-registry-check.mjs --self-test` | built-in valid/invalid format-1 fixtures | exit 0 after all fixtures pass | non-zero with fixture id and rule id |
+| `node scripts/plugin-registry-check.mjs --index <file> --bundles <dir>` | a real index and bundle roots (Phase 2 use) | exit 0 only when schema, policy and parity pass | non-zero with JSON path and drift/pin finding |
+| `node scripts/plugin-gate-ledger.mjs` | inventory/gate JSON via module API | migration forward/rollback and row counts | non-zero on schema/migration failure |
+
+No auth scope applies to these local CLI tools; they run as the repository user and hold no network or publishing authority.
+
+## 8. System logic and how it works
+
+> Artefact **A3**. The workflows below match manifest `design.workflows[]` and the diagram inventory.
+
+**Workflow model**
+
+| Id | Workflow | Entrypoint | Steps | Invariants | Failure modes | `diagramIds[]` |
+|---|---|---|---|---|---|---|
+| `W1` | Read-only inventory and classification | `node scripts/plugin-inventory.mjs --scan` | resolve supplied roots; read git state; scan candidates; classify each; emit deterministic JSON/markdown; write derived ledger | no source write; deterministic order; unavailable is explicit; every item has a class/action | missing root, empty repo, unclassified item, ambiguous duplicate, path escape | `D-1`, `D-2`, `D-6` |
+| `W2` | Bundle manifest gate | `node scripts/bundle-manifest-gate.mjs --all` | load package/locale; validate identity/bundle/engines; validate detail/icon/files; dry-run pack; evaluate publish mode; emit checks | fail closed; no README fallback for declared bad detail; local mode never claims publish readiness | malformed JSON, missing patch, bad engines, missing/invalid detail, oversized icon, missing packed path, unbundleable dependency | `D-1`, `D-2`, `D-3`, `D-4` |
+| `W3` | Format-1 registry and parity | `node scripts/plugin-registry-check.mjs` | parse strict JSON; validate schema/source/icon/engines; match package manifests; verify commit pin and README version discipline; report | index derived, no `dist-tags`, exact versions, engine equality, commit/path evidence | malformed index, unknown field, duplicate name/version, source drift, wrong commit, stale version, README restatement | `D-1`, `D-5`, `D-7` |
+| `W4` | Gated Phase 2 migration (not authorized) | owner-approved separate plan | require complete inventory; require owner decisions; create target repo; seed generator; migrate one bundle; verify parity; clean-profile install | no migration before inventory/owners; one shared identity; clean profile test; rollback to prior published version | missing repo, unresolved licence, split ownership, parity drift, failed install | `D-1`, `D-5`, `D-8` |
+
+**Diagram inventory**
+
+| Id | kind | type | `workflowIds[]` | caption | anchor / path |
+|---|---|---|---|---|---|
+| `D-1` | `context` | `mermaid` | `W1`, `W2`, `W3`, `W4` | Actors, local tools, authoritative inputs and derived ledger bounds | `8.1 Component / context` |
+| `D-2` | `dataflow` | `mermaid` | `W1`, `W2` | Inventory and package gate data/control flow with failure branches | `8.2 Data and control flow` |
+| `D-3` | `sequence` | `mermaid` | `W2` | Fail-closed bundle gate sequence | `8.3 Key sequence` |
+| `D-4` | `state` | `mermaid` | `W2` | Bundle gate and publish-readiness states | `8.4 State transitions` |
+| `D-5` | `flowchart` | `mermaid` | `W3`, `W4` | Registry parity and gated migration decision flow | `8.5 Registry parity and gated migration flow` |
+| `D-6` | `sequence` | `mermaid` | `W1` | Read-only inventory and derived-ledger sequence | `8.6 Sequence` |
+| `D-7` | `sequence` | `mermaid` | `W3` | Registry parity and commit-pin validation sequence | `8.9 Sequence` |
+| `D-8` | `sequence` | `mermaid` | `W4` | Owner-gated migration and clean-profile acceptance sequence | `8.10 Sequence` |
+
+### 8.1 Component / context
+
+```mermaid
+flowchart LR
+  %% D-1 component/context
+  Operator["Operator or CI"] --> Gate["Bundle manifest gate"]
+  Operator --> Inventory["Read-only inventory"]
+  Operator --> Registry["Registry parity check"]
+  Gate --> Pkg["package.json and locale"]
+  Gate --> Files["Files and packed content"]
+  Gate --> Runtime["Running DSH version"]
+  Gate --> Ledger["Derived SQLite ledger"]
+  Inventory --> Sources["Local repository clones read-only"]
+  Inventory --> Ledger
+  Registry --> Index["Format-1 registry index"]
+  Registry --> Bundles["Separate bundle directories"]
+  Registry --> Ledger
+```
+
+*Boundary note:* source repositories and package files are authoritative and read-only. The local ledger is derived and rebuildable. Phase 2 target-repository creation and publication sit outside these tools and require owner approval and a separate plan.
+
+### 8.2 Data and control flow
+
+```mermaid
+flowchart TB
+  %% D-2 data/control flow
+  Root["Repository roots supplied at runtime"] --> Scan["Inventory scanner"]
+  Scan --> Classify["Classification and unavailable report"]
+  Classify --> Inv["inventory JSON and markdown"]
+  Package["package.json, locale, docs, icon, files"] --> Gate["Bundle gate"]
+  Gate --> Checks["Rule checks and dry-run pack"]
+  Checks -->|all required pass| Pass["pass evidence"]
+  Checks -->|any failure| Fail["fail evidence with rule id"]
+  Pass --> Ledger["Derived SQLite ledger"]
+  Fail --> Ledger
+  Inv --> Ledger
+  Package --> RegistryCheck["Registry parity check"]
+  RegistryCheck --> RegistryResult["pass or non-zero drift report"]
+```
+
+### 8.3 Key sequence — fail-closed bundle gate
+
+```mermaid
+sequenceDiagram
+  %% D-3 sequence
+  actor Operator as Operator or CI
+  participant Gate as Bundle gate
+  participant Files as Package files
+  participant Pack as Dry-run pack
+  participant Ledger as Derived ledger
+  Operator->>Gate: run --all local mode
+  Gate->>Files: read manifest, locale, detail, icon
+  Gate->>Gate: validate bundle, engines, metadata, naming
+  Gate->>Pack: run script-disabled dry-run pack
+  Pack-->>Gate: packed file list or error
+  alt all checks pass
+    Gate->>Ledger: write pass evidence and digests
+    Gate-->>Operator: exit 0 with checks
+  else any check fails
+    Gate->>Ledger: write fail evidence and digests
+    Gate-->>Operator: exit non-zero with first rule id
+  end
+```
+
+*Steps:* resolve each bundle directory; read manifest/locale; validate identity, `dsh.bundle.patch`, `engines.dsh`; validate detail/icon/pack; emit checks; write digest-bound evidence. Local mode passes the root only after the Phase 1 fixes and still emits a local-identity warning. Publish mode remains blocked pending owner scope/source decisions.
+
+### 8.4 State transitions — bundle gate and publish readiness
+
+```mermaid
+stateDiagram-v2
+  %% D-4 state
+  [*] --> Discovered
+  Discovered --> GateEvaluated: manifest and files read
+  GateEvaluated --> LocalPass: local checks pass
+  GateEvaluated --> Failed: any required check fails
+  LocalPass --> PublishBlocked: publish mode reports private or local identity
+  LocalPass --> PublishEligible: owner-approved scope, licence and source recorded
+  PublishBlocked --> PublishEligible: owner changes identity and evidence
+  Failed --> GateEvaluated: fixed and rerun
+  PublishEligible --> [*]
+```
+
+### 8.5 Registry parity and gated migration flow
+
+```mermaid
+flowchart TB
+  %% D-5 registry parity and migration flow
+  Start["Start registry or migration check"] --> HasIndex{"Index supplied?"}
+  HasIndex -->|no| SelfTest["Run fixture self-test"]
+  HasIndex -->|yes| Schema["Validate format-1 schema and sources"]
+  Schema -->|fail| Stop["Fail closed with JSON path"]
+  Schema --> Engine["Compare engines and package metadata"]
+  Engine -->|drift| Stop
+  Engine --> Pin["Check commit path and README versions"]
+  Pin -->|drift| Stop
+  Pin --> InventoryCheck{"Inventory complete and owner decisions recorded?"}
+  InventoryCheck -->|no| Hold["HOLD Phase 2"]
+  InventoryCheck -->|yes| Separate["Separate reviewed migration plan"]
+  SelfTest --> Done["Exit 0 for fixtures"]
+```
+
+### 8.6 Sequence — read-only inventory
+
+```mermaid
+sequenceDiagram
+  %% D-6 sequence
+  actor Operator as Operator
+  participant Inventory as Inventory scanner
+  participant Source as Source repository
+  participant Ledger as Derived ledger
+  Operator->>Inventory: run --scan with runtime roots
+  Inventory->>Source: read manifests and git state
+  Source-->>Inventory: files and commit metadata
+  Inventory->>Inventory: classify, sort, report unavailable repos
+  Inventory->>Ledger: write derived evidence
+  Inventory-->>Operator: JSON and markdown with blocking findings
+```
+
+### 8.7 Error, retry, expiry and timeout paths
+
+| Failure | Detected by | Behaviour | Retry / expiry | Requirement | Test |
+|---|---|---|---|---|---|
+| source repo unavailable | inventory root probe | record unavailable and block complete-inventory claim | operator supplies clone/approval; rerun | REQ-002, REQ-013 | B-02 |
+| unclassified item | classifier output | non-zero and named item | fix classification; rerun | REQ-001, REQ-002 | B-01 |
+| malformed package JSON/locale | gate parser | fail closed with path/reason | fix file; rerun | REQ-003, REQ-004 | B-03, B-04 |
+| no `dsh.bundle.patch` or missing patch file | gate identity check | fail; no profile substitution | fix manifest/patch | REQ-003 | B-03 |
+| invalid/missing engines range | gate SemVer check | fail; no exemption | fix range | REQ-003 | B-03 |
+| declared detail missing/invalid | gate detail check | fail; no README fallback | fix detail/locale | REQ-004 | B-04 |
+| icon too large or escaping | gate path/realpath/size check | fail | fix icon | REQ-005 | B-05 |
+| pack error or missing required packed path | dry-run pack check | fail | fix `files`/package | REQ-006 | B-06 |
+| publish identity still local/private | `--publish` policy | non-zero publish block | owner chooses identity | REQ-007 | B-07 |
+| registry drift or bad commit | registry parity check | non-zero with JSON path | regenerate from manifests | REQ-008, REQ-009 | B-08, B-09 |
+| migration attempted before completeness/owner approval | inventory completeness/migration gate | HOLD; no write | complete prerequisites and separate plan | REQ-002, REQ-013 | B-02 |
+| pack/tool unavailable | command spawn/parse failure | fail closed; no silent skip | install approved tool; rerun | REQ-006, REQ-013 | B-06, B-12 |
+
+**Invariants and failure modes**
+
+| Invariant / failure mode | Enforced by | Test |
+|---|---|---|
+| source repositories stay read-only | scanner writes only to explicit audit output / derived ledger; no git writes | B-01, B-12 |
+| a pass binds to exact input digests | gate records manifest/registry SHA-256 | B-11 |
+| invalid detail never falls back to README | explicit path existence/size check before pass | B-04 |
+| local mode is never publish-ready | separate `--publish` policy and warning | B-07 |
+| registry is derived, not hand-edited | Phase 2 generator/CI rebuilds byte-for-byte and checks the provenance record; the Phase 1 parity validator cannot prove provenance | B-09; Phase 2 gate |
+| Phase 2 cannot start from an incomplete inventory | completeness and owner-decision gate | B-02 |
+
+### 8.8 Phase 2 target-repository blueprint (gated; not in fileStructure)
+
+This is the concrete blueprint promised by §1, §3 and §20. It is **not created, installed or published by this plan**. Its paths are outside the currently approved root, so they are deliberately not in `design.fileStructure`; the target repository name, owner and governance plane remain an owner decision. Creating it requires complete inventory, recorded owner decisions and a separate implementation plan that passes plan review.
+
+**Target layout**
+
+```text
+ai-os-plugins/                         (owner, name and plane pending; not created here)
+  README.md
+  LICENSE
+  NOTICE
+  registry/
+    index.json                         official format 1; single published-version source
+    index.provenance.json              generator version, input digests and index digest
+    schema.json
+    icons/
+  bundles/
+    open-chat/                         Phase 2 pilot 1; separate self-contained bundle
+    will-run/                          Phase 2 pilot 2
+    <system-plugin>/                   later, one at a time, owner-approved
+  skills/                              imported skill bundles only, not standalone skills as bundles
+  docs/
+    INVENTORY.md
+    MIGRATION_MAP.md
+    PLUGIN_STANDARD.md
+  scripts/
+    inventory.mjs
+    validate-bundles.mjs
+    build-registry.mjs
+    check-parity.mjs
+  .github/workflows/validate.yml
+```
+
+Every directory under `bundles/` is a self-contained package with `package.json`, `cordis.patch.yml`, its runtime/client/host modules, `locale/en.json`, `docs/DETAIL.md`, icon, README and licence/notice as applicable. `skills/` holds an imported skill bundle only when that skill is packaged with its own valid manifest/patch; a standalone `SKILL.md` is not a plugin bundle. The target repository reuses the Phase 1 schemas, gate, inventory and registry validator, adapted to scan `bundles/` as the authoritative package roots.
+
+**Registry generation and provenance**
+
+- `registry/index.json` is pure official format 1 and is derived from `bundles/*/package.json` plus the repository's generation metadata. `scripts/build-registry.mjs` sorts by plugin name and SemVer deterministically, writes the index only in CI or an explicit generator run, and writes `registry/index.provenance.json` containing the generator version, each input manifest digest, the index SHA-256, source commit and generation time.
+- Plugin `name` and each version's `version` are the authoritative npm parity keys. An npm source is `{ "type": "npm", "registry"?: "..." }`; it must not rely on the nonstandard `source.name`/`source.version` fields seen in the reference clone. A git source uses the official `type`, canonical HTTPS `url`, lowercase 40-hex `commit` and `path` fields, with `path` equal to `bundles/<name>`; the generator resolves the commit as the last commit changing that bundle path. `engines.dsh` is copied unchanged from the package manifest.
+- `scripts/check-parity.mjs` and CI re-run generation into a temporary location and require byte equality with `registry/index.json` and matching provenance digests. A hand edit that changes the index fails this byte check; a hand edit plus regenerated provenance still requires the generator commit and review. The Phase 1 validator alone does not claim to prove non-hand-edit provenance.
+- README and docs never restate published versions. A published version is immutable: a new release adds a version via a new package commit and a regenerated index; an old version is never rewritten. The registry URL/hosting and publish/push authority are owner decisions.
+
+**Ship/hold matrix**
+
+| Item | Decision | Phase / gate |
+|---|---|---|
+| `@local/dsh-aios-desktop-native` current root | Package-fix in this repository; not the migration pilot | Phase 1 REQ-010; publication only with an owner-chosen published identity and licence |
+| Open Chat | **Phase 2 pilot 1**, extract from the root client into `bundles/open-chat` | Requires shared client/kernel contract, regression tests, gate/parity and owner clean-profile test |
+| Will Run | **Phase 2 pilot 2** | Standalone package moved to `bundles/will-run` after pilot 1 is accepted |
+| Project Manager, Memory, Watchdog, Browser, Canvas, Video Reviewer | Phase 2 pilot 3 candidate system plugins, one at a time | Owner ship decision per item; source-of-truth and extension boundary review |
+| project-office, token-monitor, dependency-hygiene, mcp-supabase | Hold/adapt until metadata, README/licence and engine gaps are fixed | Source-of-truth, licence and manifest gate |
+| AI-OS-SHELL | Hold | UNLICENSED; no shipping identity |
+| race-team-memory | Hold | UNLICENSED and hardcoded absolute paths |
+| Pulsegrid and Hello examples | Reference only, not first-party shipping candidates | No migration unless separately approved as sellable bundles |
+| Legacy `aios-desktop`, old `dsh-ai-os` archive, vendor/worktree duplicates | Archive or exclude | No move into the target repository |
+| Cloudflare OS, starters, apps and Design-Skills | Reference/external; not plugin bundles by themselves | `REJ-IMPORT-CLOUDFLARE`; import only if separately packaged as a valid bundle |
+| Existing `dsh-bundles` publisher entries | Leave with their current publisher unless the owner explicitly merges them | Existing publisher-plane conflict must be resolved first |
+
+**Open Chat extraction contract and order**
+
+Open Chat is the recorded first pilot. Before extraction, the Phase 2 plan freezes a shared client/kernel contract for app registration, workspace/session selection, chat/trajectory/statistics/reasoning data, Container resource declarations, UI slots and host routes. `bundles/open-chat` must consume that interface rather than reaching into private root-client state; it must carry its own bundle patch, engines range, locale, detail document, icon, packaging files and tests. The root's built-in app is removed or redirected only after the separate bundle reproduces the five tabs and regression tests pass. Resource declarations contain repo/apiDocs/artifacts/secret-scope/provider names and never secret values; the Container-tab design remains the non-blocking product decision `OQ-aios-plugin-distribution-09`.
+
+**Migration stages and gates**
+
+| Stage | Work | Stop / pass condition |
+|---|---|---|
+| 0 | Complete the inventory from the scope file, obtain missing clones/owner scope, and record owner decisions on name/plane, published identity/source, registry URL, ship/licence matrix and clean-profile owner | HOLD until every required repository is scanned or explicitly owner-accepted as unavailable and all blocking owner decisions are recorded |
+| 1 | Create the target repository skeleton with README/LICENSE/NOTICE, registry schema/provenance, scripts and CI; publish nothing | Target repo gates exist and pass on fixtures; no bundle listed yet |
+| 2 | Freeze shared client/kernel contract; extract Open Chat into `bundles/open-chat`; run manifest gate, build/parity and owner-run clean-profile test | Open Chat works from a clean profile, all five tabs and session isolation pass, no duplicate app, owner accepts |
+| 3 | Migrate Will Run into `bundles/will-run`; gate, parity and clean-profile test | Will Run installs and works from the target repo; previous Open Chat package remains unchanged |
+| 4 | Migrate system plugins one at a time in owner-approved priority; each has its own reviewed change and clean-profile check | Each item has a recorded ship decision, licence/readme, gate pass, parity pass and acceptance; holds remain excluded |
+| 5 | Publish the first registry index at the owner-approved URL only after stages 0–4 gates and owner go-ahead | Direct fetch returns 2xx, no redirect, strict UTF-8 and a digest matching the generated index; publication is owner-operated |
+
+**Clean-profile verification and rollback**
+
+The owner/operator creates a clean profile (proposed name `aios-clean-verify`, chosen by the owner) with no AI OS bundles. No agent edits a real profile. The operator installs the candidate through the approved registry source or an exact git+HTTPS URL with the registry's 40-hex commit and `/bundles/<name>` path, then records DSH version, commit, package version, registry digest and command output. Checks: install succeeds and the bundle is actually selected/active; metadata, icon and detail render; Open Chat tabs and session data work; no other plugin is disabled; restart/new session is correct; uninstall/reinstall works. Rollback uninstalls the failing version or installs the previous immutable version; the index remains append-only and old entries are never edited. The owner accepts or rejects the result.
+
+### 8.9 Sequence — registry parity
+
+```mermaid
+sequenceDiagram
+  %% D-7 sequence — registry parity
+  actor Reviewer
+  participant Registry as Registry validator
+  participant Index as Format-1 index
+  participant Bundles as Bundle manifests
+  participant Git as Git history
+  Reviewer->>Registry: run index and bundles check
+  Registry->>Index: parse and validate strict schema
+  Registry->>Bundles: compare name, version, engines, metadata and source
+  Registry->>Git: resolve last commit changing bundle path
+  alt all checks match
+    Registry-->>Reviewer: exit 0 with parity evidence
+  else any drift or pin failure
+    Registry-->>Reviewer: non-zero with JSON path and rule id
+  end
+```
+
+*Steps:* the validator parses the index strictly, checks the official npm/git source shapes, compares each plugin entry with its package manifest and resolves the git commit/path rule. B-09 is fixture-only for the commit-pin policy; real target-repository verification is a Phase 2 gate.
+
+### 8.10 Sequence — gated migration
+
+```mermaid
+sequenceDiagram
+  %% D-8 sequence — gated migration
+  actor Owner
+  participant Migration as Migration plan
+  participant Target as Target repository
+  participant Gate as Bundle and registry gates
+  participant Profile as Clean profile
+  Owner->>Migration: approve scope and owner decisions
+  Migration->>Target: create repository skeleton, publish nothing
+  Migration->>Target: extract Open Chat first
+  Target->>Gate: run bundle gate and registry parity
+  alt gates pass
+    Gate-->>Migration: parity evidence
+    Migration-->>Owner: request clean-profile verification
+    Owner->>Profile: install exact commit and verify
+    Profile-->>Owner: activation, tabs and session result
+    Owner->>Migration: accept or rollback
+  else gate fails or inventory incomplete
+    Gate-->>Migration: HOLD with failure evidence
+  end
+```
+
+*Steps:* no migration starts without complete inventory and recorded owner decisions; the target repository is seeded without publication; Open Chat is extracted first behind the shared client/kernel contract; Will Run and then system plugins follow one at a time; each stage requires bundle-gate, parity and owner-run clean-profile acceptance. Rollback uses the previous immutable version.
+
+## 9. Application path structure and file/module map
+
+> Artefact **A4** + T-800. Workspace structure contract: `docs/APPLICATION_STRUCTURE.md`. Manifest `applicationStructure` has `approvedRoots: ["."]`, layout entries and `parameterSource: "settings/cloudflare.json"`. Every path below is repository-relative.
+
+**File tree**
+
+```text
+spec/schemas/aios-plugin-distribution/*.schema.json          (modified contract)
+spec/schemas/aios-plugin-distribution/migrations/0001_plugin_gate_ledger.sql (modified)
+spec/schemas/aios-plugin-distribution/migrations/0001_plugin_gate_ledger.rollback.sql (modified)
+research/aios-plugin-distribution/engine-proof.mjs           (modified proof harness if schema changes)
+research/aios-plugin-distribution/baseline-tree-manifest.json (baseline-before content pin; existing before T-837)
+spec/schemas/aios-plugin-distribution/baseline-tree-manifest.schema.json (evidence schema for baseline manifest)
+scripts/plugin-gate-ledger.mjs                               (new)
+scripts/bundle-manifest-gate.mjs                             (new)
+scripts/plugin-inventory.mjs                                 (new)
+scripts/plugin-registry-check.mjs                            (new)
+test/bundle-manifest-gate.test.mjs                           (new)
+test/plugin-inventory.test.mjs                               (new)
+test/plugin-registry-check.test.mjs                          (new)
+test/plugin-gate-ledger.test.mjs                             (new)
+test/plugin-gate-integration.test.mjs                        (new)
+settings/plugin-inventory-scope.json                         (new)
+docs/DETAIL.md                                               (new)
+docs/audits/aios-plugin-inventory-2026-12-29.json            (new evidence)
+docs/audits/aios-plugin-inventory-2026-12-29.md              (new evidence)
+package.json, locale/en.json, scripts/verify.mjs             (changed)
+README.md, docs/APPLICATION_STRUCTURE.md                     (changed)
+examples/will-run/package.json, locale/en.json               (changed)
+examples/will-run/docs/DETAIL.md                             (new)
+examples/pulsegrid/package.json, locale/en.json              (changed)
+examples/pulsegrid/docs/DETAIL.md                            (new)
+examples/hello-desktop-app/package.json, locale/en.json      (changed)
+examples/hello-desktop-app/docs/DETAIL.md, README.md         (new)
+```
+
+**Evidence-file acknowledgment:** `research/aios-plugin-distribution/baseline-tree-manifest.json` is an existing plan-time **evidence file** (the baseline-before content pin), not a T-837 create/modify/delete target. It is therefore intentionally not in `design.fileStructure` (whose actions are limited to create/modify/delete) and is acknowledged here, in the file tree above, and in §2/§17 with its evidence role and path-safety rule. Its evidence schema is `spec/schemas/aios-plugin-distribution/baseline-tree-manifest.schema.json` with `additionalProperties: false`, explicitly listing `selfExclusionRule`.
+
+**Module responsibilities**
+
+| Module / file | Responsibility | Requirements served | Config / credential refs | Tests |
+|---|---|---|---|---|
+| `scripts/plugin-inventory.mjs` | deterministic read-only scan from the scope manifest, classification, schema-valid output, availability/completeness and output-safety checks | REQ-001, REQ-002, REQ-013 | `settings/plugin-inventory-scope.json`; runtime roots; none | B-01, B-02, B-12 |
+| `settings/plugin-inventory-scope.json` | Versioned source of truth enumerating 22 records (13 primary distribution repositories plus 9 reference-only Cloudflare pins) and local-label hints; no host paths, no credentials | REQ-001, REQ-002 | repository labels/aliases only | B-01, B-02 |
+| `scripts/bundle-manifest-gate.mjs` | fail-closed package/locale/docs/icon/files/pack/naming/dependency gate; local and publish modes; JSON checks | REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-010, REQ-013 | `settings/cloudflare.json` is referenced for host parameter policy only; no credential read | B-03–B-07, B-10 |
+| `scripts/plugin-registry-check.mjs` | format-1 schema/policy validation, source/pin checks, package↔registry parity, README version discipline, fixture self-test | REQ-008, REQ-009, REQ-013 | no credential; index/bundles supplied at runtime | B-08, B-09 |
+| `scripts/plugin-gate-ledger.mjs` | local derived SQLite adapter; migration, insert, rebuild, digest evidence, rollback | REQ-011, REQ-012 | no credential | B-11 |
+| `scripts/verify.mjs` | existing package verification; positively assert engines/detail/docs/metadata/icon packaging instead of forbidding `meta.detail` | REQ-010, REQ-012 | none | B-10, B-12 |
+| `package.json` | add `plugins:gate`, `plugins:inventory`, `plugins:registry`, `plugins:test` and wire into `check` | REQ-012 | none | B-12 |
+| `locale/en.json` | add `meta.detail: "docs/DETAIL.md"` | REQ-004, REQ-010 | none | B-04, B-10 |
+| `docs/DETAIL.md` | package usage, UI labels, data/limited-risk note, no external links/images; at most one local feature image if added | REQ-004, REQ-010 | none | B-04, B-10 |
+| `examples/will-run/package.json`, `examples/will-run/locale/en.json`, `examples/will-run/docs/DETAIL.md` | add engines, detail pointer and packaged detail guide | REQ-003–REQ-006, REQ-010 | none | B-03–B-06, B-10 |
+| `examples/pulsegrid/package.json`, `examples/pulsegrid/locale/en.json`, `examples/pulsegrid/docs/DETAIL.md` | add engines, detail pointer/docs and `docs` in `files` | REQ-003–REQ-006, REQ-010 | none | B-03–B-06, B-10 |
+| `examples/hello-desktop-app/package.json`, `examples/hello-desktop-app/locale/en.json`, `examples/hello-desktop-app/docs/DETAIL.md`, `examples/hello-desktop-app/README.md` | add engines, detail pointer/docs, locale/docs in `files`, README | REQ-004–REQ-007, REQ-010 | none | B-04–B-07, B-10 |
+| `docs/audits/aios-plugin-inventory-2026-12-29.json`, `docs/audits/aios-plugin-inventory-2026-12-29.md` | deterministic baseline evidence and complete/caveat report | REQ-001, REQ-002, REQ-010 | none | B-01, B-02 |
+| `spec/schemas/aios-plugin-distribution/*.schema.json`, migrations, `research/aios-plugin-distribution/engine-proof.mjs` | frozen schema/engine contracts used by gate, ledger and tests | REQ-003–REQ-009, REQ-011 | none | B-03–B-09, B-11 |
+| `test/bundle-manifest-gate.test.mjs`, `test/plugin-inventory.test.mjs`, `test/plugin-registry-check.test.mjs`, `test/plugin-gate-ledger.test.mjs`, `test/plugin-gate-integration.test.mjs` | positive, negative, boundary, read-only, no-secret, round-trip, composite-script-preservation and untrusted-content tests | REQ-001–REQ-014 | none | B-01–B-13 |
+
+**Requirements → files trace**
+
+| Requirement | Files (action) |
+|---|---|
+| `REQ-001` | `scripts/plugin-inventory.mjs` (create), `settings/plugin-inventory-scope.json` (create), `test/plugin-inventory.test.mjs` (create), `docs/audits/aios-plugin-inventory-2026-12-29.json` (create), `docs/audits/aios-plugin-inventory-2026-12-29.md` (create) |
+| `REQ-002` | `scripts/plugin-inventory.mjs` (create), `settings/plugin-inventory-scope.json` (create), `test/plugin-inventory.test.mjs` (create), `research/aios-plugin-distribution/open-questions.json` (existing input), `docs/audits/aios-plugin-inventory-2026-12-29.md` (create) |
+| `REQ-003` | `scripts/bundle-manifest-gate.mjs` (create), `test/bundle-manifest-gate.test.mjs` (create), `examples/will-run/package.json` (modify), `examples/pulsegrid/package.json` (modify), `examples/hello-desktop-app/package.json` (modify) |
+| `REQ-004` | `scripts/bundle-manifest-gate.mjs` (create), `locale/en.json` (modify), `docs/DETAIL.md` (create), three example locale files (modify), three example detail docs (create) |
+| `REQ-005` | `scripts/bundle-manifest-gate.mjs` (create), existing `icon.svg` files (runtime read), `test/bundle-manifest-gate.test.mjs` (create) |
+| `REQ-006` | `scripts/bundle-manifest-gate.mjs` (create), `test/bundle-manifest-gate.test.mjs` (create), example `package.json` `files` updates (modify) |
+| `REQ-007` | `scripts/bundle-manifest-gate.mjs` (create), `test/bundle-manifest-gate.test.mjs` (create), `examples/hello-desktop-app/README.md` (create) |
+| `REQ-008` | `scripts/plugin-registry-check.mjs` (create), `spec/schemas/aios-plugin-distribution/market-index.schema.json` (modify), `test/plugin-registry-check.test.mjs` (create) |
+| `REQ-009` | `scripts/plugin-registry-check.mjs` (create), `test/plugin-registry-check.test.mjs` (create), `scripts/plugin-inventory.mjs` (create) |
+| `REQ-010` | `scripts/verify.mjs` (modify), `README.md` (modify), `docs/APPLICATION_STRUCTURE.md` (modify), all four bundle manifests/locales (modify), three detail docs (create), Hello README (create) |
+| `REQ-011` | `spec/schemas/aios-plugin-distribution/inventory-record.schema.json` (modify), `gate-run.schema.json` (modify), both migrations (modify), `scripts/plugin-gate-ledger.mjs` (create), `test/plugin-gate-ledger.test.mjs` (create), `research/aios-plugin-distribution/engine-proof.mjs` (modify if needed) |
+| `REQ-012` | `package.json` (modify), `scripts/verify.mjs` (modify), five test files (create), `README.md` (modify) |
+| `REQ-013` | `scripts/plugin-inventory.mjs` (create), `scripts/bundle-manifest-gate.mjs` (create), `scripts/plugin-registry-check.mjs` (create), `test/plugin-inventory.test.mjs` (create), `scripts/verify.mjs` (modify) |
+| `EVIDENCE` | `docs/audits/aios-plugin-inventory-2026-12-29.json` (create), `docs/audits/aios-plugin-inventory-2026-12-29.md` (create) |
+
+## 10. Secrets, vault and credential handling
+
+> T-800 contract. This slice does not deploy or publish and needs no credential value.
+
+- **Source of truth:** DSH Host credential service / owner-only vault, by reference; parameter policy remains `settings/cloudflare.json`. No agent reads a host secret/parameter file.
+- **Credential refs:** `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (names only; metadata check shows both configured via the owner vault; no value was read or printed). `design.credentialRefs` and `secretsAndCredentials.credentialRefs` are set-equal to these names.
+- **No secret-file reads:** no gate, inventory, registry script or test reads a credential file, environment token or host secret. Tests use synthetic fixture strings only and must prove no secret-shaped value is emitted.
+- **Sweep rule / SEC-008 residual:** any new stray secret/parameter file discovered in the repository must be owner-swept into the vault and retired; never copied. No new secret/parameter file is created by this plan. A host-side residual remains open: the disposal record says three MCP token files (cloudflare-mcp, findings-mcp and board-mcp) are kept in the DSH home as active config inputs; the repository secret gate is clean, but GATE-SEC008 is not fully closed. This slice does not read, copy, move, delete or print those files. The owner must migrate the consumers to Vault refs and retire the files with a value-free disposal record, or record an explicit owner-approved documented exception; until then the security hold and release block remain.
+- **Readiness (truthful):** `vault_status` reports `ok: true`, schema digest present, no issued records; both required refs report `configured: true` metadata. `deploymentAccess.vaultReady` is `true` for the host credential seam, but this slice acquires no token and performs no deployment. Vault readiness is not SEC-008 closure: GATE-SEC008 remains open for the three host residual token files. Preflight for any future release is the owner-route check; if it is not ready, STOP and report to the owner. No fallback.
+- **Rotation / revocation:** no token is acquired in this slice. Any future publish/deploy path is owner-operated, least-privilege and revoked in `finally` with token id only.
+
+## 11. Deployment access, tooling and release
+
+> T-800 contract. This slice deploys nothing and publishes nothing.
+
+| Field | Value |
+|---|---|
+| Route | No deployment, publish, install, repository creation or profile mutation in Phase 1; local repository gate and CLI only |
+| Scopes (least privilege) | none: repository-local read-only tooling and tests |
+| Credential ref | `CLOUDFLARE_API_TOKEN` (declared for the existing seam only; not used) |
+| TTL | 1 minute (no token acquired) |
+| Approval | Owner approval is required before any Phase 2 publish, deploy, install or migration |
+| Revocation | Not applicable: no credential acquired; future owner route revokes in `finally` |
+| Tooling (in repo) | `scripts/bundle-manifest-gate.mjs`, `scripts/plugin-inventory.mjs`, `scripts/plugin-registry-check.mjs`, `scripts/plugin-gate-ledger.mjs`, `scripts/verify.mjs` |
+| `vaultReady` | `true` (host metadata check; not a deployment authorization) |
+| Preflight result | No deployment preflight run; this slice has no deployment action |
+| Release status | Not started; security hold T-792/T-800 active; GATE-SEC008 open for three host residual MCP token files; Phase 2 blocked |
+
+- Load `.dsh/skills/critical-security-audit/SKILL.md` for the security/structure review; `cloudflare-deploy-access` is named only for the future owner-operated deployment route, not for this slice.
+- Parameters come from `settings/cloudflare.json` at runtime, never duplicated as literals. No deploy/redeploy/messaging is authorized.
+- Rollback: no release is created. Code rollback is a revert of the Phase 1 patch; ledger migration rollback is `0001_plugin_gate_ledger.rollback.sql`; target-repository rollback is a Phase 2 published-version pin, not an edited index.
+
+## 12. API docs and capabilities
+
+> Artefact **A5**. The two external references and seven contract entries below match the manifest `apiDocs[]`; every external doc is pinned under `research/aios-plugin-distribution/pinned/`.
+
+| Doc / API (manifest `title`) | kind | URL | version / versionPin / commit | read (UTC) | local pinned path | capabilityIds | status | Used by |
+|---|---|---|---|---|---|---|---|---|
+| DSH 0.4.0-rc.1 bundle, metadata and market contract | `external` | none: installed runtime inspection | DSH `0.4.0-rc.1` installed runtime; source package inspection | 2026-12-29 | `research/aios-plugin-distribution/pinned/dsh-bundle-market-contract.md` | `CAP-BUNDLE-PATCH`, `CAP-ENGINES`, `CAP-META-DETAIL`, `CAP-MARKET-INDEX`, `CAP-PACKAGING-POLICY` | VERIFIED | REQ-003–REQ-009, §6–§8 |
+| dsh-bundles format-1 index and pin pattern | `external` | none: pinned local clone inspection | commit `acac3e77d723a812a0654bac5dc36ae05e5c003d` | 2026-12-29 | `research/aios-plugin-distribution/pinned/dsh-bundles-pattern.md` | `CAP-REGISTRY-PATTERN` | VERIFIED | REQ-009, §8, §19 |
+| Bundle manifest schema | `contract` | n/a | version 1 | 2026-12-29 | `spec/schemas/aios-plugin-distribution/bundle-manifest.schema.json` | `ENT-BUNDLE-MANIFEST`, `FLD-MANIFEST-NAME`, `FLD-MANIFEST-ENGINES`, `FLD-MANIFEST-BUNDLE` | VERIFIED | REQ-003–REQ-007 |
+| Bundle locale schema | `contract` | n/a | version 1 | 2026-12-29 | `spec/schemas/aios-plugin-distribution/bundle-locale.schema.json` | `ENT-BUNDLE-LOCALE`, `FLD-LOCALE-DETAIL` | VERIFIED | REQ-004 |
+| Market index schema | `contract` | n/a | version 1 | 2026-12-29 | `spec/schemas/aios-plugin-distribution/market-index.schema.json` | `ENT-MARKET-INDEX`, `FLD-MARKET-VERSION`, `FLD-MARKET-SOURCE`, `FLD-MARKET-ENGINES` | VERIFIED | REQ-008, REQ-009 |
+| Inventory record schema | `contract` | n/a | version 1 | 2026-12-29 | `spec/schemas/aios-plugin-distribution/inventory-record.schema.json` | `ENT-INVENTORY`, `FLD-INVENTORY-ID`, `FLD-INVENTORY-KIND`, `FLD-INVENTORY-TARGET` | VERIFIED | REQ-001, REQ-011 |
+| Gate run schema | `contract` | n/a | version 1 | 2026-12-29 | `spec/schemas/aios-plugin-distribution/gate-run.schema.json` | `ENT-GATE`, `FLD-GATE-RESULT`, `FLD-GATE-DIGEST` | VERIFIED | REQ-011 |
+| Ledger migration | `contract` | n/a | 0001 | 2026-12-29 | `spec/schemas/aios-plugin-distribution/migrations/0001_plugin_gate_ledger.sql` | `ENT-INVENTORY`, `ENT-GATE` | VERIFIED | REQ-011 |
+| Ledger rollback | `contract` | n/a | 0001 | 2026-12-29 | `spec/schemas/aios-plugin-distribution/migrations/0001_plugin_gate_ledger.rollback.sql` | `ENT-INVENTORY`, `ENT-GATE` | VERIFIED | REQ-011 |
+
+**Capability verification** (`research/aios-plugin-distribution/04-capabilities.md`): the nine capability IDs in §5 are verified from the pinned runtime/local inspection; no unnamed API capability is claimed. The installed runtime does not compare a market index with package manifests, enforce a last-commit rule, or enforce the AI OS packaging/name policy; those are our gate's explicit additive checks. No outbound endpoint or integration is added; no Google/Cloudflare/Twilio-style network integration is introduced by this slice.
+
+## 13. Behaviour specifications and acceptance tests
+
+> Artefact **A7**. Every requirement is covered; every B-spec is covered by the single task gate `GATE-AIOS-PLUGIN-PH1`. Test commands are planned until implementation; this planning slice does not claim they ran.
+
+| Id | Req | Unit | Behaviour | Inputs | Outputs | Errors | Boundaries | Acceptance test (`testRef`) | Exact command | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `B-01` | `REQ-001`, `REQ-002`, `REQ-013` | inventory scanner | reads the scope manifest, sorts deterministically, classifies every candidate into closed enums, validates emitted records and sanitizes outputs; includes an **unborn-HEAD fixture** (git init, no commit) whose repository summary is `scanned`, `uncommitted`, `commit: null`, not `unavailable`, with item `sourceCommit: null` + explicit `unborn HEAD (no commits)` marker, never an invented SHA | scope file, fixture repos including an unborn-HEAD git fixture, and current local roots | schema-valid JSON/markdown + exit class report; no host paths or secret-shaped values; unborn fixture asserts scanned/uncommitted/commit:null/not unavailable and explicit marker | absent/malformed scope, unclassified item, path escape, write attempt, unsafe output, invented/blank commit for unborn HEAD, unborn marked unavailable or missing the scanned/uncommitted classification, clean-without-marker | no network, install, clone or source write; scope file has 22 records (13 primary + 9 reference-only) and maps the five local aliases/copies separately; dirty state still derived from worktree on an unborn repo | `test/plugin-inventory.test.mjs` | `node --test test/plugin-inventory.test.mjs` | planned |
+| `B-02` | `REQ-002`, `REQ-013` | inventory completeness gate | every scope repository is scanned with commit or unavailable with a reason; an unborn-HEAD repo is classified `scanned`, `uncommitted`, `commit: null`, not `unavailable` (items `sourceCommit: null` + explicit marker); a missing/empty/unconfirmed repo yields blocking finding and Phase 2 HOLD | fixture repo set with an unborn-HEAD git repo, a missing/empty/unconfirmed repo, and baseline 17/13/6 | blocking list + HOLD from missing repo; unborn repo passes as scanned/uncommitted/commit:null with explicit marker; complete only when every item classified and owner scope recorded | absent/malformed scope, false completeness claim, missing required repo, unborn incorrectly blocking, marked unavailable, or claiming a commit pin | owner-approved scope must be recorded before unblock; baseline content manifest is the pin substitute for unborn HEAD, not a commit | `test/plugin-inventory.test.mjs` | `node --test test/plugin-inventory.test.mjs` | planned |
+| `B-03` | `REQ-003` | bundle manifest gate | non-bundle/missing patch/bad or absent engines/workspace range fails; `>=0.4.0-rc.1 <0.5.0-0` accepts 0.4.0-rc.1/0.4.0-rc.2/0.4.0/0.4.99 and rejects 0.4.0-beta.1 plus all 0.5.0 prereleases/release; locale export missing fails | fixture package manifests, exports fixtures, installed semver and DSH `0.4.0-rc.1` | check list | no `dsh.bundle`, empty patch, `workspace:` range, malformed SemVer, non-string engines, any 0.5.0 prerelease admitted, unreachable locale export | no exemptions; runtime matching includes prereleases; explicit bounds in all parser modes | `test/bundle-manifest-gate.test.mjs` | `node --test test/bundle-manifest-gate.test.mjs` | planned |
+| `B-04` | `REQ-004` | locale/detail gate | positive meta/detail passes; missing locale, unreachable locale export, missing declared detail, oversized detail, external hyperlink, external image URL, more than one feature image or path traversal fails; no README fallback | locale/detail/export fixtures including Markdown link and image fixtures, current root and examples | metadata/detail checks | declared invalid detail must not fall back; packed-but-unexported locale; external link or image URL; second feature image; path traversal | 1 MiB detail; 5 MiB image; at most one package-relative feature image; promotional prose is content review, not regex | `test/bundle-manifest-gate.test.mjs` | `node --test test/bundle-manifest-gate.test.mjs` | planned |
+| `B-05` | `REQ-005` | icon gate | valid relative icon at or below 256 KiB passes; bad extension/symlink escape/oversize/missing fails; `./icon` must be reachable when no manifest icon | synthetic icon/export fixtures; root icon 935 bytes | icon check | non-relative, symlink escape, unsupported format, over 262,144 bytes, unreachable `./icon` | exact boundary 262,144 allowed | `test/bundle-manifest-gate.test.mjs` | `node --test test/bundle-manifest-gate.test.mjs` | planned |
+| `B-06` | `REQ-006` | files/pack gate | required files in dry-run pack pass; a missing patch/locale/detail/icon/README fails | synthetic temp packages and example bundle dirs | packed-file list + checks | pack failure, empty pack, missing required file, script-disabled packaging, npm unavailable or unparsable output | no install; no network; no script execution; uses `npm pack --dry-run --json --ignore-scripts` and fails closed if npm is unavailable, and T-837 records a host smoke test of that command before relying on it | `test/bundle-manifest-gate.test.mjs` | `node --test test/bundle-manifest-gate.test.mjs` | planned |
+| `B-07` | `REQ-007` | naming/publish/dependency gate | local private package passes local mode with warning and fails publish mode; reserved scope/unbundled dependency fails | synthetic manifests and current local package | local/publish checks | `@local`, private, missing licence/README, reserved scope, unpackaged runtime dep | host peer external; dev ignored | `test/bundle-manifest-gate.test.mjs` | `node --test test/bundle-manifest-gate.test.mjs` | planned |
+| `B-08` | `REQ-008` | format-1 registry validator | valid fixture passes; empty plugin list, `dist-tags`, duplicate names, bad version/timestamp/source/commit/icon fails; `{type:"npm"}` with no source name/version passes; extra fields on root, plugin, version, npm source and git source fail our strict schema | valid/invalid format-1 fixtures including npm source without extra fields and each closed-object negative fixture | schema/policy checks + JSON path | unknown/forbidden field on any closed object, malformed JSON, unsafe git path, wrong icon size/origin, empty list under AI OS policy | no network; upstream parser strips unknown fields, our schema/generator/tests reject them; validator cannot prove non-hand-edit provenance | `test/plugin-registry-check.test.mjs` | `node --test test/plugin-registry-check.test.mjs` | planned |
+| `B-09` | `REQ-008`, `REQ-009` | registry parity/pin | changed name/version/engine/source or wrong last commit fails; matching package/index passes | fixture index, package manifests, temp git history | parity report | package/index drift, wrong commit, README restating version | commit must be last commit changing bundle path; B-09 validates policy logic against a temporary fixture only, and real target-repository commit-pin behavior is not exercised until Phase 2 has an actual repository, path and commit | `test/plugin-registry-check.test.mjs` | `node --test test/plugin-registry-check.test.mjs` | planned |
+| `B-10` | `REQ-010` | current repository remediation | root and three examples carry engines/detail/docs/icon/files and gate passes local mode; publish mode still blocked; named sub-case proves `scripts/verify.mjs` now positively asserts engines, `meta.detail`, `docs/DETAIL.md` and no longer contains the old negative assertion | actual root and example directories, `scripts/verify.mjs` | gate checks + verify output + assertion-flip test result | any bundle missing required field/file; `meta.detail` negative assertion remains; verify passes without positive assertion | no publishing; assertion flip is explicitly tested, not inferred from green gate | `test/bundle-manifest-gate.test.mjs` | `node --test test/bundle-manifest-gate.test.mjs` | planned |
+| `B-11` | `REQ-011` | derived ledger | migration inserts one inventory and one gate run; rollback leaves zero app tables; JSON↔SQL round-trip preserves `createdAt`, string/array `dshBundlePatch` and a string path beginning with `[` without misclassifying it as an array; rebuild is deterministic | migration SQL, synthetic evidence rows including array patch and bracket-prefixed string path | row counts, digests, round-trip rows, rollback state | SQL/schema/SQLite failure, digest mismatch, lost array/text/createdAt, bracket-string misclassification | derived cache only; local `node:sqlite` only; C-03 is not hosted-engine compatibility; any later hosted-engine migration needs fresh migration/rollback proof | `test/plugin-gate-ledger.test.mjs` | `node --test test/plugin-gate-ledger.test.mjs` | planned |
+| `B-12` | `REQ-012` | repository integration | an integration test asserts the baseline check commands are preserved and new gate/test commands are present; `npm run check` exits 0 with existing checks green; publish mode reported not ready | package scripts, test runners, current repo | exit 0 check output; script list | missing new script, skipped gate, removed/weakened baseline check, secret/path finding | no weakening of existing checks; exact baseline command set asserted, not inferred from a green exit | `test/plugin-gate-integration.test.mjs` | `node --test test/plugin-gate-integration.test.mjs` | planned |
+| `B-13` | `REQ-014` | untrusted-content boundary | adversarial instruction text in manifests, locales, Markdown, JSON, audit and tool-shaped data is parsed as data and cannot select commands, scripts, paths, authority, credentials or policy | synthetic fixtures with command/path/credential/policy-like strings in every scanned input class | non-zero structured failure or inert parse/pass according to fixture; no side effect and no nested command/tool execution | embedded content is executed, followed as policy, used as a path, credential or authority, or selects a command not pinned by reviewed code | all command and path choices are fixed by reviewed implementation; every failure is testable without network, credentials or profile access | `test/plugin-gate-integration.test.mjs` | `node --test test/plugin-gate-integration.test.mjs` | planned |
+
+**Test matrix by area**
+
+| Area | Cases | Test refs |
+|---|---|---|
+| Unit positive/negative manifest and locale | valid bundle; non-bundle; malformed engines; 0.5.0 prerelease rejection; missing locale export; missing detail; oversize icon; missing packed file; local private vs publish | B-03–B-07 |
+| Registry format/parity | valid format 1 with `{type:"npm"}`; empty plugin list product policy; forbidden `dist-tags`; duplicate versions; dangerous path; wrong commit; engine drift; README version restatement | B-08, B-09 |
+| Inventory/completeness | 22-record scope (13 primary + 9 reference-only); five local aliases/copies not double-counted; missing/malformed scope; deterministic ordering; all kinds; normalized target actions; duplicate candidates; unavailable repo; unclassified item; **unborn-HEAD fixture (scanned/uncommitted/commit:null/not unavailable, null sourceCommit + explicit marker, dirty state retained, not blocking)**; no source writes; output path/secret sanitizer | B-01, B-02 |
+| Ledger/engine | forward migration; JSON↔SQL round-trip; rollback; digest binding; rebuild | B-11 |
+| Repository/security | `npm run check`; integration test preserving baseline commands; explicit `verify.mjs` assertion-flip sub-case; local gate on four bundles; generated audit JSON/Markdown inspected for absolute paths/secret-shaped values; read-only/no network boundary | B-10, B-12 |
+
+**Named acceptance cases** (the implementation test names B-01–B-13 must contain; testRefs remain the file paths in the table above):
+
+| B id | Named test case | Test file |
+|---|---|---|
+| `B-01` | inventory is deterministic, schema-valid and sanitized; unborn-HEAD fixture asserts scanned, uncommitted, commit:null, not unavailable, explicit marker, no invented commit | `test/plugin-inventory.test.mjs` |
+| `B-02` | missing scope repository blocks complete inventory and Phase 2; unborn-HEAD fixture passes as scanned/uncommitted/commit:null/not unavailable | `test/plugin-inventory.test.mjs` |
+| `B-03` | bundle patch, locale export and engine boundary | `test/bundle-manifest-gate.test.mjs` |
+| `B-04` | locale export and detail rules fail closed | `test/bundle-manifest-gate.test.mjs` |
+| `B-05` | icon path, format, size and icon export boundary | `test/bundle-manifest-gate.test.mjs` |
+| `B-06` | dry-run pack requires all runtime and docs files | `test/bundle-manifest-gate.test.mjs` |
+| `B-07` | local versus publish identity and dependency delivery | `test/bundle-manifest-gate.test.mjs` |
+| `B-08` | format-1 registry accepts official npm source and rejects policy violations | `test/plugin-registry-check.test.mjs` |
+| `B-09` | registry parity and last-commit pin policy | `test/plugin-registry-check.test.mjs` |
+| `B-10` | root and examples pass local gate, remain publish-blocked, and `verify.mjs` positively asserts engines/detail/docs with the old negative assertion removed | `test/bundle-manifest-gate.test.mjs` |
+| `B-11` | ledger forward, round-trip, rollback and digest binding | `test/plugin-gate-ledger.test.mjs` |
+| `B-12` | baseline check commands are preserved and new commands integrated | `test/plugin-gate-integration.test.mjs` |
+| `B-13` | untrusted content is data and cannot select commands, paths, credentials, authority or policy | `test/plugin-gate-integration.test.mjs` |
+
+**Engine range matrix** (installed semver, DSH's `includePrerelease: true` matching, range `>=0.4.0-rc.1 <0.5.0-0`; B-03; C-12):
+
+| Version | Expected |
+|---|---|
+| `0.4.0-rc.1` | pass |
+| `0.4.0-rc.2` | pass |
+| `0.4.0` | pass |
+| `0.4.99` | pass |
+| `0.4.0-beta.1` | fail: below the lower bound |
+| `0.5.0-0` | fail: lowest 0.5.0 prerelease excluded by the upper bound |
+| `0.5.0-alpha.1` | fail |
+| `0.5.0-rc.1` | fail: this is the old-range leak |
+| `0.5.0` | fail |
+
+## 14. Journey map
+
+> Artefact **A8**. No page/UI surface is added; the journey is an operator/reviewer CLI journey. Every CLI job in §7 serves at least one step.
+
+| Step id | Actor | Journey step | Surface | `servedBy[]` | Acceptance test | Status |
+|---|---|---|---|---|---|---|
+| `J-01` | maintainer | runs the bundle gate on the root and examples before packaging changes | bundle gate CLI | `{kind: "job", ref: "node scripts/bundle-manifest-gate.mjs --all", evidence: "scripts/bundle-manifest-gate.mjs"}` | B-03–B-07, B-10 | planned |
+| `J-02` | maintainer | scans available repositories and sees missing repos, duplicates and classification actions | inventory CLI | `{kind: "job", ref: "node scripts/plugin-inventory.mjs --scan", evidence: "scripts/plugin-inventory.mjs"}` | B-01, B-02 | planned |
+| `J-03` | reviewer | validates a supplied format-1 index against package manifests and commit pins (Phase 2 target-repository use) | registry parity CLI | `{kind: "job", ref: "node scripts/plugin-registry-check.mjs --index registry/index.json --bundles bundles", evidence: "scripts/plugin-registry-check.mjs"}` | B-08, B-09 | planned |
+| `J-04` | reviewer | runs the engine proof and repository gate to verify the derived ledger and no regression | proof/check job | `{kind: "job", ref: "node research/aios-plugin-distribution/engine-proof.mjs", evidence: "research/aios-plugin-distribution/engine-proof.mjs"}`, `{kind: "job", ref: "npm run check", evidence: "package.json"}` | B-11, B-12 | planned |
+| `J-05` | owner/reviewer | stops migration when inventory is incomplete or blocking owner decisions are open; confirms the recorded pilot order Open Chat, then Will Run, then system plugins | owner decision gate | `{kind: "component", ref: "blocking OQ entries and DEC-PHASE2-GATE; pilot order from owner direction", evidence: "research/aios-plugin-distribution/open-questions.json"}` | B-02 | served (blocking state) |
+
+**Orphan / unserved check:** the five CLI/decision surfaces above are all mapped. Documentation paths are evidence, not user surfaces. No UI page, HTTP endpoint or background scheduled job is added.
+
+## 15. Skills and role identities
+
+> Artefact **A9**. Actual identities are recorded here; formal review identities must differ from the author and any repairer.
+
+**Roles**
+
+| Role | Actual identity | Authored / responsible for | Skills loaded |
+|---|---|---|---|
+| Owner / final acceptor | `human:Jason Trindade` | ship/hold, scope, publication, acceptance | — |
+| Researchers | `dsh-contract-researcher`, `inventory-researcher` | pinned DSH contract and local inventory research | `schema-first`, `planning-runbook` |
+| Planner / author | `lead`, DSH session `session-b6fac82c-6dce-4433-bde1-ae58b046916b` | plan, manifest, contracts, schema slice, research package | `planning-runbook`, `schema-first`, `critical-security-audit` |
+| Builder | `lead`, DSH session `session-b6fac82c-6dce-4433-bde1-ae58b046916b` (assigned to T-837; must not start until formal plan review passes) | only Phase 1 files in this plan | `schema-first`, `critical-security-audit` |
+| Independent plan reviewers | `dsh-bundle-contract-reviewer`, `distribution-security-reviewer` (working reviewers, distinct from author) | review returns only; no edits to plan/repair | `plan-review`, `critical-security-audit` |
+| Quality gate lead / coordinator | `lead` | merges working reviewer returns and records formal gate only through the review tool where independent | `planning-runbook` |
+| Release operator | `human:Jason Trindade` (owner/operator) | future owner-operated publish/install only; no release in this slice | `cloudflare-deploy-access` |
+
+**Skills resolution**
+
+| Skill | Roles | source | path (repo) / plugin | versionPin | Verified how / date | Used for |
+|---|---|---|---|---|---|---|
+| `planning-runbook` | planner, gate-lead | `repo` | `.dsh/skills/planning-runbook/SKILL.md` | adopted copy, canonical runbook 1.0.0 @ `b8844d6a` (2026-12-29) | file present and skill loaded, 2026-12-29 | Loop 1 procedure |
+| `schema-first` | researcher, builder, schema-reviewer | `repo` | `.dsh/skills/schema-first/SKILL.md` | adopted copy @ `15e6ddb8` (2026-12-29) | file present, 2026-12-29 | research → schema → gate order |
+| `cloudflare-deploy-access` | release-operator | `repo` | `.dsh/skills/cloudflare-deploy-access/SKILL.md` | workspace T-800 revision (2026-12-29) | file present, 2026-12-29 | future owner-approved deployment route; not used to deploy here |
+| `critical-security-audit` | planner, plan-reviewer, completed-work-reviewer | `repo` | `.dsh/skills/critical-security-audit/SKILL.md` | workspace T-800 revision (2026-12-29) | file present, 2026-12-29 | structure/credential/secret-path audit |
+| `plan-review` | plan-reviewer | `plugin` | `@local/dsh-review-gate` | 1.3.0 checklist 1.1 (live tool may cache older items until host restart) | catalog entry, 2026-12-29 | independent plan review |
+| `completed-work-review` | completed-work-reviewer | `plugin` | `@local/dsh-review-gate` | 1.3.0 checklist 1.1 | catalog entry, 2026-12-29 | completed-work review after implementation |
+
+**Independence statement:** `lead` authored the plan and contracts; `dsh-contract-researcher` and `inventory-researcher` authored research; the two named working reviewers are separate subagents and did not edit the plan. The subagent interface exposes the actual agent names but not separate reviewer session IDs in this session; the working-review identities are therefore the real subagent names, and the formal reviewer must record an actual agent/session identity or `human:<name>` in the formal gate result. Formal plan review requires a reviewer who authored and repaired none of the package; the author does not self-approve. The exact revision-1.2 formal result must be recorded by the independent reviewers at the manifest-pinned `.review/gate-result-aios-plugin-distribution-r5.json`; the generic result and r4 are historical revision-1 artifacts only. This draft does not claim the fresh r5 result exists before review.
+
+## 16. Task cards and completion gates
+
+> Artefact **A10**. T-836 is the authoring/review card; **T-837** is the Phase 1 implementation card created in backlog and must not start until an independent plan review records pass.
+
+**Task card**
+
+| Card (`cardId`) | Board task (`boardTaskId`) | Unit of work | Requirements | Files | Depends on | Completion gate | Behaviour spec ids | Evidence |
+|---|---|---|---|---|---|---|---|---|
+| `PC-01` | `T-837` | Implement the Phase 1 gate, inventory, registry validator, ledger, packaging remediation and tests | `REQ-001`–`REQ-014` | §9 create/modify set | independent plan-review pass; owner go-ahead | `GATE-AIOS-PLUGIN-PH1` | `B-01`–`B-13` | commands, test output, audit JSON/MD, completed-work review, owner acceptance |
+
+**Completion gate**
+
+| Gate id | Reads | Pass (exact condition) | Fail (exact condition) | Evidence recorded |
+|---|---|---|---|---|
+| `GATE-AIOS-PLUGIN-PH1` | all commands in §17; root/examples package manifests; schemas/migrations; scope file; audits | `node scripts/plan-gate.mjs` exit 0; `node scripts/security-structure-check.mjs --gate` exit 0 with zero workspace-blocking findings; engine proof JSON matches C-03; `node scripts/bundle-manifest-gate.mjs --all` exit 0 in local mode and `--publish` appropriately non-zero; inventory exits 0 with unavailable repos reported and sanitized schema-valid output; registry self-test exit 0; all five test files exit 0; `npm run check` exit 0; independent completed-work review has no blocking failure; owner accepts | any command non-zero unexpectedly, missing evidence, publish mode falsely green, removed/weakened existing check, secret/path leak, or migration executed | command transcript, JSON/markdown audit, gate/ledger evidence, review result, owner acceptance |
+
+**Work breakdown / order**
+
+| Step | Work | Files / resources | Gate |
+|---|---|---|---|
+| 0 | Owner accepts scope; independent plan review passes; `node scripts/plan-gate.mjs` PASS | this plan, manifest, schemas/research | plan-review pass |
+| 1 | Freeze schema/ledger contracts and validate engine proof | `spec/schemas/aios-plugin-distribution/**`, `research/aios-plugin-distribution/engine-proof.mjs` | B-11, C-03 |
+| 2 | Implement read-only inventory and completeness report | `settings/plugin-inventory-scope.json`, `scripts/plugin-inventory.mjs`, `test/plugin-inventory.test.mjs` | B-01, B-02 |
+| 3 | Implement bundle gate with local/publish modes and pack check | `scripts/bundle-manifest-gate.mjs`, `test/bundle-manifest-gate.test.mjs` | B-03–B-07 |
+| 4 | Implement registry validator/parity gate | `scripts/plugin-registry-check.mjs`, `test/plugin-registry-check.test.mjs` | B-08, B-09 |
+| 5 | Apply packaging remediation to root and examples; update verify/readme/docs | manifests, locales, detail docs, `scripts/verify.mjs`, `README.md`, `docs/APPLICATION_STRUCTURE.md` | B-10 |
+| 6 | Integrate all commands/tests into `package.json` and `npm run check`; add baseline-script preservation test; generate sanitized audit evidence | `package.json`, `test/plugin-gate-integration.test.mjs`, audit JSON/MD, tests | B-12 |
+| 7 | Independent completed-work review and owner acceptance | `.review/`, audit evidence | GATE-AIOS-PLUGIN-PH1 |
+| 8 | Phase 2 blueprint only after all owner decisions; separate reviewed plan | `ai-os-plugins` (not created here), owner matrix | separate plan + clean-profile test |
+
+## 17. Validation, completion and citation verification
+
+> Artefact **A11**. Every currently runnable command was executed; planned commands are marked as planned. No plan claim uses a planned command as if it had passed.
+
+**Baseline pin (unborn HEAD substitute):** `research/aios-plugin-distribution/baseline-tree-manifest.json` records the baseline-before tree as sorted repository-relative path + SHA-256 (all git-visible files, excluding `.git` and ignored files). **Self-exclusion rule:** `research/aios-plugin-distribution/baseline-tree-manifest.json` is excluded from its own path list; it is the only manifest file not hashed into itself, and every other git-visible file is included. The same rule is recorded in the manifest header (`selfExclusionRule`). The evidence schema `spec/schemas/aios-plugin-distribution/baseline-tree-manifest.schema.json` uses `additionalProperties: false` and explicitly includes `selfExclusionRule`. Path keys are relative only; `.review/` entries are included and must be explicitly checked for absolute host paths because the security scanner excludes that directory. Because `master` is unborn and has no commit SHA, this content manifest is the substitute commit pin for formal review. **T-837 must create the baseline commit of the then-current tree before the first Phase 1 edit and record that commit SHA.** C-05 is a **baseline-before** record: the post-implementation run is expected to differ (it is supposed to acquire `engines.dsh`, `meta.detail`, and detail docs); a reviewer must not reject the plan because C-05 no longer reproduces after implementation.
+
+### Plan-time and while building
+
+- `node scripts/plan-gate.mjs` — validates this manifest and every plan; current run C-01.
+- `node scripts/security-structure-check.mjs --gate` — must report `workspaceBlocking.total = 0`; current run C-02.
+- `node research/aios-plugin-distribution/engine-proof.mjs` — validates forward migration and rollback against real `node:sqlite`; C-03.
+- `node scripts/bundle-manifest-gate.mjs --all`, `node scripts/plugin-inventory.mjs --scan`, `node scripts/plugin-registry-check.mjs --self-test`, the five `node --test` commands and `npm run check` — planned implementation commands; no green result is claimed in this planning revision.
+
+**Planned citations and formal review:** C-07 through C-11 cover commands and test files that do not exist until T-837 begins. They are intentionally marked `UNVERIFIED (planned)`; the formal plan reviewer decides whether planned citations are acceptable for this pre-implementation slice, and this plan does not claim those commands have been executed. The seven verified citations (C-01–C-06 and C-12) are reproducible now.
+
+### Required test matrix
+
+Use §13's matrix: unit positive/negative manifest/locale/icon/files; registry schema/parity/pins; inventory deterministic classification/completeness; ledger migration/rollback/rebuild; repository/security, untrusted-content and composite check. All areas have planned tests B-01–B-13 and no area is empty.
+
+### Completion validation (after implementation, before the human accepts)
+
+1. `node scripts/plan-gate.mjs` → exit 0; plan gate PASS.
+2. `node scripts/security-structure-check.mjs --gate` → exit 0, `workspaceBlocking.total = 0`.
+3. `node research/aios-plugin-distribution/engine-proof.mjs` → exit 0 with C-03 JSON.
+4. `node scripts/bundle-manifest-gate.mjs --all` → exit 0 local mode on root and three examples.
+5. `node scripts/bundle-manifest-gate.mjs --all --publish` → non-zero until owner-approved publish identity; never report publish-ready while local/private.
+6. `node scripts/plugin-inventory.mjs --scan` → exit 0 with deterministic JSON/markdown and explicit unavailable-repository findings; completeness gate remains HOLD where required.
+7. `node scripts/plugin-registry-check.mjs --self-test` → exit 0; positive fixture passes, all negative fixtures fail with rule/path.
+8. `node --test test/bundle-manifest-gate.test.mjs`, `node --test test/plugin-inventory.test.mjs`, `node --test test/plugin-registry-check.test.mjs`, `node --test test/plugin-gate-ledger.test.mjs`, `node --test test/plugin-gate-integration.test.mjs` → all exit 0.
+9. `npm run check` → exit 0 and includes the new gate, inventory, registry and tests; existing checks remain.
+10. Independent completed-work review recorded with no blocking failure; owner accepts. Only the human marks done.
+
+11. **Known coverage gaps:** Phase 2 target repository, published registry URL, clean-profile install, Open Chat extraction, resource/Container-tab declaration, fleet-wide inventory and licence decisions remain owner-gated and are not claimed by this Phase 1 completion.
+
+### Citation verification appendix
+
+| Id | Claim (as stated in the plan) | Command run | Real output or exit code | Status |
+|---|---|---|---|---|
+| `C-01` | the plan manifest gate validates all plans and this package | `node scripts/plan-gate.mjs` | `PASS: plan manifest gate — 5 plans validated`; exit 0 (after this plan is added) | VERIFIED |
+| `C-02` | the security/structure gate passes with no workspace-blocking findings | `node scripts/security-structure-check.mjs --gate --json` | `result: PASS`, `exitCode: 0`, `summary.workspaceBlocking.total: 0`, `summary.ownerHost.total: 15`; exit 0 | VERIFIED |
+| `C-03` | the ledger forward migration/rollback works on local `node:sqlite` only; it does not establish D1 or other hosted-database compatibility | `node research/aios-plugin-distribution/engine-proof.mjs` | `{"forward":true,"counts":{"inventory_items":1,"gate_runs":1},"tablesAfterRollback":0,"exitCode":0}`; exit 0 | VERIFIED |
+| `C-04` | the running DSH version is `0.4.0-rc.1` | `$env:ELECTRON_RUN_AS_NODE='1'; & $env:DSH_NODE_EXECUTABLE -e "const fs=require('fs'),path=require('path'); const p=path.join(process.env.DSH_INSTALL_DIR,'..','dsh-app-boot','package.json'); console.log(JSON.parse(fs.readFileSync(p,'utf8')).version)"` | `0.4.0-rc.1`; exit 0 | VERIFIED |
+| `C-05` | **[BASELINE-BEFORE RECORD — EXPECTED DIFF AFTER T-837; NOT A FAILURE]** the root manifest currently lacks engines/detail but includes docs/locale in `files` | `node -e "const p=require('./package.json'); const fs=require('fs'); const en=JSON.parse(fs.readFileSync('locale/en.json','utf8')); console.log(JSON.stringify({name:p.name,version:p.version,engines:p.engines??null,dshBundle:p.dsh?.bundle?.patch??null,docsInFiles:Array.isArray(p.files)&&p.files.includes('docs'),localeInFiles:Array.isArray(p.files)&&p.files.includes('locale/*.json'),detail:en.meta?.detail??null,detailFileExists:fs.existsSync('docs/DETAIL.md'),iconBytes:fs.statSync('icon.svg').size}))"` | `{"name":"@local/dsh-aios-desktop-native","version":"0.1.0","engines":null,"dshBundle":"./cordis.patch.yml","docsInFiles":true,"localeInFiles":true,"detail":null,"detailFileExists":false,"iconBytes":935}` | VERIFIED (baseline-before; expected diff after T-837, not a failure) |
+| `C-06` | the local inventory baseline has 17 bundle candidates, 13 repo records and 6 gaps | `node -e "const b=require('./research/aios-plugin-distribution/inventory-baseline.json'); console.log(JSON.stringify({bundleCandidates:b.bundleCandidates.length,repos:b.repos.length,gaps:b.gaps.length}))"` | `{"bundleCandidates":17,"repos":13,"gaps":6}` | VERIFIED |
+| `C-07` | the bundle gate is planned to accept the four local bundles in local mode | `node scripts/bundle-manifest-gate.mjs --all` | not yet runnable — script is planned for T-837 | UNVERIFIED (planned) |
+| `C-08` | the inventory scanner is planned to emit deterministic classification evidence | `node scripts/plugin-inventory.mjs --scan` | not yet runnable — script is planned for T-837 | UNVERIFIED (planned) |
+| `C-09` | the registry validator is planned to pass its format-1 fixture self-test | `node scripts/plugin-registry-check.mjs --self-test` | not yet runnable — script is planned for T-837 | UNVERIFIED (planned) |
+| `C-10` | the five expected test suites are planned to cover B-01–B-13 | `node --test test/bundle-manifest-gate.test.mjs test/plugin-inventory.test.mjs test/plugin-registry-check.test.mjs test/plugin-gate-ledger.test.mjs test/plugin-gate-integration.test.mjs` | not yet runnable — tests are planned for T-837 | UNVERIFIED (planned) |
+| `C-11` | the composite check is planned to remain green after integration | `npm run check` | not yet runnable for the changed tree — unit tests/gated commands are planned for T-837 | UNVERIFIED (planned) |
+| `C-12` | under the runtime's prerelease-inclusive matching, `>=0.4.0-rc.1 <0.5.0-0` accepts only the documented 0.4.x versions and rejects `0.4.0-beta.1` plus all 0.5.0 prereleases; the old `<0.5.0` range leaks `0.5.0-rc.1` | `$env:ELECTRON_RUN_AS_NODE='1'; & $env:DSH_NODE_EXECUTABLE -e "const path=require('path'); const semver=require(path.join(process.env.DSH_INSTALL_DIR,'..','..','semver')); const versions=['0.4.0-rc.1','0.4.0-rc.2','0.4.0','0.4.99','0.4.0-beta.1','0.5.0-0','0.5.0-alpha.1','0.5.0-rc.1','0.5.0']; for (const v of versions) console.log(v, semver.satisfies(v, '>=0.4.0-rc.1 <0.5.0-0', {includePrerelease:true})); console.log('old-0.5.0-rc.1', semver.satisfies('0.5.0-rc.1','>=0.4.0-rc.1 <0.5.0',{includePrerelease:true}));"` | `0.4.0-rc.1 true; 0.4.0-rc.2 true; 0.4.0 true; 0.4.99 true; 0.4.0-beta.1 false; 0.5.0-0 false; 0.5.0-alpha.1 false; 0.5.0-rc.1 false; 0.5.0 false; old-0.5.0-rc.1 true`; exit 0 | VERIFIED |
+
+**Summary:** total = 12 rows; verified = 7; unverified = 5; planned = 5 (planned is the `UNVERIFIED (planned)` subset counted within unverified; 7 + 5 = 12).
+
+**Baseline-before exception:** `C-05` is explicitly labeled `BASELINE-BEFORE RECORD — EXPECTED DIFF AFTER T-837; NOT A FAILURE`. A formal reviewer re-running C-05 after T-837 and seeing `engines.dsh`, `meta.detail`, or `docs/DETAIL.md` now present must treat that diff as the expected implementation result, not a citation failure.
+
+**Current-tree re-run (2026-12-30, before formal review):** C-05 and C-06 were re-run on the current tree and both **reproduced exactly** — no drift. C-05 remains labeled baseline-before for the expected post-T-837 difference; the refreshed baseline-tree manifest is the current pin.
+
+## 18. Independent plan review
+
+> Artefact **A12**. This plan is `in_review`; no independent pass has been recorded yet. The working review below is evidence for repair, not a substitute for the formal gate.
+
+| Field | Value |
+|---|---|
+| Gate | `plan-review` |
+| Checklist | `review_gate_contract` plan review checklist 1.1, including plan-completeness items `REP-018`–`REP-029` |
+| Checklist version | `1.1` |
+| Revision | `1.2` (manifest integer revision `2`) |
+| Reviewer identity | Formal team: `mechanics-reviewer`, `repository-reviewer`, `security-reviewer`, `policy-router`; merged by `team:lead`. Working review: `dsh-bundle-contract-reviewer`, `distribution-security-reviewer`. |
+| Reviewer identities | two separate working subagents, distinct from author `lead`; no reviewer has edited this plan |
+| Result path | fresh revision-1.2 target `.review/gate-result-aios-plugin-distribution-r5.json` (pending); historical revision-1 failure `.review/gate-result-aios-plugin-distribution-r4.json` |
+| Current status | `in_review`; the prior formal review recorded **fail** — 39 pass, 1 blocker fail (SEC-008); the owner approved a narrow temporary SEC-008 exception on 2026-12-30 for local Phase 1 only. Eight policy/legal items remain advisory. Do not start T-837 until a fresh formal plan-review record passes. |
+| Policy/legal items | licence/ownership, ship/hold, publication and three-plane placement routed for the legal policy reviewer's recommendations; the owner considers them, but legal is not a hard implementation blocker |
+| Citation sample re-run | reviewer must select and re-run a sample, including every claim that a gate/check/review passed; C-01/C-02/C-03/C-04/C-06 are reproducible now; **C-05 is baseline-before and is not expected to reproduce after implementation**; C-07–C-11 are explicitly planned |
+
+**Current review summary:** three peer-review items closed; formal plan review still open.
+
+**Working review record (not a formal plan-review result):**
+
+- **Round 1:** `dsh-bundle-contract-reviewer` returned 2 blocking, 6 important and 1 minor finding; `distribution-security-reviewer` returned 2 blocking, 3 important and 2 minor findings. Neither edited the plan. The distribution review found the Phase 2 blueprint was promised but not concrete and that the plan reopened the owner-directed pilot order; it also required a versioned scope source, a preservation test for baseline `check` commands, an audit-output sanitizer and the corrected J-03 operands. The contract review found the npm source shape was wrong, the `<0.5.0` upper bound leaked 0.5.0 prereleases, locale/icon exports were not checked, InventoryRecord did not round-trip, the baseline action values were outside the closed enum, the drift claim was a dirty-worktree state, and no-hand-edit was overclaimed as validation.
+- **Repairs:** added the concrete §8.8 target-repository blueprint and owner-directed pilot sequence Open Chat, then Will Run, then system plugins; added `settings/plugin-inventory-scope.json`; added `test/plugin-gate-integration.test.mjs`; added audit-output sanitization; corrected the npm source shape and strict closed objects; adopted the explicit `>=0.4.0-rc.1 <0.5.0-0` engine range with the C-12 matrix; required locale/icon exports; added `createdAt` and JSON/SQL patch round-trip rules; normalized baseline actions; corrected the drift provenance; made no-hand-edit a Phase 2 generator/CI policy; added the missing provenance pointer; corrected reviewer identities.
+- **Round 2 recheck:** `dsh-bundle-contract-reviewer` marked all nine prior findings RESOLVED and reported no new blocking defect. `distribution-security-reviewer` marked all seven prior findings RESOLVED and reported no new blocking defect. Two contract-review consistency nits (the ledger proof fixture's old range and a bracket-prefixed string round-trip case) were then fixed: the fixture now uses `>=0.4.0-rc.1 <0.5.0-0` and stores the patch as canonical JSON text; B-11 now covers string, bracket-prefixed string and array evidence. The engine proof was re-run with the same C-03 output.
+- **Follow-up reasoning review (2026-12-29):** the owner-provided review accepted the plan shape and asked for the verify-assertion-flip test, the local-ledger engine boundary, fixture-only disclosure for the git pin policy, the OQ-04 explanation, the 13-versus-18 scope reconciliation, external-detail-link enforcement, reviewer identity disclosure, planned-citation framing and a scope-boundary note. These are closed in this revision: B-10 has the named verify assertion-flip sub-case; REQ-011 and C-03 limit the proof to local `node:sqlite`; B-09 states fixture-only pin coverage; OQ-04 is recorded as resolved; §5 reconciles 13 scope records, 18 raw locations and 22 scope entries including 9 reference-only Cloudflare pins; REQ-004 rejects external links and images; §15 states reviewer session-ID availability; §17 states planned citations are for T-837; §3 excludes the broader parity audit.
+- **Formal plan review result (2026-12-29):** recorded at `.review/gate-result-aios-plugin-distribution-r4.json` and validated by `review_gate_check`: decision **fail**; 48 checks accounted for; 39 pass, 1 blocking fail (`SEC-008`, host-side residual); 8 policy/legal items were returned as advisory recommendations for the legal policy reviewer/owner and are **not hard blockers**; zero contract errors. All mechanics and repository-assigned checks pass. The formal failure is not an author self-approval and the plan remains `in_review`.
+- **Owner exception (2026-12-30):** the owner approved a temporary, documented SEC-008 exception for the three host-side MCP token files. It is non-blocking only for local Phase 1 plan review and implementation. It does not authorize reading/copying values, credential or profile changes, install, publish, deploy or migration; it expires when Phase 1 is handed back for owner review. Evidence: `docs/audits/SEC-008-owner-exception-2026-12-30.md` and board task `T-836`. Full SEC-008 remediation is still required for later scopes. A fresh independent review must verify the exception and pass before T-837 starts.
+- **Still open:** fresh formal plan-review pass. The exception removes SEC-008 as a blocker only within the stated Phase 1 boundary; the T-792/T-800 release/profile/install/deploy hold remains active. Documentation and schema gates also remain open until the fresh review records them.
+- **Fresh review revision 1.1 (2026-12-30):** independent mechanics, repository, security and policy reviewers confirmed the owner exception closes SEC-008 within its Phase 1 boundary, but security reviewer `security-reviewer-r2` returned one blocker: SEC-003 lacked an explicit untrusted-content rule and regression acceptance test. Revision 1.2 repairs that exact cause in REQ-014 and B-13 only; no acceptance criterion is narrowed and no code is written.
+- **Stored working returns:** `.review/returns/aios-plugin-distribution-working-contract.md` and `.review/returns/aios-plugin-distribution-working-distribution.md`. These are working-review evidence, not the formal gate result.
+- **Legal policy referral:** `.review/policy-referral-aios-plugin-distribution.md` lists the eight policy-router items and requests recommendations from the legal policy reviewer through the owner. The referral is advisory and is not a hard implementation blocker.
+
+**Revision log**
+
+| Rev | Failing gate result path | What changed | Why this addresses the cause, not the symptom |
+|---|---|---|---|
+| 1 | none — initial draft package, repaired after working review | Initial plan, manifest, research contracts and schemas; Phase 1 gate slice; concrete Phase 2 blueprint; corrections listed in the working-review record | Working-review repairs address the contract and distribution causes directly; formal plan review is still required before implementation |
+| 1.1 | `.review/gate-result-aios-plugin-distribution-r4.json` — SEC-008 fail | Owner recorded narrow temporary SEC-008 exception for local Phase 1 only; no credential/profile/install/publish/deploy/migration authority; exception evidence added and security/release hold preserved | Addresses the exact review blocker with owner authority while preserving the original control boundary; a fresh independent review is still required |
+| 1.2 | fresh independent revision-1.1 returns — SEC-003 fail | Added REQ-014 and B-13: parsed manifests, locales, Markdown, audit, registry, tool and third-party content is untrusted data and cannot select commands, paths, credentials, authority or policy; integration test must prove no side effect | Repairs the exact independent-security finding with a fixed, testable rule; original requirements and scope remain unchanged |
+
+## 19. Risks, rejected alternatives and accepted risks
+
+- **Risks:** incomplete inventory due to unavailable repositories; owner scope/name and registry URL undecided; current workspace has no commits/remote, so evidence is local only; `npm pack`/`git` availability differences across hosts; possible over-strict policy blocking a legitimate bundle; Open Chat extraction risk if attempted before a shared client/kernel boundary; drift between a package and a future registry.
+- **Mitigations:** fail closed with explicit findings; local vs publish modes; deterministic JSON/markdown; digest-bound evidence; no target repo writes; separate Phase 2 plan; inventory-before-migration gate; platform smoke tests for Node and npm; if `npm pack` or `git` is unavailable, the gate fails closed and reports the missing tool rather than silently skipping.
+- **Rejected alternatives:** importing/vendoring the upstream harness — rejected by `REJ-VENDOR-HARNESS`; treating Cloudflare OS, starters, apps or skills as plugin bundles — rejected by `REJ-IMPORT-CLOUDFLARE`; copying the reference `dsh-bundles` repository instead of using its observed pattern — rejected by `CAP-REGISTRY-PATTERN` and the no-copy reference usage; adding `dist-tags` — rejected by `REJ-DIST-TAGS`; treating Open Chat as a directory move — rejected because it is an app inside the client; requiring only runtime-enforced checks — rejected because the installed validator does not compare indices to package manifests, enforce a last-commit rule, or enforce packaging/name/dependency policy; doing the migration and registry publication in one plan — rejected because target-repo files would be outside the approved root and inventory/owner decisions are incomplete.
+- **Accepted risks:** none accepted by this plan. Owner approval is required for any later accepted risk, publication or migration.
+- **Policy/legal (advisory recommendations):** licence/ownership of AI-OS-SHELL, race-team-memory and other candidates; reserved official scope policy; publication ownership and terms; whether examples are reference-only or sellable; target repository governance plane, plus the policy-router's retention, data-handling, workspace-policy, compliance, marketplace-identity, outreach and artwork/licence notes. These are turned over to the legal policy reviewer for recommendations; the owner considers them, but legal advice is not a hard implementation blocker.
+
+## 20. Owner decisions
+
+- **Already approved:** owner direction that the product moves toward bundled, sellable plugins; inventory first; use the `dsh-bundles` pattern as a seed; one repository with separate bundle directories; one official format-1 registry index; **pilot order Open Chat, then Will Run, then system plugins**; do not skip steps and use separate reviewers — recorded in `research/aios-plugin-distribution/owner-direction-2026-12-29.md`.
+- **Requested by this plan (blocking):**
+  1. Target repository name, owner and governance plane (one home; recommended System/Governance or Marketplace plane, or Platform-Economics only if this remains personal/experimental).
+  2. Published scope/name and source model (npm exact version versus git commit+path; `private` and `@local` cannot ship as a published identity). `--publish` remains blocked until recorded.
+  3. Git pin policy confirmation: commit equals the last commit changing the bundle path, recorded by the generator; index entries immutable.
+  4. Supply authenticated local clones or an owner-approved scope for the unavailable named repositories; the versioned scope file must be complete before any migration.
+  5. Registry URL/hosting and publish/push authority, with 2xx, no-redirect and UTF-8 verification.
+  6. Authorization/assignment for a clean-profile install test (owner/operator only; no agent profile mutation).
+  7. Ship/hold/licence matrix for unlicensed, hardcoded-path, missing-README/licence and reference-only bundles.
+- **Requested by this plan (non-blocking):** resource/Container-tab declaration schema and display design for Phase 2; no secret values in that design.
+- **Security hold / owner exception:** T-792/T-800 remains active for no deployment, publish, install, profile mutation or migration until owner release authority. On 2026-12-30 the owner approved a temporary documented exception for the three host-side MCP token files, non-blocking only for local Phase 1 review/implementation. The exception expires at Phase 1 handback and is recorded at `docs/audits/SEC-008-owner-exception-2026-12-30.md`; it grants no credential/profile access or later-scope waiver. The 15 existing owner/host profile-link findings remain owner actions and Phase 2 pre-conditions before clean-profile/publish work. Phase 1 is read-only/local tooling plus the approved repository source/test/doc changes only, after a fresh plan-review pass.
+
+## 21. Plan manifest
+
+> Artefact **A12**. Companion: [`plans/aios-plugin-distribution.manifest.json`](aios-plugin-distribution.manifest.json) (schema `spec/plan-manifest.schema.json`, `schemaVersion: "2.0"`). Gate: `node scripts/plan-gate.mjs` (also in `npm run check`).
+
+| Field | Status in this manifest |
+|---|---|
+| `schemaVersion: "2.0"`, `planId`, `title`, `planFile`, `planType: "implementation"`, `status: "in_review"`, `owner`, `createdAt` | set; status is in_review until independent review passes |
+| `openSourceRepos[]` | one reference repo: `Platform-Economics/dsh-bundles`, commit `acac3e77d723a812a0654bac5dc36ae05e5c003d`, Apache-2.0, pattern reference only |
+| `apiDocs[]` | 2 external pinned docs + 7 contract entries; all paths resolve |
+| `validationMethod` / `completionValidation` | set; current commands and planned commands are distinguishable |
+| `planReview` | gate `plan-review`, checklist 1.1, revision 1.2; fresh result pending at `.review/gate-result-aios-plugin-distribution-r5.json`; historical revision-1 failure remains at `.review/gate-result-aios-plugin-distribution-r4.json` (39 pass, 1 SEC-008 blocker, 8 advisory policy/legal recommendations); no pass claimed |
+| `relatedBoard` | goal `G-192`; build task `T-837`; authoring task `T-836` is board-tracked separately |
+| `research` | index/provenance/open questions, six applicable artifacts, documentationGate MISSING |
+| `schemaRefs` | InventoryRecord and GateRun entities; migration and rollback; engine evidence C-03; schemaGate MISSING |
+| `design` | 4 workflows, 8 Mermaid diagrams, file structure, module map, parameter source `settings/cloudflare.json`, credential refs equal §10 |
+| `behaviourSpecs` / `journeyMap` | B-01–B-13; J-01–J-05 |
+| `skills` | 9 entries covering planner, researcher, schema-reviewer, builder, plan-reviewer, completed-work-reviewer, gate-lead, release-operator |
+| `taskGates` | `PC-01` / `T-837` / `GATE-AIOS-PLUGIN-PH1`; covers B-01–B-13 and explicitly requires B-13/REQ-014 no-side-effect evidence |
+| `citationAppendix` | C-01–C-12: total 12, verified 7, unverified 5, planned 5 |
+| `applicationStructure`, `secretsAndCredentials`, `deploymentAccess` | set; approved root `.`; no deployment; vaultReady true from metadata check only |
+| `securityHold` | active T-792/T-800; remediation incomplete; not accepted for deployment |
+
+No secret values, credentials, personal data or host absolute paths are recorded in this plan or manifest.
+
+## 22. Evidence map
+
+- Approved direction: `research/aios-plugin-distribution/owner-direction-2026-12-29.md`.
+- Research bundle: `research/aios-plugin-distribution/research.md` and the artifacts in §5.
+- Contracts and schemas: `spec/schemas/aios-plugin-distribution/**` and the pinned contract notes under `research/aios-plugin-distribution/pinned/`.
+- Board: G-192; authoring T-836; build T-837 (backlog).
+- Gate results: `.review/gate-result-aios-plugin-distribution-r5.json` is the exact revision-1.2 target; until recorded, no pass is claimed. Historical `.review/gate-result-aios-plugin-distribution.json` / `.review/gate-result-aios-plugin-distribution-r4.json` record the revision-1 decision `fail` (39 pass, SEC-008 blocker, 8 advisory policy/legal recommendations); working returns are under `.review/returns/`.
+- Manifest: `plans/aios-plugin-distribution.manifest.json`.
+- Planned operator evidence: `docs/audits/aios-plugin-inventory-2026-12-29.json` and `docs/audits/aios-plugin-inventory-2026-12-29.md`; command outputs in §17.
+
+---
+
+## Appendix — pre-submission self-check
+
+- [x] Normative definition satisfied; A1–A12 artefacts exist or are honestly marked MISSING/UNVERIFIED.
+- [x] Gate-critical headings and keywords are intact.
+- [x] Plan references its manifest filename, `docs/APPLICATION_STRUCTURE.md` and `settings/cloudflare.json`.
+- [x] Every `REQ-001`–`REQ-014` maps to a behaviour spec and task gate; every B-spec has unit/inputs/outputs/errors/boundaries/test/command; every task gate has reads/pass/fail/evidence.
+- [x] Citation control: B-13 → `test/plugin-gate-integration.test.mjs` → `node --test test/plugin-gate-integration.test.mjs` is declared in manifest `behaviourSpecs`, `taskGates.behaviourSpecIds`, task-gate pass/fail/evidence, and plan §13; real output remains `UNVERIFIED (planned)` until T-837.
+- [x] Research bundle exists; all 31 provenance entries are verified; open questions are explicit; documentation gate is honestly MISSING.
+- [x] Schema entities have authoritative JSON Schemas, migrations, rollback and real-engine evidence; schema gate is honestly MISSING.
+- [x] External docs and contracts are pinned in one `apiDocs[]`; no unnamed API capability is claimed.
+- [x] Key workflows have Mermaid diagrams D-1–D-6; context, dataflow, sequence and flowchart/state kinds are present; every diagram is referenced.
+- [x] File tree is repository-relative, inside approved root; module trace and requirement trace are complete; no host paths or secret values.
+- [x] T-800 blocks are complete; `vaultReady` is truthful; no deployment/publish/install occurs; security hold recorded.
+- [x] Journey steps J-01–J-05 are served; no orphan UI/API surfaces exist.
+- [x] Six skills resolve and cover the required roles; author and working reviewers are separate; formal review is still pending.
+- [x] Citation appendix has 12 rows: 7 VERIFIED, 5 UNVERIFIED (planned); no planned command is claimed as passed.
+- [x] Plan gate is PASS (C-01); formal plan-review pass, documentation gate and schema gate remain open and are not claimed.
+- [x] No code for this slice was written before plan review; only plan/research/contract/evidence files in this package exist, and product code changes are deferred to T-837.

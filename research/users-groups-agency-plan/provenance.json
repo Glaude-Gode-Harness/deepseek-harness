@@ -1,0 +1,421 @@
+{
+  "schemaVersion": "1.0",
+  "slice": "users-groups-agency",
+  "planId": "users-groups-agency",
+  "generatedAt": "2026-12-29",
+  "note": "Reduced provenance register for the options/decision record (planType options). It records the claims the decision rests on, sourced to the local research notes/direction/onboarding records and the owner decisions; upstream and provider-document claims that were not re-checked in this session are UNVERIFIED and carry an open question. No schema, migration or interface is defined or changed by this record.",
+  "sources": [
+    {
+      "id": "SRC-01",
+      "type": "source-repo",
+      "title": "cloudflare/cloudflare-os",
+      "url": "https://github.com/cloudflare/cloudflare-os",
+      "commit": "f348329877d85e98087aa80f5ff984f1d20b2b67",
+      "version": "main at 2026-12-24 (as recorded in the research-note headers)",
+      "readAt": "2026-12-28",
+      "evidenceRef": "research/cloudflare-os-plans.md",
+      "note": "Referenced by URL and commit only; no local host path is recorded. The upstream repository was not fetched or re-checked in this repository session (OQ-OPT-01)."
+    },
+    {
+      "id": "SRC-02",
+      "type": "local-doc",
+      "title": "research/cloudflare-os-workshops.md",
+      "path": "research/cloudflare-os-workshops.md",
+      "version": "sha256 d1ac86b1b8859c09b84a377d25a45954c54821f6867aeb3739e4a51a2a60482b",
+      "readAt": "2026-12-28",
+      "evidenceRef": "research/cloudflare-os-workshops.md"
+    },
+    {
+      "id": "SRC-03",
+      "type": "local-doc",
+      "title": "research/cloudflare-os-people-sharing.md",
+      "path": "research/cloudflare-os-people-sharing.md",
+      "version": "sha256 a50c79f9a6f199631e33530e069a49e914336045d1b7398f6772883bd44a7c0d",
+      "readAt": "2026-12-28",
+      "evidenceRef": "research/cloudflare-os-people-sharing.md"
+    },
+    {
+      "id": "SRC-04",
+      "type": "local-doc",
+      "title": "research/cloudflare-os-plans.md",
+      "path": "research/cloudflare-os-plans.md",
+      "version": "sha256 cf9481ca21bab02eef47e036f0f157aeaf9de19378de105651092807e5a68431",
+      "readAt": "2026-12-28",
+      "evidenceRef": "research/cloudflare-os-plans.md"
+    },
+    {
+      "id": "SRC-05",
+      "type": "local-doc",
+      "title": "docs/USERS_AND_GROUPS.md",
+      "path": "docs/USERS_AND_GROUPS.md",
+      "version": "sha256 c0229e251a498b892de9753cd46112a5da3ec2e830ab2acf19bd479f5726b910",
+      "readAt": "2026-12-29",
+      "evidenceRef": "docs/USERS_AND_GROUPS.md"
+    },
+    {
+      "id": "SRC-06",
+      "type": "local-doc",
+      "title": "docs/ONBOARDING.md",
+      "path": "docs/ONBOARDING.md",
+      "version": "sha256 81ee4e50ba57fd5a39b4b36e449525abd5e56f3d958ef68d662b6c817c50521a",
+      "readAt": "2026-12-29",
+      "evidenceRef": "docs/ONBOARDING.md"
+    },
+    {
+      "id": "SRC-07",
+      "type": "local-doc",
+      "title": "Owner-approved options record: plans/users-groups-agency-plan.md (approved 2026-12-28)",
+      "path": "plans/users-groups-agency-plan.md",
+      "version": "owner decision 2026-12-28; reduced-profile amendments 2026-12-29 UTC (T-803)",
+      "readAt": "2026-12-29",
+      "evidenceRef": "plans/users-groups-agency-plan.md"
+    },
+    {
+      "id": "SRC-08",
+      "type": "local-doc",
+      "title": "services/account-service/release-record.json",
+      "path": "services/account-service/release-record.json",
+      "version": "sha256 7cda0dc155830b90cbc89da7a9d3a1cbc689f37cda6a441cb327afc036d37bd7",
+      "readAt": "2026-12-29",
+      "evidenceRef": "services/account-service/release-record.json"
+    }
+  ],
+  "entries": [
+    {
+      "id": "CON-001",
+      "kind": "constraint",
+      "claim": "Cloudflare OS at commit f348329 has no stored named user group, team, organisation, membership record or group-as-share-principal; its UI 'groups' are list display headings and provider-reported audiences.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-03",
+      "locator": "research/cloudflare-os-people-sharing.md Executive summary; section on groups (upstream commit f348329)",
+      "evidenceRef": "research/cloudflare-os-people-sharing.md",
+      "downstream": [
+        {
+          "artifact": "research/users-groups-agency-plan/research.md",
+          "locator": "section 3 (decision 9.1 row)",
+          "relationship": "informs"
+        },
+        {
+          "artifact": "plans/users-groups-agency-plan.md",
+          "locator": "section 2.2",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "CON-002",
+      "kind": "constraint",
+      "claim": "Cloudflare OS share links are durable, reusable capability URLs redeemable by any signed-in account (128-bit key, only HMAC hash stored, no expiry or target binding), and there is no invitation record/status/token/accept/decline/resend flow; addCollaborator only adds an existing account.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-03",
+      "locator": "research/cloudflare-os-people-sharing.md Executive summary and sharing/invitations sections",
+      "evidenceRef": "research/cloudflare-os-people-sharing.md",
+      "downstream": [
+        {
+          "artifact": "research/users-groups-agency-plan/research.md",
+          "locator": "section 3 (decision 9.1 row)",
+          "relationship": "informs"
+        },
+        {
+          "artifact": "plans/users-groups-agency-plan.md",
+          "locator": "section 2.2",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "CON-003",
+      "kind": "constraint",
+      "claim": "Reusable ownership invariants from the Cloudflare OS plans: one authoritative server-side ACL, at least one owner, the last owner cannot leave without transfer, and a batch change that would remove every owner is rejected.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-04",
+      "locator": "research/cloudflare-os-plans.md sections 2.2 and 5.4 (context-collection-sharing.md ownership invariants)",
+      "evidenceRef": "research/cloudflare-os-plans.md",
+      "downstream": [
+        {
+          "artifact": "plans/users-groups-agency-plan.md",
+          "locator": "section 6 invariants",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/users-groups-agency-plan/research.md",
+          "locator": "section 3 (decision 9.4 row)",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "CON-004",
+      "kind": "constraint",
+      "claim": "In Cloudflare OS 'Workshop' is the application name; the real hierarchy is Workspace (owned container, one per user) to Gadget (app instance) with Blueprint as a template, and ownership is single-user with no ownership-transfer RPC found.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-02",
+      "locator": "research/cloudflare-os-workshops.md Executive summary; 'What a workshop is'",
+      "evidenceRef": "research/cloudflare-os-workshops.md",
+      "downstream": [
+        {
+          "artifact": "plans/users-groups-agency-plan.md",
+          "locator": "section 2.1 and decision 9.3",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/users-groups-agency-plan/research.md",
+          "locator": "section 3 (decision 9.3 row)",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "CAP-001",
+      "kind": "capability",
+      "claim": "An existing phone-OTP boundary is available: the existing glaude-harness-signup Worker exposes SMS verification start/check routes and the desktop calls Twilio Verify through the Identity MCP server; this is the boundary decision 9.5B relies on.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-06",
+      "locator": "docs/ONBOARDING.md sections 'The flow', 'Host API' and phone verification",
+      "evidenceRef": "docs/ONBOARDING.md",
+      "downstream": [
+        {
+          "artifact": "plans/users-groups-agency-plan.md",
+          "locator": "section 3.4 and decision 9.5B",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/users-groups-agency-plan/research.md",
+          "locator": "section 2 (R5 row)",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "DEC-001",
+      "kind": "decision",
+      "claim": "Owner decision 9.1 (2026-12-28): build Option B, staged; Milestone 1 = hosted account service + Agency membership + invitations; Milestone 2 = share-to-group.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-07",
+      "locator": "plans/users-groups-agency-plan.md header, section 9.1 and owner approval block",
+      "evidenceRef": "plans/users-groups-agency-plan.md",
+      "downstream": [
+        {
+          "artifact": "plans/users-groups-agency-plan.md",
+          "locator": "section 4 Option B and section 5",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "plans/agency-foundation-phase1.plan.md",
+          "locator": "scope",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "DEC-002",
+      "kind": "decision",
+      "claim": "Owner decision 9.5B (2026-12-28): verified identity with phone as the only way; phone OTP is the only sign-in and account-creation factor; email is a delivery/contact channel only; invitations are bound to the invited phone.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-07",
+      "locator": "plans/users-groups-agency-plan.md header owner approval block and section 9.5B",
+      "evidenceRef": "plans/users-groups-agency-plan.md",
+      "downstream": [
+        {
+          "artifact": "plans/users-groups-agency-plan.md",
+          "locator": "section 3.1, section 6 invariant 7 and section 9.5B",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "plans/agency-foundation-phase1.plan.md",
+          "locator": "scope and identity requirements",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "DEC-003",
+      "kind": "decision",
+      "claim": "Owner decision 9.3 (2026-12-28): vocabulary W1 — User to Workspace (DSH) to App (AI OS Desktop), Template later; no 'Workshop' entity; Agency is not a shared container.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-07",
+      "locator": "plans/users-groups-agency-plan.md section 9.3 and section 3.1",
+      "evidenceRef": "plans/users-groups-agency-plan.md",
+      "downstream": [
+        {
+          "artifact": "plans/users-groups-agency-plan.md",
+          "locator": "section 3.1 and section 9.3",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/users-groups-agency-plan/research.md",
+          "locator": "section 3 (decision 9.3 row)",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "DEC-004",
+      "kind": "decision",
+      "claim": "Owner decisions 9.8, 9.9 and 9.11 (2026-12-28): IdP-synced groups deferred; no view-only/snapshot, public/agency-wide links or platform-admin console in v1; invited customers start Free (50-free model, not yet metered).",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-07",
+      "locator": "plans/users-groups-agency-plan.md sections 9.8, 9.9 and 9.11",
+      "evidenceRef": "plans/users-groups-agency-plan.md",
+      "downstream": [
+        {
+          "artifact": "plans/users-groups-agency-plan.md",
+          "locator": "section 9 and section 5 Phase 4",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "docs/USERS_AND_GROUPS.md",
+          "locator": "product direction and open decisions",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "REJ-001",
+      "kind": "rejected-option",
+      "claim": "Share links as Agency invitations are rejected: durable, reusable capability URLs are not target-bound, not expiring and grant immediately, unlike verify-then-grant single-use phone-bound invitations.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-03",
+      "locator": "research/cloudflare-os-people-sharing.md sharing/invitations evidence",
+      "evidenceRef": "research/cloudflare-os-people-sharing.md",
+      "downstream": [
+        {
+          "artifact": "plans/users-groups-agency-plan.md",
+          "locator": "section 6 rejected Cloudflare OS patterns",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "REJ-002",
+      "kind": "rejected-option",
+      "claim": "Per-member fan-out of a group share is rejected; group grants resolve live against active members at each check and are never copied to members.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-04",
+      "locator": "research/cloudflare-os-plans.md skill-collections.md evidence (section 2)",
+      "evidenceRef": "research/cloudflare-os-plans.md",
+      "downstream": [
+        {
+          "artifact": "plans/users-groups-agency-plan.md",
+          "locator": "section 6 invariant 4 and rejected patterns",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "REJ-003",
+      "kind": "rejected-option",
+      "claim": "One-step share-key redemption that grants before verification is rejected; Agency invitations are verify-then-grant in one transaction after OTP to the bound phone.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-04",
+      "locator": "research/cloudflare-os-plans.md restricted-data-sharing.md evidence",
+      "evidenceRef": "research/cloudflare-os-plans.md",
+      "downstream": [
+        {
+          "artifact": "plans/users-groups-agency-plan.md",
+          "locator": "section 6 rejected patterns and invariant 6",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "CON-005",
+      "kind": "constraint",
+      "claim": "Upstream commit f348329877d85e98087aa80f5ff984f1d20b2b67 (2026-12-24) is the exact Cloudflare OS revision the three research notes describe and their line-level citations match it.",
+      "status": "UNVERIFIED",
+      "sourceRef": "SRC-01",
+      "locator": "research/cloudflare-os-workshops.md, research/cloudflare-os-people-sharing.md and research/cloudflare-os-plans.md headers",
+      "evidenceRef": "research/cloudflare-os-plans.md",
+      "openQuestion": "OQ-OPT-01",
+      "downstream": [
+        {
+          "artifact": "research/users-groups-agency-plan/research.md",
+          "locator": "section 4 and section 7 (U-01)",
+          "relationship": "informs"
+        },
+        {
+          "artifact": "plans/users-groups-agency-plan.md",
+          "locator": "section 13.1 (E1/E2)",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "CON-006",
+      "kind": "constraint",
+      "claim": "The '36 plans' count in the Cloudflare OS plans note remains accurate at the pinned commit.",
+      "status": "UNVERIFIED",
+      "sourceRef": "SRC-04",
+      "locator": "research/cloudflare-os-plans.md Scope (36 markdown files in plans/)",
+      "evidenceRef": "research/cloudflare-os-plans.md",
+      "openQuestion": "OQ-OPT-03",
+      "downstream": [
+        {
+          "artifact": "research/users-groups-agency-plan/research.md",
+          "locator": "section 2 (R3 row) and section 7 (U-02)",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "CAP-002",
+      "kind": "capability",
+      "claim": "The named provider documents (Twilio Verify, Twilio SendGrid v3 Mail Send, Cloudflare Workers, Cloudflare D1 and the Cloudflare D1 API) support the capabilities the direction and Phase 1 plan rely on, at a pinned version.",
+      "status": "UNVERIFIED",
+      "sourceRef": null,
+      "locator": "provider URLs recorded in plans/agency-foundation-phase1.manifest.json apiDocs; no vendor doc fetched, versioned or pinned for this options record",
+      "openQuestion": "OQ-OPT-02",
+      "downstream": [
+        {
+          "artifact": "research/users-groups-agency-plan/research.md",
+          "locator": "section 2 (E3 row) and section 7 (U-03)",
+          "relationship": "informs"
+        },
+        {
+          "artifact": "plans/users-groups-agency-plan.md",
+          "locator": "section 13.1 (E3)",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "CON-007",
+      "kind": "constraint",
+      "claim": "Per-file read dates and versions exist for the external sources beyond the research notes' 2026-12-28 document date.",
+      "status": "UNVERIFIED",
+      "sourceRef": "SRC-01",
+      "locator": "note headers record a document date only; no per-file read timestamps exist",
+      "evidenceRef": "research/cloudflare-os-plans.md",
+      "openQuestion": "OQ-OPT-04",
+      "downstream": [
+        {
+          "artifact": "research/users-groups-agency-plan/research.md",
+          "locator": "section 2 read-date column and section 7 (U-04)",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "CON-008",
+      "kind": "constraint",
+      "claim": "The live deployment state still matches the recorded Phase 1 delivery state: deployed 2026-12-29T01:40:18Z, active T-800 security hold, remediation in progress, T-792 not accepted.",
+      "status": "UNVERIFIED",
+      "sourceRef": "SRC-08",
+      "locator": "services/account-service/release-record.json revision and securityHold fields (recorded state, not a live check)",
+      "evidenceRef": "services/account-service/release-record.json",
+      "openQuestion": "OQ-OPT-05",
+      "downstream": [
+        {
+          "artifact": "plans/users-groups-agency-plan.md",
+          "locator": "header delivery note and section 13.3",
+          "relationship": "informs"
+        },
+        {
+          "artifact": "research/users-groups-agency-plan/research.md",
+          "locator": "section 2 (R6 row) and section 7 (U-05)",
+          "relationship": "informs"
+        }
+      ]
+    }
+  ]
+}

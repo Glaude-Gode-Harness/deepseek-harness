@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "spec/schemas/agency-foundation-phase1/user.schema.json",
+  "title": "User",
+  "$comment": "PROV: ENT-USER, DEC-001, DEC-005, FLD-USER-UPDATED-AT; mirrors #/components/schemas/User; storage table users",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "phone",
+    "displayName",
+    "email",
+    "plan",
+    "createdAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "$comment": "PROV: FLD-USER-ID"
+    },
+    "phone": {
+      "$ref": "#/$defs/Phone",
+      "$comment": "PROV: FLD-USER-PHONE, DEC-001"
+    },
+    "displayName": {
+      "type": "string",
+      "$comment": "PROV: FLD-USER-DISPLAY-NAME"
+    },
+    "email": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "email",
+      "$comment": "PROV: FLD-USER-EMAIL"
+    },
+    "plan": {
+      "enum": [
+        "free",
+        "paid"
+      ],
+      "$comment": "PROV: FLD-USER-PLAN, DEC-005"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "$comment": "PROV: FLD-USER-CREATED-AT"
+    }
+  },
+  "$defs": {
+    "Phone": {
+      "type": "string",
+      "pattern": "^\\+1[2-9]\\d{9}$",
+      "description": "US E.164 phone (+1 plus 10 digits)."
+    }
+  }
+}

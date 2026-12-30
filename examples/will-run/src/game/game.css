@@ -1,0 +1,403 @@
+#will-run-cash-run-lab{--wr-purple:#bb97ef;--wr-ink:#101317;--wr-paper:#faf6ee;--wr-dim:#c3c9cc;color:var(--wr-paper);font:14px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;width:100%;overflow:hidden;background:var(--wr-ink);border-radius:14px;isolation:isolate}
+    #will-run-cash-run-lab *{box-sizing:border-box}
+    #will-run-cash-run-lab .wr-head{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:15px 18px;background:#171b21}
+    #will-run-cash-run-lab .wr-brand{font-size:22px;font-weight:850;font-style:italic;letter-spacing:-1px;white-space:nowrap;line-height:1}
+    #will-run-cash-run-lab .wr-brand span{color:var(--wr-purple);text-shadow:0 0 18px #a643ff;display:inline-block;margin:0 3px}
+    #will-run-cash-run-lab .wr-subtitle{color:var(--wr-dim);font-size:11px;letter-spacing:1.9px;text-transform:uppercase;margin-top:5px}
+    #will-run-cash-run-lab .wr-mode{font-size:12px;color:var(--wr-dim);padding-right:88px;text-align:right}
+    #will-run-cash-run-lab .wr-view{position:relative;width:100%;aspect-ratio:16/9;min-height:270px;max-height:590px;background:#100a1c;overflow:hidden}
+    #will-run-cash-run-lab canvas{display:block;width:100%;height:100%;touch-action:none}
+    #will-run-cash-run-lab .wr-hud{position:absolute;inset:0;pointer-events:none;font-variant-numeric:tabular-nums}
+    #will-run-cash-run-lab .wr-speed{position:absolute;top:15px;left:18px;font-size:29px;font-weight:760;font-style:italic;text-shadow:0 2px 12px #000}
+    #will-run-cash-run-lab .wr-speed small{font-size:11px;font-style:normal;letter-spacing:1px;margin-left:5px;color:var(--wr-dim)}
+    #will-run-cash-run-lab .wr-deliveries{position:absolute;left:18px;top:54px;font-size:11px;letter-spacing:1px;text-shadow:0 2px 8px #000}
+    #will-run-cash-run-lab .wr-deliveries strong{color:#d2abff;margin-left:5px;font-size:16px}
+    #will-run-cash-run-lab .wr-scores{position:absolute;right:18px;top:15px;text-align:right;background:#0d0b17cc;padding:8px 11px;border-radius:7px}
+    #will-run-cash-run-lab .wr-scores label{display:block;color:var(--wr-dim);font-size:10px;letter-spacing:1.4px}
+    #will-run-cash-run-lab .wr-scores strong{display:block;font-size:22px;line-height:1.1;font-weight:750}
+    #will-run-cash-run-lab .wr-live{color:var(--wr-purple);font-size:13px;padding-top:4px}
+    #will-run-cash-run-lab .wr-trick{position:absolute;left:50%;top:20px;transform:translateX(-50%);text-align:center;font-size:17px;font-weight:750;white-space:nowrap;text-shadow:0 2px 12px #000}
+    #will-run-cash-run-lab .wr-trick small{display:block;font-size:11px;font-weight:500;color:var(--wr-dim);letter-spacing:.7px;margin-top:2px}
+    #will-run-cash-run-lab .wr-balance{position:absolute;width:30%;min-width:145px;max-width:310px;bottom:12px;left:50%;transform:translateX(-50%);text-align:center;padding:6px 9px 8px;border-radius:7px;background:#0b0914df}
+    #will-run-cash-run-lab .wr-balance-label{font-size:10px;letter-spacing:1.4px;color:var(--wr-dim)}
+    #will-run-cash-run-lab .wr-angle{font-size:20px;font-weight:720;letter-spacing:0;color:var(--wr-paper);margin-left:6px}
+    #will-run-cash-run-lab .wr-track{height:6px;margin-top:6px;background:#ffffff24;position:relative;border-radius:5px}
+    #will-run-cash-run-lab .wr-sweet{position:absolute;left:58.82%;width:9.8%;height:100%;background:#80d5af;border-radius:3px}
+    #will-run-cash-run-lab .wr-needle{position:absolute;left:0;top:-4px;width:3px;height:14px;background:#fff;transform:translateX(-50%);border-radius:3px;box-shadow:0 0 5px #fff8}
+    #will-run-cash-run-lab .wr-crash{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#15091465;backdrop-filter:blur(2px);padding:24px}
+    #will-run-cash-run-lab .wr-crash[hidden]{display:none}
+    #will-run-cash-run-lab .wr-crash strong{font-size:28px;font-weight:800;letter-spacing:2px;color:#fff}
+    #will-run-cash-run-lab .wr-crash span{font-size:13px;color:#ddd0ec;margin-top:6px}
+    #will-run-cash-run-lab .wr-controls{padding:12px 14px 14px;background:#171b21;display:grid;gap:10px}
+    #will-run-cash-run-lab .wr-control-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    #will-run-cash-run-lab .wr-drive-row{display:grid;grid-template-columns:1fr 1.25fr 1.45fr 1fr 1.35fr;gap:8px}
+    #will-run-cash-run-lab button{font:600 13px/1.2 system-ui,sans-serif;color:var(--wr-paper);background:#282e37;border:1px solid #47505b;min-height:44px;padding:10px 13px;border-radius:8px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+    #will-run-cash-run-lab button:disabled{opacity:.45}
+    #will-run-cash-run-lab button[data-active="true"],#will-run-cash-run-lab button[aria-pressed="true"]{background:#3b5763;border-color:#9fb9c1;box-shadow:0 0 12px #9d43f032}
+    #will-run-cash-run-lab .wr-demo{background:#edc994;color:#251d12;border-color:#edc994}
+    #will-run-cash-run-lab .wr-drive-row button small{display:block;font-size:10px;margin-top:3px;color:var(--wr-dim);font-weight:450}
+    #will-run-cash-run-lab .wr-state{min-height:20px;color:var(--wr-dim);font-size:12px;margin-left:auto}
+    #will-run-cash-run-lab .wr-throttle{border-color:#8750b3}
+    #will-run-cash-run-lab .wr-throw{background:#354f49;border-color:#6e9e8d}
+    #will-run-cash-run-lab .wr-throw[data-ready="true"]{background:#41725d;border-color:#a6d9b6;box-shadow:0 0 12px #a443f52b}
+    #will-run-cash-run-lab .wr-status{font-size:12px;color:var(--wr-dim);min-height:18px}
+    @media(max-width:520px){#will-run-cash-run-lab .wr-head{padding:12px}#will-run-cash-run-lab .wr-brand{font-size:20px}#will-run-cash-run-lab .wr-mode{padding-right:0;font-size:11px;max-width:105px}#will-run-cash-run-lab .wr-view{aspect-ratio:4/3;min-height:275px}#will-run-cash-run-lab .wr-speed{left:12px;top:12px;font-size:24px}#will-run-cash-run-lab .wr-scores{right:10px;top:12px;padding:6px 8px}#will-run-cash-run-lab .wr-scores strong{font-size:18px}#will-run-cash-run-lab .wr-trick{top:18px;font-size:14px}#will-run-cash-run-lab .wr-trick small{font-size:10px}#will-run-cash-run-lab .wr-controls{padding:10px}#will-run-cash-run-lab .wr-drive-row{gap:6px}#will-run-cash-run-lab button{padding:9px 7px;font-size:12px}#will-run-cash-run-lab .wr-control-row{gap:6px}#will-run-cash-run-lab .wr-state{width:100%;margin-left:0}#will-run-cash-run-lab .wr-balance{bottom:9px}}
+    #will-run-cash-run-lab .wr-controls{background:transparent;padding:10px 12px 12px;gap:8px}
+    #will-run-cash-run-lab .wr-drive-row{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
+    #will-run-cash-run-lab .wr-control-row{justify-content:center;gap:8px}
+    #will-run-cash-run-lab button{min-height:34px;padding:7px 12px;border-radius:999px;background:transparent;border:1px solid #aadbed42;color:#eef8fb;font-size:12px;font-weight:500;box-shadow:0 0 9px #8bdbff18,inset 0 0 7px #8bdbff08;text-shadow:0 0 8px #8bdbff65}
+    #will-run-cash-run-lab button:hover{border-color:#bfedffb3;box-shadow:0 0 13px #9adfff45,inset 0 0 8px #9adfff12}
+    #will-run-cash-run-lab button[data-active="true"],#will-run-cash-run-lab button[aria-pressed="true"]{background:#a4e8ff08;border-color:#bcf1ffbd;box-shadow:0 0 14px #75d9ff65,inset 0 0 7px #8bdbff18}
+    #will-run-cash-run-lab .wr-drive-row button{min-width:48px;padding:7px 14px}
+    #will-run-cash-run-lab .wr-drive-row button small{display:inline;margin-left:6px;margin-top:0;font-size:10px;letter-spacing:.7px}
+    #will-run-cash-run-lab .wr-throttle{color:#fff0d5;border-color:#efd29e70;text-shadow:0 0 9px #ffd18780}
+    #will-run-cash-run-lab .wr-demo{background:transparent;color:#ffe5b9;border-color:#e9ca9650;text-shadow:0 0 8px #ffda9780}
+    #will-run-cash-run-lab .wr-throw{background:transparent;color:#dbffe8;border-color:#b3f4cc55;text-shadow:0 0 8px #93ffc880}
+    #will-run-cash-run-lab .wr-throw[data-ready="true"]{background:transparent;border-color:#bcffdaa3;box-shadow:0 0 13px #86fbb855}
+    #will-run-cash-run-lab .wr-state{margin-left:0;text-align:center;font-size:11px;width:100%}
+    #will-run-cash-run-lab .wr-status{text-align:center;font-size:11px}
+    #will-run-cash-run-lab .wr-stance-row{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}
+    #will-run-cash-run-lab .wr-tricks-menu{width:100%;text-align:center}
+    #will-run-cash-run-lab .wr-tricks-menu summary{display:list-item;list-style-position:inside;width:max-content;margin:0 auto;padding:7px 12px;color:#d6edf7;font-size:12px;text-shadow:0 0 8px #8bdbff65}
+    #will-run-cash-run-lab .wr-trick-buttons{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding-top:7px}
+    #will-run-cash-run-lab .wr-trick-buttons button small{display:block;font-size:10px;opacity:.75;margin-top:3px}
+    @media(pointer:coarse){#will-run-cash-run-lab button,#will-run-cash-run-lab .wr-tricks-menu summary{min-height:44px}}
+    @media(max-width:520px){#will-run-cash-run-lab .wr-controls{padding:9px 8px 10px}#will-run-cash-run-lab .wr-drive-row{gap:8px}#will-run-cash-run-lab .wr-drive-row button{padding:7px 10px}#will-run-cash-run-lab button{padding:7px 10px}#will-run-cash-run-lab .wr-drive-row button small{margin-left:4px}#will-run-cash-run-lab .wr-control-row{gap:6px}}
+    #will-run-cash-run-lab{--wr-dock-height:64px}
+    #will-run-cash-run-lab .wr-stage{position:relative}
+    #will-run-cash-run-lab .wr-view{background:#10151c}
+    #will-run-cash-run-lab .wr-controls{position:relative;gap:8px}
+    #will-run-cash-run-lab .wr-controls-options{display:grid;gap:8px;min-width:0}
+    #will-run-cash-run-lab .wr-drive-row{display:grid;grid-template-columns:54px minmax(90px,1.4fr) 54px minmax(68px,1fr) minmax(86px,1.15fr);gap:8px;max-width:550px;width:100%;margin:0 auto}
+    #will-run-cash-run-lab button{min-height:44px}
+    #will-run-cash-run-lab .wr-drive-row button{min-width:0;min-height:44px;padding:5px 8px}
+    #will-run-cash-run-lab .wr-drive-row button small{display:block;margin:2px 0 0;font-size:11px;letter-spacing:.3px}
+    #will-run-cash-run-lab .wr-controls-toggle{font-size:11px;line-height:1.2}
+    #will-run-cash-run-lab .wr-trick-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding-top:0;max-width:640px;width:100%;margin:0 auto}
+    #will-run-cash-run-lab .wr-trick-buttons button{padding:6px 8px;min-width:0}
+    #will-run-cash-run-lab .wr-trick-buttons button small{font-size:11px;opacity:.85}
+    #will-run-cash-run-lab .wr-controls-options .wr-control-row{row-gap:8px}
+    #will-run-cash-run-lab[data-docked="true"] .wr-controls{z-index:4;margin-top:calc(-1 * var(--wr-dock-height));padding:0;gap:0;background:transparent}
+    #will-run-cash-run-lab[data-docked="true"] .wr-drive-row{height:var(--wr-dock-height);padding:10px 12px;max-width:574px;background:linear-gradient(180deg,#08131d00,#08131d40);border-radius:18px 18px 0 0}
+    #will-run-cash-run-lab[data-docked="true"] .wr-drive-row button{background:#0b16292b;backdrop-filter:blur(3px);text-shadow:0 1px 5px #000,0 0 8px #8bdbff65}
+    #will-run-cash-run-lab[data-docked="true"] .wr-drive-row button[data-active="true"]{background:#9bdbf226;box-shadow:0 0 16px #75d9ff80,inset 0 0 8px #8bdbff22}
+    #will-run-cash-run-lab[data-docked="true"] .wr-controls-options{padding:12px 12px 8px;background:#101317}
+    #will-run-cash-run-lab[data-docked="true"] .wr-status{padding:0 12px 12px;background:#101317}
+    #will-run-cash-run-lab[data-controls-expanded="false"] .wr-controls-options{display:none}
+    #will-run-cash-run-lab[data-controls-expanded="false"] .wr-status{position:absolute;width:1px;height:1px;min-height:0;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    #will-run-cash-run-lab[data-docked="true"] .wr-balance{bottom:calc(var(--wr-dock-height) + 12px);right:12px;left:auto;transform:none;width:122px;min-width:0;max-width:none;padding:5px 8px 7px;background:#0b121aa6;backdrop-filter:blur(3px)}
+    #will-run-cash-run-lab[data-docked="true"] .wr-balance-label{font-size:10px;letter-spacing:1px}
+    #will-run-cash-run-lab[data-docked="true"] .wr-angle{font-size:16px;margin-left:4px}
+    #will-run-cash-run-lab[data-docked="true"] .wr-track{height:4px;margin-top:4px}
+    #will-run-cash-run-lab[data-docked="true"] .wr-needle{height:12px}
+    @media(max-width:520px){
+      #will-run-cash-run-lab .wr-drive-row{grid-template-columns:44px minmax(70px,1.1fr) 44px minmax(50px,.8fr) minmax(68px,1fr);gap:4px}
+      #will-run-cash-run-lab .wr-drive-row button{padding:5px 4px}
+      #will-run-cash-run-lab .wr-trick-buttons{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+      #will-run-cash-run-lab .wr-controls-options .wr-control-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+      #will-run-cash-run-lab .wr-controls-options .wr-control-row button{padding:6px 4px;min-width:0}
+      #will-run-cash-run-lab .wr-state{grid-column:1/-1}
+      #will-run-cash-run-lab[data-docked="true"] .wr-view{aspect-ratio:1/1;min-height:360px}
+      #will-run-cash-run-lab[data-docked="true"] .wr-drive-row{padding:10px 6px}
+      #will-run-cash-run-lab[data-docked="true"] .wr-controls-options{padding:10px 8px 8px}
+      #will-run-cash-run-lab[data-docked="true"] .wr-balance{width:116px;right:10px}
+    }
+    #will-run-cash-run-lab .wr-head{display:grid;grid-template-columns:auto auto minmax(0,1fr);column-gap:16px}
+    #will-run-cash-run-lab .wr-music{min-width:108px;white-space:nowrap;justify-self:center;border-color:#a8e0ca75;text-shadow:0 0 8px #b3ffe175}
+    #will-run-cash-run-lab .wr-music[aria-pressed="true"]{border-color:#b2f4cf;box-shadow:0 0 13px #86fbb852}
+    #will-run-cash-run-lab .wr-speed,#will-run-cash-run-lab .wr-deliveries,#will-run-cash-run-lab .wr-trick{text-shadow:0 1px 2px #000,0 0 5px #000,0 0 9px #000}
+    @media(max-width:520px){
+      #will-run-cash-run-lab .wr-head{grid-template-columns:minmax(0,1fr) auto;gap:8px 10px}
+      #will-run-cash-run-lab .wr-music{justify-self:end;min-width:106px}
+      #will-run-cash-run-lab .wr-mode{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;max-width:none;padding-right:0;text-align:left}
+      #will-run-cash-run-lab .wr-mode br{display:none}
+    }
+    #will-run-cash-run-lab [data-wr="banked"][data-negative="true"]{color:#ffb7ae}
+    #will-run-cash-run-lab .wr-cash-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;color:#cbd2d8;font-size:11px}
+    #will-run-cash-run-lab .wr-cash-legend b{color:#fff0d5;font-weight:500}
+    #will-run-cash-run-lab .wr-aim-hint{text-align:center;font-size:11px;color:#cbd2d8}
+    #will-run-cash-run-lab .wr-drive-row .wr-throw small{display:block;margin:2px 0 0;font-size:10px;letter-spacing:.3px}
+@media(max-width:520px){#will-run-cash-run-lab .wr-trick{top:83px;max-width:calc(100% - 24px);white-space:normal}#will-run-cash-run-lab .wr-trick small{font-size:11px}#will-run-cash-run-lab .wr-cash-legend{gap:4px 12px}}
+
+/* ---------------------------------------------------------------------------
+   AI OS graphics pass — keeps the original layout, adds atmosphere and depth.
+   Everything here is CSS-only and needs no external asset.
+   --------------------------------------------------------------------------- */
+#will-run-cash-run-lab{
+  max-width:1180px;margin:0 auto;
+  border:1px solid rgba(255,255,255,.09);
+  box-shadow:0 28px 80px rgba(0,0,0,.52),0 2px 0 rgba(255,255,255,.04) inset;
+}
+#will-run-cash-run-lab .wr-head{
+  background:linear-gradient(180deg,#181e27 0%,#10151c 100%);
+  border-bottom:1px solid rgba(255,255,255,.065);
+}
+#will-run-cash-run-lab .wr-view{background:#0b1220}
+#will-run-cash-run-lab .wr-view::before{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 24% 10%,rgba(255,226,174,.24),rgba(255,226,174,0) 46%),
+    linear-gradient(180deg,rgba(255,226,180,.06) 0%,rgba(8,10,14,0) 30%,rgba(8,10,14,.14) 100%);
+}
+#will-run-cash-run-lab .wr-view::after{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 47%,rgba(6,8,12,0) 44%,rgba(6,8,12,.14) 76%,rgba(6,8,12,.44) 100%);
+}
+#will-run-cash-run-lab .wr-hud{z-index:2}
+#will-run-cash-run-lab .wr-crash{z-index:3}
+#will-run-cash-run-lab .wr-scores{
+  background:linear-gradient(155deg,rgba(24,18,38,.88),rgba(9,12,18,.78));
+  border:1px solid rgba(190,158,244,.32);
+  box-shadow:0 12px 34px rgba(0,0,0,.34),0 1px 0 rgba(255,255,255,.08) inset;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+#will-run-cash-run-lab .wr-speed{
+  text-shadow:0 2px 16px rgba(0,0,0,.7),0 0 18px rgba(255,224,164,.16);
+}
+#will-run-cash-run-lab .wr-trick{
+  text-shadow:0 2px 14px rgba(0,0,0,.8),0 0 26px rgba(255,205,124,.18);
+  letter-spacing:.03em;
+}
+#will-run-cash-run-lab .wr-trick small{
+  color:#fff3df;opacity:.98;font-weight:650;
+  text-shadow:0 1px 3px rgba(0,0,0,.95),0 2px 14px rgba(0,0,0,.85),0 0 22px rgba(0,0,0,.55);
+}
+#will-run-cash-run-lab .wr-speed small,#will-run-cash-run-lab .wr-deliveries{
+  text-shadow:0 1px 3px rgba(0,0,0,.9),0 2px 12px rgba(0,0,0,.65);
+}
+#will-run-cash-run-lab .wr-balance{
+  background:linear-gradient(180deg,rgba(15,13,24,.8),rgba(9,11,16,.72));
+  border:1px solid rgba(255,255,255,.09);
+  box-shadow:0 10px 26px rgba(0,0,0,.3);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+#will-run-cash-run-lab .wr-controls{
+  background:linear-gradient(180deg,#11161d 0%,#0c1016 100%);
+  border-top:1px solid rgba(255,255,255,.06);
+}
+#will-run-cash-run-lab button{transition:border-color .18s ease,background-color .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease}
+#will-run-cash-run-lab button:hover:not(:disabled){border-color:rgba(190,158,244,.62);box-shadow:0 0 0 3px rgba(141,79,226,.10)}
+#will-run-cash-run-lab button:active:not(:disabled){transform:translateY(1px)}
+#will-run-cash-run-lab button:focus-visible{outline:2px solid #c7a6ff;outline-offset:2px}
+#will-run-cash-run-lab .wr-throttle,#will-run-cash-run-lab .wr-throw{
+  background:linear-gradient(180deg,rgba(43,36,64,.92),rgba(20,18,30,.92));
+  border-color:rgba(190,158,244,.42);
+  box-shadow:0 6px 20px rgba(0,0,0,.24),0 1px 0 rgba(255,255,255,.06) inset;
+}
+#will-run-cash-run-lab .wr-demo{color:#f2e2c6;border-color:rgba(255,206,134,.35)}
+#will-run-cash-run-lab canvas{image-rendering:auto}
+
+/* ---------------------------------------------------------------------------
+   Start screen, full screen, phone mode and local leaderboard.
+   The start screen sits over the live 3D hero shot, so the menu and the
+   leaderboard are real DOM (keyboard and screen-reader friendly) while the
+   rider behind them is the actual game renderer.
+   --------------------------------------------------------------------------- */
+#will-run-cash-run-lab .wr-start{display:none}
+#will-run-cash-run-lab[data-start="true"] .wr-head,
+#will-run-cash-run-lab[data-start="true"] .wr-controls{display:none}
+#will-run-cash-run-lab[data-start="true"] .wr-hud,
+#will-run-cash-run-lab[data-start="true"] .wr-crash{display:none}
+#will-run-cash-run-lab[data-start="true"] .wr-view{min-height:430px}
+#will-run-cash-run-lab[data-start="true"] .wr-start{
+  display:block;position:absolute;inset:0;z-index:6;overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.28) transparent;
+  background:
+    linear-gradient(90deg,rgba(7,5,14,.96) 0%,rgba(7,5,14,.9) 27%,rgba(7,5,14,.62) 47%,rgba(7,5,14,.14) 68%,rgba(7,5,14,0) 86%),
+    linear-gradient(0deg,rgba(7,5,14,.8) 0%,rgba(7,5,14,0) 42%);
+}
+#will-run-cash-run-lab[data-start="true"] .wr-start::-webkit-scrollbar{width:6px}
+#will-run-cash-run-lab[data-start="true"] .wr-start::-webkit-scrollbar-thumb{background:rgba(255,255,255,.24);border-radius:6px}
+#will-run-cash-run-lab .wr-start-inner{
+  position:relative;min-height:100%;display:flex;align-items:center;justify-content:space-between;
+  gap:clamp(18px,3vw,40px);padding:clamp(22px,4vw,46px);
+}
+#will-run-cash-run-lab .wr-start-main{max-width:560px;min-width:0}
+#will-run-cash-run-lab .wr-start-kicker{
+  display:inline-flex;align-items:center;gap:9px;font-size:10px;font-weight:800;letter-spacing:.22em;
+  text-transform:uppercase;color:#ffd58f;text-shadow:0 1px 8px rgba(0,0,0,.7);
+}
+#will-run-cash-run-lab .wr-start-dot{
+  width:7px;height:7px;border-radius:50%;background:#ffc66b;box-shadow:0 0 12px #ffb347;
+  animation:wr-pulse 1.8s ease-in-out infinite;
+}
+@keyframes wr-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.78)}}
+#will-run-cash-run-lab .wr-start-logo{
+  margin:12px 0 0;font-family:"Arial Black","Segoe UI Black",Impact,system-ui,sans-serif;
+  font-size:clamp(54px,7.4vw,98px);line-height:.84;font-weight:900;font-style:italic;letter-spacing:-.045em;
+  color:#fff4e2;white-space:nowrap;filter:drop-shadow(0 8px 26px rgba(0,0,0,.6));
+}
+#will-run-cash-run-lab .wr-start-logo span{display:inline-block}
+#will-run-cash-run-lab .wr-start-logo .wr-logo-run{
+  background:linear-gradient(180deg,#fff3d6 0%,#ffd48a 52%,#ff9f4a 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+#will-run-cash-run-lab .wr-start-logo .wr-logo-bolt{
+  display:inline-block;font-style:normal;width:.66em;height:.9em;line-height:0;margin:0 .05em 0 .035em;
+  vertical-align:baseline;transform:translateY(.03em) rotate(4deg);
+  filter:drop-shadow(0 0 14px rgba(180,100,255,.72)) drop-shadow(0 4px 10px rgba(0,0,0,.5));
+}
+#will-run-cash-run-lab .wr-start-logo .wr-logo-bolt svg{display:block;width:100%;height:100%;overflow:visible}
+#will-run-cash-run-lab .wr-start-tagline{
+  margin:16px 0 0;font-size:clamp(12px,1.45vw,16px);font-weight:800;letter-spacing:.15em;
+  text-transform:uppercase;color:#ffe9cd;text-shadow:0 2px 10px rgba(0,0,0,.75);
+}
+#will-run-cash-run-lab .wr-start-tagline em{font-style:normal;color:#ffbe6b}
+#will-run-cash-run-lab .wr-start .wr-start-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:28px}
+#will-run-cash-run-lab .wr-start-actions button{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:52px;padding:0 24px;
+  border-radius:999px;font:800 13px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.11em;
+  text-transform:uppercase;cursor:pointer;white-space:nowrap;
+}
+#will-run-cash-run-lab .wr-start-actions .wr-start-play{
+  min-height:58px;padding:0 32px;font-size:16px;font-weight:900;color:#2a1305;border:1px solid #fff0c4;
+  background:linear-gradient(180deg,#ffe9ad 0%,#ffc571 55%,#ff9f4a 100%);
+  box-shadow:0 14px 34px rgba(0,0,0,.44),0 8px 26px rgba(255,150,60,.34),inset 0 1px 0 rgba(255,255,255,.6);
+  text-shadow:0 1px 0 rgba(255,255,255,.35);
+}
+#will-run-cash-run-lab .wr-start-actions .wr-start-play:hover:not(:disabled){
+  border-color:#fff;transform:translateY(-1px);
+  box-shadow:0 16px 38px rgba(0,0,0,.48),0 10px 32px rgba(255,150,60,.48),0 0 0 4px rgba(255,190,100,.2),inset 0 1px 0 rgba(255,255,255,.7);
+}
+#will-run-cash-run-lab .wr-start-actions .wr-start-boardtoggle,
+#will-run-cash-run-lab .wr-start-actions .wr-start-demo{
+  color:#ffeeda;border:1px solid rgba(255,225,180,.34);background:rgba(22,14,34,.62);
+  box-shadow:0 10px 26px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.06);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);text-shadow:none;
+}
+#will-run-cash-run-lab .wr-start-actions .wr-start-boardtoggle:hover:not(:disabled),
+#will-run-cash-run-lab .wr-start-actions .wr-start-demo:hover:not(:disabled){
+  color:#fff7ea;border-color:rgba(255,214,150,.82);background:rgba(44,28,58,.72);
+  box-shadow:0 12px 30px rgba(0,0,0,.36),0 0 0 3px rgba(255,190,100,.12);
+}
+#will-run-cash-run-lab .wr-play-tri{font-size:.72em;font-style:normal;color:#b3470c}
+#will-run-cash-run-lab .wr-start-hint{
+  margin:24px 0 0;max-width:470px;font-size:11px;line-height:1.65;color:#c9bcae;letter-spacing:.025em;
+  text-shadow:0 1px 6px rgba(0,0,0,.7);
+}
+#will-run-cash-run-lab .wr-start-hint b{color:#ffe8c2;font-weight:700}
+#will-run-cash-run-lab .wr-start-side{width:min(276px,30%);flex:none}
+#will-run-cash-run-lab[data-board="off"] .wr-start-side{display:none}
+#will-run-cash-run-lab .wr-start-card{
+  padding:17px 17px 15px;border-radius:20px;border:1px solid rgba(255,220,170,.18);
+  background:linear-gradient(160deg,rgba(26,19,40,.88),rgba(10,9,17,.82));
+  box-shadow:0 26px 64px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.07);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+#will-run-cash-run-lab .wr-card-eyebrow{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#will-run-cash-run-lab .wr-card-eyebrow span{font-size:10px;font-weight:800;letter-spacing:.2em;color:#ffcf85}
+#will-run-cash-run-lab .wr-card-eyebrow small{font-size:9.5px;color:#9d93a8;white-space:nowrap}
+#will-run-cash-run-lab .wr-start-best{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:12px 0 10px}
+#will-run-cash-run-lab .wr-start-best span{font-size:9.5px;letter-spacing:.16em;color:#b9aec6}
+#will-run-cash-run-lab .wr-start-best strong{font-size:30px;font-weight:900;font-style:italic;letter-spacing:-.01em;color:#fff3da;font-variant-numeric:tabular-nums}
+#will-run-cash-run-lab .wr-start-board{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#will-run-cash-run-lab .wr-start-board li{
+  display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:8px;
+  padding:7px 9px;border-radius:10px;background:rgba(255,255,255,.045);font-size:12px;
+}
+#will-run-cash-run-lab .wr-start-board li.wr-board-empty{
+  display:block;text-align:center;padding:15px 8px;color:#a79cb4;font-size:11.5px;
+  background:transparent;border:1px dashed rgba(255,255,255,.15);
+}
+#will-run-cash-run-lab .wr-rank{font-size:10px;font-weight:800;letter-spacing:.06em;color:#ffcf85}
+#will-run-cash-run-lab .wr-who{display:flex;flex-direction:column;min-width:0;font-weight:750;letter-spacing:.05em;color:#f6ecff}
+#will-run-cash-run-lab .wr-who small{font-size:9.5px;font-weight:500;letter-spacing:.02em;color:#9d93a8;margin-top:1px}
+#will-run-cash-run-lab .wr-board-score{font-weight:800;color:#ffd996;font-variant-numeric:tabular-nums}
+#will-run-cash-run-lab .wr-start-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+#will-run-cash-run-lab .wr-start-stats div{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.035)}
+#will-run-cash-run-lab .wr-start-stats span{display:block;font-size:9px;letter-spacing:.16em;color:#a79cb4}
+#will-run-cash-run-lab .wr-start-stats b{font-size:16px;font-weight:800;color:#fff1d8}
+#will-run-cash-run-lab .wr-courier-field{display:block;margin-top:12px;font-size:9px;letter-spacing:.16em;color:#b9aec6}
+#will-run-cash-run-lab .wr-courier-field input{
+  width:100%;margin-top:6px;padding:9px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(8,7,14,.72);color:#fff2db;font:700 12px/1.2 system-ui,sans-serif;letter-spacing:.08em;
+  text-transform:uppercase;outline:none;
+}
+#will-run-cash-run-lab .wr-courier-field input:focus{border-color:rgba(255,207,133,.8);box-shadow:0 0 0 3px rgba(255,190,100,.14)}
+
+/* Narrow / phone layout for the start screen: hero behind, menu above, board inline. */
+@media(max-width:900px){
+  #will-run-cash-run-lab[data-start="true"] .wr-start{
+    background:linear-gradient(180deg,rgba(7,5,14,.88) 0%,rgba(7,5,14,.58) 32%,rgba(7,5,14,.68) 60%,rgba(7,5,14,.93) 100%);
+  }
+  #will-run-cash-run-lab .wr-start-inner{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:16px;padding:22px 20px 24px}
+  #will-run-cash-run-lab .wr-start-main{width:100%;max-width:560px;margin:auto;margin-block:auto}
+  #will-run-cash-run-lab .wr-start-side{width:100%;max-width:440px;margin:0 auto;margin-block:auto}
+}
+@media(max-width:640px){
+  #will-run-cash-run-lab .wr-start-inner{padding:16px 16px 18px;gap:12px}
+  #will-run-cash-run-lab .wr-start-kicker{font-size:9px;letter-spacing:.16em}
+  #will-run-cash-run-lab .wr-start-logo{font-size:clamp(50px,15vw,80px);margin-top:8px}
+  #will-run-cash-run-lab .wr-start-tagline{font-size:11.5px;letter-spacing:.1em;margin-top:12px}
+  #will-run-cash-run-lab .wr-start .wr-start-actions{gap:9px;margin-top:14px}
+  #will-run-cash-run-lab .wr-start-actions button{width:100%;min-height:48px;padding:0 16px}
+  #will-run-cash-run-lab .wr-start-actions .wr-start-play{min-height:54px;font-size:15px}
+  #will-run-cash-run-lab .wr-start-hint{margin-top:10px;font-size:10.5px}
+  #will-run-cash-run-lab .wr-start-card{padding:14px 14px 13px;border-radius:16px}
+  #will-run-cash-run-lab .wr-start-best strong{font-size:26px}
+}
+@media(prefers-reduced-motion:reduce){
+  #will-run-cash-run-lab .wr-start-dot{animation:none}
+  #will-run-cash-run-lab *{scroll-behavior:auto}
+}
+
+/* Full-size layout inside AI OS (Player Mode / in-app full screen). The host
+   tells the game data-wr-mode="fullscreen"; the game never asks the browser
+   for full screen, so full screen stays inside the AI OS app. */
+html[data-wr-mode="fullscreen"]{height:100%;overflow:hidden}
+html[data-wr-mode="fullscreen"] body{padding:0;height:100%;overflow:hidden}
+html[data-wr-mode="fullscreen"] #will-run-cash-run-lab{
+  height:100vh;height:100dvh;max-width:none;margin:0;display:flex;flex-direction:column;
+  border:0;border-radius:0;box-shadow:none;
+}
+html[data-wr-mode="fullscreen"] #will-run-cash-run-lab .wr-head{flex:none;padding:10px 18px}
+html[data-wr-mode="fullscreen"] #will-run-cash-run-lab .wr-stage{flex:1;min-height:0;display:flex;flex-direction:column}
+html[data-wr-mode="fullscreen"] #will-run-cash-run-lab .wr-view{flex:1;min-height:0;aspect-ratio:auto;max-height:none}
+html[data-wr-mode="fullscreen"] #will-run-cash-run-lab .wr-controls{flex:none}
+html[data-wr-mode="fullscreen"] #will-run-cash-run-lab .wr-start-logo{font-size:clamp(72px,8.4vw,132px)}
+html[data-wr-mode="fullscreen"] #will-run-cash-run-lab .wr-start-side{width:min(320px,27%)}
+html[data-wr-mode="fullscreen"] #will-run-cash-run-lab .wr-start-inner{padding:clamp(28px,5vw,72px)}
+
+/* Phone mode: the iframe is a 390px-wide rounded device frame set by the plugin.
+   Inside it the game fills the whole height: compact header, tall view, bottom
+   dock for controls, and a single-column start screen. */
+html[data-wr-mode="phone"],html[data-wr-mode="phone"] body{height:100%;overflow:hidden}
+html[data-wr-mode="phone"] body{padding:0}
+html[data-wr-mode="phone"] #will-run-cash-run-lab{
+  height:100vh;height:100dvh;max-width:none;margin:0;display:flex;flex-direction:column;
+  border:0;border-radius:0;box-shadow:none;
+}
+html[data-wr-mode="phone"] #will-run-cash-run-lab .wr-head{flex:none;padding:8px 12px;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px}
+html[data-wr-mode="phone"] #will-run-cash-run-lab .wr-brand{font-size:19px}
+html[data-wr-mode="phone"] #will-run-cash-run-lab .wr-subtitle{display:none}
+html[data-wr-mode="phone"] #will-run-cash-run-lab .wr-mode{display:none}
+html[data-wr-mode="phone"] #will-run-cash-run-lab .wr-music{min-width:0;padding:8px 12px;font-size:11px}
+html[data-wr-mode="phone"] #will-run-cash-run-lab .wr-stage{flex:1;min-height:0;display:flex;flex-direction:column}
+html[data-wr-mode="phone"] #will-run-cash-run-lab .wr-view{flex:1;min-height:0;aspect-ratio:auto;max-height:none}
+html[data-wr-mode="phone"] #will-run-cash-run-lab .wr-controls{flex:none;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+html[data-wr-mode="phone"] #will-run-cash-run-lab .wr-drive-row{
+  grid-template-columns:44px minmax(82px,1.4fr) 44px minmax(58px,1fr) minmax(70px,1.05fr);gap:5px;max-width:none;
+}
+html[data-wr-mode="phone"] #will-run-cash-run-lab .wr-drive-row button{padding:5px 4px}
+html[data-wr-mode="phone"] #will-run-cash-run-lab .wr-controls-options{padding-bottom:4px}
+html[data-wr-mode="phone"] #will-run-cash-run-lab[data-docked="true"] .wr-drive-row{padding:8px 6px;height:60px;--wr-dock-height:60px}
+html[data-wr-mode="phone"] #will-run-cash-run-lab[data-docked="true"] .wr-controls{--wr-dock-height:60px}
+html[data-wr-mode="phone"] #will-run-cash-run-lab[data-docked="true"] .wr-controls-options{padding:10px 8px 8px}
+html[data-wr-mode="phone"] #will-run-cash-run-lab .wr-start{padding-bottom:env(safe-area-inset-bottom,0px)}
+html[data-wr-mode="phone"] #will-run-cash-run-lab .wr-start-inner{min-height:100%;justify-content:flex-start;padding:22px 18px 26px;gap:14px}
+html[data-wr-mode="phone"] #will-run-cash-run-lab .wr-start-logo{font-size:clamp(52px,15.5vw,78px)}
+html[data-wr-mode="phone"] #will-run-cash-run-lab .wr-start-side{max-width:none}
+html[data-wr-mode="phone"] #will-run-cash-run-lab .wr-balance{bottom:calc(var(--wr-dock-height,60px) + 10px);right:8px;left:auto;transform:none;width:108px;min-width:0;padding:5px 7px 6px;background:#0b121ab8;backdrop-filter:blur(4px)}
+html[data-wr-mode="phone"] #will-run-cash-run-lab .wr-scores{right:8px;top:10px;padding:6px 8px}
+html[data-wr-mode="phone"] #will-run-cash-run-lab .wr-speed{left:11px;top:10px;font-size:23px}
+html[data-wr-mode="phone"] #will-run-cash-run-lab .wr-deliveries{left:11px;top:46px}
+html[data-wr-mode="phone"] #will-run-cash-run-lab .wr-trick{top:74px}
+
+/* Phone mode on a short landscape window: keep the start menu usable. */
+@media(max-height:520px){
+  #will-run-cash-run-lab .wr-start-inner{padding-top:14px;padding-bottom:16px;gap:10px}
+  #will-run-cash-run-lab .wr-start-logo{font-size:clamp(42px,7vw,64px)}
+  #will-run-cash-run-lab .wr-start .wr-start-actions{margin-top:14px}
+  #will-run-cash-run-lab .wr-start-hint{margin-top:12px}
+  #will-run-cash-run-lab .wr-start-card{padding:12px}
+}

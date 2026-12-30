@@ -1,0 +1,136 @@
+{
+  "agent": "policy-router",
+  "checks": [
+    {
+      "id": "POL-001",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "No retention or deletion period is recorded for the data this slice stores: the local derived node:sqlite ledger, gate digests/checks, and docs/audits inventory JSON/Markdown capturing repository labels, relative paths, commits and timestamps. An authorized reviewer must confirm the retention requirement before release.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md section 6: InventoryRecord and GateRun are stored in a local derived node:sqlite ledger (inventory_items, gate_runs); ledger is derived/rebuildable; no retention or deletion schedule stated",
+        "plans/aios-plugin-distribution.plan.md REQ-011: local node:sqlite ledger accepts inventory and gate-run evidence and rebuilds from authoritative JSON",
+        "plans/aios-plugin-distribution.manifest.json schemaRefs entities/migrations: InventoryRecord and GateRun tables inventory_items/gate_runs with node:sqlite engine proof",
+        "plans/aios-plugin-distribution.manifest.json design.fileStructure: creates docs/audits/aios-plugin-inventory-2026-12-29.json and docs/audits/aios-plugin-inventory-2026-12-29.md evidence",
+        "plans/aios-plugin-distribution.plan.md REQ-001: inventory records repository label, commit, dirty state, evidence path and classification"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Owner (with legal/compliance advice where needed) records the retention and deletion period for the derived SQLite ledger and docs/audits evidence in the plan, docs or a decision record, then signs the item."
+    },
+    {
+      "id": "POL-002",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "The slice scans local repository manifests and writes repository labels, relative paths, commits, classifications and gate digests into local JSON/SQLite evidence; the plan states no personal data is recorded and no network forwarding occurs, but no authorized approval of personal/regulated-data handling is recorded. An authorized reviewer must approve before release.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md REQ-001: read-only scan records repository label, commit, dirty state, evidence path and classification; output sanitizer rejects host paths and secret-shaped values",
+        "plans/aios-plugin-distribution.plan.md REQ-013 and section 3: no network, install, clone, publish or profile write in Phase 1",
+        "plans/aios-plugin-distribution.plan.md section 10: no secret value read; no credential file read; synthetic fixtures only",
+        "plans/aios-plugin-distribution.plan.md section 22: plan states no secret values, credentials, personal data or host absolute paths are recorded",
+        "plans/aios-plugin-distribution.manifest.json secretsAndCredentials and securityHold: no secret read; Phase 1 local-only; release blocked pending owner decisions"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Owner/legal reviewer confirms whether any inventory or gate data is personal, financial or regulated, approves the handling and sanitization in a recorded decision, and requires redaction or minimization if any such data can appear."
+    },
+    {
+      "id": "POL-003",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "The slice changes repository gate tooling and root/example bundle packaging but performs no install, profile edit, publish or migration; no workspace-policy permission for this plan is recorded. The workspace administrator/owner must confirm the AI OS plugin bundles and any future install or distribution are permitted and record allow/deny.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md section 3 and section 11: Phase 1 is local repository gate/CLI only; no install, profile edit, publish or migration",
+        "plans/aios-plugin-distribution.plan.md section 20: Phase 2 remains blocked behind owner decisions and active security hold T-792/T-800",
+        "settings/policy.json scope: policy settings cover P-27 / G-179 / agency-foundation-phase1, not this P-22 / G-192 plan",
+        "settings/policy.json workspacePolicy: records owner as workspace administrator and managedWorkspace false, but only for the other plan",
+        "plans/aios-plugin-distribution.manifest.json design.fileStructure and securityHold: repository-only changes; no deployment or publish authorized"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Workspace administrator/owner records whether the AI OS plugin bundles and any later install or distribution are permitted under the workspace policy; if managed, records the admin allow/deny decision."
+    },
+    {
+      "id": "POL-004",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "Whether the plan-review/completion gates, derived ledger and audit evidence satisfy any applicable compliance or records obligation is a legal determination; the plan records policy/legal items as routed to the owner and unresolved. An authorized legal/compliance reviewer must confirm the gate's sufficiency or name additional controls.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md section 18: policy/legal items (licence/ownership, ship/hold, publication, three-plane placement) routed to owner Jason Trindade and not resolved by reviewers",
+        "plans/aios-plugin-distribution.plan.md section 16 and section 17: engineering completion gates and evidence only; no legal compliance certification",
+        "plans/aios-plugin-distribution.plan.md section 19: policy/legal owner signoff list not resolved by author or reviewers",
+        "plans/aios-plugin-distribution.manifest.json planReview and citationAppendix: formal independent review pending; gates are review-gate configuration",
+        "plans/aios-plugin-distribution.plan.md section 6 invariants: ledger evidence is derived, not authority for shipping"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Owner or named legal/compliance counsel records which obligations apply and whether the plan-review gate, completion validation, ledger and audit evidence satisfy them; if not, names the additional control required."
+    },
+    {
+      "id": "POL-005",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "The plan keeps publication blocked and current packages use @local names with private:true; no verified marketplace developer/business name is recorded. The owner must confirm the verified developer/business identity for any marketplace distribution and that the package cannot override it.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md section 20 item 2: published scope/name and source model are blocking owner decisions; @local and private cannot ship as a published identity",
+        "plans/aios-plugin-distribution.plan.md section 8.8: publish stage 5 is owner-operated with owner-approved URL after all gates and owner go-ahead",
+        "plans/aios-plugin-distribution.plan.md section 19 and section 18: publication ownership and policy/legal items routed to owner, not resolved",
+        "research/aios-plugin-distribution/open-questions.json OQ-aios-plugin-distribution-02: published scope/name and source model unconfirmed; owner human:Jason Trindade",
+        "package.json: name @local/dsh-aios-desktop-native, private true; examples package.json files also @local and private",
+        "plans/aios-plugin-distribution.manifest.json: owner Jason Trindade; no marketplace developer identity recorded"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Owner records the verified marketplace developer/business name and published scope in the plan or a decision record before any submission; confirm the package/manifest cannot override the verified identity."
+    },
+    {
+      "id": "POL-006",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "No outbound messaging is in this slice (no network, email, SMS, publish or deployment), and the plan does not touch outreach. The owner/legal reviewer must confirm no outreach consent obligation applies now and record the consent basis, sender identity and unsubscribe for any future publish or outreach.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md section 3: no publishing, deployment, install, profile edit or migration in this slice",
+        "plans/aios-plugin-distribution.plan.md REQ-013 and B-12: tools/tests do not contact the network; no network or publishing in the composite check",
+        "plans/aios-plugin-distribution.plan.md section 12: no outbound endpoint or integration added by this slice",
+        "plans/aios-plugin-distribution.manifest.json deploymentAccess: no deployment/publish/install; owner approval required for any later release",
+        "plans/aios-plugin-distribution.plan.md section 11: no deploy, redeploy or messaging authorized in this slice"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Owner/legal reviewer confirms no outbound messaging or consent obligation applies to this slice; before any future outreach or marketplace publish, records consent basis, sender identity, opt-in/verification and unsubscribe."
+    },
+    {
+      "id": "POL-007",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "The slice ships and checks bundle icons (root and example icon.svg files) and allows at most one local feature image in each docs/DETAIL.md; no artwork licence, originality or attribution record is present for those icons or any added image. The owner/licence reviewer must confirm they are original or licensed for redistribution.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md REQ-005: shipping bundles require an icon; REQ-010: root and examples carry icon packaging",
+        "plans/aios-plugin-distribution.plan.md REQ-004 and section 9: docs/DETAIL.md may reference at most one package-relative feature image; no image source or licence recorded",
+        "package.json: license MIT, icon ./icon.svg; examples/hello-desktop-app/package.json, examples/pulsegrid/package.json and examples/will-run/package.json also declare MIT and icon ./icon.svg",
+        "icon.svg; examples/hello-desktop-app/icon.svg; examples/pulsegrid/icon.svg; examples/will-run/icon.svg: shipped SVG artwork exists with no licence or attribution header",
+        "plans/aios-plugin-distribution.manifest.json design.fileStructure: creates docs/DETAIL.md for root and examples; no artwork source or licence entry",
+        "plans/aios-plugin-distribution.plan.md section 19 and section 20: licence/ownership and ship/hold/licence matrix remain owner signoff"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Owner/licence reviewer records the source, originality or redistribution licence and any required attribution for each shipped icon and any feature image, or removes unlicensed artwork before shipping."
+    },
+    {
+      "id": "POL-008",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "The plan pins dsh-bundles (Apache-2.0) as a pattern reference only, states no code is copied or vendored, and rejects importing the upstream harness or Cloudflare OS as bundles; owner confirmation of third-party terms and any attribution is not recorded. The owner must confirm use is within terms and record attribution if content is later copied or embedded.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json openSourceRepos: Platform-Economics/dsh-bundles at commit acac3e77d723a812a0654bac5dc36ae05e5c003d, Apache-2.0, pattern reference only, no code copied/installed/vendored",
+        "plans/aios-plugin-distribution.plan.md section 3 and section 5: dsh-bundles is pinned as a pattern reference only; importing/vendoring the upstream harness and treating Cloudflare OS as bundles are rejected",
+        "plans/aios-plugin-distribution.plan.md section 12: two external pinned docs (installed DSH runtime inspection and dsh-bundles local clone); no outbound integration added",
+        "research/aios-plugin-distribution/02-oss.md: licence gaps noted and 'This plan does not make a legal determination'",
+        "research/aios-plugin-distribution/external-dependencies.json: two registered external dependencies, both local pinned references",
+        "plans/aios-plugin-distribution.plan.md section 19 and section 20: copying the reference repo rejected; licence/ownership remains owner signoff"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Owner confirms the Apache-2.0 dsh-bundles and other third-party source, API and document terms are respected as reference-only use, and records licence text, NOTICE and attribution if any third-party code, data or document is later copied or embedded."
+    }
+  ]
+}

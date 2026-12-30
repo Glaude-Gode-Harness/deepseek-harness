@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "spec/schemas/agency-foundation-phase1/invitation-event.schema.json",
+  "title": "InvitationEvent (append-only audit record; internal)",
+  "$comment": "PROV: ENT-INVITATION-EVENT, FLD-INV-EVENT-ID, FLD-INV-EVENT-INVITATION-ID, FLD-INV-EVENT-GROUP-ID, FLD-INV-EVENT-ACTOR-ID, FLD-INV-EVENT-EVENT, FLD-INV-EVENT-AT, CON-INVITATION-EVENTS-INVITATION-INDEX",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "invitationId",
+    "groupId",
+    "event",
+    "at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "$comment": "PROV: FLD-INV-EVENT-ID"
+    },
+    "invitationId": {
+      "type": "string",
+      "minLength": 1,
+      "$comment": "PROV: FLD-INV-EVENT-INVITATION-ID"
+    },
+    "groupId": {
+      "type": "string",
+      "minLength": 1,
+      "$comment": "PROV: FLD-INV-EVENT-GROUP-ID"
+    },
+    "actorUserId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "$comment": "PROV: FLD-INV-EVENT-ACTOR-ID"
+    },
+    "event": {
+      "type": "string",
+      "minLength": 1,
+      "$comment": "PROV: FLD-INV-EVENT-EVENT"
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time",
+      "$comment": "PROV: FLD-INV-EVENT-AT"
+    }
+  }
+}

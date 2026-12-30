@@ -1,0 +1,166 @@
+{
+  "agent": "mechanics-reviewer",
+  "checks": [
+    {
+      "id": "PLG-001",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Revision 2 records the host and plugin versions before reliance: plan §2 names DSH 0.4.0-rc.1, the manifest pins the external DSH tools.guard contract to 0.4.0-rc.1, research provenance pins AI OS Desktop 0.1.0 on DSH 0.4.0-rc.1, and dsh --version/package.json confirm both; review-gate is 1.3.0.",
+      "evidence": [
+        "plans/repo-rule-guard.plan.md:19 -> records the running host as DSH 0.4.0-rc.1",
+        "plans/repo-rule-guard.manifest.json:20-32 -> apiDocs external entry 'DSH tools.guard Service contract', version 0.4.0-rc.1, status VERIFIED, retrievedAt 2026-12-29",
+        "research/repo-rule-guard/research.md:25-30 -> LOCAL-API pinned to 'AI OS Desktop 0.1.0 on DSH 0.4.0-rc.1'; LOCAL-HOST 'plugin 0.1.0'; SRC-DSH-GUARD 'DSH 0.4.0-rc.1'",
+        "research/repo-rule-guard/provenance.json -> LOCAL-API version 'AI OS Desktop 0.1.0 on DSH 0.4.0-rc.1'; LOCAL-HOST version 'plugin 0.1.0'",
+        "dsh --version -> 0.4.0-rc.1 (exit 0)",
+        "package.json:2-3 -> name @local/dsh-aios-desktop-native, version 0.1.0",
+        "plans/repo-rule-guard.plan.md:237-247 -> skills/roles table records each role-skill version/verification ('repository copy read 2026-12-29') and actual identity",
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/package.json -> @local/dsh-review-gate 1.3.0; contracts/checklist.json -> schema_version 1.1 (55 items; live review_gate_contract returned total 55)"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-002",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Stable review rules live in skills, not pasted prompts: review-gate ships plan-review and local-review-team SKILL.md plus the mechanics-reviewer spec; the repo carries four frontmatter-matching SKILL.md files cited by the plan's role/skill table; and the slice moves prompt-only repo guidance into a deterministic policy and evaluator.",
+      "evidence": [
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/skills/plan-review/SKILL.md -> source boundaries, severity, allowed outputs and what counts as evidence",
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/skills/local-review-team/SKILL.md -> roster, procedure, merge and allowed outputs",
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/agents/mechanics-reviewer.md -> this bucket's stable spec and evidence rule",
+        "Get-ChildItem .dsh/skills -Recurse -> planning-runbook, schema-first, critical-security-audit, cloudflare-deploy-access SKILL.md; frontmatter name matches each directory",
+        "plans/repo-rule-guard.plan.md:235-248 -> skills and role identities table resolves planner/researcher/builder/reviewers/gate-lead/release-operator to .dsh/skills/*/SKILL.md",
+        "plans/repo-rule-guard.plan.md:12-14,304 -> prompt-only guidance rejected; deterministic policy evaluator is the proposed enforcement; review_gate_contract is the checklist authority"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-003",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Scans stay read-only: the planned whole-tree check is declared read-only against repository files, its SQLite snapshot runs in memory (engine-proof.mjs opens DatabaseSync(':memory:')) and tests write only temp fixtures; plan-gate and security-structure-check contain no write calls.",
+      "evidence": [
+        "plans/repo-rule-guard.plan.md:70 -> SQLite policy-snapshot migration/rollback is in-memory, used only to prove the schema contract through a real engine",
+        "research/repo-rule-guard/engine-proof.mjs:1-20 -> readFileSync only plus new DatabaseSync(':memory:'); Select-String for writeFile|appendFile|mkdir|rmSync|unlink|rename -> 0 matches",
+        "plans/repo-rule-guard.manifest.json:218-222 -> design.workflows[W2].invariants: 'REQ-005 / B-04: read-only against repository files' and 'uses no network and no dependency'",
+        "plans/repo-rule-guard.manifest.json:405-415 -> behaviourSpecs[B-04].boundaries: 'no network, no filesystem writes outside temp test fixtures'",
+        "plans/repo-rule-guard.plan.md:77 -> guard evaluation returns only a denial object or undefined; no write path in the guard",
+        "scripts/plan-gate.mjs:5 -> 'Reads only; never modifies files'; scripts/security-structure-check.mjs:11 -> 'Read-only'; Select-String for writeFile|appendFile|mkdir|rmSync|unlink|rename -> 0 matches in both",
+        "npm run plan:check -> PASS: plan manifest gate — 3 plans validated, exit 0; node scripts/security-structure-check.mjs --gate --json -> summary.exitCode 0, summary.pass true, exit 0; node research/repo-rule-guard/engine-proof.mjs -> JSON proof, exit 0"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-004",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Findings carry evidence and remediation: each guard denial returns a ruleId plus an unlock step, REQ-002/REQ-005 require the rule id in denials and non-zero gate failures, and the gate-result schema requires an evidence array and a concrete fix for a failed blocker.",
+      "evidence": [
+        "plans/repo-rule-guard.plan.md:77 -> denial returns { reason, info: { name: 'RepoRuleGuard', code, ruleId, unlock } }",
+        "plans/repo-rule-guard.plan.md:48 -> REQ-002: denial names the rule id and unlock",
+        "plans/repo-rule-guard.plan.md:51 -> REQ-005: repo:check exits non-zero with a rule id on failure",
+        "plans/repo-rule-guard.manifest.json:371-426 -> behaviourSpecs B-01 outputs: RepoRuleGuard denial with ruleId and unlock; B-04 outputs: exit 1 and rule id for invalid fixtures",
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/contracts/gate-result.schema.json:98-113 -> evidence required array of strings; fix on a failed blocker max 1000 chars"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-005",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Coverage gaps are declared with reasons, not implied away: plan and research list the guard's limits (arbitrary shell code bounded only by the host sandbox, non-governed text not JSON-validated, writes outside the repo ungoverned, apply_patch on governed JSON/route source denied), live reload proof UNVERIFIED, and docs will state what is enforced.",
+      "evidence": [
+        "plans/repo-rule-guard.plan.md:303 -> arbitrary shell code can still mutate files inside the host sandbox; the limitation is documented",
+        "plans/repo-rule-guard.plan.md:35 -> docs/DEVELOPER_API.md states what is enforced, what is not, and how to unlock",
+        "research/repo-rule-guard/research.md:46-50 -> 'Explicitly still unknown / accepted limits': shell coverage limited to structured tools and common mutation shapes; live Host reload proof UNVERIFIED (planned)",
+        "research/repo-rule-guard/05-qualification.md:19-25 -> 'Known limitations': apply_patch on governed JSON/route source denied; write/edit outside repo not governed; policy edited only through the guard",
+        "plans/repo-rule-guard.manifest.json:383-393 -> behaviourSpecs[B-02].boundaries: only governed JSON paths are parsed; non-governed text is not JSON-validated",
+        "plans/repo-rule-guard.plan.md:41 -> OS-level sandboxing beyond DSH's existing filesystem sandbox explicitly out of scope"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-006",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Structured artifacts exist for automation and are read by gates: npm run plan:check validates the schema-2.0 manifest (exit 0), the policy and JSON Schema are machine-readable, guard denials carry structured info{name,code,ruleId,unlock}, the whole-tree gate returns exit code with rule id, and C-06 emits JSON engine proof.",
+      "evidence": [
+        "plans/repo-rule-guard.manifest.json -> schemaVersion 2.0; npm run plan:check -> PASS: plan manifest gate — 3 plans validated, exit 0",
+        "plans/repo-rule-guard.plan.md:68 -> policy JSON Schema spec/schemas/repo-rule-guard/repo-rules.schema.json (JSON Schema 2020-12); policy document settings/repo-rules.json",
+        "plans/repo-rule-guard.plan.md:77 -> structured denial info { name, code, ruleId, unlock }",
+        "plans/repo-rule-guard.plan.md:80 -> whole-tree command exits 0 on pass, 1 on any workspace rule failure with rule id",
+        "spec/plan-manifest.schema.json -> structured manifest contract enforced by scripts/plan-gate.mjs",
+        "spec/schemas/repo-rule-guard/repo-rules.schema.json -> machine-readable policy contract exists",
+        "node research/repo-rule-guard/engine-proof.mjs -> {\"forward\":true,\"rows\":[{\"id\":1,\"policy_version\":1,\"sha_len\":64}],\"tablesAfterRollback\":0,\"exitCode\":0}, exit 0"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-007",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: revision 2 adds no skill set, vertical overlay or plugin package; it extends the existing bundle in place (guard callback, lib, script, tests, docs). Plan and manifest contain no vertical/base-skill declaration, package.json has no vertical field, and all 11 planned paths are ordinary repo files.",
+      "evidence": [
+        "plans/repo-rule-guard.plan.md:29-35 -> in scope: settings/repo-rules.json, lib/repo-rules.js, index.js, scripts/repo-rules-check.mjs, tests, package.json scripts, docs; no skill set or vertical package",
+        "plans/repo-rule-guard.manifest.json:274-341 -> design.fileStructure 11 paths (settings, lib, scripts, test, index.js, package.json, docs, README, two migrations); no SKILL.md or package/vertical manifest",
+        "Select-String plans/repo-rule-guard.plan.md,plans/repo-rule-guard.manifest.json for 'vertical|base skill|skill set|owner seat' -> 0 matches",
+        "package.json:2-3,29-45 -> single bundle @local/dsh-aios-desktop-native@0.1.0 with dsh.bundle ./cordis.patch.yml; no base/vertical declaration",
+        "Get-ChildItem .dsh/skills -Directory -> four pre-existing skills (cloudflare-deploy-access, critical-security-audit, planning-runbook, schema-first); none added by the plan"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-008",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: no base skill set or vertical overlay is defined, so no skill id can be duplicated or overlap; the manifest skills[] entries are role-to-skill resolutions over four existing repo skills (planning-runbook, schema-first, critical-security-audit, cloudflare-deploy-access), not package composition.",
+      "evidence": [
+        "plans/repo-rule-guard.manifest.json:482-555 -> skills[] 8 role entries over 4 distinct names (planning-runbook, schema-first, critical-security-audit, cloudflare-deploy-access); no base/vertical split",
+        "plans/repo-rule-guard.plan.md:237-247 -> role-to-skill table; same four repo skills",
+        "Get-ChildItem .dsh/skills -Recurse -> four distinct SKILL.md files with frontmatter names matching directories",
+        "Select-String plans/repo-rule-guard.plan.md,plans/repo-rule-guard.manifest.json for 'vertical|base skill|skill set|owner seat' -> 0 matches",
+        "package.json:29-45 -> no skill-set or vertical overlay declaration"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-009",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: no vertical overlay is introduced, so no base skill, question or gate is removed or downgraded. Revision 2 only repairs research, diagrams, apiDocs and identities; it explicitly excludes changing the review-gate checklist or policy/legal authority, keeps GATE-REPO-01 and all existing package checks.",
+      "evidence": [
+        "plans/repo-rule-guard.plan.md:37-43 -> out of scope: changing the review-gate checklist or policy/legal authority; no base requirement removed",
+        "plans/repo-rule-guard.plan.md:255-257 -> task gate GATE-REPO-01 with Reads/Pass/Fail/Evidence; no existing gate id removed",
+        "plans/repo-rule-guard.plan.md:295-298 -> revision 2 log: corrected C-04, added provenance/capability status, engine proof C-06, D-5 and apiDoc, actual identities; no removal or downgrade",
+        "plans/repo-rule-guard.manifest.json:274-341 -> design.fileStructure: 4 creates + 7 modifies; no delete or skill/gate removal",
+        "Select-String plans/repo-rule-guard.plan.md,plans/repo-rule-guard.manifest.json for 'vertical|base skill|skill set|owner seat' -> 0 matches",
+        "npm run plan:check -> PASS: plan manifest gate — 3 plans validated, exit 0; package.json check script still runs verify, plan-gate and security:gate"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-010",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable to packaging: no new package, vertical or second bundle is created. The slice extends the single existing @local/dsh-aios-desktop-native bundle in place through the existing tools.guard callback installed in ctx.inject(['tools']) at index.js L2101-L2118 and package.json, with one plan id and one root bundle.",
+      "evidence": [
+        "plans/repo-rule-guard.plan.md:14,18,31 -> existing tools.guard callback installed via ctx.inject(['tools']) at index.js L2101-L2118 is extended; scope adds only files inside this repo",
+        "research/repo-rule-guard/research.md:40 -> the repair extends that callback rather than adding a parallel policy store",
+        "plans/repo-rule-guard.manifest.json -> single planId repo-rule-guard; design.fileStructure 11 paths in the existing tree; no new package.json or bundle",
+        "package.json:2-3,29-45 -> one root bundle @local/dsh-aios-desktop-native@0.1.0; dsh.bundle ./cordis.patch.yml; no second bundle",
+        "cordis.patch.yml:2-5 -> single plugin entry name '@local/dsh-aios-desktop-native'",
+        "Get-ChildItem .dsh/skills -Directory -> four pre-existing skills; no new skill or vertical directory"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    }
+  ]
+}

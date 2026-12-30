@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.aios/schemas/aios-plugin-distribution/bundle-locale.schema.json",
+  "title": "AI OS DSH bundle locale metadata — gate subset",
+  "description": "Locale meta.title, meta.description and meta.detail are plain strings. Packaging policy for AI OS bundles requires meta.detail and a packaged docs/DETAIL.md.",
+  "$comment": "PROV: ENT-BUNDLE-LOCALE, FLD-LOCALE-DETAIL, FLD-MANIFEST-NAME",
+  "type": "object",
+  "required": ["meta"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["title", "description", "detail"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "detail": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?:docs/)?[A-Za-z0-9._/-]+\\.(?:md|markdown)$"
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

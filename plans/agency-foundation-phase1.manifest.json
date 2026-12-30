@@ -1,0 +1,2396 @@
+{
+  "schemaVersion": "2.0",
+  "planId": "agency-foundation-phase1",
+  "title": "Agency Foundation — Milestone 1, Phase 1: hosted account service + phone-verified invitations",
+  "planFile": "plans/agency-foundation-phase1.plan.md",
+  "planType": "implementation",
+  "status": "in_review",
+  "owner": "Jason",
+  "createdAt": "2026-12-29T00:10:00.000Z",
+  "openSourceRepos": [
+    {
+      "name": "cloudflare/cloudflare-os",
+      "url": "https://github.com/cloudflare/cloudflare-os",
+      "commit": "f348329877d85e98087aa80f5ff984f1d20b2b67",
+      "license": "Apache-2.0",
+      "usage": "Patterns and invariants only (ownership/roles/revocation); no code copied. Full commit hash from the research-note header; upstream re-check OQ-agency-foundation-phase1-01 (UNVERIFIED). Referenced by URL and commit; no local checkout path is recorded (REP-016/REP-017)."
+    }
+  ],
+  "apiDocs": [
+    {
+      "title": "AI OS Account Service API",
+      "kind": "contract",
+      "path": "spec/account-service-api.json",
+      "version": "0.1.0",
+      "versionPin": "OpenAPI 3.1.0; info.version 0.1.0; 16 paths / 19 operations / 32 component schemas / 13 shared error responses",
+      "retrievedAt": "2026-12-29",
+      "section": "paths; components.schemas; components.responses; info; servers",
+      "capabilityIds": [
+        "API-HEALTH",
+        "API-AUTH-OTP-START",
+        "API-AUTH-OTP-VERIFY",
+        "API-AUTH-LOGOUT",
+        "API-GET-ME",
+        "API-LIST-GROUPS",
+        "API-CREATE-GROUP",
+        "API-GET-GROUP",
+        "API-UPDATE-MEMBER-ROLE",
+        "API-REMOVE-MEMBER",
+        "API-LIST-INVITATIONS",
+        "API-CREATE-INVITATION",
+        "API-RESEND-INVITATION",
+        "API-REVOKE-INVITATION",
+        "API-PREVIEW-INVITATION",
+        "API-INVITE-OTP-START",
+        "API-ACCEPT-INVITATION",
+        "API-DECLINE-INVITATION",
+        "API-INVITE-PAGE",
+        "CON-007"
+      ],
+      "status": "VERIFIED",
+      "operations": 19,
+      "note": "Authoritative contract; handlers implement it (test B-01). This revision changes metadata wording (deployed, security hold, not accepted) and adds x-provenance/x-research-index annotations only; paths/operations/schemas are unchanged."
+    },
+    {
+      "title": "AI OS Desktop (Native) Developer API Contract",
+      "kind": "contract",
+      "path": "spec/desktop-shell-api.json",
+      "version": "specVersion 1.0.0",
+      "versionPin": "specVersion 1.0.0; grounding.observedAt 2026-12-28; host @deepseek-ai/dsh 0.4.0-rc.1; bundle @local/dsh-aios-desktop-native 0.1.0; not OpenAPI; not relied on by Phase 1",
+      "retrievedAt": "2026-12-29",
+      "section": "grounding; nativeSurfaces; desktopAppRegistry",
+      "capabilityIds": [
+        "CAP-010"
+      ],
+      "status": "VERIFIED",
+      "note": "Local Harness/desktop contract; exists and states its grounding; Phase 2 desktop Groups UI would rely on it, this slice does not."
+    },
+    {
+      "title": "AI OS Desktop app descriptor JSON Schema",
+      "kind": "contract",
+      "path": "spec/desktop-app-manifest.schema.json",
+      "version": "unversioned",
+      "versionPin": "no version field in the schema header; not relied on by Phase 1",
+      "retrievedAt": "2026-12-29",
+      "capabilityIds": [
+        "CAP-010"
+      ],
+      "status": "UNVERIFIED",
+      "note": "Local JSON Schema for the app descriptor; pin UNVERIFIED (no version metadata); not relied on by this slice."
+    },
+    {
+      "title": "Cloudflare Workers documentation",
+      "kind": "external",
+      "url": "https://developers.cloudflare.com/workers/",
+      "localPath": "research/agency-foundation-phase1/pinned/cloudflare-workers.md",
+      "version": "unversioned",
+      "versionPin": "UNVERIFIED — external docs not fetched in this session; no version pin recorded",
+      "retrievedAt": "2026-12-29",
+      "section": "runtime fetch handler, D1 binding, workers.dev routing, Secrets Store binding (required sections; not read)",
+      "capabilityIds": [
+        "CAP-006"
+      ],
+      "status": "UNVERIFIED",
+      "note": "Requirement stub under pinned/, not a vendor snapshot. Probe OQ-agency-foundation-phase1-02."
+    },
+    {
+      "title": "Cloudflare D1 documentation",
+      "kind": "external",
+      "url": "https://developers.cloudflare.com/d1/",
+      "localPath": "research/agency-foundation-phase1/pinned/cloudflare-d1.md",
+      "version": "unversioned",
+      "versionPin": "UNVERIFIED — external docs not fetched in this session; no version pin recorded",
+      "retrievedAt": "2026-12-29",
+      "section": "SQL dialect features, limits, batch/transaction and FK semantics (required sections; not read)",
+      "capabilityIds": [
+        "CAP-005"
+      ],
+      "status": "UNVERIFIED",
+      "note": "Requirement stub; production D1 parity with node:sqlite is UNVERIFIED. Probe OQ-agency-foundation-phase1-03."
+    },
+    {
+      "title": "Cloudflare API — D1",
+      "kind": "external",
+      "url": "https://developers.cloudflare.com/api/resources/d1/",
+      "localPath": "research/agency-foundation-phase1/pinned/cloudflare-api-d1.md",
+      "version": "unversioned",
+      "versionPin": "UNVERIFIED — external docs not fetched in this session; no version pin recorded",
+      "retrievedAt": "2026-12-29",
+      "section": "D1 database list/create/query endpoints and token permissions (required sections; not read)",
+      "capabilityIds": [
+        "CAP-007"
+      ],
+      "status": "UNVERIFIED",
+      "note": "Requirement stub; the 401/10000 minted-token quirk is recorded in VALIDATION.md section 5 only. Probe OQ-agency-foundation-phase1-04."
+    },
+    {
+      "title": "Twilio Verify API",
+      "kind": "external",
+      "url": "https://www.twilio.com/docs/verify/api",
+      "localPath": "research/agency-foundation-phase1/pinned/twilio-verify.md",
+      "version": "unversioned",
+      "versionPin": "UNVERIFIED — external docs not fetched in this session; no version pin recorded",
+      "retrievedAt": "2026-12-29",
+      "section": "Verify send/check payloads and verification result (required sections; not read)",
+      "capabilityIds": [
+        "CAP-002"
+      ],
+      "status": "UNVERIFIED",
+      "note": "Requirement stub; the service calls the existing signup Worker route, not Twilio directly; no live SMS. Probe OQ-agency-foundation-phase1-05."
+    },
+    {
+      "title": "Twilio SendGrid v3 Mail Send",
+      "kind": "external",
+      "url": "https://www.twilio.com/docs/sendgrid/api-reference/mail-send/mail-send",
+      "localPath": "research/agency-foundation-phase1/pinned/sendgrid-mail-send.md",
+      "version": "unversioned",
+      "versionPin": "UNVERIFIED — external docs not fetched in this session; no version pin recorded",
+      "retrievedAt": "2026-12-29",
+      "section": "Mail Send request body, Authorization header, 202 Accepted semantics (required sections; not read)",
+      "capabilityIds": [
+        "CAP-003"
+      ],
+      "status": "UNVERIFIED",
+      "note": "Requirement stub; no live email; approved sender from settings/policy.json. Probe OQ-agency-foundation-phase1-06."
+    },
+    {
+      "title": "Existing phone-OTP / local-preview onboarding boundary",
+      "kind": "external",
+      "path": "docs/ONBOARDING.md",
+      "version": "unversioned",
+      "versionPin": "existing OTP boundary lines 109-125; no document version field",
+      "retrievedAt": "2026-12-29",
+      "section": "lines 109-125: existing signup Worker verify routes and throttle",
+      "capabilityIds": [
+        "CAP-001",
+        "CON-005"
+      ],
+      "status": "VERIFIED",
+      "note": "Repo-local doc read this session; defines the existing /api/verify/start and /api/verify/check boundary reused by this slice."
+    },
+    {
+      "title": "Developer API guide (Harness docs)",
+      "kind": "external",
+      "path": "docs/DEVELOPER_API.md",
+      "version": "unversioned",
+      "versionPin": "no document version; header states grounded in DSH 0.4.0-rc.1 and ui-deliverables 0.4.0-rc.1; not relied on by Phase 1",
+      "retrievedAt": "2026-12-29",
+      "section": "header (grounding statement)",
+      "capabilityIds": [
+        "CAP-010"
+      ],
+      "status": "UNVERIFIED",
+      "note": "Local Harness developer guide; pin UNVERIFIED; out of Phase 1 runtime scope."
+    },
+    {
+      "title": "Preserved AI OS UI Shell reference",
+      "kind": "external",
+      "path": "docs/reference/ai-os-ui-shell/README.md",
+      "version": "unversioned",
+      "versionPin": "no source version/commit/date (9 files preserved from a supplied template zip); not relied on by Phase 1",
+      "retrievedAt": "2026-12-29",
+      "section": "README.md origin table",
+      "capabilityIds": [
+        "CAP-010"
+      ],
+      "status": "UNVERIFIED",
+      "note": "Preserved reference documents; source pin MISSING. Probe OQ-agency-foundation-phase1-10."
+    }
+  ],
+  "validationMethod": {
+    "commands": [
+      "npm run plan:check",
+      "npm run check",
+      "npm run account:test",
+      "node --test services/account-service/deploy/deploy.test.mjs",
+      "node --check services/account-service/src/index.js",
+      "node spec/schemas/agency-foundation-phase1/consistency-check.mjs",
+      "npm run security:gate"
+    ],
+    "checks": [
+      "Plan manifest gate passes on schemaVersion 2.0 (plan standard 2.0): schema validation, research bundle and provenance register, schemaRefs entities/migrations/rollback, design workflows/diagrams/fileStructure/moduleMap, behaviour specs, journey map, skills, task gates set-equal to relatedBoard.taskIds, citation appendix counts reconciled against the plan table",
+      "API contract spec/account-service-api.json parses as OpenAPI 3.1.0 v0.1.0 with 16 paths / 19 operations / 32 component schemas / 13 shared error responses; metadata wording states deployed + security hold; x-provenance annotations resolve to provenance ids (B-01, consistency check)",
+      "Entity JSON Schemas under spec/schemas/agency-foundation-phase1/ mirror the OpenAPI components (or declare internal records) and their PROV citations resolve in research/agency-foundation-phase1/provenance.json",
+      "SQLite-backed API tests (12): phone-only auth, throttle, sessions, authority matrix, owner-preservation, invitation lifecycle/single-use/expiry/rotation, atomic accept and concurrent accept, email-failure copy-link fallback, hosted page/CSP, audit and negative cases (npm run account:test)",
+      "Deployment-tooling suite (19): config contract, dry-run default, credential-ref refusal, --apply via injected transport, upload metadata, live-check evaluation, CLI args (explicit node --test command)",
+      "Rollback round-trip on real node:sqlite via consistency-check.mjs: forward migration creates 8 tables + 8 indexes; rollback drops them to 0 tables + 0 indexes; plan section 5 SQL equals the migration (16 statements incl. idx_group_invitations_expires)",
+      "No network, no real SMS/email in automated tests; fake OTP verifier and fake email sender injected",
+      "Security hold remains active (T-792 acceptance; T-800 remediation in progress, not complete); vault initialized (vault/watchdog-schema.json present 768 B; vault_status ok, schemaDigest 2b20d825ccb55622906b03604733cd8dfdeaf836a6fcc10c6812cb3d5bc15b06, roles coder/planner/researcher/watchdog, audit n=3) and both required credential refs are configured in the Host credential seam (metadata only, never values; source=file; owner entry/confirmation completed 2026-12-29): CLOUDFLARE_API_TOKEN configured=true and CLOUDFLARE_ACCOUNT_ID configured=true; vaultReady true; a direct-shell deploy --dry-run still reports Vault readiness READY / Overall readiness NOT READY and exits 2 because the refs are injected only by the approved host wrapper for a run; Watchdog runner/cloudflare adapter inactive and approved D1 host route pending; --apply remains blocked by the hold; this revision neither remediates nor lifts the hold; no redeploy, no messaging",
+      "Application structure, parameter source and credential contract present (docs/APPLICATION_STRUCTURE.md, settings/cloudflare.json, the three T-800 blocks); parameters resolved from settings/cloudflare.json; credentials by credential ref only, never read from a host secret/parameter file; SEC-008 code side fixed: extensions/aios-companion/config.js disposed (docs/audits/disposal-record-2026-12-29.md), sidecar/bridge.mjs stages the unpacked extension + generated config outside the repository (~/.dsh/storages/aios_companion_extension/ default; AIOS_COMPANION_STAGING_DIR override) and refuses in-repository config/staging paths; scanner TARGET_DIRS includes extensions + sidecar and its content rule detects AIOS_COMPANION_CONFIG-with-token-literal / generated config under extensions/ / token-keyed quoted literal >=32 chars as workspace-blocking IN-REPO-SECRET-FILE (pattern/size only; token value never printed); 16 scanner tests pass (5 new); 0 findings in extensions/ or sidecar/ (SEC-007/SEC-008/REP-016/REP-017, skill critical-security-audit)",
+      "Security & structure scanner reports no workspace-controlled findings (ABS-HOST-PATH, SECRET-FILE-REF, CREDENTIAL-FILE-READ, IN-REPO-SECRET-FILE) in deliverables (scanned 88 artifact text files, 179 workspace entries; 0 workspace-blocking; 0 findings in extensions/ or sidecar/); owner/host items (14 OUT-OF-TREE-LINK profile link edges; credential entry completed 2026-12-29) are reported separately as owner actions; strict security:check exits 1 on those 14 owner/host items while security:gate and npm run check pass on the workspace-blocking view"
+    ],
+    "evidence": [
+      "npm run plan:check output (plan citation appendix C-01)",
+      "npm run check output (C-11)",
+      "npm run account:test output (C-02)",
+      "node --test services/account-service/deploy/deploy.test.mjs output (C-04)",
+      "node spec/schemas/agency-foundation-phase1/consistency-check.mjs output (C-05..C-10)",
+      "npm run security:gate output (C-12)",
+      "docs/APPLICATION_STRUCTURE.md",
+      "settings/cloudflare.json",
+      "settings/policy.json",
+      "research/agency-foundation-phase1/research.md and provenance.json",
+      "spec/schemas/agency-foundation-phase1/JUSTIFICATION.md and README.md",
+      "services/account-service/VALIDATION.md",
+      "services/account-service/deployment-result.json",
+      "services/account-service/release-record.json",
+      "docs/audits/security-structure-audit-2026-12-29.md",
+      ".dsh/skills/cloudflare-deploy-access/SKILL.md",
+      "plans/policy-review-agency-foundation.md",
+      "services/account-service/README.md",
+      "services/account-service/deploy/README.md"
+    ]
+  },
+  "completionValidation": {
+    "commands": [
+      "node --check services/account-service/src/index.js",
+      "npm run account:test",
+      "node --test services/account-service/deploy/deploy.test.mjs",
+      "node spec/schemas/agency-foundation-phase1/consistency-check.mjs",
+      "npm run plan:check",
+      "npm run check",
+      "npm run security:gate",
+      "curl -sS https://aios-account-service.sparkling-sky-bb67.workers.dev/api/health"
+    ],
+    "checks": [
+      "All required tests pass, including negative and concurrency cases (account 12/12, deploy 19/19)",
+      "Approved sender uses jason@glaudegode.com with from name Glaude Gode, matching settings/policy.json; policy settings are recorded and editable",
+      "Contract-route coverage test passes: every operation in spec/account-service-api.json is implemented and no undocumented route is added",
+      "Health returns 200 with db ok; /api/me without session returns 401; unknown invitation token returns 404; malformed JSON returns 400 (recorded live checks; not re-executed in the amendment session, OQ-agency-foundation-phase1-08)",
+      "New D1 has the migration applied and tables/indexes present; the live signup Worker/D1 are unchanged (recorded in VALIDATION.md section 3; not re-queried, OQ-agency-foundation-phase1-07)",
+      "No real invitation/SMS/email sent during completion checks unless the owner explicitly says go (jeremyInvitation.goAheadGiven is false)",
+      "Completed-work review gate recorded; evidence stored; owner review; only the human marks done",
+      "Known coverage gaps are stated in the completion report (no live SMS/email, no full browser automation, no account recovery, leftover-user accept-drift negative test absent, no DB fault injection)",
+      "Review scope includes deployment tooling under services/account-service/deploy/, skills, config (settings/cloudflare.json, settings/policy.json, wrangler.jsonc) and evidence; deployment tooling reads parameters from settings/cloudflare.json and credentials only by credential ref (SEC-007/SEC-008/REP-016/REP-017)",
+      "Security hold (T-792 acceptance / T-800 remediation): the Phase 1 delivery is under an active security hold pending owner-approved remediation (docs/audits/security-structure-audit-2026-12-29.md); it is lifted only after remediation is complete, independently verified and the owner accepts; no further deployment or redeploy while active; vault initialized and both credential refs configured in the Host credential seam (vaultReady true; metadata only; source=file; owner entry completed 2026-12-29), but direct-shell deploy --dry-run still reports Overall readiness NOT READY (exit 2; refs injected only by the approved host wrapper for a run), the Watchdog runner/D1 host route are pending, and --apply remains blocked by the hold",
+      "Plan review: the live review_gate_contract serves checklist 1.1 (55 items; plan-applicable 48, 35 blockers) after the 2026-12-29 UTC DSH Host restart; round 1 (fresh independent reviewers, revision 2) returned decision fail with 5 blockers (REP-016, REP-026, REP-029, SEC-007, SEC-008), recorded at .review/gate-result-agency-foundation-plan-v2-round1.json; revision 3 repairs them; round 2 (fresh independent reviewers, revision 3) returned decision fail with 2 blockers (REP-029, SEC-008), recorded at .review/gate-result-agency-foundation-plan-v2.json; this corrected revision 3 fixes REP-029 and awaits the owner's AUD-02 host sweep for SEC-008 before round 3 at .review/gate-result-agency-foundation-plan-v2-round3.json; historical review results are recorded history only and are never hand-edited"
+    ],
+    "evidence": [
+      "test output (C-02, C-04)",
+      "consistency-check output (C-05..C-10)",
+      "plan gate PASS output (C-01)",
+      "npm run check output (C-11)",
+      "security:gate output (C-12)",
+      "services/account-service/VALIDATION.md",
+      "services/account-service/deployment-result.json",
+      "services/account-service/release-record.json",
+      "services/account-service/README.md",
+      "services/account-service/deploy/README.md",
+      "docs/APPLICATION_STRUCTURE.md",
+      "settings/cloudflare.json",
+      "settings/policy.json",
+      "docs/audits/security-structure-audit-2026-12-29.md",
+      "research/agency-foundation-phase1/research.md",
+      "spec/schemas/agency-foundation-phase1/JUSTIFICATION.md",
+      ".review/gate-result-agency-foundation-phase1.json (historical plan review, untouched)",
+      ".review/gate-result-agency-foundation-phase1-completed.json (historical completed-work review, untouched)",
+      ".review/gate-result-agency-foundation-plan-v2-round1.json (round-1 independent review of revision 2 — recorded decision fail, 5 blockers) ; separate entry below records round 2",
+      ".review/gate-result-agency-foundation-plan-v2.json (round-2 independent review of revision 3 — recorded decision fail, 2 blockers: REP-029, SEC-008)",
+      ".review/gate-result-agency-foundation-plan-v2-round3.json (round-3 fresh review target — NOT YET RECORDED)",
+      ".review/gate-result-agency-foundation-plan-v2-round3.json (round-3 fresh review target — NOT YET RECORDED)",
+      "board update on T-794 / T-792 / T-803 and task cards T-804..T-813"
+    ]
+  },
+  "planReview": {
+    "gate": "plan-review",
+    "reviewerRole": "independent reviewers who are not the author or repairer: historical review by mechanics-reviewer, repository-reviewer, security-reviewer, policy-router; round-1 fresh review of revision 2 by separate fresh reviewers (excluding agency-plan-agent, lead and builder) recorded decision fail with 5 blockers at .review/gate-result-agency-foundation-plan-v2-round1.json; round-2 fresh review of revision 3 by plan3-mechanics-reviewer, plan3-repository-reviewer, plan3-security-reviewer and plan3-policy-router (not the author/repairer or lead) recorded decision fail with 2 blockers (REP-029, SEC-008) at .review/gate-result-agency-foundation-plan-v2.json; round-3 reviewers must be freshly named by the lead and exclude agency-plan-agent (revision-2 author), plan-repair-agent (revision-3 repairer), lead and the builder",
+    "resultPath": ".review/gate-result-agency-foundation-plan-v2-round3.json",
+    "checklist": "review_gate_contract checklist 1.1 — 55 items (plan-applicable 48, 35 blockers; completed-work-applicable 45, 39 blockers; includes REP-018–REP-029), live after the 2026-12-29 UTC DSH Host restart. Historical review was recorded under checklist 1.0 with 39 items at review time; the live tool reported 43 items at the start of the amendment (historical). Round 1 was reviewed under the live 55-item checklist and returned decision fail with 5 blockers (REP-016, REP-026, REP-029, SEC-007, SEC-008), recorded at .review/gate-result-agency-foundation-plan-v2-round1.json; revision 3 repairs them. Round 2 (fresh reviewers, revision 3) returned decision fail with 2 blockers (REP-029, SEC-008), recorded at .review/gate-result-agency-foundation-plan-v2.json; this corrected revision 3 fixes the REP-029 defects and awaits the owner's AUD-02 host sweep for SEC-008 before the round-3 review.",
+    "checklistVersion": "1.1",
+    "revision": 3,
+    "reviewerIdentity": "round 3 NOT YET RECORDED - round-1 and round-2 fresh reviewers returned fail (5 blockers, then REP-029 + SEC-008); round-2 reviewers were plan3-mechanics-reviewer, plan3-repository-reviewer, plan3-security-reviewer and plan3-policy-router; revision-2 author was agency-plan-agent, revision-3 repairer is plan-repair-agent, and the post-round-2 REP-029 correction was by lead (none may review); round-3 reviewers are to be freshly named by the lead"
+  },
+  "securityHold": {
+    "status": "active",
+    "acceptanceTask": "T-792",
+    "remediationTask": "T-800",
+    "remediationComplete": false,
+    "accepted": false,
+    "audit": "docs/audits/security-structure-audit-2026-12-29.md",
+    "releaseRecord": "services/account-service/release-record.json"
+  },
+  "relatedBoard": {
+    "goalId": "G-179",
+    "taskIds": [
+      "T-804",
+      "T-805",
+      "T-806",
+      "T-807",
+      "T-808",
+      "T-809",
+      "T-810",
+      "T-811",
+      "T-812",
+      "T-813"
+    ]
+  },
+  "research": {
+    "index": "research/agency-foundation-phase1/research.md",
+    "provenance": "research/agency-foundation-phase1/provenance.json",
+    "openQuestions": "research/agency-foundation-phase1/open-questions.json",
+    "artifacts": [
+      {
+        "kind": "landscape",
+        "path": "research/agency-foundation-phase1/01-landscape.md",
+        "note": "RS-1 landscape content MISSING — not researched in this offline session (OQ-agency-foundation-phase1-11); file states that honestly"
+      },
+      {
+        "kind": "oss",
+        "path": "research/agency-foundation-phase1/02-oss.md",
+        "note": "cloudflare/cloudflare-os prior art; Apache-2.0; patterns only; upstream re-check OQ-agency-foundation-phase1-01"
+      },
+      {
+        "kind": "openapi",
+        "path": "research/agency-foundation-phase1/03-specs/openapi.yaml",
+        "note": "research-derived pointer to the authoritative contract spec/account-service-api.json; not a duplicate contract"
+      },
+      {
+        "kind": "schemas",
+        "path": "research/agency-foundation-phase1/03-specs/schemas/README.md",
+        "note": "derivation map; authoritative per-entity JSON Schemas live under spec/schemas/agency-foundation-phase1/ (D-2)"
+      },
+      {
+        "kind": "arazzo",
+        "path": "research/agency-foundation-phase1/03-specs/arazzo.yaml",
+        "note": "applicable but MISSING — status file; no generator/validator in repo (OQ-agency-foundation-phase1-12)"
+      },
+      {
+        "kind": "capabilities",
+        "path": "research/agency-foundation-phase1/04-capabilities.md",
+        "note": "CAP-001..CAP-010 with basis and status"
+      },
+      {
+        "kind": "qualification",
+        "path": "research/agency-foundation-phase1/05-qualification.md",
+        "note": "adopt/adapt/reject, licence position, safe-to-plan statement, gaps"
+      },
+      {
+        "kind": "sources",
+        "path": "research/agency-foundation-phase1/sources/README.md",
+        "note": "external snapshots MISSING (not fetched); local sources in provenance.sources[]"
+      },
+      {
+        "kind": "external-dependencies",
+        "path": "research/agency-foundation-phase1/external-dependencies.json",
+        "note": "Canonical external-contract register for Cloudflare, Twilio, SendGrid and local onboarding/Harness references; apiDocs and capability rows derive from it"
+      }
+    ],
+    "gates": {
+      "documentationGate": {
+        "decision": "MISSING",
+        "note": "Independent documentation gate not yet run; the author (agency-plan-agent) is not the reviewer. Permitted only while status is draft or in_review (OQ-agency-foundation-phase1-13)."
+      }
+    }
+  },
+  "schemaRefs": {
+    "entities": [
+      {
+        "name": "User",
+        "jsonSchema": "spec/schemas/agency-foundation-phase1/user.schema.json",
+        "openapi": "spec/account-service-api.json",
+        "openapiPointer": "#/components/schemas/User",
+        "tables": [
+          "users"
+        ],
+        "researchEntries": [
+          "ENT-USER",
+          "FLD-USER-ID",
+          "FLD-USER-PHONE",
+          "FLD-USER-EMAIL",
+          "FLD-USER-DISPLAY-NAME",
+          "FLD-USER-PLAN",
+          "FLD-USER-CREATED-AT",
+          "FLD-USER-UPDATED-AT",
+          "DEC-001",
+          "DEC-005"
+        ]
+      },
+      {
+        "name": "Group",
+        "jsonSchema": "spec/schemas/agency-foundation-phase1/group.schema.json",
+        "openapi": "spec/account-service-api.json",
+        "openapiPointer": "#/components/schemas/GroupSummary",
+        "tables": [
+          "groups",
+          "group_members"
+        ],
+        "researchEntries": [
+          "ENT-GROUP",
+          "FLD-GROUP-ID",
+          "FLD-GROUP-TYPE",
+          "FLD-GROUP-NAME",
+          "FLD-GROUP-CREATED-BY",
+          "FLD-GROUP-CREATED-AT",
+          "FLD-GROUP-UPDATED-AT",
+          "FLD-MEMBER-ROLE",
+          "FLD-MEMBER-STATUS",
+          "FLD-MEMBER-JOINED-AT",
+          "DEC-003",
+          "DEC-004",
+          "CON-GROUP-MEMBERS-PK"
+        ]
+      },
+      {
+        "name": "Membership",
+        "jsonSchema": "spec/schemas/agency-foundation-phase1/membership.schema.json",
+        "openapi": "spec/account-service-api.json",
+        "openapiPointer": "#/components/schemas/Membership",
+        "tables": [
+          "group_members"
+        ],
+        "researchEntries": [
+          "ENT-GROUP-MEMBER",
+          "FLD-MEMBER-GROUP-ID",
+          "FLD-MEMBER-USER-ID",
+          "FLD-MEMBER-ROLE",
+          "FLD-MEMBER-STATUS",
+          "FLD-MEMBER-INVITED-BY",
+          "FLD-MEMBER-JOINED-AT",
+          "FLD-MEMBER-UPDATED-AT",
+          "DEC-003",
+          "CON-GROUP-MEMBERS-PK"
+        ]
+      },
+      {
+        "name": "Member",
+        "jsonSchema": "spec/schemas/agency-foundation-phase1/member.schema.json",
+        "openapi": "spec/account-service-api.json",
+        "openapiPointer": "#/components/schemas/Member",
+        "tables": [
+          "group_members",
+          "users"
+        ],
+        "researchEntries": [
+          "ENT-MEMBER",
+          "FLD-MEMBER-USER-ID",
+          "FLD-USER-DISPLAY-NAME",
+          "FLD-MEMBER-ROLE",
+          "FLD-MEMBER-STATUS",
+          "FLD-MEMBER-JOINED-AT",
+          "FLD-MEMBER-MASKED-PHONE",
+          "FLD-MEMBER-MASKED-EMAIL",
+          "DEC-003",
+          "DEC-010"
+        ]
+      },
+      {
+        "name": "Invitation",
+        "jsonSchema": "spec/schemas/agency-foundation-phase1/invitation.schema.json",
+        "openapi": "spec/account-service-api.json",
+        "openapiPointer": "#/components/schemas/Invitation",
+        "tables": [
+          "group_invitations"
+        ],
+        "researchEntries": [
+          "ENT-GROUP-INVITATION",
+          "FLD-INVITATION-ID",
+          "FLD-INVITATION-GROUP-ID",
+          "FLD-INVITATION-INVITER-ID",
+          "FLD-INVITATION-CHANNEL",
+          "FLD-INVITATION-TARGET-PHONE",
+          "FLD-INVITATION-TARGET-EMAIL",
+          "FLD-INVITATION-ROLE",
+          "FLD-INVITATION-TOKEN-HASH",
+          "FLD-INVITATION-EXPIRES-AT",
+          "FLD-INVITATION-STATUS",
+          "FLD-INVITATION-ACCEPTED-BY",
+          "FLD-INVITATION-ACCEPTED-AT",
+          "FLD-INVITATION-CREATED-AT",
+          "FLD-INVITATION-LAST-SENT-AT",
+          "FLD-INVITATION-SEND-COUNT",
+          "DEC-002",
+          "DEC-010",
+          "CON-INVITATIONS-PENDING-PARTIAL-UNIQUE",
+          "CON-INVITATIONS-EXPIRES-INDEX"
+        ]
+      },
+      {
+        "name": "InvitationPreview",
+        "jsonSchema": "spec/schemas/agency-foundation-phase1/invitation-preview.schema.json",
+        "openapi": "spec/account-service-api.json",
+        "openapiPointer": "#/components/schemas/InvitationPreview",
+        "tables": [
+          "group_invitations"
+        ],
+        "researchEntries": [
+          "ENT-INVITATION-PREVIEW",
+          "FLD-INVITATION-STATUS",
+          "FLD-INVITATION-GROUP-ID",
+          "FLD-INVITATION-INVITER-ID",
+          "FLD-INVITATION-ROLE",
+          "FLD-INVITATION-EXPIRES-AT",
+          "FLD-PREVIEW-MASKED-PHONE",
+          "FLD-PREVIEW-MASKED-EMAIL",
+          "DEC-002",
+          "CON-007"
+        ]
+      },
+      {
+        "name": "OtpStart",
+        "jsonSchema": "spec/schemas/agency-foundation-phase1/otp-start.schema.json",
+        "tables": [
+          "otp_starts"
+        ],
+        "researchEntries": [
+          "ENT-OTP-START",
+          "FLD-OTP-START-ID",
+          "FLD-OTP-START-PHONE",
+          "FLD-OTP-START-PURPOSE",
+          "FLD-OTP-START-CREATED-AT",
+          "CON-OTP-STARTS-PHONE-INDEX",
+          "CON-005"
+        ]
+      },
+      {
+        "name": "Session",
+        "jsonSchema": "spec/schemas/agency-foundation-phase1/session.schema.json",
+        "tables": [
+          "sessions"
+        ],
+        "researchEntries": [
+          "ENT-SESSION",
+          "FLD-SESSION-TOKEN-HASH",
+          "FLD-SESSION-USER-ID",
+          "FLD-SESSION-CREATED-AT",
+          "FLD-SESSION-EXPIRES-AT",
+          "FLD-SESSION-REVOKED-AT",
+          "CON-SESSIONS-USER-INDEX"
+        ]
+      },
+      {
+        "name": "GroupEvent",
+        "jsonSchema": "spec/schemas/agency-foundation-phase1/group-event.schema.json",
+        "tables": [
+          "group_events"
+        ],
+        "researchEntries": [
+          "ENT-GROUP-EVENT",
+          "FLD-GROUP-EVENT-ID",
+          "FLD-GROUP-EVENT-GROUP-ID",
+          "FLD-GROUP-EVENT-ACTOR-ID",
+          "FLD-GROUP-EVENT-EVENT",
+          "FLD-GROUP-EVENT-TARGET-USER-ID",
+          "FLD-GROUP-EVENT-DETAIL",
+          "FLD-GROUP-EVENT-AT",
+          "CON-GROUP-EVENTS-GROUP-INDEX"
+        ]
+      },
+      {
+        "name": "InvitationEvent",
+        "jsonSchema": "spec/schemas/agency-foundation-phase1/invitation-event.schema.json",
+        "tables": [
+          "invitation_events"
+        ],
+        "researchEntries": [
+          "ENT-INVITATION-EVENT",
+          "FLD-INV-EVENT-ID",
+          "FLD-INV-EVENT-INVITATION-ID",
+          "FLD-INV-EVENT-GROUP-ID",
+          "FLD-INV-EVENT-ACTOR-ID",
+          "FLD-INV-EVENT-EVENT",
+          "FLD-INV-EVENT-AT",
+          "CON-INVITATION-EVENTS-INVITATION-INDEX"
+        ]
+      }
+    ],
+    "migrations": [
+      {
+        "path": "services/account-service/migrations/0001_init.sql",
+        "rollbackPath": "services/account-service/migrations/0001_init.rollback.sql",
+        "engine": "SQLite (Cloudflare D1 dialect; node:sqlite Node v24.6.0 as the local real-engine proof)",
+        "engineEvidence": "npm run account:test -> 12/12 pass on node:sqlite (B-01..B-12); node spec/schemas/agency-foundation-phase1/consistency-check.mjs -> forward apply 8 tables + 8 indexes, rollback 0 tables + 0 indexes, plan section 5 SQL equals migration (16 statements); recorded production D1 apply (16 statements, 8 tables, 8 indexes) in services/account-service/VALIDATION.md section 3, not re-queried (OQ-agency-foundation-phase1-07)",
+        "researchEntries": [
+          "ENT-USER",
+          "ENT-OTP-START",
+          "ENT-SESSION",
+          "ENT-GROUP",
+          "ENT-GROUP-MEMBER",
+          "ENT-GROUP-INVITATION",
+          "ENT-GROUP-EVENT",
+          "ENT-INVITATION-EVENT",
+          "CON-GROUP-MEMBERS-PK",
+          "CON-INVITATIONS-PENDING-PARTIAL-UNIQUE",
+          "CON-INVITATIONS-EXPIRES-INDEX"
+        ]
+      }
+    ],
+    "schemaGate": {
+      "decision": "MISSING",
+      "note": "Independent schema gate not yet run; the author is not the reviewer. Executed local evidence: node:sqlite engine round-trip + schema/contract mirror + PROV citation resolution (consistency-check.mjs, C-05..C-10) and npm run account:test. Production D1 parity and a full JSON Schema validator remain UNVERIFIED (OQ-agency-foundation-phase1-03, -14)."
+    }
+  },
+  "design": {
+    "workflows": [
+      {
+        "id": "W1",
+        "name": "Context and trust boundaries",
+        "entrypoint": "defaultApp.fetch(request, env) in services/account-service/src/index.js",
+        "steps": [
+          "Owner/admin client or invitee browser sends HTTPS",
+          "Router authenticates protected routes (Bearer or aios_session cookie)",
+          "Handlers read/write D1",
+          "Handlers call the existing signup-Worker verify routes and SendGrid via binding references",
+          "Secrets Store supplies bindings by reference"
+        ],
+        "invariants": [
+          "INV-05 identity from the session, never client-asserted",
+          "INV-12 fail closed"
+        ],
+        "failureModes": [
+          "FM-01 provider outage",
+          "FM-11 malformed request",
+          "FM-12 DB error"
+        ],
+        "diagramIds": [
+          "D-1"
+        ]
+      },
+      {
+        "id": "W2",
+        "name": "Owner bootstrap, create Agency, invite customer",
+        "entrypoint": "POST /api/auth/otp/start -> POST /api/auth/otp/verify -> POST /api/groups -> POST /api/groups/{groupId}/invitations",
+        "steps": [
+          "Normalize phone, throttle, send/verify OTP via the existing signup Worker route",
+          "Create/match user and session",
+          "Create group + owner membership + group_created event in one batch",
+          "Authorize owner/admin",
+          "Expire stale pending invitations; reject active member or duplicate pending (409)",
+          "Insert pending invitation with hashed token and created event",
+          "Send email; record sent or send_failed truthfully"
+        ],
+        "invariants": [
+          "INV-06 invitations are pending, not membership",
+          "INV-07 at most one pending invitation per group+phone",
+          "INV-15 no account-existence disclosure"
+        ],
+        "failureModes": [
+          "FM-01 provider outage",
+          "FM-02 wrong/expired code",
+          "FM-03 SendGrid failure leaves pending + copy link",
+          "FM-08 duplicate active member or duplicate pending 409"
+        ],
+        "diagramIds": [
+          "D-2"
+        ]
+      },
+      {
+        "id": "W3",
+        "name": "Invitee preview, bound-phone OTP and atomic accept",
+        "entrypoint": "GET /api/invite/{token} -> POST /api/invite/{token}/otp/start -> POST /api/invite/{token}/accept",
+        "steps": [
+          "Lazy expiry and token lookup by SHA-256",
+          "Preview or truthful 410/404",
+          "Send OTP to the bound phone only",
+          "Verify OTP through the signup Worker route",
+          "ensureUserForAccept: create or match user by bound phone BEFORE the batch (D-11 risk recorded)",
+          "Atomic batch: guarded accept, membership insert, member_joined and accepted events, guarded session insert",
+          "200 with session cookie, or 410 when the guarded update changes 0 rows"
+        ],
+        "invariants": [
+          "INV-08 hash-only tokens",
+          "INV-09 single use",
+          "INV-10 two concurrent accepts: exactly one changes the invitation",
+          "INV-14 email link alone cannot accept"
+        ],
+        "failureModes": [
+          "FM-01 provider outage",
+          "FM-02 wrong code adds nothing",
+          "FM-04 replay/terminal accept 410",
+          "FM-05 concurrent accept; leftover-user risk recorded (DEC-009, OQ-agency-foundation-phase1-16)"
+        ],
+        "diagramIds": [
+          "D-3"
+        ]
+      },
+      {
+        "id": "W4",
+        "name": "Invitation lifecycle: resend, revoke, decline, expiry",
+        "entrypoint": "resend/revoke routes, POST /api/invite/{token}/decline, lazy expireInvitations",
+        "steps": [
+          "Lazy expiry on read/list/create/resend/revoke",
+          "Resend rotates token, resets 7-day expiry, clears accepted fields",
+          "Revoke/decline set terminal states",
+          "Old token stops working",
+          "Events appended"
+        ],
+        "invariants": [
+          "INV-09 terminal states change nothing",
+          "INV-11 resend rotates token; old token stops working"
+        ],
+        "failureModes": [
+          "FM-04 resend/revoke on terminal 409",
+          "FM-09 expired invitation 410"
+        ],
+        "diagramIds": [
+          "D-4"
+        ]
+      },
+      {
+        "id": "W5",
+        "name": "Roles, ownership and last-owner preservation",
+        "entrypoint": "GET /api/groups/{groupId}; PATCH and DELETE /api/groups/{groupId}/members/{userId}",
+        "steps": [
+          "Require active membership (404 otherwise)",
+          "Check role authority (403)",
+          "Owner-only role change",
+          "Conditional SQL keeps at least one active owner",
+          "409 on last-owner conflict",
+          "Apply change and write event"
+        ],
+        "invariants": [
+          "INV-01 at least one active owner",
+          "INV-02 only owner grants/removes owner/admin",
+          "INV-03 transfer = promote then step down",
+          "INV-04 created_by is provenance only"
+        ],
+        "failureModes": [
+          "FM-06 last active owner removal/demotion 409",
+          "FM-07 insufficient role 403 / non-member 404",
+          "FM-08 duplicate member 409"
+        ],
+        "diagramIds": [
+          "D-5"
+        ]
+      },
+      {
+        "id": "W6",
+        "name": "Request data and control flow",
+        "entrypoint": "Worker router fetch(request, env)",
+        "steps": [
+          "Method/path routing",
+          "Authenticate protected routes",
+          "Validate and normalize input",
+          "Read/write D1 and call providers",
+          "Map success or error without internals"
+        ],
+        "invariants": [
+          "INV-05",
+          "INV-12",
+          "INV-13"
+        ],
+        "failureModes": [
+          "FM-01",
+          "FM-02",
+          "FM-03",
+          "FM-11",
+          "FM-12"
+        ],
+        "diagramIds": [
+          "D-6"
+        ]
+      }
+    ],
+    "diagrams": [
+      {
+        "id": "D-1",
+        "kind": "context",
+        "type": "mermaid",
+        "caption": "Context and components: actors, Worker, D1, existing signup Worker/Twilio Verify, SendGrid, Secrets Store",
+        "workflowIds": [
+          "W1"
+        ],
+        "anchor": "21.1 Component / context"
+      },
+      {
+        "id": "D-2",
+        "kind": "sequence",
+        "type": "mermaid",
+        "caption": "Owner bootstrap, create Agency, invite customer (email success/failure fallback)",
+        "workflowIds": [
+          "W2"
+        ],
+        "anchor": "21.3 Key sequence — owner bootstrap and invite"
+      },
+      {
+        "id": "D-3",
+        "kind": "sequence",
+        "type": "mermaid",
+        "caption": "Invitee preview, bound-phone OTP, ensure-user-then-atomic-accept",
+        "workflowIds": [
+          "W3"
+        ],
+        "anchor": "21.4 Key sequence — invitee preview, bound-phone OTP and atomic accept"
+      },
+      {
+        "id": "D-4",
+        "kind": "state",
+        "type": "mermaid",
+        "caption": "Invitation state transitions: resend, revoke, decline, lazy expiry",
+        "workflowIds": [
+          "W4"
+        ],
+        "anchor": "21.5 State transitions — invitation lifecycle"
+      },
+      {
+        "id": "D-5",
+        "kind": "flowchart",
+        "type": "mermaid",
+        "caption": "Roles, ownership decision flow and last-owner preservation",
+        "workflowIds": [
+          "W5"
+        ],
+        "anchor": "21.6 Roles and ownership — last-owner flowchart"
+      },
+      {
+        "id": "D-6",
+        "kind": "dataflow",
+        "type": "mermaid",
+        "caption": "Request data and control flow: validate/normalize, D1, provider call, response or error",
+        "workflowIds": [
+          "W6"
+        ],
+        "anchor": "21.2 Data and control flow"
+      }
+    ],
+    "fileStructure": [
+      {
+        "path": "plans/agency-foundation-phase1.plan.md",
+        "action": "modify",
+        "responsibility": "This amended plan (revision 3).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "plans/agency-foundation-phase1.manifest.json",
+        "action": "modify",
+        "responsibility": "Companion manifest, plan standard 2.0.",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "plans/users-groups-agency-plan.md",
+        "action": "modify",
+        "responsibility": "Owner-approved options plan / decision record (amended by its own task).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "research/agency-foundation-phase1/research.md",
+        "action": "modify",
+        "responsibility": "Research index (single derivation point).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "research/agency-foundation-phase1/provenance.json",
+        "action": "modify",
+        "responsibility": "Machine-readable provenance register (148 entries, 27 sources, 20 open questions).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "research/agency-foundation-phase1/open-questions.json",
+        "action": "modify",
+        "responsibility": "Open-questions register with probes.",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "research/agency-foundation-phase1/01-landscape.md",
+        "action": "modify",
+        "responsibility": "RS-1 landscape entry — content MISSING (honest).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "research/agency-foundation-phase1/02-oss.md",
+        "action": "modify",
+        "responsibility": "OSS prior art (cloudflare/cloudflare-os, Apache-2.0, patterns only).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "research/agency-foundation-phase1/03-specs/openapi.yaml",
+        "action": "modify",
+        "responsibility": "Research-derived contract pointer (not a second copy).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "research/agency-foundation-phase1/03-specs/schemas/README.md",
+        "action": "modify",
+        "responsibility": "Entity schema derivation map.",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "research/agency-foundation-phase1/03-specs/arazzo.yaml",
+        "action": "modify",
+        "responsibility": "Arazzo workflow status — MISSING (applicable, not authored).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "research/agency-foundation-phase1/04-capabilities.md",
+        "action": "modify",
+        "responsibility": "Capability table CAP-001–CAP-010.",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "research/agency-foundation-phase1/05-qualification.md",
+        "action": "modify",
+        "responsibility": "Qualification, licence position, gaps, error-envelope deviation.",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "research/agency-foundation-phase1/sources/README.md",
+        "action": "modify",
+        "responsibility": "Source snapshot register (external snapshots MISSING).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "research/agency-foundation-phase1/pinned/README.md",
+        "action": "modify",
+        "responsibility": "Pinned docs index.",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "research/agency-foundation-phase1/pinned/cloudflare-workers.md",
+        "action": "modify",
+        "responsibility": "UNVERIFIED requirement stub (pinned doc entry).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "research/agency-foundation-phase1/pinned/cloudflare-d1.md",
+        "action": "modify",
+        "responsibility": "UNVERIFIED requirement stub.",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "research/agency-foundation-phase1/pinned/cloudflare-api-d1.md",
+        "action": "modify",
+        "responsibility": "UNVERIFIED requirement stub.",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "research/agency-foundation-phase1/pinned/twilio-verify.md",
+        "action": "modify",
+        "responsibility": "UNVERIFIED requirement stub.",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "research/agency-foundation-phase1/pinned/sendgrid-mail-send.md",
+        "action": "modify",
+        "responsibility": "UNVERIFIED requirement stub.",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "research/cloudflare-os-people-sharing.md",
+        "action": "modify",
+        "responsibility": "Prior-art research note (sanitized in place; 0 host-path mentions).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "research/cloudflare-os-plans.md",
+        "action": "modify",
+        "responsibility": "Prior-art research note (sanitized in place).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "research/cloudflare-os-workshops.md",
+        "action": "modify",
+        "responsibility": "Prior-art research note (sanitized in place).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "spec/account-service-api.json",
+        "action": "modify",
+        "responsibility": "Authoritative contract; metadata + provenance annotations only in this revision.",
+        "requirements": [
+          "REQ-030"
+        ]
+      },
+      {
+        "path": "spec/schemas/agency-foundation-phase1/user.schema.json",
+        "action": "modify",
+        "responsibility": "User entity JSON Schema (mirrors User).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "spec/schemas/agency-foundation-phase1/group.schema.json",
+        "action": "modify",
+        "responsibility": "Group entity JSON Schema (mirrors GroupSummary).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "spec/schemas/agency-foundation-phase1/membership.schema.json",
+        "action": "modify",
+        "responsibility": "Membership entity JSON Schema (mirrors Membership).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "spec/schemas/agency-foundation-phase1/member.schema.json",
+        "action": "modify",
+        "responsibility": "Member roster-view JSON Schema (mirrors Member).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "spec/schemas/agency-foundation-phase1/invitation.schema.json",
+        "action": "modify",
+        "responsibility": "Invitation entity JSON Schema (mirrors Invitation).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "spec/schemas/agency-foundation-phase1/invitation-preview.schema.json",
+        "action": "modify",
+        "responsibility": "InvitationPreview JSON Schema (mirrors InvitationPreview).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "spec/schemas/agency-foundation-phase1/otp-start.schema.json",
+        "action": "modify",
+        "responsibility": "Internal otp_starts record schema.",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "spec/schemas/agency-foundation-phase1/session.schema.json",
+        "action": "modify",
+        "responsibility": "Internal sessions record schema.",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "spec/schemas/agency-foundation-phase1/group-event.schema.json",
+        "action": "modify",
+        "responsibility": "Internal group_events audit record schema.",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "spec/schemas/agency-foundation-phase1/invitation-event.schema.json",
+        "action": "modify",
+        "responsibility": "Internal invitation_events audit record schema.",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "spec/schemas/agency-foundation-phase1/JUSTIFICATION.md",
+        "action": "modify",
+        "responsibility": "Table/column/constraint → provenance crosswalk.",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "spec/schemas/agency-foundation-phase1/README.md",
+        "action": "modify",
+        "responsibility": "Schema pack index and validation evidence.",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "spec/schemas/agency-foundation-phase1/consistency-check.mjs",
+        "action": "modify",
+        "responsibility": "Dependency-free consistency/rollback check (runnable).",
+        "requirements": [
+          "TOOLING",
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "spec/desktop-shell-api.json",
+        "action": "modify",
+        "responsibility": "Local Harness/desktop developer contract (not relied on by Phase 1).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "spec/desktop-app-manifest.schema.json",
+        "action": "modify",
+        "responsibility": "Local Harness app descriptor JSON Schema (not relied on by Phase 1).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "services/account-service/src/index.js",
+        "action": "modify",
+        "responsibility": "The Worker (router, auth, handlers, hosted page, provider adapters).",
+        "requirements": [
+          "REQ-001",
+          "REQ-002",
+          "REQ-003",
+          "REQ-004",
+          "REQ-005",
+          "REQ-006",
+          "REQ-007",
+          "REQ-008",
+          "REQ-009",
+          "REQ-010",
+          "REQ-011",
+          "REQ-012",
+          "REQ-013",
+          "REQ-014",
+          "REQ-015",
+          "REQ-016",
+          "REQ-017",
+          "REQ-018",
+          "REQ-019",
+          "REQ-020",
+          "REQ-021",
+          "REQ-022",
+          "REQ-023",
+          "REQ-024",
+          "REQ-025",
+          "REQ-026",
+          "REQ-027",
+          "REQ-028",
+          "REQ-029",
+          "REQ-030"
+        ]
+      },
+      {
+        "path": "services/account-service/migrations/0001_init.sql",
+        "action": "modify",
+        "responsibility": "Forward schema (8 tables + 8 indexes = 16 statements); unchanged in this amendment.",
+        "requirements": [
+          "REQ-001",
+          "REQ-005",
+          "REQ-006",
+          "REQ-008",
+          "REQ-011",
+          "REQ-014",
+          "REQ-015",
+          "REQ-016",
+          "REQ-018"
+        ]
+      },
+      {
+        "path": "services/account-service/migrations/0001_init.rollback.sql",
+        "action": "modify",
+        "responsibility": "Rollback for the new database only (8 indexes + 8 tables dropped, 16 statements).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "services/account-service/test/api.test.mjs",
+        "action": "modify",
+        "responsibility": "12 API acceptance tests.",
+        "requirements": [
+          "REQ-031"
+        ]
+      },
+      {
+        "path": "services/account-service/test/helpers.mjs",
+        "action": "modify",
+        "responsibility": "node:sqlite D1 adapter + fake verifier/sender harness.",
+        "requirements": [
+          "REQ-031"
+        ]
+      },
+      {
+        "path": "services/account-service/deploy/deploy.mjs",
+        "action": "modify",
+        "responsibility": "Deployment tooling (dry-run default; --apply through approved route only).",
+        "requirements": [
+          "REQ-030",
+          "TOOLING"
+        ]
+      },
+      {
+        "path": "services/account-service/deploy/deploy.test.mjs",
+        "action": "modify",
+        "responsibility": "19 deployment-tooling tests.",
+        "requirements": [
+          "REQ-030",
+          "TOOLING"
+        ]
+      },
+      {
+        "path": "services/account-service/wrangler.jsonc",
+        "action": "modify",
+        "responsibility": "Bindings by reference; agrees with settings/cloudflare.json.",
+        "requirements": [
+          "REQ-030"
+        ]
+      },
+      {
+        "path": "services/account-service/README.md",
+        "action": "modify",
+        "responsibility": "Endpoints, bindings, test/deploy commands, limits.",
+        "requirements": [
+          "REQ-032"
+        ]
+      },
+      {
+        "path": "services/account-service/VALIDATION.md",
+        "action": "modify",
+        "responsibility": "Completion-validation record (updated for the amended counts).",
+        "requirements": [
+          "REQ-032",
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "services/account-service/release-record.json",
+        "action": "modify",
+        "responsibility": "Release record including active securityHold.",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "services/account-service/deployment-result.json",
+        "action": "modify",
+        "responsibility": "Recorded live-check results and migration statement count.",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "settings/cloudflare.json",
+        "action": "modify",
+        "responsibility": "Parameter source of truth (non-secret).",
+        "requirements": [
+          "REQ-030"
+        ]
+      },
+      {
+        "path": "settings/policy.json",
+        "action": "modify",
+        "responsibility": "Editable policy defaults (approved sender, masking, retention targets).",
+        "requirements": [
+          "REQ-017"
+        ]
+      },
+      {
+        "path": "scripts/plan-gate.mjs",
+        "action": "modify",
+        "responsibility": "Manifest gate (plan standard 2.0).",
+        "requirements": [
+          "TOOLING"
+        ]
+      },
+      {
+        "path": "scripts/security-structure-check.mjs",
+        "action": "modify",
+        "responsibility": "Security/structure scanner (--gate).",
+        "requirements": [
+          "TOOLING"
+        ]
+      },
+      {
+        "path": ".dsh/skills/cloudflare-deploy-access/SKILL.md",
+        "action": "modify",
+        "responsibility": "Approved deployment route / credential-ref skill.",
+        "requirements": [
+          "TOOLING"
+        ]
+      },
+      {
+        "path": ".dsh/skills/critical-security-audit/SKILL.md",
+        "action": "modify",
+        "responsibility": "Security/structure audit skill.",
+        "requirements": [
+          "TOOLING"
+        ]
+      },
+      {
+        "path": ".dsh/skills/planning-runbook/SKILL.md",
+        "action": "modify",
+        "responsibility": "Pinned adapted Loop 1 planning runbook skill.",
+        "requirements": [
+          "TOOLING"
+        ]
+      },
+      {
+        "path": ".dsh/skills/schema-first/SKILL.md",
+        "action": "modify",
+        "responsibility": "Pinned adapted schema-first skill.",
+        "requirements": [
+          "TOOLING"
+        ]
+      },
+      {
+        "path": "docs/APPLICATION_STRUCTURE.md",
+        "action": "modify",
+        "responsibility": "Approved structure contract.",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "package.json",
+        "action": "modify",
+        "responsibility": "Scripts (plan:check, account:test, check, security:gate, …); no dependencies.",
+        "requirements": [
+          "TOOLING"
+        ]
+      }
+    ],
+    "moduleMap": [
+      {
+        "module": "services/account-service/src/index.js",
+        "responsibility": "Worker: router, auth, handlers, hosted page, provider adapters, ROUTE_MANIFEST, defaultApp export",
+        "requirements": [
+          "REQ-001",
+          "REQ-002",
+          "REQ-003",
+          "REQ-004",
+          "REQ-005",
+          "REQ-006",
+          "REQ-007",
+          "REQ-008",
+          "REQ-009",
+          "REQ-010",
+          "REQ-011",
+          "REQ-012",
+          "REQ-013",
+          "REQ-014",
+          "REQ-015",
+          "REQ-016",
+          "REQ-017",
+          "REQ-018",
+          "REQ-019",
+          "REQ-020",
+          "REQ-021",
+          "REQ-022",
+          "REQ-023",
+          "REQ-024",
+          "REQ-025",
+          "REQ-026",
+          "REQ-027",
+          "REQ-028",
+          "REQ-029",
+          "REQ-030"
+        ],
+        "dependsOn": [
+          "spec/account-service-api.json",
+          "services/account-service/migrations/0001_init.sql",
+          "settings/cloudflare.json"
+        ]
+      },
+      {
+        "module": "services/account-service/migrations/0001_init.sql",
+        "responsibility": "Forward DDL for the new D1: 8 tables + 8 indexes = 16 statements; unchanged in this amendment",
+        "requirements": [
+          "REQ-001",
+          "REQ-005",
+          "REQ-006",
+          "REQ-008",
+          "REQ-011",
+          "REQ-014",
+          "REQ-015",
+          "REQ-016",
+          "REQ-018"
+        ],
+        "dependsOn": []
+      },
+      {
+        "module": "services/account-service/migrations/0001_init.rollback.sql",
+        "responsibility": "Rollback for the new database only: drops 8 indexes then 8 tables (16 statements); destructive by design",
+        "requirements": [
+          "EVIDENCE"
+        ],
+        "dependsOn": [
+          "services/account-service/migrations/0001_init.sql"
+        ]
+      },
+      {
+        "module": "services/account-service/test/api.test.mjs",
+        "responsibility": "12 acceptance tests on node:sqlite with fake OTP verifier and fake email sender; no network",
+        "requirements": [
+          "REQ-031"
+        ],
+        "dependsOn": [
+          "services/account-service/src/index.js",
+          "services/account-service/test/helpers.mjs",
+          "spec/account-service-api.json"
+        ]
+      },
+      {
+        "module": "services/account-service/test/helpers.mjs",
+        "responsibility": "node:sqlite D1 adapter (prepare/bind/first/all/run/batch) applying the migration + fake verifier/sender harness",
+        "requirements": [
+          "REQ-031"
+        ],
+        "dependsOn": [
+          "services/account-service/migrations/0001_init.sql"
+        ]
+      },
+      {
+        "module": "services/account-service/deploy/deploy.mjs",
+        "responsibility": "Deployment tooling: params from settings/cloudflare.json, dry-run default, --apply via approved credential route only, fail-closed readiness",
+        "requirements": [
+          "REQ-030",
+          "TOOLING"
+        ],
+        "dependsOn": [
+          "settings/cloudflare.json",
+          "services/account-service/wrangler.jsonc"
+        ]
+      },
+      {
+        "module": "services/account-service/wrangler.jsonc",
+        "responsibility": "Worker name, D1 binding, Secrets Store bindings by reference, VERIFY_BASE_URL; agrees with settings/cloudflare.json",
+        "requirements": [
+          "REQ-030"
+        ],
+        "dependsOn": [
+          "settings/cloudflare.json"
+        ]
+      },
+      {
+        "module": "settings/cloudflare.json",
+        "responsibility": "Single source of truth for non-secret Cloudflare parameters and credential ref names",
+        "requirements": [
+          "REQ-030"
+        ],
+        "dependsOn": []
+      },
+      {
+        "module": "spec/account-service-api.json",
+        "responsibility": "Authoritative OpenAPI 3.1.0 contract (v0.1.0; 16 paths / 19 operations / 32 schemas) with x-provenance annotations",
+        "requirements": [
+          "REQ-030"
+        ],
+        "dependsOn": []
+      },
+      {
+        "module": "spec/schemas/agency-foundation-phase1/consistency-check.mjs",
+        "responsibility": "Dependency-free schema/contract/rollback/provenance/research consistency check (runnable)",
+        "requirements": [
+          "TOOLING",
+          "EVIDENCE"
+        ],
+        "dependsOn": [
+          "spec/account-service-api.json",
+          "spec/schemas/agency-foundation-phase1/user.schema.json",
+          "services/account-service/migrations/0001_init.sql",
+          "services/account-service/migrations/0001_init.rollback.sql",
+          "research/agency-foundation-phase1/provenance.json",
+          "plans/agency-foundation-phase1.plan.md"
+        ]
+      }
+    ],
+    "parameterSource": "settings/cloudflare.json",
+    "credentialRefs": [
+      "CLOUDFLARE_API_TOKEN",
+      "CLOUDFLARE_ACCOUNT_ID"
+    ]
+  },
+  "behaviourSpecs": [
+    {
+      "id": "B-01",
+      "requirementIds": [
+        "REQ-030",
+        "REQ-031"
+      ],
+      "unit": "contract / manifest / policy alignment",
+      "inputs": "ROUTE_MANIFEST equals the contract (16 paths / 19 operations); every operation defines responses; settings/policy approved-sender flags aligned; plan keeps the recorded deployment strings | inputs: spec/account-service-api.json, ROUTE_MANIFEST, settings/policy.json, plan text",
+      "outputs": "coverage assertions hold; 19 unique routes with responses",
+      "errors": "mismatch fails the test",
+      "boundaries": "every operation has responses; 19 unique routes",
+      "testRef": "services/account-service/test/api.test.mjs",
+      "command": "npm run account:test"
+    },
+    {
+      "id": "B-02",
+      "requirementIds": [
+        "REQ-027",
+        "REQ-028"
+      ],
+      "unit": "health / routing / request hygiene",
+      "inputs": "health + DB probe; 405/404/400/413/415 paths; JSON object <= 8 KB; no permissive CORS; unknown path 404 | inputs: malformed JSON, wrong content type, oversized body, wrong method, unknown path",
+      "outputs": "health 200 {ok:true,db:\"ok\"}; proper error envelopes",
+      "errors": "400/404/405/413/415/503",
+      "boundaries": "body and path hygiene; no stack/SQL/PII",
+      "testRef": "services/account-service/test/api.test.mjs",
+      "command": "npm run account:test"
+    },
+    {
+      "id": "B-03",
+      "requirementIds": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-006",
+        "REQ-007",
+        "REQ-025"
+      ],
+      "unit": "phone-only OTP auth / sessions",
+      "inputs": "E.164 normalization; OTP start/verify via fake verifier; user created once per phone; session token hash stored; logout/expiry; /api/me 401 without session; email never authenticates | inputs: phone formats, code, displayName, session token/cookie",
+      "outputs": "sessionToken, expiresAt, user; cookie flags; hash-only storage",
+      "errors": "400, 401, 429, 502/503",
+      "boundaries": "invalid/foreign phone; expired/revoked/unknown session",
+      "testRef": "services/account-service/test/api.test.mjs",
+      "command": "npm run account:test"
+    },
+    {
+      "id": "B-04",
+      "requirementIds": [
+        "REQ-005"
+      ],
+      "unit": "OTP throttle",
+      "inputs": "3 starts per phone per rolling 15 minutes counted in otp_starts; failed sends release the slot; 4th start 429 | inputs: repeated starts for one phone; failing provider",
+      "outputs": "429 on 4th start; failed send does not consume a slot",
+      "errors": "429",
+      "boundaries": "rolling window boundary; failed sends",
+      "testRef": "services/account-service/test/api.test.mjs",
+      "command": "npm run account:test"
+    },
+    {
+      "id": "B-05",
+      "requirementIds": [
+        "REQ-008",
+        "REQ-009",
+        "REQ-010",
+        "REQ-011"
+      ],
+      "unit": "groups / roster privacy / role enforcement",
+      "inputs": "create/list/name validation; caller becomes owner; customer sees no roster; non-member 404; admin cannot invite admin or remove admin | inputs: group name/type, caller role, direct group id",
+      "outputs": "201 group with role owner; list own active groups; roster rules",
+      "errors": "400, 403, 404, 409",
+      "boundaries": "1-80 chars, control chars, non-member, customer view",
+      "testRef": "services/account-service/test/api.test.mjs",
+      "command": "npm run account:test"
+    },
+    {
+      "id": "B-06",
+      "requirementIds": [
+        "REQ-012",
+        "REQ-013"
+      ],
+      "unit": "ownership invariants",
+      "inputs": "co-owner promotion then step-down; last owner cannot be removed/demoted (409); owner removal paths; role change/removal rules | inputs: actor role, target userId, new role",
+      "outputs": "updated member / removed membership + event",
+      "errors": "403, 404, 409 last owner",
+      "boundaries": "co-owners as peers; zero-owner change rejected",
+      "testRef": "services/account-service/test/api.test.mjs",
+      "command": "npm run account:test"
+    },
+    {
+      "id": "B-07",
+      "requirementIds": [
+        "REQ-014",
+        "REQ-016",
+        "REQ-017",
+        "REQ-018",
+        "REQ-019",
+        "REQ-020",
+        "REQ-021",
+        "REQ-024"
+      ],
+      "unit": "invitation lifecycle",
+      "inputs": "create (owner customer/admin; admin customer only); preview; resend rotates old token dies/new works; revoke; clock-driven expiry; decline; duplicate 409; no existence oracle; list hides tokens | inputs: phone, email, role, invitationId, token, clock",
+      "outputs": "201/200 invitation view, inviteUrl, delivery; preview/decline/revoke",
+      "errors": "400, 403, 404, 409, 410, 429",
+      "boundaries": "pending vs expired vs terminal; 7-day expiry; duplicate pending/active",
+      "testRef": "services/account-service/test/api.test.mjs",
+      "command": "npm run account:test"
+    },
+    {
+      "id": "B-08",
+      "requirementIds": [
+        "REQ-022",
+        "REQ-023",
+        "REQ-025"
+      ],
+      "unit": "accept: bound-phone OTP, atomic create, replay, existing user",
+      "inputs": "OTP only to bound phone; wrong code adds nothing; accept creates membership/session/events; existing phone matched; replay 410; two concurrent accepts -> one success; membership role = invitation role. Spec note: user create/match happens in ensureUserForAccept before the batch (D-11); the losing/failed accept may leave a user row | inputs: token, code, displayName; two simultaneous accepts",
+      "outputs": "200 sessionToken/expiresAt/user/membership/group + cookie",
+      "errors": "400, 409, 410, 502/503",
+      "boundaries": "replay, concurrency, existing user, suspended member; leftover-user risk has no negative test (OQ-agency-foundation-phase1-16)",
+      "testRef": "services/account-service/test/api.test.mjs",
+      "command": "npm run account:test"
+    },
+    {
+      "id": "B-09",
+      "requirementIds": [
+        "REQ-017",
+        "REQ-019"
+      ],
+      "unit": "email failure never a grant",
+      "inputs": "fake sender 202 path; failure leaves pending + inviteUrl + delivery failed + send_failed event; resend after failed delivery rotates | inputs: fake sender success/failure",
+      "outputs": "201/200 with delivery sent or failed; inviteUrl",
+      "errors": "provider failure reflected in delivery only",
+      "boundaries": "copy-link fallback; resend after failure",
+      "testRef": "services/account-service/test/api.test.mjs",
+      "command": "npm run account:test"
+    },
+    {
+      "id": "B-10",
+      "requirementIds": [
+        "REQ-026"
+      ],
+      "unit": "hosted accept page",
+      "inputs": "self-contained HTML/CSS/JS; CSP + nosniff/no-referrer/no-store; untrusted strings via textContent; token not reflected | inputs: GET /invite/{token}",
+      "outputs": "200 text/html with security headers",
+      "errors": "404/410 preview states; 405",
+      "boundaries": "XSS escaping; token not in HTML; no third-party resources",
+      "testRef": "services/account-service/test/api.test.mjs",
+      "command": "npm run account:test"
+    },
+    {
+      "id": "B-11",
+      "requirementIds": [
+        "REQ-015",
+        "REQ-029"
+      ],
+      "unit": "audit events / no secrets or PII in logs",
+      "inputs": "every required event with actor/time; append-only service (no update/delete paths); no token/code/hash in detail | inputs: actions that emit events; inspect SQLite rows",
+      "outputs": "event rows with actor/time/action",
+      "errors": "test failure on missing event or leaked secret",
+      "boundaries": "detail contains no token/code/hash/full contact",
+      "testRef": "services/account-service/test/api.test.mjs",
+      "command": "npm run account:test"
+    },
+    {
+      "id": "B-12",
+      "requirementIds": [
+        "REQ-003",
+        "REQ-004",
+        "REQ-022"
+      ],
+      "unit": "provider outage fails closed",
+      "inputs": "verify provider outage maps to 502/503 for sign-in, accept OTP and invitation OTP start; never a session or grant | inputs: failing fake verifier",
+      "outputs": "502/503 error envelopes",
+      "errors": "502/503",
+      "boundaries": "outage on each OTP path",
+      "testRef": "services/account-service/test/api.test.mjs",
+      "command": "npm run account:test"
+    },
+    {
+      "id": "B-13",
+      "requirementIds": [
+        "REQ-030",
+        "REQ-032"
+      ],
+      "unit": "schema/contract mirror + rollback + docs",
+      "inputs": "ten entity JSON Schemas mirror the OpenAPI components or describe internal records; migration 16 statements; rollback round-trip leaves 0 tables/indexes; every PROV citation resolves; plan section 5 SQL equals migration; research bundle files present; sanitized notes have 0 host paths; required docs exist | inputs: spec/schemas/agency-foundation-phase1/*, migration, rollback, plan section 5, provenance, research bundle, docs",
+      "outputs": "all checks ok; exit 0",
+      "errors": "any mismatch -> FAIL + exit 1",
+      "boundaries": "rollback on real node:sqlite; node:sqlite vs D1 parity UNVERIFIED",
+      "testRef": "spec/schemas/agency-foundation-phase1/consistency-check.mjs",
+      "command": "node spec/schemas/agency-foundation-phase1/consistency-check.mjs"
+    }
+  ],
+  "journeyMap": [
+    {
+      "stepId": "J-01",
+      "actor": "Owner",
+      "step": "Sign in with phone OTP",
+      "surface": "API + job",
+      "servedBy": [
+        {
+          "kind": "api",
+          "ref": "POST /api/auth/otp/start",
+          "evidence": "spec/account-service-api.json"
+        },
+        {
+          "kind": "job",
+          "ref": "signup Worker /api/verify/start",
+          "evidence": "services/account-service/src/index.js"
+        },
+        {
+          "kind": "api",
+          "ref": "POST /api/auth/otp/verify",
+          "evidence": "spec/account-service-api.json"
+        }
+      ],
+      "testRef": "services/account-service/test/api.test.mjs"
+    },
+    {
+      "stepId": "J-02",
+      "actor": "Owner",
+      "step": "Create an Agency",
+      "surface": "API",
+      "servedBy": [
+        {
+          "kind": "api",
+          "ref": "POST /api/groups",
+          "evidence": "spec/account-service-api.json"
+        }
+      ],
+      "testRef": "services/account-service/test/api.test.mjs"
+    },
+    {
+      "stepId": "J-03",
+      "actor": "Owner / admin / customer",
+      "step": "List own Agencies and open one",
+      "surface": "API",
+      "servedBy": [
+        {
+          "kind": "api",
+          "ref": "GET /api/groups",
+          "evidence": "spec/account-service-api.json"
+        },
+        {
+          "kind": "api",
+          "ref": "GET /api/groups/{groupId}",
+          "evidence": "spec/account-service-api.json"
+        }
+      ],
+      "testRef": "services/account-service/test/api.test.mjs"
+    },
+    {
+      "stepId": "J-04",
+      "actor": "Owner / admin",
+      "step": "Invite a customer; owner invites an admin",
+      "surface": "API + job",
+      "servedBy": [
+        {
+          "kind": "api",
+          "ref": "POST /api/groups/{groupId}/invitations",
+          "evidence": "spec/account-service-api.json"
+        },
+        {
+          "kind": "job",
+          "ref": "SendGrid mail send",
+          "evidence": "services/account-service/src/index.js"
+        }
+      ],
+      "testRef": "services/account-service/test/api.test.mjs"
+    },
+    {
+      "stepId": "J-05",
+      "actor": "Inviter",
+      "step": "Email send fails -> inviter copies the one-time link",
+      "surface": "API only",
+      "servedBy": [
+        {
+          "kind": "api",
+          "ref": "POST /api/groups/{groupId}/invitations",
+          "evidence": "spec/account-service-api.json"
+        }
+      ],
+      "testRef": "services/account-service/test/api.test.mjs"
+    },
+    {
+      "stepId": "J-06",
+      "actor": "Invitee",
+      "step": "Open the invitation link",
+      "surface": "Page + API",
+      "servedBy": [
+        {
+          "kind": "page",
+          "ref": "GET /invite/{token}",
+          "evidence": "services/account-service/src/index.js"
+        },
+        {
+          "kind": "api",
+          "ref": "GET /api/invite/{token}",
+          "evidence": "spec/account-service-api.json"
+        }
+      ],
+      "testRef": "services/account-service/test/api.test.mjs"
+    },
+    {
+      "stepId": "J-07",
+      "actor": "Invitee",
+      "step": "Request the SMS code",
+      "surface": "API + job",
+      "servedBy": [
+        {
+          "kind": "api",
+          "ref": "POST /api/invite/{token}/otp/start",
+          "evidence": "spec/account-service-api.json"
+        },
+        {
+          "kind": "job",
+          "ref": "signup Worker verify /api/verify/start to bound phone",
+          "evidence": "services/account-service/src/index.js"
+        }
+      ],
+      "testRef": "services/account-service/test/api.test.mjs"
+    },
+    {
+      "stepId": "J-08",
+      "actor": "Invitee",
+      "step": "Enter code + optional name and accept",
+      "surface": "API",
+      "servedBy": [
+        {
+          "kind": "api",
+          "ref": "POST /api/invite/{token}/accept",
+          "evidence": "spec/account-service-api.json"
+        }
+      ],
+      "testRef": "services/account-service/test/api.test.mjs"
+    },
+    {
+      "stepId": "J-09",
+      "actor": "Invitee",
+      "step": "Decline the invitation",
+      "surface": "API",
+      "servedBy": [
+        {
+          "kind": "api",
+          "ref": "POST /api/invite/{token}/decline",
+          "evidence": "spec/account-service-api.json"
+        }
+      ],
+      "testRef": "services/account-service/test/api.test.mjs"
+    },
+    {
+      "stepId": "J-10",
+      "actor": "Owner / admin",
+      "step": "List invitations and see status",
+      "surface": "API",
+      "servedBy": [
+        {
+          "kind": "api",
+          "ref": "GET /api/groups/{groupId}/invitations",
+          "evidence": "spec/account-service-api.json"
+        }
+      ],
+      "testRef": "services/account-service/test/api.test.mjs"
+    },
+    {
+      "stepId": "J-11",
+      "actor": "Owner / admin",
+      "step": "Resend an invitation (pending or expired)",
+      "surface": "API + job",
+      "servedBy": [
+        {
+          "kind": "api",
+          "ref": "POST /api/groups/{groupId}/invitations/{invitationId}/resend",
+          "evidence": "spec/account-service-api.json"
+        },
+        {
+          "kind": "job",
+          "ref": "SendGrid mail send",
+          "evidence": "services/account-service/src/index.js"
+        }
+      ],
+      "testRef": "services/account-service/test/api.test.mjs"
+    },
+    {
+      "stepId": "J-12",
+      "actor": "Owner / admin",
+      "step": "Revoke an invitation",
+      "surface": "API",
+      "servedBy": [
+        {
+          "kind": "api",
+          "ref": "POST /api/groups/{groupId}/invitations/{invitationId}/revoke",
+          "evidence": "spec/account-service-api.json"
+        }
+      ],
+      "testRef": "services/account-service/test/api.test.mjs"
+    },
+    {
+      "stepId": "J-13",
+      "actor": "System (lazy)",
+      "step": "Invitation expires after 7 days",
+      "surface": "Job",
+      "servedBy": [
+        {
+          "kind": "job",
+          "ref": "expireInvitations on token lookup/list/create/resend/revoke",
+          "evidence": "services/account-service/src/index.js"
+        }
+      ],
+      "testRef": "services/account-service/test/api.test.mjs"
+    },
+    {
+      "stepId": "J-14",
+      "actor": "Owner",
+      "step": "Promote a member to co-owner, then step down",
+      "surface": "API",
+      "servedBy": [
+        {
+          "kind": "api",
+          "ref": "PATCH /api/groups/{groupId}/members/{userId}",
+          "evidence": "spec/account-service-api.json"
+        }
+      ],
+      "testRef": "services/account-service/test/api.test.mjs"
+    },
+    {
+      "stepId": "J-15",
+      "actor": "Owner / admin",
+      "step": "Remove a member",
+      "surface": "API",
+      "servedBy": [
+        {
+          "kind": "api",
+          "ref": "DELETE /api/groups/{groupId}/members/{userId}",
+          "evidence": "spec/account-service-api.json"
+        }
+      ],
+      "testRef": "services/account-service/test/api.test.mjs"
+    },
+    {
+      "stepId": "J-16",
+      "actor": "Any session holder",
+      "step": "Sign out",
+      "surface": "API",
+      "servedBy": [
+        {
+          "kind": "api",
+          "ref": "POST /api/auth/logout",
+          "evidence": "spec/account-service-api.json"
+        }
+      ],
+      "testRef": "services/account-service/test/api.test.mjs"
+    },
+    {
+      "stepId": "J-17",
+      "actor": "Operator",
+      "step": "Check liveness",
+      "surface": "API",
+      "servedBy": [
+        {
+          "kind": "api",
+          "ref": "GET /api/health",
+          "evidence": "spec/account-service-api.json"
+        }
+      ],
+      "testRef": "services/account-service/test/api.test.mjs"
+    },
+    {
+      "stepId": "J-18",
+      "actor": "Owner / admin / customer",
+      "step": "Desktop Groups app: create/list Agency, invite, members, roles, pending invitations, resend/revoke, remove",
+      "surface": "None - not served in this slice",
+      "servedBy": [
+        {
+          "kind": "job",
+          "ref": "none - out of scope (Phase 2 desktop Groups UI; needs its own detailed plan)",
+          "evidence": "plans/users-groups-agency-plan.md"
+        }
+      ]
+    },
+    {
+      "stepId": "J-19",
+      "actor": "Owner (via agent)",
+      "step": "Agent intent path: \"add Jeremy to my Agency\" via tools",
+      "surface": "None - not served in this slice",
+      "servedBy": [
+        {
+          "kind": "job",
+          "ref": "none - out of scope (later slice; agent tools not in this slice)",
+          "evidence": "plans/users-groups-agency-plan.md"
+        }
+      ]
+    },
+    {
+      "stepId": "J-20",
+      "actor": "Customer",
+      "step": "See \"what has my Agency shared with me?\" / resource shares",
+      "surface": "None - not served in this slice",
+      "servedBy": [
+        {
+          "kind": "job",
+          "ref": "none - out of scope (Milestone 2; no grants/share tables in the migration)",
+          "evidence": "plans/users-groups-agency-plan.md"
+        }
+      ]
+    },
+    {
+      "stepId": "J-21",
+      "actor": "Customer",
+      "step": "Account recovery / phone change",
+      "surface": "None - not served in this slice",
+      "servedBy": [
+        {
+          "kind": "job",
+          "ref": "none - declared gap (no recovery flow in this slice)",
+          "evidence": "plans/agency-foundation-phase1.plan.md"
+        }
+      ]
+    },
+    {
+      "stepId": "J-22",
+      "actor": "Owner",
+      "step": "Group delete / transfer to a non-owner / group suspension",
+      "surface": "None - not served in this slice",
+      "servedBy": [
+        {
+          "kind": "job",
+          "ref": "none - out of scope (later slice; status suspended has no writer route)",
+          "evidence": "plans/agency-foundation-phase1.plan.md"
+        }
+      ]
+    },
+    {
+      "stepId": "J-23",
+      "actor": "Operator",
+      "step": "Retention purge (24 h OTP rows, sessions, invitations, events)",
+      "surface": "None - not served in this slice",
+      "servedBy": [
+        {
+          "kind": "job",
+          "ref": "none - targets only in settings/policy.json; no scheduler and no delete endpoint",
+          "evidence": "settings/policy.json"
+        }
+      ]
+    },
+    {
+      "stepId": "J-24",
+      "actor": "Owner",
+      "step": "Real invitation/SMS/email to Jeremy or any customer",
+      "surface": "None - not authorized",
+      "servedBy": [
+        {
+          "kind": "job",
+          "ref": "none - blocked on owner go-ahead (jeremyInvitation.goAheadGiven is false); no real message sent",
+          "evidence": "settings/policy.json"
+        }
+      ]
+    },
+    {
+      "stepId": "J-25",
+      "actor": "Owner / admin / customer",
+      "step": "View own profile and active memberships",
+      "surface": "API",
+      "servedBy": [
+        {
+          "kind": "api",
+          "ref": "GET /api/me",
+          "evidence": "spec/account-service-api.json"
+        }
+      ],
+      "testRef": "services/account-service/test/api.test.mjs"
+    }
+  ],
+  "skills": [
+    {
+      "role": "planner",
+      "name": "planning-runbook",
+      "source": "repo",
+      "path": ".dsh/skills/planning-runbook/SKILL.md",
+      "versionPin": "adopted 2026-12-29; adapted from canonical V2 governance runbook 03 v1.0.0 (gate PL, revision limit 3)",
+      "verifiedAt": "2026-12-29",
+      "usedFor": "Loop 1 planning procedure PL-1..PL-9"
+    },
+    {
+      "role": "planner",
+      "name": "schema-first",
+      "source": "repo",
+      "path": ".dsh/skills/schema-first/SKILL.md",
+      "versionPin": "adopted 2026-12-29; adapted from canonical Harness schema-first skill",
+      "verifiedAt": "2026-12-29",
+      "usedFor": "research -> documentation gate -> schema -> schema gate"
+    },
+    {
+      "role": "builder",
+      "name": "schema-first",
+      "source": "repo",
+      "path": ".dsh/skills/schema-first/SKILL.md",
+      "versionPin": "adopted 2026-12-29; adapted from canonical Harness schema-first skill",
+      "verifiedAt": "2026-12-29",
+      "usedFor": "builds implement the approved schema and frozen contract"
+    },
+    {
+      "role": "plan-reviewer",
+      "name": "plan-review",
+      "source": "plugin",
+      "plugin": "@local/dsh-review-gate",
+      "versionPin": "1.3.0; live review_gate_contract serves checklist 1.1 (55 items; plan-applicable 48, 35 blockers; completed-work-applicable 45, 39 blockers) after the 2026-12-29 UTC DSH Host restart; 43 items at session start is historical",
+      "verifiedAt": "2026-12-29",
+      "usedFor": "independent plan review"
+    },
+    {
+      "role": "plan-reviewer",
+      "name": "critical-security-audit",
+      "source": "repo",
+      "path": ".dsh/skills/critical-security-audit/SKILL.md",
+      "versionPin": "workspace skill (T-800 rewrite; no version metadata)",
+      "verifiedAt": "2026-12-29",
+      "usedFor": "SEC-007/SEC-008/REP-016/REP-017 audit and independence"
+    },
+    {
+      "role": "completed-work-reviewer",
+      "name": "completed-work-review",
+      "source": "plugin",
+      "plugin": "@local/dsh-review-gate",
+      "versionPin": "1.3.0; live review_gate_contract serves checklist 1.1 (55 items); 43 items at session start is historical",
+      "verifiedAt": "2026-12-29",
+      "usedFor": "completed-work review"
+    },
+    {
+      "role": "gate-lead",
+      "name": "planning-runbook",
+      "source": "repo",
+      "path": ".dsh/skills/planning-runbook/SKILL.md",
+      "versionPin": "adopted 2026-12-29; adapted from canonical V2 governance runbook 03 v1.0.0",
+      "verifiedAt": "2026-12-29",
+      "usedFor": "gate sequencing and revision rules"
+    },
+    {
+      "role": "release-operator",
+      "name": "cloudflare-deploy-access",
+      "source": "repo",
+      "path": ".dsh/skills/cloudflare-deploy-access/SKILL.md",
+      "versionPin": "workspace skill rewritten for the vault/credential-ref route (T-800; no version metadata)",
+      "verifiedAt": "2026-12-29",
+      "usedFor": "approved deployment route (not exercised under the hold)"
+    },
+    {
+      "role": "schema-reviewer",
+      "name": "critical-security-audit",
+      "source": "repo",
+      "path": ".dsh/skills/critical-security-audit/SKILL.md",
+      "versionPin": "workspace skill (T-800 rewrite)",
+      "verifiedAt": "2026-12-29",
+      "usedFor": "security review of schema/rollback/contract artifacts"
+    }
+  ],
+  "taskGates": [
+    {
+      "cardId": "PC-01",
+      "boardTaskId": "T-804",
+      "goalId": "G-179",
+      "gateId": "GATE-PC-01-CITATIONS",
+      "reads": "research/agency-foundation-phase1/**, research/cloudflare-os-*.md, docs/*, spec/*, plan section 19",
+      "pass": "index exists at research/agency-foundation-phase1/research.md; every row resolves to an existing file or URL; every gap marked MISSING/UNVERIFIED with an OQ id and probe; no invented provenance",
+      "fail": "any cited path absent; any URL/commit unpinned without UNVERIFIED flag; provenance id unresolved",
+      "evidence": "research/agency-foundation-phase1/research.md, provenance.json, open-questions.json; consistency-check output; research-bundle and sanitised-notes evidence (C-10, C-16); plan:check PASS",
+      "behaviourSpecIds": [
+        "B-01"
+      ]
+    },
+    {
+      "cardId": "PC-02",
+      "boardTaskId": "T-805",
+      "goalId": "G-179",
+      "gateId": "GATE-PC-02-SCHEMA-PROVENANCE",
+      "reads": "spec/account-service-api.json, migration, rollback, tests, provenance.json",
+      "pass": "10 JSON Schemas parse and mirror the OpenAPI components (or declare internal records); justification cites provenance + REQ/decision per entity; rollback drops all 8 tables + 8 indexes; engine evidence recorded (exit code + output)",
+      "fail": "schema drifts from contract; justification missing; rollback absent or not 16 statements; unexecuted validation claimed as passed",
+      "evidence": "spec/schemas/agency-foundation-phase1/*, JUSTIFICATION.md, rollback SQL; C-08, C-09",
+      "behaviourSpecIds": [
+        "B-11",
+        "B-13"
+      ]
+    },
+    {
+      "cardId": "PC-03",
+      "boardTaskId": "T-806",
+      "goalId": "G-179",
+      "gateId": "GATE-PC-03-SQL-TRUTH",
+      "reads": "services/account-service/migrations/0001_init.sql, services/account-service/src/index.js (snapshot), plan sections 5/7/21/REQ-023",
+      "pass": "plan section 5 SQL block equals the migration verbatim (16 statements incl. idx_group_invitations_expires); REQ-023 wording matches D-11 and names the leftover-user risk; no product code changed",
+      "fail": "block still 15 statements or differs from migration; drift unacknowledged; code changed under hold",
+      "evidence": "C-07 (plan section 5 == migration); plan sections 4/7/21 text",
+      "behaviourSpecIds": [
+        "B-08"
+      ]
+    },
+    {
+      "cardId": "PC-04",
+      "boardTaskId": "T-807",
+      "goalId": "G-179",
+      "gateId": "GATE-PC-04-LOGIC",
+      "reads": "plan sections 7/21, services/account-service/src/index.js, services/account-service/test/api.test.mjs, spec/account-service-api.json",
+      "pass": "D-1..D-6 present as Mermaid blocks with %% D-n under their anchor headings; each flow matches delivered code or flags drift (REQ-023); INV/FM tables complete with evidence",
+      "fail": "diagram contradicts code/contract; missing workflow; untagged/non-Mermaid block",
+      "evidence": "plan section 21; plan:check PASS; rendering UNVERIFIED (C-25)",
+      "behaviourSpecIds": [
+        "B-06",
+        "B-07"
+      ]
+    },
+    {
+      "cardId": "PC-05",
+      "boardTaskId": "T-808",
+      "goalId": "G-179",
+      "gateId": "GATE-PC-05-STRUCTURE",
+      "reads": "repo tree, services/account-service/src/index.js, scripts/, settings/, docs/APPLICATION_STRUCTURE.md, .dsh/skills/",
+      "pass": "every REQ group maps to >=1 real file and acceptance test; every mapped path exists or is honestly marked; manifest applicationStructure / design.fileStructure / design.moduleMap agree with section 16",
+      "fail": "mapped path does not exist; orphan requirement; drive-letter path or secret-file name",
+      "evidence": "plan section 16; C-01; plan:check PASS",
+      "behaviourSpecIds": [
+        "B-02"
+      ]
+    },
+    {
+      "cardId": "PC-06",
+      "boardTaskId": "T-809",
+      "goalId": "G-179",
+      "gateId": "GATE-PC-06-PINNED-DOCS",
+      "reads": "research/agency-foundation-phase1/pinned/**, 04-capabilities.md, manifest apiDocs[], contract, docs",
+      "pass": "each row has path/URL + version/commit/hash + read date + status; external rows explicitly UNVERIFIED with OQ id + probe; at least one kind:\"contract\"; no invented version/read date",
+      "fail": "unpinned row presented as verified; invented pin; capability with no row",
+      "evidence": "plan section 22; C-05, C-06, C-13, C-18; OQ-02..-06",
+      "behaviourSpecIds": [
+        "B-09"
+      ]
+    },
+    {
+      "cardId": "PC-07",
+      "boardTaskId": "T-810",
+      "goalId": "G-179",
+      "gateId": "GATE-PC-07-BEHAVIOUR",
+      "reads": "services/account-service/test/api.test.mjs, services/account-service/deploy/deploy.test.mjs, package.json, plan sections 9/23",
+      "pass": "every REQ-001..REQ-032 covered by >=1 behaviour spec; every spec has testRef + command in allowed commands; npm run account:test 12/12 and deploy tests 19/19 run green and outputs recorded; gaps declared",
+      "fail": "command absent from manifest; spec with no runnable test; gap papered over",
+      "evidence": "C-02, C-04, C-08; section 23.3",
+      "behaviourSpecIds": [
+        "B-03",
+        "B-04",
+        "B-10",
+        "B-12"
+      ]
+    },
+    {
+      "cardId": "PC-08",
+      "boardTaskId": "T-811",
+      "goalId": "G-179",
+      "gateId": "GATE-PC-08-MANIFEST-GATE",
+      "reads": "manifest, plan, spec/plan-manifest.schema.json, scripts/plan-gate.mjs",
+      "pass": "npm run plan:check exits 0 validating the amended manifest; npm run check exits 0; boardTaskIds set-equal relatedBoard.taskIds; no old .review result overwritten",
+      "fail": "gate fail; unknown field rejected; board ids missing or mismatched; status claims approved before re-review",
+      "evidence": "C-01, C-11; manifest",
+      "behaviourSpecIds": [
+        "B-01",
+        "B-13"
+      ]
+    },
+    {
+      "cardId": "PC-09",
+      "boardTaskId": "T-812",
+      "goalId": "G-179",
+      "gateId": "GATE-PC-09-HOUSEKEEPING",
+      "reads": "spec/account-service-api.json, plan section 11, manifest planReview, services/account-service/VALIDATION.md, research/cloudflare-os-*.md",
+      "pass": "contract parses with unchanged 16/19/32 counts; wording no longer says Not yet implemented/not yet deployed; counts consistent and truthful about live tool caching (43 at start is historical; 55 live after the 2026-12-29 UTC Host restart); 0 host-path mentions in the three notes",
+      "fail": "behaviour/semantics changed; stale count claimed as live; unapproved contract change",
+      "evidence": "C-05, C-06, C-14, C-16",
+      "behaviourSpecIds": [
+        "B-01"
+      ]
+    },
+    {
+      "cardId": "PC-10",
+      "boardTaskId": "T-813",
+      "goalId": "G-179",
+      "gateId": "GATE-PC-10-REVIEW-FRESH",
+      "reads": "amended plan + manifest + all artifacts; review_gate_contract (live checklist 1.1/55); round-1, round-2 and round-3 review results",
+      "pass": "independent reviewer (not author/repairer) records pass with 0 blocking failures under checklist 1.1 (55 items; plan-applicable 48, 35 blockers; incl. REP-018–REP-029); policy items routed, not resolved; manifest planReview.resultPath points at the new result",
+      "fail": "any blocker fails; missing/contradicted artifact; old result reused as approval; self-review",
+      "evidence": "round 1: .review/gate-result-agency-foundation-plan-v2-round1.json recorded decision fail with 5 blockers (REP-016, REP-026, REP-029, SEC-007, SEC-008); round 2: .review/gate-result-agency-foundation-plan-v2.json recorded decision fail with 2 blockers (REP-029, SEC-008); round 3: .review/gate-result-agency-foundation-plan-v2-round3.json - NOT PRESENT YET",
+      "behaviourSpecIds": [
+        "B-05",
+        "B-06",
+        "B-07",
+        "B-08"
+      ]
+    }
+  ],
+  "citationAppendix": {
+    "heading": "Citation verification appendix",
+    "total": 34,
+    "verified": 23,
+    "unverified": 11,
+    "planned": 4
+  },
+  "applicationStructure": {
+    "structureDoc": "docs/APPLICATION_STRUCTURE.md",
+    "approvedRoots": [
+      "."
+    ],
+    "layout": [
+      {
+        "path": "plans",
+        "purpose": "Approved implementation, options and policy plans with companion manifests; plans carry the structure, secrets and deployment-access sections."
+      },
+      {
+        "path": "spec",
+        "purpose": "Machine-readable contracts and schemas: the authoritative OpenAPI contract, plan-manifest schema, per-entity JSON Schemas under spec/schemas/agency-foundation-phase1/ and desktop shell/developer contracts."
+      },
+      {
+        "path": "scripts",
+        "purpose": "Repository checks and gates: plan gate, verify, security & structure scanner, sidecar check. No absolute host paths."
+      },
+      {
+        "path": "services/account-service",
+        "purpose": "Agency Foundation Phase 1 Worker: source, migrations (forward + rollback), tests, docs, release record, deployment result and deployment tooling under deploy/."
+      },
+      {
+        "path": "docs",
+        "purpose": "Operator and developer documentation, the approved instruction, this structure contract and audit evidence under docs/audits/."
+      },
+      {
+        "path": "settings",
+        "purpose": "Non-secret configuration and editable policy settings: settings/cloudflare.json is the parameter source of truth; settings/policy.json holds editable policy defaults. Never secret values."
+      },
+      {
+        "path": ".dsh/skills",
+        "purpose": "Workspace skills that govern planning and delivery: planning-runbook, schema-first, cloudflare-deploy-access and critical-security-audit."
+      }
+    ],
+    "parameterSource": "settings/cloudflare.json",
+    "pathResolution": "repository-relative or resolved from the approved config; no absolute host paths"
+  },
+  "secretsAndCredentials": {
+    "source": "DSH Host credential service / owner-only Vault (built-in secrets vault)",
+    "credentialRefs": [
+      "CLOUDFLARE_API_TOKEN",
+      "CLOUDFLARE_ACCOUNT_ID"
+    ],
+    "fileReadsAllowed": false,
+    "ownerEntryOnly": true,
+    "sweepRule": "sweep stray secrets/parameters into the vault and retire them; never replicate"
+  },
+  "deploymentAccess": {
+    "route": "Cloudflare API with owner-approved credential reference; Watchdog-admin runner when active",
+    "scopes": [
+      "Workers Scripts Read/Write",
+      "Secrets Store Read/Write"
+    ],
+    "credentialRef": "CLOUDFLARE_API_TOKEN",
+    "ttlMinutes": 45,
+    "approval": "owner",
+    "revocation": "revoke short-lived tokens in finally; record token id only",
+    "tooling": "services/account-service/deploy/",
+    "vaultReady": true
+  }
+}

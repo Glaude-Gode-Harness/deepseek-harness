@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "spec/schemas/agency-foundation-phase1/member.schema.json",
+  "title": "Member (roster view)",
+  "$comment": "PROV: ENT-MEMBER, DEC-003, DEC-010; mirrors #/components/schemas/Member; storage tables group_members + users",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "userId",
+    "displayName",
+    "role",
+    "status",
+    "joinedAt",
+    "maskedPhone",
+    "maskedEmail"
+  ],
+  "properties": {
+    "userId": {
+      "type": "string",
+      "minLength": 1,
+      "$comment": "PROV: FLD-MEMBER-USER-ID"
+    },
+    "displayName": {
+      "type": "string",
+      "$comment": "PROV: FLD-USER-DISPLAY-NAME"
+    },
+    "role": {
+      "enum": [
+        "owner",
+        "admin",
+        "customer"
+      ],
+      "$comment": "PROV: FLD-MEMBER-ROLE"
+    },
+    "status": {
+      "enum": [
+        "active",
+        "suspended"
+      ],
+      "$comment": "PROV: FLD-MEMBER-STATUS"
+    },
+    "joinedAt": {
+      "type": "string",
+      "format": "date-time",
+      "$comment": "PROV: FLD-MEMBER-JOINED-AT"
+    },
+    "maskedPhone": {
+      "type": "string",
+      "minLength": 1,
+      "$comment": "PROV: FLD-MEMBER-MASKED-PHONE"
+    },
+    "maskedEmail": {
+      "type": "string",
+      "$comment": "PROV: FLD-MEMBER-MASKED-EMAIL"
+    }
+  }
+}

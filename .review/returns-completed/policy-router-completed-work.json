@@ -1,0 +1,77 @@
+{
+  "agent": "policy-router",
+  "checks": [
+    {
+      "id": "POL-001",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "Retention settings are recorded targets only: users 30d post-closure, otp_starts 24h, sessions 7d post-expiry, invitations 90d post-terminal, events 24 months (settings/policy.json:84-131, implementedInThisSlice=false). No cron/purge or verified-closure deletion path exists (wrangler.jsonc; src); counsel/human signoff and enforcement remain outstanding. No human signoff is recorded.",
+      "evidence": [
+        "settings/policy.json:84-131 (dataRetention periods; enforcement.implementedInThisSlice false at line 128); lines 7-8,19 (recommended defaults only; no reviewer signoff, pass or resolution)",
+        "plans/agency-foundation-phase1.plan.md:338,407 (§10 policy item outstanding; §15 retention targets, purge job NOT implemented, counsel flags)",
+        "services/account-service/migrations/0001_init.sql:5-94 (users, otp_starts, sessions, invitations and event tables; no purge mechanism)",
+        "services/account-service/wrangler.jsonc:1-33 (no cron/trigger configured)",
+        "services/account-service/src/index.js:569 (only failed-send otp_starts cleanup), 692,736 (user update paths; no closure deletion); grep for scheduled/cron/purge/closure/deletes of users/sessions/invitations/events -> only line 569 otp_starts and no purge",
+        "services/account-service/README.md:77 (scheduled purge job not implemented; nothing deleted automatically)",
+        "services/account-service/VALIDATION.md:83,91-92 (retention targets only; no purge job; no owner signoff)",
+        "npm.cmd run account:test -> 12/12 pass; npm.cmd run check -> PASS; npm.cmd run plan:check -> PASS"
+      ],
+      "reviewer": "model:policy-router",
+      "fix": "Owner/counsel confirms the retention schedule (including flagged users, invitations and events periods) and signs the policy item; a follow-up implementation adds the scheduled purge job and verified-closure deletion/anonymization path, plus backup/log retention review."
+    },
+    {
+      "id": "POL-002",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "Masking/minimization follow settings: maskPhone/maskEmail mask rosters/lists (src:152-163); full phone only in authenticated /api/me; audit excludes full contacts. Final notice incomplete: page footer (src:419) and invitation email (349-362) lack a full-notice link; fullNoticeUrl is null and deployment-result.json records no D1 region. Owner/counsel must confirm notice/residency; no human signoff.",
+      "evidence": [
+        "settings/policy.json:64-82 (dataMinimization and masking defaults); 133-163 (privacy notice/residency; fullNoticeUrl null at 159; ownerMustPublishFinalNotice true at 160; counselConfirm true at 161-162); lines 7-8,19 (recommended defaults only; no signoff/pass/resolution)",
+        "services/account-service/src/index.js:152-163 (maskPhone/maskEmail), 281-323 (userView full contact vs masked member/invitation views), 349-362 (invitation email text; no privacy notice link), 419 (hosted page short notice; no full-notice link)",
+        "services/account-service/test/api.test.mjs:153-177,259-295 (masked rosters/lists), 460-481 (audit events exclude token/OTP/full phone/email); npm.cmd run account:test -> 12/12 pass",
+        "plans/agency-foundation-phase1.plan.md:406,408 (§15 masking and privacy targets; actual region to be recorded; full notice URL is an owner setting)",
+        "services/account-service/deployment-result.json:1-46 (worker/D1/live checks; no D1 region field)",
+        "services/account-service/README.md:48 (US/WNAM location preference requested; not the actual region)",
+        "services/account-service/VALIDATION.md:92 (no real owner signoff for policy items)"
+      ],
+      "reviewer": "model:policy-router",
+      "fix": "Owner/counsel publishes the final privacy notice URL and confirms its text and legal basis, adds the full-notice link to the hosted page and invitation email before public/commercial launch, records the actual D1 region in the deployment record, and signs the personal-data handling item."
+    },
+    {
+      "id": "POL-006",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "Sender/consent settings follow: SendGrid sender jason@glaudegode.com and from name Glaude Gode are fail-closed (src:21-22,251-266); invitation text has inviter/agency, why-received and ignore/decline opt-out, no roster (349-362); SMS OTP is request-only to the bound phone (942-944). No real sends; Jeremy goAheadGiven=false. Counsel confirmation and owner go-ahead remain open; no human signoff.",
+      "evidence": [
+        "settings/policy.json:20-48 (approved sender; emailPurposeConsent and smsOtpConsent with counselConfirm true at lines 37 and 46), 59-62 (Jeremy requires owner go-ahead; goAheadGiven false), 7-8,19 (recommended defaults only; no signoff/pass/resolution)",
+        "services/account-service/src/index.js:21-22 (Glaude Gode, jason@glaudegode.com), 251-266 (sender fail-closed), 349-362 (why-received/ignore-or-decline text; no unsubscribe header), 942-944 (OTP to invitation bound phone)",
+        "services/account-service/test/api.test.mjs:45-48 (sender settings and Jeremy goAhead false), 273-278 (mail subject/text contains Glaude Gode and why-received); npm.cmd run account:test -> 12/12 pass",
+        "services/account-service/VALIDATION.md:69,82 (no real SMS/email/invitation; Jeremy goAhead false), 92 (no owner signoff)",
+        "services/account-service/deployment-result.json:11-44 (live checks only health/me/invalid-invite/malformed-json; no messaging)",
+        "plans/agency-foundation-phase1.plan.md:402,404-405,411 (§15 approved sender, consent settings, policy items remain advisory/not human-signed)",
+        "plans/policy-review-agency-foundation.md:124-131 (counsel confirmation remains for email/SMS consent and opt-out basis)"
+      ],
+      "reviewer": "model:policy-router",
+      "fix": "Owner/legal counsel confirms the email/SMS consent and opt-out basis (including whether transactional treatment and no unsubscribe header are sufficient) before public/commercial or scale sending; owner records explicit go-ahead before any real invitation, email or SMS including Jeremy's, and signs the policy item."
+    },
+    {
+      "id": "POL-007",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "Asset default followed: /invite page (src:369-420) is self-contained inline HTML/CSS/JS with a system font stack (378), no third-party icons/images/fonts/scripts/styles or external URLs; test asserts no https:// and CSP default-src 'none' (api.test.mjs:431-451) and passes. Human signoff that no artwork/font licence applies (and any future asset licence/attribution) remains open; no human signoff.",
+      "evidence": [
+        "settings/policy.json:203-215 (assets defaults: no third-party icons/images/fonts/scripts/styles; system font stack; verifyAtCompletion true), 7-8,19 (no signoff/pass/resolution)",
+        "services/account-service/src/index.js:369-420 (self-contained INVITE_PAGE_HTML; inline style; system font stack at 378; no external URLs/assets)",
+        "services/account-service/test/api.test.mjs:431-451 (no https:// in page, CSP default-src 'none', textContent/no innerHTML, nosniff, no-store); npm.cmd run account:test -> 12/12 pass",
+        "services/account-service/VALIDATION.md:89 (page verified by source/header and static assertions; no full browser automation), 92 (no owner signoff)",
+        "services/account-service/README.md:14 (hosted page self-contained; no third-party assets)",
+        "plans/agency-foundation-phase1.plan.md:410 (§15 asset default; licence/attribution required if assets are added), 411 (policy items not human-signed)"
+      ],
+      "reviewer": "model:policy-router",
+      "fix": "Owner confirms the hosted page ships no third-party icons/images/fonts/scripts/styles and signs the artwork/licensing item; if a logo, image or webfont is later added, record its source, licence and attribution before it ships."
+    }
+  ]
+}

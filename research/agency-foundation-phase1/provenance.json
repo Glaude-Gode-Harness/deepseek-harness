@@ -1,0 +1,3425 @@
+{
+  "schemaVersion": "1.0",
+  "slice": "agency-foundation-phase1",
+  "planId": "agency-foundation-phase1",
+  "generatedAt": "2026-12-29",
+  "note": "Machine-readable provenance register; research.md is the human entry point and the two agree. Statuses: VERIFIED (source read and recorded), INFERRED (reasoned implication from a verified source; not a direct provider guarantee), UNVERIFIED (named but no pin/read date or not checked), MISSING (no artefact/source). Every entry that is not VERIFIED carries an openQuestion id resolved in open-questions.json.",
+  "sources": [
+    {
+      "id": "LOCAL-01",
+      "type": "local-doc",
+      "title": "Users, Groups & Agency options plan (owner-approved decisions 9.1-9.12)",
+      "version": "owner-approved 2026-12-28 (decisions 9.1-9.4, 9.5B, 9.6-9.12); amended text 2026-12-29 under T-803",
+      "readAt": "2026-12-29",
+      "evidenceRef": "plans/users-groups-agency-plan.md",
+      "path": "plans/users-groups-agency-plan.md"
+    },
+    {
+      "id": "LOCAL-02",
+      "type": "local-doc",
+      "title": "Users, Groups and Agency direction and product model",
+      "version": "no version field; direction record (approved model incorporated)",
+      "readAt": "2026-12-29",
+      "evidenceRef": "docs/USERS_AND_GROUPS.md",
+      "path": "docs/USERS_AND_GROUPS.md"
+    },
+    {
+      "id": "LOCAL-03",
+      "type": "local-doc",
+      "title": "Onboarding boundary: existing phone-OTP route and local profiles",
+      "version": "no version field; OTP boundary at lines 109-125 read 2026-12-29",
+      "readAt": "2026-12-29",
+      "evidenceRef": "docs/ONBOARDING.md",
+      "path": "docs/ONBOARDING.md"
+    },
+    {
+      "id": "LOCAL-04",
+      "type": "local-doc",
+      "title": "AI OS Account Service API contract (OpenAPI 3.1.0)",
+      "version": "OpenAPI 3.1.0; info.version 0.1.0; 16 paths / 19 operations / 32 component schemas",
+      "readAt": "2026-12-29",
+      "evidenceRef": "spec/account-service-api.json",
+      "path": "spec/account-service-api.json"
+    },
+    {
+      "id": "LOCAL-05",
+      "type": "local-doc",
+      "title": "Forward migration 0001_init (phone-keyed schema)",
+      "version": "8 tables + 8 indexes = 16 statements; delivered revision",
+      "readAt": "2026-12-29",
+      "evidenceRef": "services/account-service/migrations/0001_init.sql",
+      "path": "services/account-service/migrations/0001_init.sql"
+    },
+    {
+      "id": "LOCAL-06",
+      "type": "local-doc",
+      "title": "Approved application path structure contract",
+      "version": "approved T-800 structure contract; no version field",
+      "readAt": "2026-12-29",
+      "evidenceRef": "docs/APPLICATION_STRUCTURE.md",
+      "path": "docs/APPLICATION_STRUCTURE.md"
+    },
+    {
+      "id": "LOCAL-07",
+      "type": "local-doc",
+      "title": "Editable policy and settings defaults",
+      "version": "status recommended-defaults; editable true",
+      "readAt": "2026-12-29",
+      "evidenceRef": "settings/policy.json",
+      "path": "settings/policy.json"
+    },
+    {
+      "id": "LOCAL-09",
+      "type": "local-doc",
+      "title": "Release record including securityHold",
+      "version": "schemaVersion 1.0; securityHold recordedAt 2026-12-29T02:28:11Z",
+      "readAt": "2026-12-29",
+      "evidenceRef": "services/account-service/release-record.json",
+      "path": "services/account-service/release-record.json"
+    },
+    {
+      "id": "LOCAL-10",
+      "type": "local-doc",
+      "title": "Research note: Cloudflare OS users, groups, sharing and invitations",
+      "version": "note dated 2026-12-28; upstream cloudflare/cloudflare-os@f348329877d85e98087aa80f5ff984f1d20b2b67; host-path mentions sanitized 2026-12-29",
+      "readAt": "2026-12-29",
+      "evidenceRef": "research/cloudflare-os-people-sharing.md",
+      "path": "research/cloudflare-os-people-sharing.md"
+    },
+    {
+      "id": "LOCAL-11",
+      "type": "local-doc",
+      "title": "Research note: Cloudflare OS plans discovery",
+      "version": "note dated 2026-12-28; upstream cloudflare/cloudflare-os@f348329877d85e98087aa80f5ff984f1d20b2b67; host-path mentions sanitized 2026-12-29",
+      "readAt": "2026-12-29",
+      "evidenceRef": "research/cloudflare-os-plans.md",
+      "path": "research/cloudflare-os-plans.md"
+    },
+    {
+      "id": "LOCAL-12",
+      "type": "local-doc",
+      "title": "Research note: Cloudflare OS workshop/workspace model",
+      "version": "note dated 2026-12-28; upstream cloudflare/cloudflare-os@f348329877d85e98087aa80f5ff984f1d20b2b67; host-path mentions sanitized 2026-12-29",
+      "readAt": "2026-12-29",
+      "evidenceRef": "research/cloudflare-os-workshops.md",
+      "path": "research/cloudflare-os-workshops.md"
+    },
+    {
+      "id": "LOCAL-13",
+      "type": "local-doc",
+      "title": "Agency Foundation Phase 1 implementation plan (amended revision 2; repaired as revision 3)",
+      "version": "revision 3, 2026-12-29; status in_review awaiting the round-2 independent review (round 1 failed with 5 blockers)",
+      "readAt": "2026-12-29",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "path": "plans/agency-foundation-phase1.plan.md"
+    },
+    {
+      "id": "LOCAL-14",
+      "type": "local-doc",
+      "title": "Account service test suite (node:sqlite D1 adapter, fake OTP/email)",
+      "version": "12 tests; Node v24.6.0 node:sqlite; no network",
+      "readAt": "2026-12-29",
+      "evidenceRef": "services/account-service/test/api.test.mjs",
+      "path": "services/account-service/test/api.test.mjs"
+    },
+    {
+      "id": "LOCAL-15",
+      "type": "local-doc",
+      "title": "Deployment-tooling test suite",
+      "version": "19 tests; config contract, dry-run, fail-closed, upload metadata, live checks",
+      "readAt": "2026-12-29",
+      "evidenceRef": "services/account-service/deploy/deploy.test.mjs",
+      "path": "services/account-service/deploy/deploy.test.mjs"
+    },
+    {
+      "id": "LOCAL-16",
+      "type": "local-doc",
+      "title": "Delivered account-service Worker source",
+      "version": "delivered revision snapshot 2026-12-29 (line numbers are snapshot line numbers)",
+      "readAt": "2026-12-29",
+      "evidenceRef": "services/account-service/src/index.js",
+      "path": "services/account-service/src/index.js"
+    },
+    {
+      "id": "LOCAL-17",
+      "type": "local-doc",
+      "title": "Completion validation record",
+      "version": "delivered revision record; amended 2026-12-29 for checklist counts",
+      "readAt": "2026-12-29",
+      "evidenceRef": "services/account-service/VALIDATION.md",
+      "path": "services/account-service/VALIDATION.md"
+    },
+    {
+      "id": "LOCAL-18",
+      "type": "local-doc",
+      "title": "AI OS Desktop (Native) Developer API Contract (Harness spec)",
+      "version": "specVersion 1.0.0; grounding.observedAt 2026-12-28; DSH 0.4.0-rc.1; bundle 0.1.0; not OpenAPI; not relied on by Phase 1",
+      "readAt": "2026-12-29",
+      "evidenceRef": "spec/desktop-shell-api.json",
+      "path": "spec/desktop-shell-api.json"
+    },
+    {
+      "id": "LOCAL-19",
+      "type": "local-doc",
+      "title": "Developer API guide (Harness docs)",
+      "version": "no document version; header says grounded in DSH 0.4.0-rc.1 / ui-deliverables 0.4.0-rc.1; not relied on by Phase 1",
+      "readAt": "2026-12-29",
+      "evidenceRef": "docs/DEVELOPER_API.md",
+      "path": "docs/DEVELOPER_API.md"
+    },
+    {
+      "id": "LOCAL-20",
+      "type": "local-doc",
+      "title": "Preserved AI OS UI Shell reference documents",
+      "version": "9 files preserved from a supplied template zip; no source version/commit/date; not relied on by Phase 1",
+      "readAt": "2026-12-29",
+      "evidenceRef": "docs/reference/ai-os-ui-shell/README.md",
+      "path": "docs/reference/ai-os-ui-shell/README.md"
+    },
+    {
+      "id": "LOCAL-21",
+      "type": "local-doc",
+      "title": "Builder restatement of the approved Phase 1 plan",
+      "version": "no version field; downstream restatement, not an independent source",
+      "readAt": "2026-12-29",
+      "evidenceRef": "docs/AGENCY_INSTRUCTIONS.md",
+      "path": "docs/AGENCY_INSTRUCTIONS.md"
+    },
+    {
+      "id": "LOCAL-22",
+      "type": "local-doc",
+      "title": "Non-secret Cloudflare parameter source",
+      "version": "parameter source of truth; no secret values",
+      "readAt": "2026-12-29",
+      "evidenceRef": "settings/cloudflare.json",
+      "path": "settings/cloudflare.json"
+    },
+    {
+      "id": "LOCAL-23",
+      "type": "local-doc",
+      "title": "Repository package manifest (scripts; no dependencies)",
+      "version": "name @local/dsh-aios-desktop-native; version 0.1.0; scripts check/plan:check/account:test/security:gate; dependencies {}",
+      "readAt": "2026-12-29",
+      "evidenceRef": "package.json",
+      "path": "package.json"
+    },
+    {
+      "id": "LOCAL-24",
+      "type": "local-doc",
+      "title": "Plan standard and gates summary (amended)",
+      "version": "amended 2026-12-29 for plan standard 2.0; checklist 1.1 55 items; live tool caching note",
+      "readAt": "2026-12-29",
+      "evidenceRef": "plans/README.md",
+      "path": "plans/README.md"
+    },
+    {
+      "id": "LOCAL-25",
+      "type": "local-doc",
+      "title": "Pinned adapted planning-runbook skill",
+      "version": "adopted 2026-12-29; frontmatter name: planning-runbook",
+      "readAt": "2026-12-29",
+      "evidenceRef": ".dsh/skills/planning-runbook/SKILL.md",
+      "path": ".dsh/skills/planning-runbook/SKILL.md"
+    },
+    {
+      "id": "LOCAL-26",
+      "type": "local-doc",
+      "title": "Pinned adapted schema-first skill",
+      "version": "adopted 2026-12-29; frontmatter name: schema-first",
+      "readAt": "2026-12-29",
+      "evidenceRef": ".dsh/skills/schema-first/SKILL.md",
+      "path": ".dsh/skills/schema-first/SKILL.md"
+    },
+    {
+      "id": "LOCAL-27",
+      "type": "local-doc",
+      "title": "Manifest schema v2.0 and plan gate",
+      "version": "plan standard 2.0; schemaVersion const 2.0; securityHold/research/schemaRefs closed shapes",
+      "readAt": "2026-12-29",
+      "evidenceRef": "spec/plan-manifest.schema.json",
+      "path": "spec/plan-manifest.schema.json"
+    },
+    {
+      "id": "SRC-01",
+      "type": "source-repo",
+      "title": "cloudflare/cloudflare-os (prior art; patterns only, no code copied)",
+      "version": "commit f348329877d85e98087aa80f5ff984f1d20b2b67 (2026-12-24); older 23385a19a025e05826f20e38e958a1ccd71633bb (2026-12-15) declared superseded, not relied on",
+      "readAt": "2026-12-28",
+      "evidenceRef": "research/cloudflare-os-people-sharing.md",
+      "url": "https://github.com/cloudflare/cloudflare-os",
+      "commit": "f348329877d85e98087aa80f5ff984f1d20b2b67"
+    }
+  ],
+  "entries": [
+    {
+      "id": "DEC-001",
+      "kind": "decision",
+      "claim": "Identity is phone-only: accounts are keyed by a verified US phone (E.164); email is a delivery/contact field only and never authenticates (owner decision 9.5B).",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-01",
+      "locator": "§9 item 5 (9.5B); §5 identity",
+      "evidenceRef": "plans/users-groups-agency-plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/user.schema.json",
+          "locator": "#/properties/phone",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "users.phone_e164",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/03-specs/openapi.yaml",
+          "locator": "authOtpStart/authOtpVerify",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "DEC-002",
+      "kind": "decision",
+      "claim": "Invitations are pending, not membership: email-delivered, bound to the invited phone, single-use, hashed at rest, 7-day expiry, accept requires OTP to the bound phone; resend rotates the token; revoke/decline/expire invalidate; email failure leaves it pending with a copy-link fallback.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-01",
+      "locator": "§9 item 5; §6 invitation hygiene",
+      "evidenceRef": "plans/users-groups-agency-plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/invitation.schema.json",
+          "locator": "#/required",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_invitations",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/05-qualification.md",
+          "locator": "adopt/adapt",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "DEC-003",
+      "kind": "decision",
+      "claim": "Roles are owner, admin and customer; co-owners are peers; at least one active owner per Agency; only an owner grants/removes owner or admin; an admin may invite/remove customers only; last owner cannot be removed or demoted (owner decision 9.4 and 9.6).",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-01",
+      "locator": "§9 items 4 and 6",
+      "evidenceRef": "plans/users-groups-agency-plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/membership.schema.json",
+          "locator": "#/properties/role",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_members.role",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "plans/agency-foundation-phase1.plan.md",
+          "locator": "§21 INV-01..INV-04",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "DEC-004",
+      "kind": "decision",
+      "claim": "Group vocabulary is Agency only (type agency); \"Workshop\" is the Cloudflare OS application name and is not a new entity (decision 9.3, W1).",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-01",
+      "locator": "§9 item 3 (W1)",
+      "evidenceRef": "plans/users-groups-agency-plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/group.schema.json",
+          "locator": "#/properties/type",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "groups.type CHECK (type IN ('agency'))",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "DEC-005",
+      "kind": "decision",
+      "claim": "Invited customers start on the Free plan; no billing in this slice (decision 9.11).",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-01",
+      "locator": "§9 item 11",
+      "evidenceRef": "plans/users-groups-agency-plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/user.schema.json",
+          "locator": "#/properties/plan",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "users.plan",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "DEC-006",
+      "kind": "decision",
+      "claim": "No view-only/snapshot shares, no public or agency-wide links, and no platform-admin console in v1; sharing grants are Milestone 2 (decision 9.9).",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-01",
+      "locator": "§9 item 9; §5 phases",
+      "evidenceRef": "plans/users-groups-agency-plan.md",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/research.md",
+          "locator": "## Scope and rejected options",
+          "relationship": "informs"
+        },
+        {
+          "artifact": "plans/agency-foundation-phase1.plan.md",
+          "locator": "§3",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "DEC-007",
+      "kind": "decision",
+      "claim": "Invitation email is sent from name \"Glaude Gode\" and the owner-approved sender address jason@glaudegode.com (from settings/policy.json), transactional only; no secret value is in the repo or settings.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-07",
+      "locator": "approvedSender {email, fromName}; email policy",
+      "evidenceRef": "settings/policy.json",
+      "downstream": [
+        {
+          "artifact": "spec/account-service-api.json",
+          "locator": "#/info/description",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/04-capabilities.md",
+          "locator": "CAP-003",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "DEC-008",
+      "kind": "decision",
+      "claim": "The delivered Phase 1 revision is deployed and live-verified, but T-792 acceptance is under an active security hold; remediation is tracked under T-800 and is in progress / not complete. This amendment neither remediates nor lifts the hold.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-09",
+      "locator": "securityHold {status active, task T-800, acceptance}; audit reference",
+      "evidenceRef": "services/account-service/release-record.json",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/research.md",
+          "locator": "## Hold and readiness",
+          "relationship": "informs"
+        },
+        {
+          "artifact": "plans/agency-foundation-phase1.plan.md",
+          "locator": "Header; §18",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "DEC-009",
+      "kind": "decision",
+      "claim": "Owner decision D-11 (approved 2026-12-29): amend the REQ-023/§7.3 wording to the delivered behaviour - ensureUserForAccept creates/matches the user before the accept batch, so a failed or racing accept can leave a users row with no membership and no session (nothing is granted). Recorded as a known risk/follow-up; no product code change under the hold.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-16",
+      "locator": "ensureUserForAccept (snapshot ~682-701) called before the acceptance batch (~956-970)",
+      "evidenceRef": "services/account-service/src/index.js",
+      "downstream": [
+        {
+          "artifact": "plans/agency-foundation-phase1.plan.md",
+          "locator": "REQ-023; §21 W3",
+          "relationship": "informs"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/open-questions.json",
+          "locator": "OQ-16",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "DEC-010",
+      "kind": "decision",
+      "claim": "Masking and retention are policy targets: phone/email masked in previews, rosters and management lists; retention targets (24 h OTP rows, sessions deleted within 7 days after expiry/revocation, invitations 90 days after terminal state, events 24 months) are NOT enforced by a purge job in this slice.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-07",
+      "locator": "masking; retention targets",
+      "evidenceRef": "settings/policy.json",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/research.md",
+          "locator": "## Scope and rejected options",
+          "relationship": "informs"
+        },
+        {
+          "artifact": "plans/agency-foundation-phase1.plan.md",
+          "locator": "§15",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "DEC-011",
+      "kind": "decision",
+      "claim": "The slice creates a new standalone Worker aios-account-service and a new D1 database only; the existing glaude-harness-signup Worker and its D1 are untouched.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-17",
+      "locator": "§3 Deployed resources; §6 Isolation",
+      "evidenceRef": "services/account-service/VALIDATION.md",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/research.md",
+          "locator": "## Hold and readiness",
+          "relationship": "informs"
+        },
+        {
+          "artifact": "settings/cloudflare.json",
+          "locator": "workerName/d1Name",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "DEC-012",
+      "kind": "decision",
+      "claim": "Cloudflare OS is a prior-art/pattern reference only; no code is copied (Apache-2.0; attribution only if code is later copied).",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-01",
+      "locator": "§10 rejected alternatives and risks; header decisions",
+      "evidenceRef": "plans/users-groups-agency-plan.md",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/02-oss.md",
+          "locator": "License position",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/05-qualification.md",
+          "locator": "License position",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "DEC-013",
+      "kind": "decision",
+      "claim": "The approved contract error envelope is {ok:false, error}; the runbook-05 error envelope ({code, class, retryable, message, request_id, details}) is deliberately not adopted and the frozen contract behaviour is unchanged.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/components/schemas/Error",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/05-qualification.md",
+          "locator": "Error-envelope deviation",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "CON-001",
+      "kind": "constraint",
+      "claim": "Cloudflare OS has no stored named groups and no invitation flow; its sharing roles are build/use; share links are not invitations; revocation is enforced at the next check. Adopted as evidence for building our own invitation model, not copied as a schema.",
+      "status": "INFERRED",
+      "sourceRef": "LOCAL-10",
+      "locator": "Executive summary; §2.4; §3.2; §4.1-4.2",
+      "evidenceRef": "research/cloudflare-os-people-sharing.md",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/research.md",
+          "locator": "## Prior-art constraints",
+          "relationship": "informs"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/02-oss.md",
+          "locator": "Entity model",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "CON-002",
+      "kind": "constraint",
+      "claim": "Cloudflare OS ownership invariants (context-collection-sharing plan) - one authoritative server-side ACL, role-scoped visibility, at least one owner, revoke at the next check, honest states - are reusable design invariants for Agency ownership and roles.",
+      "status": "INFERRED",
+      "sourceRef": "LOCAL-11",
+      "locator": "§2.2; §5.4 worked example 2",
+      "evidenceRef": "research/cloudflare-os-plans.md",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/research.md",
+          "locator": "## Prior-art constraints",
+          "relationship": "informs"
+        },
+        {
+          "artifact": "plans/agency-foundation-phase1.plan.md",
+          "locator": "§21 INV-01..INV-04",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "CON-003",
+      "kind": "constraint",
+      "claim": "In Cloudflare OS \"Workshop\" is the application name; the real model is User -> Workspace -> Gadget with Blueprint templates, single-user ownership and no transfer RPC. It is not multi-tenant agency schema.",
+      "status": "INFERRED",
+      "sourceRef": "LOCAL-12",
+      "locator": "Executive summary; Entity map; Key data model",
+      "evidenceRef": "research/cloudflare-os-workshops.md",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/research.md",
+          "locator": "## Prior-art constraints",
+          "relationship": "informs"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/05-qualification.md",
+          "locator": "Reject",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "CON-004",
+      "kind": "constraint",
+      "claim": "Cloudflare OS plans/ holds 36 markdown files at mixed maturity (as reported by the research note at commit f348329); the note is a discovery input, not a specification.",
+      "status": "INFERRED",
+      "sourceRef": "LOCAL-11",
+      "locator": "§1 Executive summary; §8 evidence index",
+      "evidenceRef": "research/cloudflare-os-plans.md",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/research.md",
+          "locator": "## Prior-art constraints",
+          "relationship": "informs"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/02-oss.md",
+          "locator": "Scope of inspection",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "CON-005",
+      "kind": "constraint",
+      "claim": "The existing phone-OTP boundary exposes POST /api/verify/start and POST /api/verify/check on the glaude-harness-signup Worker (channel sms, destination, code; verified result), with a 3-per-phone-per-15-minutes throttle in the Identity MCP and no code returned or stored by our service.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-03",
+      "locator": "lines 109-125 (OTP boundary, send/check, throttle)",
+      "evidenceRef": "docs/ONBOARDING.md",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/research.md",
+          "locator": "## Prior-art constraints",
+          "relationship": "informs"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/04-capabilities.md",
+          "locator": "CAP-001",
+          "relationship": "justifies"
+        }
+      ],
+      "registerIds": [
+        "EXT-ONBOARDING"
+      ]
+    },
+    {
+      "id": "CON-006",
+      "kind": "constraint",
+      "claim": "The security hold is active and vault/credential entry is complete: the vault is initialized (vault/watchdog-schema.json present 768 B; vault_status ok:true, schemaDigest 2b20d825ccb55622906b03604733cd8dfdeaf836a6fcc10c6812cb3d5bc15b06, roles coder/planner/researcher/watchdog, audit n=3), both CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are configured in the Host credential seam (metadata only; source=file; owner entry/confirmation completed 2026-12-29), and deploymentAccess.vaultReady is true. A direct-shell deploy --dry-run still reports Vault readiness READY / Overall readiness NOT READY (exit 2) because the approved host wrapper injects the refs only for a run; the Watchdog runner/Cloudflare adapter are inactive and the approved D1 host route is pending; --apply remains blocked by the T-792/T-800 hold. npm run security:gate exits 0 with 0 workspace-blocking and 14 owner/host-blocked findings; strict security:check exits 1 on those 14 owner/host items. T-800 remediation is in progress/not complete (host wrapper/runner run, D1 route, remaining AUD-02 sweep/retirement, rotation, profile-link relocation).",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-09",
+      "locator": "securityHold; VALIDATION §10; audit",
+      "evidenceRef": "services/account-service/release-record.json",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/research.md",
+          "locator": "## Hold and readiness",
+          "relationship": "informs"
+        },
+        {
+          "artifact": "plans/agency-foundation-phase1.plan.md",
+          "locator": "§16; §17; §18",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "CON-007",
+      "kind": "constraint",
+      "claim": "The approved contract (OpenAPI 3.1.0, info.version 0.1.0) fixes 16 paths, 19 operations, 32 component schemas and 13 shared error responses; handlers must implement it and any behaviour change is a contract change requiring re-review.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "root document; paths; components.schemas; components.responses",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/account-service-api.json",
+          "locator": "#/info",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/03-specs/openapi.yaml",
+          "locator": "operations",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "CON-008",
+      "kind": "constraint",
+      "claim": "No JSON-Schema / OpenAPI / Arazzo validator is installed in the repository (no dependencies in package.json; dependency-free plan gate); the executed schema evidence is the node:sqlite engine test plus a structural consistency check against the OpenAPI components.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-23",
+      "locator": "dependencies {}; scripts",
+      "evidenceRef": "package.json",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/05-qualification.md",
+          "locator": "Schema validation tooling",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/README.md",
+          "locator": "Validation evidence",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "CON-009",
+      "kind": "constraint",
+      "claim": "The review-gate checklist 1.1 is 55 items (plan-applicable 48 with 35 blockers, completed-work-applicable 45 with 39 blockers) and is live after the 2026-12-29 UTC DSH Host restart (review_gate_contract schemaVersion 1.1, total 55); the 43-item checklist 1.0 at the start of the amendment is historical, and the historical Phase 1 plan/completed results (32 checks each) are historical only.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-24",
+      "locator": "Planning authority; Gates 4; Current plans",
+      "evidenceRef": "plans/README.md",
+      "downstream": [
+        {
+          "artifact": "plans/agency-foundation-phase1.plan.md",
+          "locator": "§18 Plan review",
+          "relationship": "informs"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/research.md",
+          "locator": "## Hold and readiness",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "CON-010",
+      "kind": "constraint",
+      "claim": "No local git commit exists (git rev-parse HEAD fails); repository files are pinned by SHA-256 content hashes in the citation appendix instead of commit hashes.",
+      "status": "UNVERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "§27 citation verification appendix (git rev-parse result)",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/research.md",
+          "locator": "## Provenance conventions",
+          "relationship": "informs"
+        },
+        {
+          "artifact": "plans/agency-foundation-phase1.plan.md",
+          "locator": "§27",
+          "relationship": "informs"
+        }
+      ],
+      "openQuestion": "OQ-agency-foundation-phase1-18"
+    },
+    {
+      "id": "CON-011",
+      "kind": "constraint",
+      "claim": "External vendor and Cloudflare documentation was not fetched in this session (no network read recorded); versions, sections and read dates are MISSING for those sources and their capability entries are UNVERIFIED, not facts.",
+      "status": "UNVERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "§27 UNVERIFIED rows; §22 API docs",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/research.md",
+          "locator": "## External docs and open questions",
+          "relationship": "informs"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/05-qualification.md",
+          "locator": "Safe to plan",
+          "relationship": "justifies"
+        }
+      ],
+      "openQuestion": "OQ-agency-foundation-phase1-11"
+    },
+    {
+      "id": "CON-012",
+      "kind": "constraint",
+      "claim": "The slice defines multi-step journeys (invite -> email -> preview -> OTP start -> accept; promote co-owner -> step down), so an Arazzo 1.0.1 workflow spec is applicable; none was authored and no generator/drift check exists in the repo.",
+      "status": "MISSING",
+      "sourceRef": "LOCAL-23",
+      "locator": "scripts; dependencies {} (no generator)",
+      "evidenceRef": "package.json",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/03-specs/arazzo.yaml",
+          "locator": "status",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/research.md",
+          "locator": "## Artefact status",
+          "relationship": "informs"
+        }
+      ],
+      "openQuestion": "OQ-agency-foundation-phase1-12"
+    },
+    {
+      "id": "CON-013",
+      "kind": "constraint",
+      "claim": "The documentation gate and schema gate are independent gates (reviewer not the author); neither result exists yet, so both are recorded as decision MISSING (permitted only while status is draft or in_review).",
+      "status": "MISSING",
+      "sourceRef": "LOCAL-27",
+      "locator": "gateRecord description (decision MISSING permitted for draft/in_review)",
+      "evidenceRef": "spec/plan-manifest.schema.json",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/research.md",
+          "locator": "## Gates",
+          "relationship": "informs"
+        },
+        {
+          "artifact": "plans/agency-foundation-phase1.plan.md",
+          "locator": "§20; §27",
+          "relationship": "informs"
+        }
+      ],
+      "openQuestion": "OQ-agency-foundation-phase1-13"
+    },
+    {
+      "id": "CON-014",
+      "kind": "constraint",
+      "claim": "ensureUserForAccept creates or matches the users row before the acceptance batch; a failed or losing concurrent accept can leave a user row without membership or session. No access is granted; the risk is recorded, not fixed, in this amendment.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-16",
+      "locator": "ensureUserForAccept (snapshot ~682-701); called before batch (~956-970)",
+      "evidenceRef": "services/account-service/src/index.js",
+      "downstream": [
+        {
+          "artifact": "plans/agency-foundation-phase1.plan.md",
+          "locator": "REQ-023; §21 W3",
+          "relationship": "informs"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/open-questions.json",
+          "locator": "OQ-16",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "CAP-001",
+      "kind": "capability",
+      "claim": "The existing glaude-harness-signup Worker exposes POST /api/verify/start and POST /api/verify/check for SMS OTP; the account service calls them through verifyBaseUrl (VERIFY_BASE_URL) and does not generate, return or store the code.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-03",
+      "locator": "lines 109-125; verifyBaseUrl in settings/cloudflare.json",
+      "evidenceRef": "docs/ONBOARDING.md",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/04-capabilities.md",
+          "locator": "CAP-001",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/03-specs/openapi.yaml",
+          "locator": "authOtpStart/authOtpVerify/inviteOtpStart/acceptInvitation",
+          "relationship": "justifies"
+        }
+      ],
+      "registerIds": [
+        "EXT-ONBOARDING"
+      ]
+    },
+    {
+      "id": "CAP-002",
+      "kind": "capability",
+      "claim": "UNVERIFIED (OQ-agency-foundation-phase1-05): Twilio Verify behind the existing signup Worker route accepts the SMS send/check payloads and returns a verified result; no pinned doc and no live call in this session.",
+      "status": "UNVERIFIED",
+      "sourceRef": "SRC-01",
+      "locator": "external vendor doc not read",
+      "evidenceRef": "research/cloudflare-os-people-sharing.md",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/04-capabilities.md",
+          "locator": "CAP-002",
+          "relationship": "justifies"
+        }
+      ],
+      "openQuestion": "OQ-agency-foundation-phase1-05",
+      "registerIds": [
+        "EXT-TWILIO-VERIFY"
+      ]
+    },
+    {
+      "id": "CAP-003",
+      "kind": "capability",
+      "claim": "UNVERIFIED (OQ-agency-foundation-phase1-06): SendGrid v3 Mail Send accepts the invitation email from the approved sender and returns HTTP 202 on acceptance; no pinned doc and no live send in this session.",
+      "status": "UNVERIFIED",
+      "locator": "external vendor doc not read",
+      "evidenceRef": "research/cloudflare-os-people-sharing.md",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/04-capabilities.md",
+          "locator": "CAP-003",
+          "relationship": "justifies"
+        }
+      ],
+      "openQuestion": "OQ-agency-foundation-phase1-06",
+      "registerIds": [
+        "EXT-SENDGRID"
+      ]
+    },
+    {
+      "id": "CAP-004",
+      "kind": "capability",
+      "claim": "Node v24.6.0 built-in node:sqlite executes the 16-statement migration and enforces CHECK, PRIMARY KEY, UNIQUE and the partial unique index; the service test suite runs against it with fake OTP/email adapters (12/12 pass).",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-14",
+      "locator": "test/helpers.mjs (DatabaseSync migration apply); 12 tests",
+      "evidenceRef": "services/account-service/test/api.test.mjs",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/04-capabilities.md",
+          "locator": "CAP-004",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/README.md",
+          "locator": "Engine evidence",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "CAP-005",
+      "kind": "capability",
+      "claim": "UNVERIFIED (OQ-agency-foundation-phase1-03): production Cloudflare D1 supports and behaves identically to node:sqlite for the dialect features used (CHECK, partial unique index, TEXT timestamps, no enforced FKs); the deployed D1 recorded 16 statements applied (VALIDATION.md section 3) but was not re-queried and D1 docs are not pinned.",
+      "status": "UNVERIFIED",
+      "sourceRef": "LOCAL-17",
+      "locator": "VALIDATION.md section 3 recorded D1 schema; not re-queried",
+      "evidenceRef": "services/account-service/VALIDATION.md",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/04-capabilities.md",
+          "locator": "CAP-005",
+          "relationship": "justifies"
+        }
+      ],
+      "openQuestion": "OQ-agency-foundation-phase1-03",
+      "registerIds": [
+        "EXT-CF-D1"
+      ]
+    },
+    {
+      "id": "CAP-006",
+      "kind": "capability",
+      "claim": "UNVERIFIED (OQ-agency-foundation-phase1-02): Cloudflare Workers runtime/fetch handler, D1 binding and workers.dev routing semantics as documented at a pinned version; the delivered Worker and bindings are recorded in VALIDATION.md section 3.",
+      "status": "UNVERIFIED",
+      "locator": "Cloudflare Workers docs not fetched; delivered config in services/account-service/wrangler.jsonc",
+      "evidenceRef": "research/agency-foundation-phase1/pinned/cloudflare-workers.md",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/04-capabilities.md",
+          "locator": "CAP-006",
+          "relationship": "justifies"
+        }
+      ],
+      "openQuestion": "OQ-agency-foundation-phase1-02",
+      "registerIds": [
+        "EXT-CF-WORKERS"
+      ]
+    },
+    {
+      "id": "CAP-007",
+      "kind": "capability",
+      "claim": "UNVERIFIED (OQ-agency-foundation-phase1-04): Cloudflare API D1 REST endpoints behave as the deployment tooling expects; minted API tokens holding D1 Read/Write received 401/10000 (quirk recorded in VALIDATION.md section 5 and the deploy skill), so D1 operations go through the owner-approved credential reference or Watchdog runner only.",
+      "status": "UNVERIFIED",
+      "sourceRef": "LOCAL-17",
+      "locator": "VALIDATION.md section 5 (D1 API-token quirk)",
+      "evidenceRef": "services/account-service/VALIDATION.md",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/04-capabilities.md",
+          "locator": "CAP-007",
+          "relationship": "justifies"
+        }
+      ],
+      "openQuestion": "OQ-agency-foundation-phase1-04",
+      "registerIds": [
+        "EXT-CF-API-D1"
+      ]
+    },
+    {
+      "id": "CAP-008",
+      "kind": "capability",
+      "claim": "The hosted invitation page (GET /invite/:token) is self-contained HTML/CSS/JS with CSP and security headers (nosniff, no-referrer, no-store), inserts untrusted strings with textContent and does not reflect the token into HTML; asserted by test 10.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-14",
+      "locator": "test 10: hosted accept page is self-contained, escapes via textContent and enforces CSP",
+      "evidenceRef": "services/account-service/test/api.test.mjs",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/04-capabilities.md",
+          "locator": "CAP-008",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "plans/agency-foundation-phase1.plan.md",
+          "locator": "REQ-026; B-10",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "CAP-009",
+      "kind": "capability",
+      "claim": "The pinned adapted skills planning-runbook and schema-first exist as real workspace SKILL.md files with matching frontmatter names; planning-runbook records the Loop 1 procedure PL-1..PL-9 and schema-first records the research -> documentation gate -> schema -> schema gate order.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-25",
+      "locator": "frontmatter name: planning-runbook; body; .dsh/skills/schema-first/SKILL.md frontmatter name: schema-first",
+      "evidenceRef": ".dsh/skills/planning-runbook/SKILL.md",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/04-capabilities.md",
+          "locator": "CAP-009",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "plans/agency-foundation-phase1.plan.md",
+          "locator": "§25",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "CAP-010",
+      "kind": "capability",
+      "claim": "The local Harness/desktop developer documents exist and state their own grounding: spec/desktop-shell-api.json records specVersion 1.0.0, grounding.observedAt 2026-12-28, host @deepseek-ai/dsh 0.4.0-rc.1 and bundle 0.1.0; docs/DEVELOPER_API.md is grounded in DSH 0.4.0-rc.1; the 9 docs/reference/ai-os-ui-shell files have no source version/commit/date. None is relied on by Phase 1 runtime behaviour.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-18",
+      "locator": "specVersion 1.0.0; grounding.observedAt 2026-12-28; host @deepseek-ai/dsh 0.4.0-rc.1",
+      "evidenceRef": "spec/desktop-shell-api.json",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/04-capabilities.md",
+          "locator": "CAP-010",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/05-qualification.md",
+          "locator": "Harness docs not relied on",
+          "relationship": "justifies"
+        }
+      ],
+      "registerIds": [
+        "EXT-DSH-DOCS",
+        "EXT-UI-SHELL"
+      ]
+    },
+    {
+      "id": "API-HEALTH",
+      "kind": "api",
+      "claim": "The approved contract fixes GET /api/health (operationId health): liveness and DB probe: 200 {ok:true, db:\"ok\"}; 405; 500; 503.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/paths/~1api~1health",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/account-service-api.json",
+          "locator": "#/paths/~1api~1health",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/03-specs/openapi.yaml",
+          "locator": "GET /api/health",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "API-AUTH-OTP-START",
+      "kind": "api",
+      "claim": "The approved contract fixes POST /api/auth/otp/start (operationId authOtpStart): send sign-in SMS OTP to a normalized phone: 200 {ok, expiresIn}; 400; 405; 413; 415; 429; 500; 502; 503.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/paths/~1api~1auth~1otp~1start",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/account-service-api.json",
+          "locator": "#/paths/~1api~1auth~1otp~1start",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/03-specs/openapi.yaml",
+          "locator": "POST /api/auth/otp/start",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "API-AUTH-OTP-VERIFY",
+      "kind": "api",
+      "claim": "The approved contract fixes POST /api/auth/otp/verify (operationId authOtpVerify): verify OTP, create/find phone user and create a session; sets aios_session cookie: 200 {ok, sessionToken, expiresAt, user}; 400; 405; 413; 415; 429; 500; 502; 503.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/paths/~1api~1auth~1otp~1verify",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/account-service-api.json",
+          "locator": "#/paths/~1api~1auth~1otp~1verify",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/03-specs/openapi.yaml",
+          "locator": "POST /api/auth/otp/verify",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "API-AUTH-LOGOUT",
+      "kind": "api",
+      "claim": "The approved contract fixes POST /api/auth/logout (operationId authLogout): revoke the caller session and clear the cookie: 200; 401; 405; 500.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/paths/~1api~1auth~1logout",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/account-service-api.json",
+          "locator": "#/paths/~1api~1auth~1logout",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/03-specs/openapi.yaml",
+          "locator": "POST /api/auth/logout",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "API-GET-ME",
+      "kind": "api",
+      "claim": "The approved contract fixes GET /api/me (operationId getMe): current user and active memberships: 200 {ok, user, groups}; 401; 405; 500.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/paths/~1api~1me",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/account-service-api.json",
+          "locator": "#/paths/~1api~1me",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/03-specs/openapi.yaml",
+          "locator": "GET /api/me",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "API-LIST-GROUPS",
+      "kind": "api",
+      "claim": "The approved contract fixes GET /api/groups (operationId listGroups): list the caller active group memberships: 200 {ok, groups}; 401; 405; 500.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/paths/~1api~1groups",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/account-service-api.json",
+          "locator": "#/paths/~1api~1groups",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/03-specs/openapi.yaml",
+          "locator": "GET /api/groups",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "API-CREATE-GROUP",
+      "kind": "api",
+      "claim": "The approved contract fixes POST /api/groups (operationId createGroup): create an Agency group; caller becomes first owner: 201; 400; 401; 405; 413; 415; 500.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/paths/~1api~1groups",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/account-service-api.json",
+          "locator": "#/paths/~1api~1groups",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/03-specs/openapi.yaml",
+          "locator": "POST /api/groups",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "API-GET-GROUP",
+      "kind": "api",
+      "claim": "The approved contract fixes GET /api/groups/{groupId} (operationId getGroup): group detail; roster only for owner/admin: 200 GroupDetail; 401; 404; 405; 500.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/paths/~1api~1groups~1{groupId}",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/account-service-api.json",
+          "locator": "#/paths/~1api~1groups~1{groupId}",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/03-specs/openapi.yaml",
+          "locator": "GET /api/groups/{groupId}",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "API-UPDATE-MEMBER-ROLE",
+      "kind": "api",
+      "claim": "The approved contract fixes PATCH /api/groups/{groupId}/members/{userId} (operationId updateMemberRole): change an active member role with owner-preservation rules: 200; 400; 401; 403; 404; 405; 409; 413; 415; 500.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/paths/~1api~1groups~1{groupId}~1members~1{userId}",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/account-service-api.json",
+          "locator": "#/paths/~1api~1groups~1{groupId}~1members~1{userId}",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/03-specs/openapi.yaml",
+          "locator": "PATCH /api/groups/{groupId}/members/{userId}",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "API-REMOVE-MEMBER",
+      "kind": "api",
+      "claim": "The approved contract fixes DELETE /api/groups/{groupId}/members/{userId} (operationId removeMember): remove a member with owner-preservation rules: 200; 401; 403; 404; 405; 409; 500.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/paths/~1api~1groups~1{groupId}~1members~1{userId}",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/account-service-api.json",
+          "locator": "#/paths/~1api~1groups~1{groupId}~1members~1{userId}",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/03-specs/openapi.yaml",
+          "locator": "DELETE /api/groups/{groupId}/members/{userId}",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "API-LIST-INVITATIONS",
+      "kind": "api",
+      "claim": "The approved contract fixes GET /api/groups/{groupId}/invitations (operationId listInvitations): list invitations without tokens (owner/admin only): 200; 401; 403; 404; 405; 500.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/paths/~1api~1groups~1{groupId}~1invitations",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/account-service-api.json",
+          "locator": "#/paths/~1api~1groups~1{groupId}~1invitations",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/03-specs/openapi.yaml",
+          "locator": "GET /api/groups/{groupId}/invitations",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "API-CREATE-INVITATION",
+      "kind": "api",
+      "claim": "The approved contract fixes POST /api/groups/{groupId}/invitations (operationId createInvitation): create a phone-bound email-delivered invitation: 201 {ok, invitation, inviteUrl, delivery}; 400; 401; 403; 404; 405; 409; 413; 415; 429; 500; 502; 503.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/paths/~1api~1groups~1{groupId}~1invitations",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/account-service-api.json",
+          "locator": "#/paths/~1api~1groups~1{groupId}~1invitations",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/03-specs/openapi.yaml",
+          "locator": "POST /api/groups/{groupId}/invitations",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "API-RESEND-INVITATION",
+      "kind": "api",
+      "claim": "The approved contract fixes POST /api/groups/{groupId}/invitations/{invitationId}/resend (operationId resendInvitation): rotate token and resend a pending/expired invitation: 200; 401; 403; 404; 405; 409; 429; 500; 502; 503.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/paths/~1api~1groups~1{groupId}~1invitations~1{invitationId}~1resend",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/account-service-api.json",
+          "locator": "#/paths/~1api~1groups~1{groupId}~1invitations~1{invitationId}~1resend",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/03-specs/openapi.yaml",
+          "locator": "POST /api/groups/{groupId}/invitations/{invitationId}/resend",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "API-REVOKE-INVITATION",
+      "kind": "api",
+      "claim": "The approved contract fixes POST /api/groups/{groupId}/invitations/{invitationId}/revoke (operationId revokeInvitation): revoke a pending/expired invitation: 200; 401; 403; 404; 405; 409; 500.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/paths/~1api~1groups~1{groupId}~1invitations~1{invitationId}~1revoke",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/account-service-api.json",
+          "locator": "#/paths/~1api~1groups~1{groupId}~1invitations~1{invitationId}~1revoke",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/03-specs/openapi.yaml",
+          "locator": "POST /api/groups/{groupId}/invitations/{invitationId}/revoke",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "API-PREVIEW-INVITATION",
+      "kind": "api",
+      "claim": "The approved contract fixes GET /api/invite/{token} (operationId previewInvitation): public invitation preview with masked contacts only: 200 InvitationPreview; 404; 405; 410; 500.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/paths/~1api~1invite~1{token}",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/account-service-api.json",
+          "locator": "#/paths/~1api~1invite~1{token}",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/03-specs/openapi.yaml",
+          "locator": "GET /api/invite/{token}",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "API-INVITE-OTP-START",
+      "kind": "api",
+      "claim": "The approved contract fixes POST /api/invite/{token}/otp/start (operationId inviteOtpStart): send the acceptance OTP to the bound phone only: 200; 404; 405; 410; 429; 500; 502; 503.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/paths/~1api~1invite~1{token}~1otp~1start",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/account-service-api.json",
+          "locator": "#/paths/~1api~1invite~1{token}~1otp~1start",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/03-specs/openapi.yaml",
+          "locator": "POST /api/invite/{token}/otp/start",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "API-ACCEPT-INVITATION",
+      "kind": "api",
+      "claim": "The approved contract fixes POST /api/invite/{token}/accept (operationId acceptInvitation): verify OTP to the bound phone and atomically accept the invitation (membership + session): 200; 400; 404; 405; 409; 410; 413; 415; 429; 500; 502; 503.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/paths/~1api~1invite~1{token}~1accept",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/account-service-api.json",
+          "locator": "#/paths/~1api~1invite~1{token}~1accept",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/03-specs/openapi.yaml",
+          "locator": "POST /api/invite/{token}/accept",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "API-DECLINE-INVITATION",
+      "kind": "api",
+      "claim": "The approved contract fixes POST /api/invite/{token}/decline (operationId declineInvitation): decline a pending invitation: 200; 404; 405; 409; 410; 500.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/paths/~1api~1invite~1{token}~1decline",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/account-service-api.json",
+          "locator": "#/paths/~1api~1invite~1{token}~1decline",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/03-specs/openapi.yaml",
+          "locator": "POST /api/invite/{token}/decline",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "API-INVITE-PAGE",
+      "kind": "api",
+      "claim": "The approved contract fixes GET /invite/{token} (operationId invitePage): self-contained HTML acceptance page: 200 text/html with CSP/Cache-Control headers; 405; 500.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/paths/~1invite~1{token}",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/account-service-api.json",
+          "locator": "#/paths/~1invite~1{token}",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/03-specs/openapi.yaml",
+          "locator": "GET /invite/{token}",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "REJ-001",
+      "kind": "rejected-option",
+      "claim": "Do not reuse Cloudflare OS share links or a one-step/reusable share-key redemption as invitations: links are not invitations and must not grant before phone OTP verification.",
+      "status": "INFERRED",
+      "sourceRef": "LOCAL-10",
+      "locator": "§4.2; §6.3 Reject",
+      "evidenceRef": "research/cloudflare-os-people-sharing.md",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/05-qualification.md",
+          "locator": "Reject",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "plans/agency-foundation-phase1.plan.md",
+          "locator": "§10; §21 INV-14",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "REJ-002",
+      "kind": "rejected-option",
+      "claim": "Email-first identity and email OTP sign-in are rejected: phone OTP is the only authentication factor (owner decision 9.5B).",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-01",
+      "locator": "§9 item 5 (9.5B)",
+      "evidenceRef": "plans/users-groups-agency-plan.md",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/05-qualification.md",
+          "locator": "Reject",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "spec/account-service-api.json",
+          "locator": "#/components/schemas/Phone",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "REJ-003",
+      "kind": "rejected-option",
+      "claim": "IdP-synced groups (Google/Microsoft) are deferred to a later phase; no provider config or IdP sync in this slice (decision 9.8).",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-01",
+      "locator": "§9 item 8",
+      "evidenceRef": "plans/users-groups-agency-plan.md",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/05-qualification.md",
+          "locator": "Reject",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/03-specs/openapi.yaml",
+          "locator": "no IdP routes",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "REJ-004",
+      "kind": "rejected-option",
+      "claim": "Do not model Agency as a Cloudflare OS Workshop/Workspace container: that model is single-user ownership with no groups; Agency needs owner/admin/customer memberships and is not a shared container (decision 9.3).",
+      "status": "INFERRED",
+      "sourceRef": "LOCAL-12",
+      "locator": "Executive summary; Entity map; Limitations",
+      "evidenceRef": "research/cloudflare-os-workshops.md",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/05-qualification.md",
+          "locator": "Reject",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/research.md",
+          "locator": "## Prior-art constraints",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "REJ-005",
+      "kind": "rejected-option",
+      "claim": "Reusable or time-unbounded invitation links are rejected: invitations are single-use, 7-day expiring and phone-bound; resend rotates the token and the old token stops working.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-01",
+      "locator": "§9 item 5; §6 invitation hygiene",
+      "evidenceRef": "plans/users-groups-agency-plan.md",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/05-qualification.md",
+          "locator": "Reject",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/03-specs/openapi.yaml",
+          "locator": "resendInvitation/revokeInvitation",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "REJ-006",
+      "kind": "rejected-option",
+      "claim": "Storing OTP codes or plaintext invitation/session tokens is rejected: the provider owns the code; only SHA-256 hashes of tokens are stored; events contain no token/code/hash.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "REQ-016; REQ-025; INV-08; INV-13",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/05-qualification.md",
+          "locator": "Reject",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "sessions.token_hash; group_invitations.token_hash",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "REJ-007",
+      "kind": "rejected-option",
+      "claim": "Durable Objects, Dynamic Workers and RPC are rejected for this slice: a single Worker plus D1 batch is sufficient and matches the approved scope.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "§10 rejected alternatives",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/05-qualification.md",
+          "locator": "Reject",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "plans/agency-foundation-phase1.plan.md",
+          "locator": "§10",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "REJ-008",
+      "kind": "rejected-option",
+      "claim": "Sharing grants, view-only/snapshot or public/agency-wide links, and a platform-admin console are rejected/out of scope for v1 (decision 9.9); no grants or share-link table exists in the migration.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-01",
+      "locator": "§9 item 9",
+      "evidenceRef": "plans/users-groups-agency-plan.md",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/research.md",
+          "locator": "## Scope and rejected options",
+          "relationship": "informs"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/05-qualification.md",
+          "locator": "Reject",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "REJ-009",
+      "kind": "rejected-option",
+      "claim": "Do not move user creation into the accept batch / change product code in this amendment: owner decision D-11 records the delivered behaviour in the plan text (leftover-user risk flagged) and defers any code change until after the T-792 security hold lifts and a fresh review passes.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-16",
+      "locator": "ensureUserForAccept before batch (snapshot ~682-701, ~956-970)",
+      "evidenceRef": "services/account-service/src/index.js",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/open-questions.json",
+          "locator": "OQ-16",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "plans/agency-foundation-phase1.plan.md",
+          "locator": "REQ-023",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "REJ-010",
+      "kind": "rejected-option",
+      "claim": "Do not hand-author an Arazzo workflow without a generator/validator: the applicable Arazzo artefact is recorded MISSING with a probe instead of an unverifiable hand-written file.",
+      "status": "MISSING",
+      "locator": "no generator/validator in repo (OQ-12)",
+      "evidenceRef": "research/agency-foundation-phase1/03-specs/arazzo.yaml",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/03-specs/arazzo.yaml",
+          "locator": "status",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/05-qualification.md",
+          "locator": "Gaps",
+          "relationship": "justifies"
+        }
+      ],
+      "openQuestion": "OQ-agency-foundation-phase1-12"
+    },
+    {
+      "id": "REJ-011",
+      "kind": "rejected-option",
+      "claim": "Do not invent external doc versions, sections or read dates: Cloudflare Workers/D1/API, Twilio Verify and SendGrid docs are recorded UNVERIFIED with open questions and pinned local stubs.",
+      "status": "UNVERIFIED",
+      "locator": "external docs not fetched (OQ-11)",
+      "evidenceRef": "research/agency-foundation-phase1/pinned/README.md",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/05-qualification.md",
+          "locator": "Gaps",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/04-capabilities.md",
+          "locator": "CAP-002/CAP-003/CAP-005/CAP-006/CAP-007",
+          "relationship": "justifies"
+        }
+      ],
+      "openQuestion": "OQ-agency-foundation-phase1-11"
+    },
+    {
+      "id": "REJ-012",
+      "kind": "rejected-option",
+      "claim": "Do not copy Cloudflare OS code: Apache-2.0 patterns/invariants only; no attribution is triggered because no code is copied, attribution is required if code is later copied.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-01",
+      "locator": "§10 licensing notes; §9 item 3",
+      "evidenceRef": "plans/users-groups-agency-plan.md",
+      "downstream": [
+        {
+          "artifact": "research/agency-foundation-phase1/02-oss.md",
+          "locator": "License position",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/05-qualification.md",
+          "locator": "License position",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "ENT-USER",
+      "kind": "entity",
+      "claim": "Entity users: one row per verified phone account; identity is the verified phone; email is contact/delivery only; plan starts free.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-01",
+      "locator": "§9 items 5 and 11; §6",
+      "evidenceRef": "plans/users-groups-agency-plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/user.schema.json",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "users",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "spec/account-service-api.json",
+          "locator": "#/components/schemas/User",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-USER-ID",
+      "kind": "field",
+      "claim": "users.id is a TEXT primary key; the stable internal user identifier returned as User.id.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/components/schemas/User/properties/id",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/user.schema.json",
+          "locator": "#/properties/id",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "users.id",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-USER-PHONE",
+      "kind": "field",
+      "claim": "users.phone_e164 is NOT NULL UNIQUE; the stored US E.164 phone (+1 plus 10 digits) is the account key and is unique per user.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-01",
+      "locator": "§9 item 5 (9.5B)",
+      "evidenceRef": "plans/users-groups-agency-plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/user.schema.json",
+          "locator": "#/properties/phone",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "users.phone_e164",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-USER-EMAIL",
+      "kind": "field",
+      "claim": "users.email is nullable and never authenticates; it is delivery/contact data only.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-01",
+      "locator": "§9 item 5 (email is delivery/contact only)",
+      "evidenceRef": "plans/users-groups-agency-plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/user.schema.json",
+          "locator": "#/properties/email",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "users.email",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-USER-DISPLAY-NAME",
+      "kind": "field",
+      "claim": "users.display_name is TEXT NOT NULL DEFAULT empty string; optional display name validated 1-120 characters when supplied.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/components/schemas/User/properties/displayName; OtpVerifyRequest.properties.displayName",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/user.schema.json",
+          "locator": "#/properties/displayName",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "users.display_name",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-USER-PLAN",
+      "kind": "field",
+      "claim": "users.plan is TEXT NOT NULL DEFAULT free with CHECK (plan IN (free, paid)); invited customers start Free.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-01",
+      "locator": "§9 item 11 (invited customers start Free)",
+      "evidenceRef": "plans/users-groups-agency-plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/user.schema.json",
+          "locator": "#/properties/plan",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "users.plan",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-USER-CREATED-AT",
+      "kind": "field",
+      "claim": "users.created_at is an ISO-8601 UTC TEXT timestamp returned as User.createdAt.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/components/schemas/User/properties/createdAt",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/user.schema.json",
+          "locator": "#/properties/createdAt",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "users.created_at",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-USER-UPDATED-AT",
+      "kind": "field",
+      "claim": "users.updated_at is an ISO-8601 UTC TEXT audit timestamp maintained on user changes (not exposed in the API User shape).",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-05",
+      "locator": "users.updated_at (migration line 12)",
+      "evidenceRef": "services/account-service/migrations/0001_init.sql",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/user.schema.json",
+          "locator": "#/properties",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "users.updated_at",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "ENT-OTP-START",
+      "kind": "entity",
+      "claim": "Entity otp_starts: a throttle record only (phone, purpose, time); no OTP code is generated, returned or stored by this service.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-03",
+      "locator": "lines 109-125 (existing OTP boundary; no code stored)",
+      "evidenceRef": "docs/ONBOARDING.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/otp-start.schema.json",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "otp_starts",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/03-specs/openapi.yaml",
+          "locator": "authOtpStart/inviteOtpStart",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-OTP-START-ID",
+      "kind": "field",
+      "claim": "otp_starts.id is a TEXT primary key for the throttle record.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-05",
+      "locator": "otp_starts.id (migration line 16)",
+      "evidenceRef": "services/account-service/migrations/0001_init.sql",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/otp-start.schema.json",
+          "locator": "#/properties/id",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "otp_starts.id",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-OTP-START-PHONE",
+      "kind": "field",
+      "claim": "otp_starts.phone_e164 records the normalized phone whose OTP starts are counted in the rolling window.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-03",
+      "locator": "lines 109-125 (phone OTP boundary)",
+      "evidenceRef": "docs/ONBOARDING.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/otp-start.schema.json",
+          "locator": "#/properties/phone",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "otp_starts.phone_e164",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-OTP-START-PURPOSE",
+      "kind": "field",
+      "claim": "otp_starts.purpose is TEXT NOT NULL CHECK (purpose IN (signin, invite)); sign-in starts and invitation accept starts share the per-phone throttle.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "REQ-005 (throttle applies to sign-in and invitation OTP starts)",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/otp-start.schema.json",
+          "locator": "#/properties/purpose",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "otp_starts.purpose",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-OTP-START-CREATED-AT",
+      "kind": "field",
+      "claim": "otp_starts.created_at is an ISO-8601 UTC TEXT timestamp used to count starts in the rolling 15-minute window.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "REQ-005 (3 per phone per rolling 15 minutes)",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/otp-start.schema.json",
+          "locator": "#/properties/createdAt",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "otp_starts.created_at",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "CON-OTP-STARTS-PHONE-INDEX",
+      "kind": "constraint",
+      "claim": "Index idx_otp_starts_phone on otp_starts (phone_e164, created_at) supports the 3-per-phone-per-15-minutes throttle count.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "REQ-005",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "idx_otp_starts_phone",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/research.md",
+          "locator": "## Schema derivation map",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "ENT-SESSION",
+      "kind": "entity",
+      "claim": "Entity sessions: a hashed session token for a user with a 30-day expiry and logout revocation; only SHA-256 hex of the random token is stored.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "REQ-006; INV-08",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/session.schema.json",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "sessions",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "spec/account-service-api.json",
+          "locator": "#/components/securitySchemes/bearerAuth",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-SESSION-TOKEN-HASH",
+      "kind": "field",
+      "claim": "sessions.token_hash is the TEXT primary key: SHA-256 hex of a >=256-bit random base64url token; the plaintext token is never stored.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "REQ-006; REQ-025; INV-08",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/session.schema.json",
+          "locator": "#/properties/tokenHash",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "sessions.token_hash",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-SESSION-USER-ID",
+      "kind": "field",
+      "claim": "sessions.user_id identifies the authenticated user; the session supplies identity, never a client-asserted user id.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "REQ-006; REQ-007",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/session.schema.json",
+          "locator": "#/properties/userId",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "sessions.user_id",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-SESSION-CREATED-AT",
+      "kind": "field",
+      "claim": "sessions.created_at is the ISO-8601 UTC creation time.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "REQ-006",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/session.schema.json",
+          "locator": "#/properties/createdAt",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "sessions.created_at",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-SESSION-EXPIRES-AT",
+      "kind": "field",
+      "claim": "sessions.expires_at is the ISO-8601 UTC expiry; TTL is 30 days (cookie Max-Age 2592000), and a request is authenticated only when expires_at > now.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/paths/~1api~1auth~1otp~1verify/post/responses/200/headers/Set-Cookie (Max-Age=2592000)",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/session.schema.json",
+          "locator": "#/properties/expiresAt",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "sessions.expires_at",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-SESSION-REVOKED-AT",
+      "kind": "field",
+      "claim": "sessions.revoked_at is nullable; logout sets it and a revoked session no longer authenticates.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "REQ-006 (POST /api/auth/logout revokes)",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/session.schema.json",
+          "locator": "#/properties/revokedAt",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "sessions.revoked_at",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "CON-SESSIONS-USER-INDEX",
+      "kind": "constraint",
+      "claim": "Index idx_sessions_user on sessions (user_id) supports looking up a user sessions.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "REQ-006",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "idx_sessions_user",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/research.md",
+          "locator": "## Schema derivation map",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "ENT-GROUP",
+      "kind": "entity",
+      "claim": "Entity groups: one Agency per row, type constrained to agency; created_by is provenance only, authority comes from group_members.role.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-01",
+      "locator": "§9 item 3 (Agency vocabulary); item 4",
+      "evidenceRef": "plans/users-groups-agency-plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/group.schema.json",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "groups",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "spec/account-service-api.json",
+          "locator": "#/components/schemas/GroupSummary",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-GROUP-ID",
+      "kind": "field",
+      "claim": "groups.id is a TEXT primary key returned as GroupSummary.id.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/components/schemas/GroupSummary/properties/id",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/group.schema.json",
+          "locator": "#/properties/id",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "groups.id",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-GROUP-TYPE",
+      "kind": "field",
+      "claim": "groups.type is TEXT NOT NULL DEFAULT agency with CHECK (type IN (agency)); the API exposes type const agency.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-01",
+      "locator": "§9 item 3 (W1; no new Workshop entity)",
+      "evidenceRef": "plans/users-groups-agency-plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/group.schema.json",
+          "locator": "#/properties/type",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "groups.type",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-GROUP-NAME",
+      "kind": "field",
+      "claim": "groups.name is TEXT NOT NULL; name is validated 1-80 characters with no control characters.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/components/schemas/CreateGroupRequest/properties/name",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/group.schema.json",
+          "locator": "#/properties/name",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "groups.name",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-GROUP-CREATED-BY",
+      "kind": "field",
+      "claim": "groups.created_by records the creating user as provenance only; it does not grant authority (the owner role lives in group_members).",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "§5 note; §21 INV-04",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/group.schema.json",
+          "locator": "#/properties/createdBy",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "groups.created_by",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-GROUP-CREATED-AT",
+      "kind": "field",
+      "claim": "groups.created_at is the ISO-8601 UTC creation time returned as GroupSummary.createdAt.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/components/schemas/GroupSummary/properties/createdAt",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/group.schema.json",
+          "locator": "#/properties/createdAt",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "groups.created_at",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-GROUP-UPDATED-AT",
+      "kind": "field",
+      "claim": "groups.updated_at is an ISO-8601 UTC audit timestamp maintained on group changes (not exposed in GroupSummary).",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-05",
+      "locator": "groups.updated_at (migration line 38)",
+      "evidenceRef": "services/account-service/migrations/0001_init.sql",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/group.schema.json",
+          "locator": "#/properties",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "groups.updated_at",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "ENT-GROUP-MEMBER",
+      "kind": "entity",
+      "claim": "Entity group_members: one row per (group_id, user_id) with role owner|admin|customer and status active|suspended; the last-owner invariant is enforced by conditional SQL in application code, not a DB trigger.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-01",
+      "locator": "§9 items 4 and 6",
+      "evidenceRef": "plans/users-groups-agency-plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/membership.schema.json",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_members",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "spec/account-service-api.json",
+          "locator": "#/components/schemas/Membership",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "spec/account-service-api.json",
+          "locator": "#/components/schemas/Member",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-MEMBER-GROUP-ID",
+      "kind": "field",
+      "claim": "group_members.group_id is part of the composite primary key (with user_id) and references groups.id by application code (no enforced FK).",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "§5 (no FKs assumed enforced; composite PK)",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/membership.schema.json",
+          "locator": "#/properties/groupId",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_members.group_id",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-MEMBER-USER-ID",
+      "kind": "field",
+      "claim": "group_members.user_id is part of the composite primary key and identifies the member user.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "§5 (composite PK)",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/membership.schema.json",
+          "locator": "#/properties/userId",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_members.user_id",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-MEMBER-ROLE",
+      "kind": "field",
+      "claim": "group_members.role is TEXT NOT NULL CHECK (role IN (owner, admin, customer)); co-owners are rows with role owner.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-01",
+      "locator": "§9 items 4 and 6",
+      "evidenceRef": "plans/users-groups-agency-plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/membership.schema.json",
+          "locator": "#/properties/role",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_members.role",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-MEMBER-STATUS",
+      "kind": "field",
+      "claim": "group_members.status is TEXT NOT NULL DEFAULT active CHECK (status IN (active, suspended)); this slice has no writer route for suspended (reserved value).",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/components/schemas/Member/properties/status enum active|suspended",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/membership.schema.json",
+          "locator": "#/properties/status",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_members.status",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-MEMBER-INVITED-BY",
+      "kind": "field",
+      "claim": "group_members.invited_by records the inviter user id for an accepted invitation (audit provenance, not authority).",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-05",
+      "locator": "group_members.invited_by (migration line 46)",
+      "evidenceRef": "services/account-service/migrations/0001_init.sql",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/membership.schema.json",
+          "locator": "#/properties/invitedBy",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_members.invited_by",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-MEMBER-JOINED-AT",
+      "kind": "field",
+      "claim": "group_members.joined_at is the ISO-8601 UTC join time returned as Membership.joinedAt / Member.joinedAt.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/components/schemas/Membership/properties/joinedAt",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/membership.schema.json",
+          "locator": "#/properties/joinedAt",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_members.joined_at",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-MEMBER-UPDATED-AT",
+      "kind": "field",
+      "claim": "group_members.updated_at is an ISO-8601 UTC timestamp maintained on role changes.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-05",
+      "locator": "group_members.updated_at (migration line 48)",
+      "evidenceRef": "services/account-service/migrations/0001_init.sql",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/membership.schema.json",
+          "locator": "#/properties/updatedAt",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_members.updated_at",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "CON-GROUP-MEMBERS-PK",
+      "kind": "constraint",
+      "claim": "group_members has PRIMARY KEY (group_id, user_id): at most one membership row per group+user; role changes update that row.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "REQ-009; REQ-013; §5",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_members PRIMARY KEY (group_id, user_id)",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/research.md",
+          "locator": "## Schema derivation map",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "CON-GROUP-MEMBERS-USER-INDEX",
+      "kind": "constraint",
+      "claim": "Index idx_group_members_user on group_members (user_id) supports listing the caller active groups (GET /api/groups).",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/paths/~1api~1groups/get/summary",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "idx_group_members_user",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/research.md",
+          "locator": "## Schema derivation map",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "ENT-MEMBER",
+      "kind": "entity",
+      "claim": "Member is the roster view for owner/admin: userId, displayName, role, status, joinedAt and masked contacts (maskedPhone, maskedEmail); customers never receive the roster.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/components/schemas/Member; #/paths/~1api~1groups~1{groupId}/get/summary",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/member.schema.json",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_members",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "spec/account-service-api.json",
+          "locator": "#/components/schemas/Member",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-MEMBER-MASKED-PHONE",
+      "kind": "field",
+      "claim": "Member.maskedPhone exposes at most the last 4 digits of the member phone in rosters; full phone is not returned in roster responses.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-07",
+      "locator": "masking policy (phone shows at most last 4 digits)",
+      "evidenceRef": "settings/policy.json",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/member.schema.json",
+          "locator": "#/properties/maskedPhone",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_members.user_id",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-MEMBER-MASKED-EMAIL",
+      "kind": "field",
+      "claim": "Member.maskedEmail masks the email local part in rosters and management lists.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-07",
+      "locator": "masking policy (email local part masked)",
+      "evidenceRef": "settings/policy.json",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/member.schema.json",
+          "locator": "#/properties/maskedEmail",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_members.user_id",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "ENT-GROUP-INVITATION",
+      "kind": "entity",
+      "claim": "Entity group_invitations: a phone-bound, email-delivered invitation with hashed single-use token, 7-day expiry, status pending|accepted|declined|revoked|expired, and at most one pending invitation per group+phone (partial unique index).",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-01",
+      "locator": "§9 item 5; §6 invitation hygiene",
+      "evidenceRef": "plans/users-groups-agency-plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/invitation.schema.json",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_invitations",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "spec/account-service-api.json",
+          "locator": "#/components/schemas/Invitation",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-INVITATION-ID",
+      "kind": "field",
+      "claim": "group_invitations.id is a TEXT primary key returned as Invitation.id.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/components/schemas/Invitation/properties/id",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/invitation.schema.json",
+          "locator": "#/properties/id",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_invitations.id",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-INVITATION-GROUP-ID",
+      "kind": "field",
+      "claim": "group_invitations.group_id identifies the Agency the invitation is for; invitations never appear in the public preview beyond the group name.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/components/schemas/InvitationPreview/properties/group",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/invitation.schema.json",
+          "locator": "#/properties/groupId",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_invitations.group_id",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-INVITATION-INVITER-ID",
+      "kind": "field",
+      "claim": "group_invitations.inviter_user_id records the owner/admin who created the invitation.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "REQ-016; REQ-021 (inviter displayName in preview)",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/invitation.schema.json",
+          "locator": "#/properties/inviterUserId",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_invitations.inviter_user_id",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-INVITATION-CHANNEL",
+      "kind": "field",
+      "claim": "group_invitations.channel is TEXT NOT NULL DEFAULT email CHECK (channel IN (email)); email is the only delivery channel in this slice.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-01",
+      "locator": "§9 item 5 (delivered to the invited email as a delivery channel only)",
+      "evidenceRef": "plans/users-groups-agency-plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/invitation.schema.json",
+          "locator": "#/properties/channel",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_invitations.channel",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-INVITATION-TARGET-PHONE",
+      "kind": "field",
+      "claim": "group_invitations.target_phone_e164 is the bound invited phone (E.164); acceptance OTP is sent to, and verified against, this phone only (never a client-chosen phone).",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-01",
+      "locator": "§9 item 5 (invitations bound to the invited phone; acceptance requires OTP to the bound phone)",
+      "evidenceRef": "plans/users-groups-agency-plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/invitation.schema.json",
+          "locator": "#/properties/targetPhone",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_invitations.target_phone_e164",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-INVITATION-TARGET-EMAIL",
+      "kind": "field",
+      "claim": "group_invitations.target_email is the delivery email for the invitation link; it never authenticates.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/components/schemas/CreateInvitationRequest/properties/email",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/invitation.schema.json",
+          "locator": "#/properties/targetEmail",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_invitations.target_email",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-INVITATION-ROLE",
+      "kind": "field",
+      "claim": "group_invitations.role is TEXT NOT NULL CHECK (role IN (admin, customer)); role defaults customer; only an owner may invite an admin.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/components/schemas/Invitation/properties/role; UpdateMemberRoleRequest; CreateInvitationRequest.properties.role",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/invitation.schema.json",
+          "locator": "#/properties/role",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_invitations.role",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-INVITATION-TOKEN-HASH",
+      "kind": "field",
+      "claim": "group_invitations.token_hash is TEXT NOT NULL UNIQUE: only the SHA-256 hash of the >=256-bit random base64url token is stored; no plaintext token column exists.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "REQ-016; REQ-025; INV-08",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/invitation.schema.json",
+          "locator": "#/properties/tokenHash",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_invitations.token_hash",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-INVITATION-EXPIRES-AT",
+      "kind": "field",
+      "claim": "group_invitations.expires_at is the ISO-8601 UTC expiry (7 days from create/resend); reads, sends and accepts treat expires_at <= now as expired.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "REQ-016 (expiry now + 7 days); REQ-021; REQ-023",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/invitation.schema.json",
+          "locator": "#/properties/expiresAt",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_invitations.expires_at",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-INVITATION-STATUS",
+      "kind": "field",
+      "claim": "group_invitations.status is TEXT NOT NULL DEFAULT pending CHECK (status IN (pending, accepted, declined, revoked, expired)); accepted/declined/revoked are terminal; expired is reached lazily.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/components/schemas/Invitation/properties/status enum",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/invitation.schema.json",
+          "locator": "#/properties/status",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_invitations.status",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-INVITATION-ACCEPTED-BY",
+      "kind": "field",
+      "claim": "group_invitations.accepted_by records the accepting user id (nullable until accept).",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/components/schemas/Invitation/properties/acceptedBy",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/invitation.schema.json",
+          "locator": "#/properties/acceptedBy",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_invitations.accepted_by",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-INVITATION-ACCEPTED-AT",
+      "kind": "field",
+      "claim": "group_invitations.accepted_at records the ISO-8601 UTC acceptance time (nullable until accept).",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/components/schemas/Invitation/properties/acceptedAt",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/invitation.schema.json",
+          "locator": "#/properties/acceptedAt",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_invitations.accepted_at",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-INVITATION-CREATED-AT",
+      "kind": "field",
+      "claim": "group_invitations.created_at is the ISO-8601 UTC creation time returned as Invitation.createdAt.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/components/schemas/Invitation/properties/createdAt",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/invitation.schema.json",
+          "locator": "#/properties/createdAt",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_invitations.created_at",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-INVITATION-LAST-SENT-AT",
+      "kind": "field",
+      "claim": "group_invitations.last_sent_at records the last provider-accepted send time (nullable), returned as Invitation.lastSentAt.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/components/schemas/Invitation/properties/lastSentAt",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/invitation.schema.json",
+          "locator": "#/properties/lastSentAt",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_invitations.last_sent_at",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-INVITATION-SEND-COUNT",
+      "kind": "field",
+      "claim": "group_invitations.send_count is INTEGER NOT NULL DEFAULT 0 incremented after a provider-accepted send; returned as Invitation.sendCount.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/components/schemas/Invitation/properties/sendCount",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/invitation.schema.json",
+          "locator": "#/properties/sendCount",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_invitations.send_count",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "CON-INVITATIONS-PENDING-PARTIAL-UNIQUE",
+      "kind": "constraint",
+      "claim": "Partial unique index idx_group_invitations_pending on group_invitations (group_id, target_phone_e164) WHERE status = pending enforces at most one pending invitation per group+phone; an expired/terminal row does not block a new invitation.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "REQ-014; INV-07; §5 note",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "idx_group_invitations_pending",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/research.md",
+          "locator": "## Schema derivation map",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "CON-INVITATIONS-GROUP-INDEX",
+      "kind": "constraint",
+      "claim": "Index idx_group_invitations_group on group_invitations (group_id, created_at) supports listing invitations for an Agency.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/paths/~1api~1groups~1{groupId}~1invitations/get/summary",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "idx_group_invitations_group",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/research.md",
+          "locator": "## Schema derivation map",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "CON-INVITATIONS-EXPIRES-INDEX",
+      "kind": "constraint",
+      "claim": "Index idx_group_invitations_expires on group_invitations (expires_at) supports lazy expiry of pending rows past expires_at; present in the delivered migration (line 73) and in the 16-statement plan §5 block (it was missing from the pre-amendment 15-statement block).",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "REQ-018; REQ-019; §5 SQL block (16 statements); §6",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "idx_group_invitations_expires",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/research.md",
+          "locator": "## Schema derivation map",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "ENT-INVITATION-PREVIEW",
+      "kind": "entity",
+      "claim": "InvitationPreview is the public read model for GET /api/invite/{token}: group name, inviter displayName, role, masked phone/email, expiresAt and status pending only; no roster or account-existence data.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-04",
+      "locator": "#/components/schemas/InvitationPreview; #/paths/~1api~1invite~1{token}/get",
+      "evidenceRef": "spec/account-service-api.json",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/invitation-preview.schema.json",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_invitations",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "spec/account-service-api.json",
+          "locator": "#/components/schemas/InvitationPreview",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-PREVIEW-MASKED-PHONE",
+      "kind": "field",
+      "claim": "InvitationPreview.maskedPhone masks the invitation bound phone (at most last 4 digits).",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-07",
+      "locator": "masking policy",
+      "evidenceRef": "settings/policy.json",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/invitation-preview.schema.json",
+          "locator": "#/properties/maskedPhone",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_invitations.target_phone_e164",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-PREVIEW-MASKED-EMAIL",
+      "kind": "field",
+      "claim": "InvitationPreview.maskedEmail masks the invitation delivery email.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-07",
+      "locator": "masking policy",
+      "evidenceRef": "settings/policy.json",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/invitation-preview.schema.json",
+          "locator": "#/properties/maskedEmail",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_invitations.target_email",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "ENT-GROUP-EVENT",
+      "kind": "entity",
+      "claim": "Entity group_events: append-only audit events (group created, member joined/removed/role_changed) with actor, target, optional detail and time; no token, hash, OTP or secret in detail.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "REQ-015; REQ-029; INV-13",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/group-event.schema.json",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_events",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/03-specs/openapi.yaml",
+          "locator": "internal event model",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-GROUP-EVENT-ID",
+      "kind": "field",
+      "claim": "group_events.id is a TEXT primary key for the audit event.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-05",
+      "locator": "group_events.id (migration line 76)",
+      "evidenceRef": "services/account-service/migrations/0001_init.sql",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/group-event.schema.json",
+          "locator": "#/properties/id",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_events.id",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-GROUP-EVENT-GROUP-ID",
+      "kind": "field",
+      "claim": "group_events.group_id is TEXT NOT NULL; events are scoped to one Agency.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "REQ-015",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/group-event.schema.json",
+          "locator": "#/properties/groupId",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_events.group_id",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-GROUP-EVENT-ACTOR-ID",
+      "kind": "field",
+      "claim": "group_events.actor_user_id is nullable (system/lazy expiry events have no actor) and records who made the decision.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "REQ-015 (actor user id or null)",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/group-event.schema.json",
+          "locator": "#/properties/actorUserId",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_events.actor_user_id",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-GROUP-EVENT-EVENT",
+      "kind": "field",
+      "claim": "group_events.event names the action: group_created, member_joined, member_removed, member_role_changed, and invitation-related events.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "REQ-015",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/group-event.schema.json",
+          "locator": "#/properties/event",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_events.event",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-GROUP-EVENT-TARGET-USER-ID",
+      "kind": "field",
+      "claim": "group_events.target_user_id records the affected user for membership decisions (nullable).",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "REQ-015 (target)",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/group-event.schema.json",
+          "locator": "#/properties/targetUserId",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_events.target_user_id",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-GROUP-EVENT-DETAIL",
+      "kind": "field",
+      "claim": "group_events.detail is optional TEXT that must never contain a token, token hash, OTP code or secret.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "REQ-015; REQ-029; INV-13",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/group-event.schema.json",
+          "locator": "#/properties/detail",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_events.detail",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-GROUP-EVENT-AT",
+      "kind": "field",
+      "claim": "group_events.at is the ISO-8601 UTC event time.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "REQ-015",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/group-event.schema.json",
+          "locator": "#/properties/at",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "group_events.at",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "CON-GROUP-EVENTS-GROUP-INDEX",
+      "kind": "constraint",
+      "claim": "Index idx_group_events_group on group_events (group_id, at) supports ordered event reads by Agency.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "REQ-015",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "idx_group_events_group",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/research.md",
+          "locator": "## Schema derivation map",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "ENT-INVITATION-EVENT",
+      "kind": "entity",
+      "claim": "Entity invitation_events: append-only invitation audit events (created, sent, send_failed, resent, revoked, declined, expired, accepted) with actor, group and invitation ids and time; no token, hash or code.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "REQ-015; REQ-029; INV-13",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/invitation-event.schema.json",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "invitation_events",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/03-specs/openapi.yaml",
+          "locator": "internal event model",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-INV-EVENT-ID",
+      "kind": "field",
+      "claim": "invitation_events.id is a TEXT primary key for the audit event.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-05",
+      "locator": "invitation_events.id (migration line 87)",
+      "evidenceRef": "services/account-service/migrations/0001_init.sql",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/invitation-event.schema.json",
+          "locator": "#/properties/id",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "invitation_events.id",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-INV-EVENT-INVITATION-ID",
+      "kind": "field",
+      "claim": "invitation_events.invitation_id is TEXT NOT NULL and scopes the event to one invitation.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "REQ-015",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/invitation-event.schema.json",
+          "locator": "#/properties/invitationId",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "invitation_events.invitation_id",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-INV-EVENT-GROUP-ID",
+      "kind": "field",
+      "claim": "invitation_events.group_id is TEXT NOT NULL and scopes the event to the Agency.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "REQ-015",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/invitation-event.schema.json",
+          "locator": "#/properties/groupId",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "invitation_events.group_id",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-INV-EVENT-ACTOR-ID",
+      "kind": "field",
+      "claim": "invitation_events.actor_user_id is nullable (invitee/system events have no actor user) and records the actor for owner/admin decisions.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "REQ-015 (actor user id or null)",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/invitation-event.schema.json",
+          "locator": "#/properties/actorUserId",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "invitation_events.actor_user_id",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-INV-EVENT-EVENT",
+      "kind": "field",
+      "claim": "invitation_events.event names the action: created, sent, send_failed, resent, revoked, declined, expired, accepted.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "REQ-015; REQ-018; REQ-019; REQ-020; REQ-024",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/invitation-event.schema.json",
+          "locator": "#/properties/event",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "invitation_events.event",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-INV-EVENT-AT",
+      "kind": "field",
+      "claim": "invitation_events.at is the ISO-8601 UTC event time.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "REQ-015",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/agency-foundation-phase1/invitation-event.schema.json",
+          "locator": "#/properties/at",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "invitation_events.at",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "CON-INVITATION-EVENTS-INVITATION-INDEX",
+      "kind": "constraint",
+      "claim": "Index idx_invitation_events_invitation on invitation_events (invitation_id, at) supports ordered event reads by invitation.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-13",
+      "locator": "REQ-015",
+      "evidenceRef": "plans/agency-foundation-phase1.plan.md",
+      "downstream": [
+        {
+          "artifact": "services/account-service/migrations/0001_init.sql",
+          "locator": "idx_invitation_events_invitation",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "research/agency-foundation-phase1/research.md",
+          "locator": "## Schema derivation map",
+          "relationship": "informs"
+        }
+      ]
+    }
+  ]
+}

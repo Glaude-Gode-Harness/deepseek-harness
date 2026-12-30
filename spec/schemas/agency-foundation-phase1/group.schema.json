@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "spec/schemas/agency-foundation-phase1/group.schema.json",
+  "title": "Group (Agency summary)",
+  "$comment": "PROV: ENT-GROUP, DEC-004, FLD-GROUP-CREATED-BY, FLD-GROUP-UPDATED-AT, CON-GROUP-MEMBERS-PK; mirrors #/components/schemas/GroupSummary; storage tables groups + group_members",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "type",
+    "name",
+    "role",
+    "status",
+    "createdAt",
+    "joinedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "$comment": "PROV: FLD-GROUP-ID"
+    },
+    "type": {
+      "const": "agency",
+      "$comment": "PROV: FLD-GROUP-TYPE, DEC-004"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "$comment": "PROV: FLD-GROUP-NAME"
+    },
+    "role": {
+      "enum": [
+        "owner",
+        "admin",
+        "customer"
+      ],
+      "$comment": "PROV: FLD-MEMBER-ROLE, DEC-003"
+    },
+    "status": {
+      "enum": [
+        "active",
+        "suspended"
+      ],
+      "$comment": "PROV: FLD-MEMBER-STATUS"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "$comment": "PROV: FLD-GROUP-CREATED-AT"
+    },
+    "joinedAt": {
+      "type": "string",
+      "format": "date-time",
+      "$comment": "PROV: FLD-MEMBER-JOINED-AT"
+    }
+  }
+}

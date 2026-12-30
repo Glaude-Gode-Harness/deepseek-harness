@@ -1,0 +1,878 @@
+{
+  "schemaVersion": "2.0",
+  "planId": "rulegraph-phase1",
+  "title": "RuleGraph Phase 1 — read-only telemetry graph bundle and Cloudflare service",
+  "planFile": "plans/rulegraph-phase1.plan.md",
+  "planType": "implementation",
+  "status": "in_review",
+  "owner": "Jason",
+  "createdAt": "2026-12-29T18:15:00.000Z",
+  "openSourceRepos": [
+    {
+      "name": "ChthollyWn/dsh-flowgate",
+      "url": "https://github.com/ChthollyWn/dsh-flowgate",
+      "commit": "0ac2d48f3dedbc655e29f9f9ffadc449fcea5384",
+      "license": "MIT",
+      "usage": "Reference only for S0-S6 stages, G0-G6 gates, rule ordering and guard denial/unlock concepts. No source copied; not installed."
+    }
+  ],
+  "apiDocs": [
+    {
+      "title": "DSH 0.4.0-rc.1 session, telemetry, OTel and goal contracts",
+      "kind": "external",
+      "path": "research/rulegraph-phase1/pinned/dsh-telemetry-contract.md",
+      "localPath": "research/rulegraph-phase1/pinned/dsh-telemetry-contract.md",
+      "version": "0.4.0-rc.1",
+      "versionPin": "Installed Desktop runtime inspection 2026-12-29; session-telemetry, dsh-otel, dsh-goal and session event contracts",
+      "status": "VERIFIED",
+      "retrievedAt": "2026-12-29",
+      "section": "ctx.otel; ctx.sessionTelemetry; shipped OTel backend; SessionEventMap; Goal lifecycle",
+      "capabilityIds": ["CAP-EVENTS", "CAP-GOAL", "CAP-OTEL", "CAP-TELEMETRY", "CON-CONSENT", "CON-OUTBOX"],
+      "note": "Runtime evidence, not an unversioned web page. The shipped OTel backend is FEEDBACK_ONLY/DISABLED and is not used as a continuous graph source."
+    },
+    {
+      "title": "Cloudflare deployment route (pinned contract)",
+      "kind": "external",
+      "path": "research/rulegraph-phase1/pinned/cloudflare-deploy-route.md",
+      "localPath": "research/rulegraph-phase1/pinned/cloudflare-deploy-route.md",
+      "version": "unversioned",
+      "versionPin": "derived from docs/APPLICATION_STRUCTURE.md and settings/cloudflare.json 2026-12-29",
+      "status": "VERIFIED",
+      "retrievedAt": "2026-12-29",
+      "section": "owner-routed deployment, credential refs, hold",
+      "capabilityIds": ["CON-DEPLOY"],
+      "note": "Pinned deployment contract derived from repository parameters and owner-routed route."
+    },
+    {
+      "title": "Cloudflare Workers documentation",
+      "kind": "external",
+      "url": "https://developers.cloudflare.com/workers/",
+      "version": "unversioned",
+      "versionPin": "UNVERIFIED — not fetched; planning dependency only",
+      "status": "UNVERIFIED",
+      "retrievedAt": "2026-12-29",
+      "section": "runtime, bindings, secrets",
+      "capabilityIds": ["CON-DEPLOY"],
+      "note": "Planning dependency only; not relied on as a verified provider fact."
+    },
+    {
+      "title": "Cloudflare D1 documentation",
+      "kind": "external",
+      "url": "https://developers.cloudflare.com/d1/",
+      "version": "unversioned",
+      "versionPin": "UNVERIFIED — not fetched; planning dependency only",
+      "status": "UNVERIFIED",
+      "retrievedAt": "2026-12-29",
+      "section": "D1 SQL dialect, transactions and limits",
+      "capabilityIds": ["CON-DEPLOY"],
+      "note": "Planning dependency only; production D1 behaviour is verified at the deployment gate."
+    },
+    {
+      "title": "Cloudflare API — D1",
+      "kind": "external",
+      "url": "https://developers.cloudflare.com/api/resources/d1/",
+      "version": "unversioned",
+      "versionPin": "UNVERIFIED — not fetched; planning dependency only",
+      "status": "UNVERIFIED",
+      "retrievedAt": "2026-12-29",
+      "section": "D1 database endpoints and token permissions",
+      "capabilityIds": ["CON-DEPLOY"],
+      "note": "Planning dependency only; owner/Watchdog deployment gate verifies behaviour."
+    },
+    {
+      "title": "FlowGate stage/gate design reference",
+      "kind": "external",
+      "url": "https://github.com/ChthollyWn/dsh-flowgate",
+      "localPath": "research/rulegraph-phase1/pinned/flowgate-reference.md",
+      "commit": "0ac2d48f3dedbc655e29f9f9ffadc449fcea5384",
+      "version": "v0.1.0 main",
+      "versionPin": "commit 0ac2d48f3dedbc655e29f9f9ffadc449fcea5384 (MIT; reference only)",
+      "status": "VERIFIED",
+      "retrievedAt": "2026-12-29",
+      "section": "S0-S6 stages and G0-G6 gates",
+      "capabilityIds": ["CAP-FLOWGATE"],
+      "note": "Reference only; no FlowGate code copied or installed."
+    },
+    {
+      "title": "Watchdog artifact format (not present in inspected workspace/profile)",
+      "kind": "external",
+      "path": "research/rulegraph-phase1/04-capabilities.md",
+      "version": "absent",
+      "versionPin": "workspace/profile inspection 2026-12-29 found no watchdog plugin or .dsh-watchdog artifacts",
+      "status": "UNVERIFIED",
+      "retrievedAt": "2026-12-29",
+      "section": "CAP-WATCHDOG",
+      "capabilityIds": ["CAP-WATCHDOG"],
+      "note": "Format unverified; optional adapter stays disabled."
+    },
+    {
+      "title": "RuleGraph Phase 1 API",
+      "kind": "contract",
+      "path": "spec/rulegraph-api.json",
+      "version": "1.0.0",
+      "versionPin": "OpenAPI 3.1.0; info.version 1.0.0; 5 paths",
+      "status": "VERIFIED",
+      "retrievedAt": "2026-12-29",
+      "section": "paths; components.securitySchemes; components.schemas"
+    },
+    {
+      "title": "RuleGraph graph and ingest schemas",
+      "kind": "contract",
+      "path": "spec/schemas/rulegraph-phase1/graph-node.schema.json",
+      "version": "1",
+      "versionPin": "JSON Schema 2020-12; schemaVersion 1",
+      "status": "VERIFIED",
+      "retrievedAt": "2026-12-29",
+      "section": "GraphNode; GraphEdge; IngestRun; ConformanceRun; IngestState"
+    },
+    {
+      "title": "RuleGraph metadata consent and redaction boundary",
+      "kind": "contract",
+      "path": "spec/rulegraph/consent-boundary.v1.json",
+      "version": "1",
+      "versionPin": "boundaryId RuleGraphMetadataBoundaryV1; owner decision OD-RG-001; seam HostCanonicalEventSeam; redactionPoint normalizer.preOutbox; outbox key (session.id, event.seq)",
+      "status": "VERIFIED",
+      "retrievedAt": "2026-12-29",
+      "section": "owner decision, seam, redaction point, allowlisted/forbidden fields"
+    },
+    {
+      "title": "System-of-record entity ownership contract",
+      "kind": "contract",
+      "path": "spec/parity/ownership.v1.json",
+      "version": "1",
+      "versionPin": "ownershipVersion 1; status proposed_for_owner_review; seven entities with canonicalOwner, derivedReplicas and parityCheck",
+      "status": "VERIFIED",
+      "retrievedAt": "2026-12-29",
+      "section": "entity ownership, parity checks and reportSections"
+    },
+    {
+      "title": "System-of-Record and Parity Audit report schema",
+      "kind": "contract",
+      "path": "spec/parity/parity-report.schema.json",
+      "version": "1",
+      "versionPin": "JSON Schema 2020-12; mode read_only; required authorityBoundary, consentBoundary, dedupKeyContract, recordIds, ruleIdResolution and activationGate lifecycle",
+      "status": "VERIFIED",
+      "retrievedAt": "2026-12-29",
+      "section": "read-only audit report shape and required sections"
+    },
+    {
+      "title": "System-of-Record and Parity gate GATE-RG-PARITY-0",
+      "kind": "contract",
+      "path": "spec/parity/slice0-gate.v1.json",
+      "version": "1",
+      "versionPin": "gateId GATE-RG-PARITY-0; eight pass criteria; driftRepairRequiredForPass false; write freeze and recorded ordering",
+      "status": "VERIFIED",
+      "retrievedAt": "2026-12-29",
+      "section": "eight explicit pass criteria, notBlockedBeforePass, writeFreezeUntilPass, ordering and phase2Boundary"
+    }
+  ],
+  "validationMethod": {
+    "commands": [
+      "node scripts/plan-gate.mjs",
+      "node scripts/security-structure-check.mjs --gate",
+      "node research/rulegraph-phase1/engine-proof.mjs",
+      "npm run parity:audit",
+      "npm run parity:gate",
+      "npm run parity:test",
+      "npm run parity:check",
+      "npm run rulegraph:test",
+      "npm run rulegraph:check",
+      "npm run check"
+    ],
+    "checks": [
+      "Plan manifest and all pointers validate against spec/plan-manifest.schema.json",
+      "JSON Schemas and OpenAPI contract parse; D1 migration applies, answers a recursive CTE and rolls back on node:sqlite",
+      "Normalizer, outbox, Worker, conformance, deploy and contract tests pass with negative security/privacy cases",
+      "No raw reasoning, prompt, tool content or command text is present in graph payloads, D1 or capture logs",
+      "No product code, profile install or Cloudflare deployment occurs during planning",
+      "Slice 0 read-only parity audit runs first and produces the schema-valid report before any repair or rule activation",
+      "Parity checks fail closed with named fields/IDs; every rule claim is consistent across claimed subsystems and gated before activation",
+      "GATE-RG-PARITY-0 passes only when the report exists and is read-only and all eight explicit criteria are evidenced; unrepaired drift is allowed, provisional research/schema drafts and read-only parity scripts are allowed, and nothing writes before pass"
+    ],
+    "evidence": [
+      "research/rulegraph-phase1/research.md",
+      "research/rulegraph-phase1/provenance.json",
+      "research/rulegraph-phase1/engine-proof.mjs",
+      "spec/rulegraph-api.json",
+      "spec/schemas/rulegraph-phase1/migrations/0001_rulegraph.sql",
+      "spec/parity/ownership.v1.json",
+      "spec/parity/parity-report.schema.json",
+      "spec/parity/slice0-gate.v1.json",
+      "spec/rulegraph/consent-boundary.v1.json"
+    ]
+  },
+  "completionValidation": {
+    "commands": [
+      "npm run parity:audit",
+      "npm run parity:gate",
+      "npm run parity:test",
+      "npm run parity:check",
+      "npm run rulegraph:test",
+      "npm run rulegraph:check",
+      "npm run plan:check",
+      "npm run security:gate",
+      "npm run check"
+    ],
+    "checks": [
+      "Owner-requested independent plan review passes before any implementation",
+      "B-01 through B-13 pass with recorded command output; GATE-RG-PARITY-0 passes all eight explicit criteria before collector contract finalization or any write; unrepaired drift is allowed for gate pass; rule activation gate passes for every rule claimed active",
+      "Deployment dry-run and post-deploy smoke/rollback pass only after owner hold release",
+      "Independent completed-work review and owner acceptance are recorded; builder does not accept done"
+    ],
+    "evidence": [
+      "docs/audits/system-of-record-parity-audit-2026-12-29.md",
+      "spec/parity/slice0-gate.v1.json",
+      "scripts/parity-audit.test.mjs",
+      "services/rulegraph-bundle/test/collector.test.mjs",
+      "services/rulegraph-service/test/handlers.test.mjs",
+      "services/rulegraph-service/deploy/deploy.test.mjs",
+      "services/rulegraph-service/VALIDATION.md"
+    ]
+  },
+  "planReview": {
+    "gate": "plan-review",
+    "reviewerRole": "owner-requested independent plan reviewer who is not the author or repairer",
+    "resultPath": ".review/gate-result-rulegraph-phase1.json",
+    "checklist": "review_gate_contract plan-review checklist; includes REP-018 through REP-029",
+    "checklistVersion": "1.1",
+    "revision": 3,
+    "reviewerIdentity": "pending owner-requested independent review; author is lead (session-b6fac82c-6dce-4433-bde1-ae58b046916b)"
+  },
+  "relatedBoard": {
+    "goalId": "G-244",
+    "taskIds": ["T-820"]
+  },
+  "research": {
+    "index": "research/rulegraph-phase1/research.md",
+    "provenance": "research/rulegraph-phase1/provenance.json",
+    "openQuestions": "research/rulegraph-phase1/open-questions.json",
+    "artifacts": [
+      {
+        "kind": "landscape",
+        "path": "research/rulegraph-phase1/01-landscape.md",
+        "note": "Peer-proposal review and corrected read-only architecture"
+      },
+      {
+        "kind": "oss",
+        "path": "research/rulegraph-phase1/02-oss.md",
+        "note": "FlowGate pinned reference and peer-named prior art; no dependency copied"
+      },
+      {
+        "kind": "schemas",
+        "path": "research/rulegraph-phase1/03-specs/schemas/README.md",
+        "note": "Entity-to-schema/schema-to-table derivation map"
+      },
+      {
+        "kind": "capabilities",
+        "path": "research/rulegraph-phase1/04-capabilities.md",
+        "note": "Verified DSH event/goal/telemetry and deployment constraints"
+      },
+      {
+        "kind": "qualification",
+        "path": "research/rulegraph-phase1/05-qualification.md",
+        "note": "Phase 1 boundary, rejected options and gated later phases"
+      },
+      {
+        "kind": "external-dependencies",
+        "path": "research/rulegraph-phase1/external-dependencies.json",
+        "note": "Canonical external-contract register: sourceRef, versionPin, retrievedAt, capabilityIds, status; apiDocs and capability rows derive from it"
+      }
+    ],
+    "gates": {
+      "documentationGate": {
+        "decision": "MISSING",
+        "note": "Owner-requested independent review has not been recorded; author is lead."
+      }
+    }
+  },
+  "schemaRefs": {
+    "entities": [
+      {
+        "name": "GraphNode",
+        "jsonSchema": "spec/schemas/rulegraph-phase1/graph-node.schema.json",
+        "tables": ["graph_nodes"],
+        "researchEntries": ["ENT-NODE", "CON-PRIVACY"]
+      },
+      {
+        "name": "GraphEdge",
+        "jsonSchema": "spec/schemas/rulegraph-phase1/graph-edge.schema.json",
+        "tables": ["graph_edges"],
+        "researchEntries": ["ENT-EDGE", "CON-CONFORMANCE"]
+      },
+      {
+        "name": "IngestRun",
+        "jsonSchema": "spec/schemas/rulegraph-phase1/ingest-run.schema.json",
+        "tables": ["ingest_runs"],
+        "researchEntries": ["ENT-BATCH", "CON-OUTBOX"]
+      },
+      {
+        "name": "ConformanceRun",
+        "jsonSchema": "spec/schemas/rulegraph-phase1/conformance-run.schema.json",
+        "tables": ["conformance_runs"],
+        "researchEntries": ["ENT-CONFORMANCE", "CON-CONFORMANCE"]
+      },
+      {
+        "name": "IngestState",
+        "jsonSchema": "spec/schemas/rulegraph-phase1/ingest-state.schema.json",
+        "tables": ["installations", "ingest_watermarks"],
+        "researchEntries": ["ENT-STATE", "CON-INTEGRITY", "CON-DEPLOY"]
+      }
+    ],
+    "migrations": [
+      {
+        "path": "spec/schemas/rulegraph-phase1/migrations/0001_rulegraph.sql",
+        "rollbackPath": "spec/schemas/rulegraph-phase1/migrations/0001_rulegraph.rollback.sql",
+        "engine": "node:sqlite (Node v24.6.0; SQLite dialect proof for D1 schema contract)",
+        "engineEvidence": "node research/rulegraph-phase1/engine-proof.mjs -> {\"forward\":true,\"reachableFromSession\":2,\"counts\":{\"graph_nodes\":2,\"graph_edges\":1,\"ingest_runs\":1,\"ingest_watermarks\":1,\"conformance_runs\":1},\"tablesAfterRollback\":0,\"exitCode\":0} (citation C-03)",
+        "researchEntries": ["ENT-STATE", "ENT-NODE", "ENT-EDGE", "ENT-BATCH", "ENT-CONFORMANCE"]
+      }
+    ],
+    "schemaGate": {
+      "decision": "MISSING",
+      "note": "Owner-requested independent schema gate has not been recorded; author is lead."
+    }
+  },
+  "design": {
+    "workflows": [
+      {
+        "id": "W0",
+        "name": "Read-only System-of-Record and Parity Audit",
+        "entrypoint": "scripts/parity-audit.mjs (npm run parity:audit), read-only; no source-system writes",
+        "steps": [
+          "Inventory every state-holding subsystem: session log, goal, board, memory/KG, watchdog, telemetry and guard",
+          "Read canonical session/event and goal/change projections; read local pm_* board and live MCP board separately",
+          "Compare against ownership table: session seq/digest, goal/watchdog CAS, GATE/REQ/B sets, memory provenance, rule existence/outcome and local-vs-live board",
+          "Emit schema-valid report docs/audits/system-of-record-parity-audit-2026-12-29.md with fields/IDs and severity",
+          "Evaluate GATE-RG-PARITY-0 against the eight explicit criteria in spec/parity/slice0-gate.v1.json; pass only when the report is complete and all declared contract inputs are present",
+          "Recommend repair order; perform no repair and write no source state"
+        ],
+        "invariants": [
+          "REQ-011 / B-09: read-only audit writes only the report artifact; report has all seven sections and validates against spec/parity/parity-report.schema.json",
+          "REQ-012 / REQ-013 / B-10: one canonical owner per entity; mismatches are fail-closed named findings; local-vs-live board mismatch is a finding until owner names canonical board",
+          "REQ-015 / B-12: no repair before report; repairs are later separately reviewed behind the parity gate",
+          "REQ-016 / B-13: gate passes on eight explicit criteria; unrepaired drift is allowed; provisional research/schema drafts allowed only when marked dependent and not final; write freeze until pass; ordering audit -> report -> gate -> contract -> research/schema -> plan/manifest -> board -> implementation"
+        ],
+        "failureModes": [
+          "B-09: any attempted write to session, board, memory or watchdog state fails the read-only run",
+          "B-10: missing canonical owner, missing replica field, or conflicting rule claim is a finding",
+          "B-12: repair ordering violation fails",
+          "B-13: any missing gate criterion, any write before gate pass, a collector contract treated as final before the report, or a repair-to-pass requirement fails"
+        ],
+        "diagramIds": ["D-6"]
+      },
+      {
+        "id": "W1",
+        "name": "Read-only collector and durable outbox",
+        "entrypoint": "services/rulegraph-bundle/lib/collector.js HostCanonicalEventSeam session/event listeners",
+        "steps": [
+          "Bundle starts disabled unless owner enables cloud mode",
+          "Canonical session events (with event.seq) are observed without mutating the harness",
+          "normalizer.preOutbox applies RuleGraphMetadataBoundaryV1 allowlists and hashes/counts",
+          "Outbox persists rows keyed by (session.id, event.seq)",
+          "Worker client sends with retry/backoff"
+        ],
+        "invariants": [
+          "REQ-001 / B-01: HostCanonicalEventSeam is read-only; no second sessionTelemetry backend, no session-log writes, no tool/UI mutation",
+          "REQ-002 / B-02 / OD-RG-001: RuleGraphMetadataBoundaryV1 at normalizer.preOutbox prevents raw prompts, reasoning text, tool content or command strings leaving the Host",
+          "REQ-003 / B-03: durable bounded outbox records gaps and dedupes (session.id, event.seq) keys"
+        ],
+        "failureModes": [
+          "B-02 / REQ-002: disallowed content is dropped and counted without logging the payload",
+          "B-03 / REQ-003: outbox capacity exhaustion records dropped range and stops pretending delivery",
+          "B-07 / REQ-008: missing config/credential leaves mode disabled with diagnostic"
+        ],
+        "diagramIds": ["D-1", "D-2", "D-3"]
+      },
+      {
+        "id": "W2",
+        "name": "Cloudflare ingest and graph query",
+        "entrypoint": "services/rulegraph-service/src/index.js fetch handler",
+        "steps": [
+          "Worker authenticates ingest or query bearer separately",
+          "Batch schema, size and digest validation run",
+          "D1 receives idempotent batch, nodes, edges and watermark updates",
+          "Session graph query returns bounded rows",
+          "Observability records metadata only"
+        ],
+        "invariants": [
+          "REQ-005 / B-05: valid batches idempotently applied; 400/401/409/5xx fail without partial mutation",
+          "REQ-008 / B-07: no deployment logic in request paths and no secret logging"
+        ],
+        "failureModes": [
+          "B-05 / REQ-005: invalid auth/schema/oversize/digest conflict rejected",
+          "B-07 / REQ-008: missing secret/hold blocks deployment dry-run/apply",
+          "B-03 / REQ-003: D1 transient error leaves outbox pending for retry"
+        ],
+        "diagramIds": ["D-1", "D-2", "D-4", "D-5"]
+      },
+      {
+        "id": "W3",
+        "name": "Evidence-linked conformance observation",
+        "entrypoint": "POST /v1/graph/sessions/{sessionId}/conformance",
+        "steps": [
+          "Load the pattern/code-rule catalog version",
+          "Read ordered tool/command classes, errors, watchdog events and goal phases for the session",
+          "Compute match, deviation, insufficient_evidence or not_applicable",
+          "Persist conformance run with evidence node/event keys",
+          "Return observation only; write nothing back to DSH/Watchdog/routing"
+        ],
+        "invariants": [
+          "REQ-006 / B-06: catalog provenance and version are explicit",
+          "REQ-007 / B-06: decision always carries evidence or an explicit insufficient/not-applicable reason"
+        ],
+        "failureModes": [
+          "B-06 / REQ-006: unknown pattern or missing evidence yields not_applicable/insufficient_evidence",
+          "B-06 / REQ-007: no supervision/routing/permission write path exists"
+        ],
+        "diagramIds": ["D-4", "D-5"]
+      }
+    ],
+    "diagrams": [
+      {
+        "id": "D-1",
+        "kind": "context",
+        "type": "mermaid",
+        "caption": "RuleGraph context: canonical DSH events, read-only bundle, outbox, Cloudflare Worker/D1, catalog and API",
+        "workflowIds": ["W0", "W1", "W2"],
+        "anchor": "8.1 Component / context"
+      },
+      {
+        "id": "D-2",
+        "kind": "dataflow",
+        "type": "mermaid",
+        "caption": "Metadata dataflow from DSH events through allowlist normalizer, outbox, Worker and D1",
+        "workflowIds": ["W1", "W2"],
+        "anchor": "8.2 Data and control flow"
+      },
+      {
+        "id": "D-3",
+        "kind": "sequence",
+        "type": "mermaid",
+        "caption": "Collector-to-outbox-to-Worker sequence for W1",
+        "workflowIds": ["W1"],
+        "anchor": "8.3 Collector sequence"
+      },
+      {
+        "id": "D-4",
+        "kind": "flowchart",
+        "type": "mermaid",
+        "caption": "Outbox retry/delivery/gap states and Worker/conformance flow",
+        "workflowIds": ["W2", "W3"],
+        "anchor": "8.4 State transitions"
+      },
+      {
+        "id": "D-5",
+        "kind": "sequence",
+        "type": "mermaid",
+        "caption": "Worker ingest/query/conformance sequence for W2 and W3",
+        "workflowIds": ["W2", "W3"],
+        "anchor": "8.5 Worker sequence"
+      },
+      {
+        "id": "D-6",
+        "kind": "sequence",
+        "type": "mermaid",
+        "caption": "Read-only system-of-record and parity audit sequence for W0",
+        "workflowIds": ["W0"],
+        "anchor": "8.6 Parity audit sequence"
+      }
+    ],
+    "fileStructure": [
+      { "path": "services/rulegraph-bundle/package.json", "action": "create", "responsibility": "Installable DSH Host-only bundle manifest", "requirements": ["REQ-001", "REQ-010"] },
+      { "path": "services/rulegraph-bundle/cordis.patch.yml", "action": "create", "responsibility": "Bundle composition row, no Client UI row in Phase 1", "requirements": ["REQ-001", "REQ-010"] },
+      { "path": "services/rulegraph-bundle/index.js", "action": "create", "responsibility": "Host plugin composition and read-only listeners", "requirements": ["REQ-001"] },
+      { "path": "services/rulegraph-bundle/lib/config.js", "action": "create", "responsibility": "Config, mode, credential and retention validation", "requirements": ["REQ-002", "REQ-008"] },
+      { "path": "services/rulegraph-bundle/lib/normalizer.js", "action": "create", "responsibility": "Allowlisted metadata normalizer and content rejection", "requirements": ["REQ-002"] },
+      { "path": "services/rulegraph-bundle/lib/outbox.js", "action": "create", "responsibility": "Durable bounded outbox and gap records", "requirements": ["REQ-003"] },
+      { "path": "services/rulegraph-bundle/lib/collector.js", "action": "create", "responsibility": "Canonical event listeners and batching", "requirements": ["REQ-001", "REQ-003"] },
+      { "path": "services/rulegraph-bundle/lib/watchdog-adapter.js", "action": "create", "responsibility": "Optional allowlisted watchdog artifact adapter", "requirements": ["REQ-006"] },
+      { "path": "services/rulegraph-bundle/lib/worker-client.js", "action": "create", "responsibility": "HTTPS Worker client with credential ref and retry", "requirements": ["REQ-003", "REQ-008"] },
+      { "path": "services/rulegraph-bundle/test/collector.test.mjs", "action": "create", "responsibility": "Collector read-only/listener/shutdown tests", "requirements": ["REQ-001", "REQ-010"] },
+      { "path": "services/rulegraph-bundle/test/normalizer.test.mjs", "action": "create", "responsibility": "Normalizer privacy and allowlist tests", "requirements": ["REQ-002"] },
+      { "path": "services/rulegraph-bundle/test/outbox.test.mjs", "action": "create", "responsibility": "Outbox persistence/idempotency/capacity tests", "requirements": ["REQ-003"] },
+      { "path": "services/rulegraph-service/wrangler.jsonc", "action": "create", "responsibility": "Worker config with D1 binding and observability", "requirements": ["REQ-005", "REQ-008"] },
+      { "path": "services/rulegraph-service/src/index.js", "action": "create", "responsibility": "Worker router and bounded responses", "requirements": ["REQ-005"] },
+      { "path": "services/rulegraph-service/src/auth.js", "action": "create", "responsibility": "Separate constant-time ingest/query bearer checks", "requirements": ["REQ-005", "REQ-008"] },
+      { "path": "services/rulegraph-service/src/validate.js", "action": "create", "responsibility": "Strict schema/size/caps validation", "requirements": ["REQ-005", "REQ-006"] },
+      { "path": "services/rulegraph-service/src/store.js", "action": "create", "responsibility": "D1 prepared statements and idempotent applies", "requirements": ["REQ-004", "REQ-005"] },
+      { "path": "services/rulegraph-service/src/handlers.js", "action": "create", "responsibility": "Ingest, health, session query and catalog handlers", "requirements": ["REQ-005", "REQ-007"] },
+      { "path": "services/rulegraph-service/src/conformance.js", "action": "create", "responsibility": "Evidence-linked conformance calculations", "requirements": ["REQ-006", "REQ-007"] },
+      { "path": "services/rulegraph-service/src/catalog.js", "action": "create", "responsibility": "Static logic-pattern and code-rule catalog loader", "requirements": ["REQ-006"] },
+      { "path": "services/rulegraph-service/test/handlers.test.mjs", "action": "create", "responsibility": "Worker auth/schema/idempotency/D1 handler tests", "requirements": ["REQ-005", "REQ-009"] },
+      { "path": "services/rulegraph-service/test/conformance.test.mjs", "action": "create", "responsibility": "Conformance evidence and no-feedback tests", "requirements": ["REQ-006", "REQ-007"] },
+      { "path": "services/rulegraph-service/test/auth.test.mjs", "action": "create", "responsibility": "Bearer role and missing-credential tests", "requirements": ["REQ-005", "REQ-008"] },
+      { "path": "services/rulegraph-service/deploy/deploy.mjs", "action": "create", "responsibility": "Dry-run-first owner-routed deployment and rollback tool", "requirements": ["REQ-008", "REQ-009"] },
+      { "path": "services/rulegraph-service/deploy/deploy.test.mjs", "action": "create", "responsibility": "Deployment preflight/order/refusal/rollback tests", "requirements": ["REQ-008", "REQ-009"] },
+      { "path": "services/rulegraph-service/README.md", "action": "create", "responsibility": "Service operator/developer guide", "requirements": ["REQ-009", "REQ-010"] },
+      { "path": "services/rulegraph-service/VALIDATION.md", "action": "create", "responsibility": "Recorded validation/deployment evidence", "requirements": ["REQ-009"] },
+      { "path": "services/rulegraph-service/release-record.json", "action": "create", "responsibility": "Post-deployment release record", "requirements": ["REQ-008", "REQ-009"] },
+      { "path": "spec/rulegraph/logic-patterns.v1.json", "action": "create", "responsibility": "Static FlowGate/GATE-REPO-01 logic pattern catalog", "requirements": ["REQ-006"] },
+      { "path": "spec/rulegraph/code-rules.v1.json", "action": "create", "responsibility": "Static planned RepoRuleGuard rule mapping", "requirements": ["REQ-006"] },
+      { "path": "spec/rulegraph/consent-boundary.v1.json", "action": "modify", "responsibility": "Named RuleGraphMetadataBoundaryV1 contract, OD-RG-001 and explicit ledger/ops dedup keys", "requirements": ["REQ-002", "REQ-016"] },
+      { "path": "spec/parity/ownership.v1.json", "action": "modify", "responsibility": "One-canonical-owner entity ownership table with derived replicas and parity checks", "requirements": ["REQ-011", "REQ-012"] },
+      { "path": "spec/parity/parity-report.schema.json", "action": "modify", "responsibility": "JSON Schema for the read-only audit report including authorityBoundary, consentBoundary, dedupKeyContract, recordIds, ruleIdResolution and lifecycle", "requirements": ["REQ-011", "REQ-016"] },
+      { "path": "spec/parity/slice0-gate.v1.json", "action": "modify", "responsibility": "Machine-readable GATE-RG-PARITY-0: eight explicit pass criteria, driftRepairRequiredForPass false, provisional-work allowance, write freeze and ordering", "requirements": ["REQ-016"] },
+      { "path": "spec/parity/rule-activation-fixtures.v1.json", "action": "create", "responsibility": "Declared rule fixtures: ruleId, scope, unlock, revision, claimed subsystems and positive/negative/bypass cases", "requirements": ["REQ-014"] },
+      { "path": "scripts/rulegraph-smoke.mjs", "action": "create", "responsibility": "Owner-run dry-run smoke and rollback verification", "requirements": ["REQ-008", "REQ-009"] },
+      { "path": "scripts/parity-audit.mjs", "action": "create", "responsibility": "Read-only cross-subsystem audit generating the report artifact; no source-system writes", "requirements": ["REQ-011"] },
+      { "path": "scripts/parity-checks.mjs", "action": "create", "responsibility": "Fail-closed read-only parity checks across ownership, rules, workflow status, memory provenance, watchdog and boards", "requirements": ["REQ-012", "REQ-013"] },
+      { "path": "scripts/parity-gate.mjs", "action": "create", "responsibility": "Read-only GATE-RG-PARITY-0 evaluator for the eight explicit criteria and declared report inputs; exits non-zero on any missing criterion", "requirements": ["REQ-016"] },
+      { "path": "scripts/rule-activation-gate.mjs", "action": "create", "responsibility": "Fail-closed declaration, parity fixture, positive/negative/bypass test, parity suite and revision gate before a rule is active", "requirements": ["REQ-014"] },
+      { "path": "scripts/parity-audit.test.mjs", "action": "create", "responsibility": "Read-only audit/parity fixtures, named drift, schema-valid report, gate/ordering and no-write tests", "requirements": ["REQ-011", "REQ-013", "REQ-016"] },
+      { "path": "test/parity-report.test.mjs", "action": "create", "responsibility": "Ownership/report schema contract, rule-activation fixture and gate criteria tests", "requirements": ["REQ-013", "REQ-014", "REQ-016"] },
+      { "path": "docs/audits/system-of-record-parity-audit-2026-12-29.md", "action": "create", "responsibility": "Slice 0 read-only audit report with all seven sections and drift findings", "requirements": ["REQ-011", "REQ-015"] },
+      { "path": "test/rulegraph-contract.test.mjs", "action": "create", "responsibility": "Schema/OpenAPI/SQL/catalog contract tests", "requirements": ["REQ-004", "REQ-006", "REQ-009"] },
+      { "path": "docs/RULEGRAPH.md", "action": "create", "responsibility": "Owner/developer guide, privacy, phases and enable/disable", "requirements": ["REQ-009", "REQ-010"] },
+      { "path": "services/rulegraph-bundle/README.md", "action": "create", "responsibility": "Bundle install/config/read-only boundary documentation", "requirements": ["REQ-001", "REQ-010"] },
+      { "path": "settings/cloudflare.json", "action": "modify", "responsibility": "Add RuleGraph resource keys and credential refs; no values", "requirements": ["REQ-008"] },
+      { "path": "package.json", "action": "modify", "responsibility": "Add rulegraph and parity audit/gate/check/test scripts", "requirements": ["REQ-009", "REQ-011", "REQ-013", "REQ-014", "REQ-016"] },
+      { "path": "docs/APPLICATION_STRUCTURE.md", "action": "modify", "responsibility": "Record RuleGraph and parity layout, ownership boundary, gate criteria and dedup keys, privacy and deploy route", "requirements": ["REQ-008", "REQ-012", "REQ-016"] },
+      { "path": "README.md", "action": "modify", "responsibility": "Add RuleGraph plan/implementation pointer", "requirements": ["REQ-010"] }
+    ],
+    "moduleMap": [
+      { "module": "services/rulegraph-bundle/lib/collector.js", "responsibility": "Read-only canonical event listener and batch scheduler", "requirements": ["REQ-001", "REQ-003"] },
+      { "module": "services/rulegraph-bundle/lib/normalizer.js", "responsibility": "Metadata allowlist normalizer at normalizer.preOutbox", "requirements": ["REQ-002"], "dependsOn": ["spec/rulegraph/consent-boundary.v1.json"] },
+      { "module": "services/rulegraph-bundle/lib/outbox.js", "responsibility": "Durable local outbox and gaps", "requirements": ["REQ-003"] },
+      { "module": "services/rulegraph-bundle/lib/watchdog-adapter.js", "responsibility": "Optional watchdog artifact adapter", "requirements": ["REQ-006"] },
+      { "module": "services/rulegraph-bundle/lib/worker-client.js", "responsibility": "Worker HTTP client", "requirements": ["REQ-003", "REQ-008"] },
+      { "module": "services/rulegraph-bundle/lib/config.js", "responsibility": "Bundle configuration validation", "requirements": ["REQ-002", "REQ-008"] },
+      { "module": "services/rulegraph-service/src/index.js", "responsibility": "Worker fetch router", "requirements": ["REQ-005"] },
+      { "module": "services/rulegraph-service/src/auth.js", "responsibility": "Bearer role authentication", "requirements": ["REQ-005", "REQ-008"] },
+      { "module": "services/rulegraph-service/src/validate.js", "responsibility": "Payload validation and caps", "requirements": ["REQ-005", "REQ-006"] },
+      { "module": "services/rulegraph-service/src/store.js", "responsibility": "D1 graph persistence and idempotency", "requirements": ["REQ-004", "REQ-005"], "dependsOn": ["spec/schemas/rulegraph-phase1/migrations/0001_rulegraph.sql"] },
+      { "module": "services/rulegraph-service/src/handlers.js", "responsibility": "API handlers", "requirements": ["REQ-005", "REQ-007"] },
+      { "module": "services/rulegraph-service/src/conformance.js", "responsibility": "Conformance engine", "requirements": ["REQ-006", "REQ-007"] },
+      { "module": "services/rulegraph-service/src/catalog.js", "responsibility": "Static catalog loader", "requirements": ["REQ-006"], "dependsOn": ["spec/rulegraph/logic-patterns.v1.json", "spec/rulegraph/code-rules.v1.json"] },
+      { "module": "services/rulegraph-service/wrangler.jsonc", "responsibility": "Worker deployment configuration", "requirements": ["REQ-005", "REQ-008"], "dependsOn": ["settings/cloudflare.json"] },
+      { "module": "services/rulegraph-service/deploy/deploy.mjs", "responsibility": "Dry-run-first owner-routed deploy/rollback tool", "requirements": ["REQ-008", "REQ-009"], "dependsOn": ["services/rulegraph-service/wrangler.jsonc", "settings/cloudflare.json"] },
+      { "module": "spec/rulegraph/logic-patterns.v1.json", "responsibility": "Logic pattern reference catalog", "requirements": ["REQ-006"] },
+      { "module": "spec/rulegraph/code-rules.v1.json", "responsibility": "Code rule reference catalog", "requirements": ["REQ-006"] },
+      { "module": "scripts/rulegraph-smoke.mjs", "responsibility": "Owner-run smoke/rollback verification", "requirements": ["REQ-008", "REQ-009"], "dependsOn": ["spec/rulegraph-api.json"] },
+      { "module": "scripts/parity-audit.mjs", "responsibility": "Read-only cross-subsystem audit and report writer", "requirements": ["REQ-011"], "dependsOn": ["spec/parity/ownership.v1.json", "spec/parity/parity-report.schema.json", "spec/parity/slice0-gate.v1.json"] },
+      { "module": "scripts/parity-checks.mjs", "responsibility": "Fail-closed read-only parity checks", "requirements": ["REQ-012", "REQ-013"], "dependsOn": ["spec/parity/ownership.v1.json", "spec/rulegraph/consent-boundary.v1.json"] },
+      { "module": "scripts/parity-gate.mjs", "responsibility": "Read-only GATE-RG-PARITY-0 evaluator for all eight explicit criteria", "requirements": ["REQ-016"], "dependsOn": ["spec/parity/slice0-gate.v1.json", "spec/parity/parity-report.schema.json", "spec/rulegraph/consent-boundary.v1.json"] },
+      { "module": "scripts/rule-activation-gate.mjs", "responsibility": "Rule parity/behaviour/revision activation gate", "requirements": ["REQ-014"], "dependsOn": ["spec/parity/ownership.v1.json", "spec/parity/rule-activation-fixtures.v1.json"] },
+      { "module": "spec/parity/ownership.v1.json", "responsibility": "One-canonical-owner entity ownership contract", "requirements": ["REQ-011", "REQ-012"] },
+      { "module": "spec/parity/parity-report.schema.json", "responsibility": "Read-only audit report JSON Schema with declared contract inputs", "requirements": ["REQ-011", "REQ-016"] },
+      { "module": "spec/parity/slice0-gate.v1.json", "responsibility": "GATE-RG-PARITY-0 explicit pass criteria and write-freeze contract", "requirements": ["REQ-016"] },
+      { "module": "spec/rulegraph/consent-boundary.v1.json", "responsibility": "RuleGraphMetadataBoundaryV1 consent and ledger/ops dedup key contract", "requirements": ["REQ-002", "REQ-016"] },
+      { "module": "spec/parity/rule-activation-fixtures.v1.json", "responsibility": "Declared rule parity and behavioural fixtures", "requirements": ["REQ-014"] },
+      { "module": "docs/audits/system-of-record-parity-audit-2026-12-29.md", "responsibility": "Slice 0 read-only audit report", "requirements": ["REQ-011", "REQ-015"] },
+      { "module": "test/rulegraph-contract.test.mjs", "responsibility": "Cross-artifact contract tests", "requirements": ["REQ-004", "REQ-006", "REQ-009"], "dependsOn": ["spec/rulegraph-api.json", "spec/schemas/rulegraph-phase1/graph-node.schema.json"] },
+      { "module": "docs/RULEGRAPH.md", "responsibility": "Owner/developer guide", "requirements": ["REQ-009", "REQ-010"] }
+    ],
+    "parameterSource": "settings/cloudflare.json",
+    "credentialRefs": ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "RULEGRAPH_INGEST_TOKEN", "RULEGRAPH_QUERY_TOKEN"]
+  },
+  "behaviourSpecs": [
+    {
+      "id": "B-01",
+      "requirementIds": ["REQ-001"],
+      "unit": "bundle read-only listener contract",
+      "inputs": "fake DSH event bus, bundle config, canonical session/event fixtures with seq",
+      "outputs": "HostCanonicalEventSeam listeners observe canonical events; no sessionTelemetry registration, no session append, no tools/UI export",
+      "errors": "attempting to register a backend or write logs is absent and caught by contract test",
+      "boundaries": "disabled mode performs no outbox/network writes",
+      "testRef": "services/rulegraph-bundle/test/collector.test.mjs",
+      "command": "npm run rulegraph:test"
+    },
+    {
+      "id": "B-02",
+      "requirementIds": ["REQ-002"],
+      "unit": "metadata-only normalizer privacy",
+      "inputs": "session/tool/reasoning/goal fixtures containing prompts, reasoning, command strings and secret-like markers under RuleGraphMetadataBoundaryV1",
+      "outputs": "normalizer.preOutbox emits only allowlisted metadata/counts/hashes/classes; disallowed values are rejected or stripped",
+      "errors": "secret-like payload or oversize field fails closed; logs contain no raw content",
+      "boundaries": "no content-bearing schema field exists in Phase 1",
+      "testRef": "services/rulegraph-bundle/test/normalizer.test.mjs",
+      "command": "npm run rulegraph:test"
+    },
+    {
+      "id": "B-03",
+      "requirementIds": ["REQ-003"],
+      "unit": "durable outbox and delivery semantics",
+      "inputs": "normalized canonical events with session.id/event.seq, outbox limits, simulated Worker 202/409/5xx and process restart",
+      "outputs": "persisted pending rows keyed by (session.id, event.seq), idempotent retry, gap/dropped range recorded",
+      "errors": "capacity or conflict never reports delivered; restart drains persisted rows",
+      "boundaries": "SQLite outbox under DSH profile plugin directory; bounded 5000 events/20 MB default",
+      "testRef": "services/rulegraph-bundle/test/outbox.test.mjs",
+      "command": "npm run rulegraph:test"
+    },
+    {
+      "id": "B-04",
+      "requirementIds": ["REQ-004"],
+      "unit": "graph schema and SQL migration",
+      "inputs": "JSON schemas, OpenAPI, 0001 migration and rollback",
+      "outputs": "forward creates six tables; sample graph path reachable; rollback leaves zero tables",
+      "errors": "missing FK/constraint/table or invalid schema fails",
+      "boundaries": "node:sqlite proof is schema evidence; production D1 parity checked at deploy gate",
+      "testRef": "research/rulegraph-phase1/engine-proof.mjs",
+      "command": "npm run rulegraph:check"
+    },
+    {
+      "id": "B-05",
+      "requirementIds": ["REQ-005"],
+      "unit": "Worker ingest and query authorization/idempotency",
+      "inputs": "valid/invalid bearer, 501-event/oversize batch, duplicate batch/event, D1 adapter fixture",
+      "outputs": "202 accepted/duplicate counts for valid; 400/401/409 for invalid; no partial write",
+      "errors": "role mismatch, schema failure, digest conflict, D1 error mapped explicitly",
+      "boundaries": "max 500 events and 1 MB request; query limit max 500",
+      "testRef": "services/rulegraph-service/test/handlers.test.mjs",
+      "command": "npm run rulegraph:test"
+    },
+    {
+      "id": "B-06",
+      "requirementIds": ["REQ-006", "REQ-007"],
+      "unit": "catalog and conformance observations",
+      "inputs": "catalog v1 fixtures for S0-S6, GATE-REPO-01 and plan rule IDs; ordered session node/edge fixtures",
+      "outputs": "match/deviation/insufficient_evidence/not_applicable with node/event evidence; no feedback mutation",
+      "errors": "missing pattern/evidence never yields invented pass; unknown pattern id rejected",
+      "boundaries": "catalog references planned RepoRuleGuard status; does not claim unimplemented rules are enforced",
+      "testRef": "services/rulegraph-service/test/conformance.test.mjs",
+      "command": "npm run rulegraph:test"
+    },
+    {
+      "id": "B-07",
+      "requirementIds": ["REQ-008", "REQ-009"],
+      "unit": "owner-routed deployment and rollback",
+      "inputs": "settings/cloudflare.json fixture, credential metadata, hold/approval states, deployment order",
+      "outputs": "dry-run default; apply refused without owner approval/refs; migration before Worker deploy; rollback target named",
+      "errors": "missing ref, active hold, non-owner apply and migration failure exit non-zero without mutation",
+      "boundaries": "no secret values printed; no network call in dry-run",
+      "testRef": "services/rulegraph-service/deploy/deploy.test.mjs",
+      "command": "npm run rulegraph:test"
+    },
+    {
+      "id": "B-08",
+      "requirementIds": ["REQ-010"],
+      "unit": "bundle install/read-only surface and smoke",
+      "inputs": "bundle manifest/exports, config fixtures and owner smoke fixture",
+      "outputs": "Host-only package with disabled default; no Client UI/model tool; smoke dry-run passes",
+      "errors": "invalid bundle/config remains disabled and prints non-secret diagnostic",
+      "boundaries": "installation into real profile and cloud smoke require owner action after review",
+      "testRef": "services/rulegraph-bundle/test/collector.test.mjs",
+      "command": "npm run rulegraph:check"
+    },
+    {
+      "id": "B-09",
+      "requirementIds": ["REQ-011"],
+      "unit": "read-only System-of-Record and Parity Audit report",
+      "inputs": "read-only fixtures of session/goal, local and live board, memory, watchdog and rule specs; isolated report output directory",
+      "outputs": "report validates against spec/parity/parity-report.schema.json with all seven sections and mode read_only; declares authorityBoundary, consentBoundary and dedupKeyContract; findings carry recordIds and rule claims carry ruleIdResolution; no source system mutated",
+      "errors": "any attempted write to session, board, memory, watchdog or rule store fails; report missing a required section or declared contract input fails",
+      "boundaries": "writes only docs/audits/system-of-record-parity-audit-2026-12-29.md; no repair",
+      "testRef": "scripts/parity-audit.test.mjs",
+      "command": "npm run parity:test"
+    },
+    {
+      "id": "B-10",
+      "requirementIds": ["REQ-012", "REQ-013"],
+      "unit": "ownership-declared fail-closed parity checks",
+      "inputs": "ownership contract fixtures and mismatching snapshots: session seq/gap, goal revision/watchdog CAS, GATE/REQ/B sets, memory provenance, rule claims, local vs live boards",
+      "outputs": "named findings with entity, recordIds, fields, subsystems and severity; pass only on equality; local-vs-live mismatch reported until owner names canonical board",
+      "errors": "missing/extra/mismatched field or unprovenanced authoritative memory node yields finding; check never silently reconciles",
+      "boundaries": "read-only; no writes to boards/memory/watchdog; human workflow status and automated goal phase compared as separate fields",
+      "testRef": "scripts/parity-audit.test.mjs",
+      "command": "npm run parity:test"
+    },
+    {
+      "id": "B-11",
+      "requirementIds": ["REQ-014"],
+      "unit": "rule activation test-before-deploy gate",
+      "inputs": "rule declaration fixtures across policy/spec, guard code, board gate, plan/manifest and memory; positive, negative and bypass behavioral cases; parity suite fixture",
+      "outputs": "gate passes and records ruleId+revision only when declared once, present/consistent in every claimed subsystem, behavioral cases pass and parity suite passes",
+      "errors": "rule present in code but absent from policy/board/manifest fails; conflicting revision or cosmetic-only bypass fails",
+      "boundaries": "no rule is marked active by RuleGraph collection or conformance; activation only through the gate",
+      "testRef": "test/parity-report.test.mjs",
+      "command": "npm run parity:test"
+    },
+    {
+      "id": "B-12",
+      "requirementIds": ["REQ-015"],
+      "unit": "repair ordering and separate review gate",
+      "inputs": "run order fixtures: audit/parity before repairs; repair proposals for board/memory/watchdog with and without parity-gated review",
+      "outputs": "repairs refused until report and parity checks exist; later repairs require separate review and gate pass",
+      "errors": "repair before report, or repair without parity-gated review, fails",
+      "boundaries": "RuleGraph Phase 1 collector and conformance never mutate board/memory/watchdog; repairs are later reviewed changes",
+      "testRef": "scripts/parity-audit.test.mjs",
+      "command": "npm run parity:test"
+    },
+    {
+      "id": "B-13",
+      "requirementIds": ["REQ-016"],
+      "unit": "GATE-RG-PARITY-0 explicit pass criteria and write-freeze ordering",
+      "inputs": "report and declared contract inputs plus fixtures for each of the eight criteria; provisional research/schema drafts; attempted writes to board/memory/watchdog/session log/graph store; ordering fixtures",
+      "outputs": "npm run parity:gate exits 0 only when all eight criteria are evidenced and report inputs are declared; unrepaired drift is allowed; provisional drafts are allowed when marked dependent; read-only parity scripts are allowed; ordering is enforced",
+      "errors": "any missing criterion, any write before gate pass, a collector contract treated as final before the report, or a repair-to-pass requirement fails",
+      "boundaries": "gate pass does not authorize writes or Phase 2 scoring/feedback/routing; it authorizes collector contract finalization and the subsequent reviewed steps in the recorded order",
+      "testRef": "test/parity-report.test.mjs",
+      "command": "npm run parity:gate"
+    }
+  ],
+  "journeyMap": [
+    {
+      "stepId": "J-01",
+      "actor": "Owner",
+      "step": "Enables bundle from disabled to cloud mode after credentials exist",
+      "surface": "DSH profile plugin config",
+      "servedBy": [
+        { "kind": "component", "ref": "services/rulegraph-bundle/lib/config.js", "evidence": "services/rulegraph-bundle/lib/config.js" },
+        { "kind": "page", "ref": "docs/RULEGRAPH.md enablement section", "evidence": "docs/RULEGRAPH.md" }
+      ],
+      "testRef": "services/rulegraph-bundle/test/collector.test.mjs"
+    },
+    {
+      "stepId": "J-02",
+      "actor": "RuleGraph bundle",
+      "step": "Observes a canonical session event, normalises metadata and persists it outboxed",
+      "surface": "DSH host event bus",
+      "servedBy": [
+        { "kind": "component", "ref": "services/rulegraph-bundle/lib/collector.js", "evidence": "services/rulegraph-bundle/lib/collector.js" },
+        { "kind": "component", "ref": "services/rulegraph-bundle/lib/normalizer.js", "evidence": "services/rulegraph-bundle/lib/normalizer.js" },
+        { "kind": "component", "ref": "services/rulegraph-bundle/lib/outbox.js", "evidence": "services/rulegraph-bundle/lib/outbox.js" }
+      ],
+      "testRef": "services/rulegraph-bundle/test/outbox.test.mjs"
+    },
+    {
+      "stepId": "J-03",
+      "actor": "Outbox / owner CLI",
+      "step": "Sends batch and reads session graph",
+      "surface": "Cloudflare Worker",
+      "servedBy": [
+        { "kind": "api", "ref": "POST /v1/ingest/batches", "evidence": "spec/rulegraph-api.json" },
+        { "kind": "api", "ref": "GET /v1/graph/sessions/{sessionId}", "evidence": "spec/rulegraph-api.json" },
+        { "kind": "component", "ref": "services/rulegraph-service/src/index.js", "evidence": "services/rulegraph-service/src/index.js" }
+      ],
+      "testRef": "services/rulegraph-service/test/handlers.test.mjs"
+    },
+    {
+      "stepId": "J-04",
+      "actor": "Owner / CLI",
+      "step": "Requests an evidence-linked conformance observation",
+      "surface": "Cloudflare Worker",
+      "servedBy": [
+        { "kind": "api", "ref": "POST /v1/graph/sessions/{sessionId}/conformance", "evidence": "spec/rulegraph-api.json" },
+        { "kind": "component", "ref": "services/rulegraph-service/src/conformance.js", "evidence": "services/rulegraph-service/src/conformance.js" }
+      ],
+      "testRef": "services/rulegraph-service/test/conformance.test.mjs"
+    },
+    {
+      "stepId": "J-05",
+      "actor": "Owner / release operator",
+      "step": "Deploys, smoke-tests, rolls back and disables the bundle",
+      "surface": "Owner-routed Watchdog deployment and CLI smoke",
+      "servedBy": [
+        { "kind": "job", "ref": "services/rulegraph-service/deploy/deploy.mjs", "evidence": "services/rulegraph-service/deploy/deploy.mjs" },
+        { "kind": "job", "ref": "scripts/rulegraph-smoke.mjs", "evidence": "scripts/rulegraph-smoke.mjs" },
+        { "kind": "component", "ref": "research/rulegraph-phase1/pinned/cloudflare-deploy-route.md", "evidence": "research/rulegraph-phase1/pinned/cloudflare-deploy-route.md" }
+      ],
+      "testRef": "services/rulegraph-service/deploy/deploy.test.mjs"
+    },
+    {
+      "stepId": "J-06",
+      "actor": "Owner / reviewer",
+      "step": "Runs the read-only System-of-Record and Parity Audit first and receives the report with named drift findings",
+      "surface": "Repository CLI and audit report",
+      "servedBy": [
+        { "kind": "component", "ref": "scripts/parity-audit.mjs read-only audit", "evidence": "scripts/parity-audit.mjs" },
+        { "kind": "component", "ref": "spec/parity/ownership.v1.json ownership contract", "evidence": "spec/parity/ownership.v1.json" },
+        { "kind": "component", "ref": "scripts/parity-checks.mjs fail-closed checks", "evidence": "scripts/parity-checks.mjs" },
+        { "kind": "page", "ref": "docs/audits/system-of-record-parity-audit-2026-12-29.md audit report", "evidence": "docs/audits/system-of-record-parity-audit-2026-12-29.md" }
+      ],
+      "testRef": "scripts/parity-audit.test.mjs"
+    },
+    {
+      "stepId": "J-07",
+      "actor": "Rule author / owner",
+      "step": "Declares a rule and runs parity fixtures plus positive, negative and bypass behavioral tests before the rule is active",
+      "surface": "Repository CLI rule activation gate",
+      "servedBy": [
+        { "kind": "component", "ref": "scripts/rule-activation-gate.mjs rule activation gate", "evidence": "scripts/rule-activation-gate.mjs" },
+        { "kind": "component", "ref": "spec/parity/rule-activation-fixtures.v1.json rule fixtures", "evidence": "spec/parity/rule-activation-fixtures.v1.json" }
+      ],
+      "testRef": "test/parity-report.test.mjs"
+    },
+    {
+      "stepId": "J-08",
+      "actor": "Owner / planner",
+      "step": "Runs GATE-RG-PARITY-0; on pass finalizes the collector contract against report inputs, then research/schema contracts, plan/manifest, board planning artifact and implementation in that order; provisional drafts and read-only parity scripts may proceed before pass, writes are frozen until pass",
+      "surface": "Repository CLI gate and board planning artifact",
+      "servedBy": [
+        { "kind": "component", "ref": "scripts/parity-gate.mjs gate evaluator", "evidence": "scripts/parity-gate.mjs" },
+        { "kind": "component", "ref": "spec/parity/slice0-gate.v1.json gate criteria", "evidence": "spec/parity/slice0-gate.v1.json" },
+        { "kind": "component", "ref": "spec/parity/parity-report.schema.json report inputs", "evidence": "spec/parity/parity-report.schema.json" }
+      ],
+      "testRef": "scripts/parity-audit.test.mjs"
+    }
+  ],
+  "skills": [
+    { "role": "planner", "name": "planning-runbook", "source": "repo", "path": ".dsh/skills/planning-runbook/SKILL.md", "versionPin": "repository copy read 2026-12-29", "verifiedAt": "2026-12-29", "usedFor": "Plan package and gate preparation" },
+    { "role": "researcher", "name": "schema-first", "source": "repo", "path": ".dsh/skills/schema-first/SKILL.md", "versionPin": "repository copy read 2026-12-29", "verifiedAt": "2026-12-29", "usedFor": "DSH contract research and schema derivation" },
+    { "role": "schema-reviewer", "name": "schema-first", "source": "repo", "path": ".dsh/skills/schema-first/SKILL.md", "versionPin": "repository copy read 2026-12-29", "verifiedAt": "2026-12-29", "usedFor": "Independent schema gate (owner-requested)" },
+    { "role": "builder", "name": "schema-first", "source": "repo", "path": ".dsh/skills/schema-first/SKILL.md", "versionPin": "repository copy read 2026-12-29", "verifiedAt": "2026-12-29", "usedFor": "Implementation after plan approval" },
+    { "role": "plan-reviewer", "name": "critical-security-audit", "source": "repo", "path": ".dsh/skills/critical-security-audit/SKILL.md", "versionPin": "repository copy read 2026-12-29", "verifiedAt": "2026-12-29", "usedFor": "Owner-requested independent plan review" },
+    { "role": "completed-work-reviewer", "name": "critical-security-audit", "source": "repo", "path": ".dsh/skills/critical-security-audit/SKILL.md", "versionPin": "repository copy read 2026-12-29", "verifiedAt": "2026-12-29", "usedFor": "Independent completed-work review" },
+    { "role": "gate-lead", "name": "planning-runbook", "source": "repo", "path": ".dsh/skills/planning-runbook/SKILL.md", "versionPin": "repository copy read 2026-12-29", "verifiedAt": "2026-12-29", "usedFor": "Gate tracking and revision log" },
+    { "role": "release-operator", "name": "cloudflare-deploy-access", "source": "repo", "path": ".dsh/skills/cloudflare-deploy-access/SKILL.md", "versionPin": "repository copy read 2026-12-29", "verifiedAt": "2026-12-29", "usedFor": "Owner-authorized Cloudflare deployment after hold release" }
+  ],
+  "taskGates": [
+    {
+      "cardId": "PC-01",
+      "boardTaskId": "T-820",
+      "goalId": "G-244",
+      "gateId": "GATE-RG-PH1",
+      "reads": "plans/rulegraph-phase1.plan.md, plans/rulegraph-phase1.manifest.json, research/rulegraph-phase1/**, spec/rulegraph-api.json, spec/schemas/rulegraph-phase1/**, spec/parity/**, spec/rulegraph/consent-boundary.v1.json, docs/audits/system-of-record-parity-audit-2026-12-29.md, npm run parity:audit, npm run parity:gate, npm run parity:test, npm run parity:check, npm run rulegraph:test, npm run rulegraph:check",
+      "pass": "Plan gate validates the package; owner-requested independent review passes; GATE-RG-PARITY-0 passes all eight explicit criteria in spec/parity/slice0-gate.v1.json with the report complete and read-only and declared contract inputs present; unrepaired drift is allowed for gate pass; provisional research/schema drafts and read-only parity scripts are allowed; nothing writes to board/memory/watchdog/session log/graph store before gate pass; B-01 through B-13 commands pass; no product code, profile install or Cloudflare deployment occurs before approval",
+      "fail": "Any plan pointer/schema/engine proof fails, any privacy/parity/deployment test fails, any gate criterion is missing, any write occurs before gate pass, a collector contract is treated as final before the report, parity audit or report is missing or mutating, or unauthorized code/deployment appears",
+      "evidence": "citation appendix C-01..C-09, spec/parity/slice0-gate.v1.json G-01..G-08, parity:gate output, independent plan review record, parity audit report, engine-proof output, later test/smoke/deployment records",
+      "behaviourSpecIds": ["B-01", "B-02", "B-03", "B-04", "B-05", "B-06", "B-07", "B-08", "B-09", "B-10", "B-11", "B-12", "B-13"]
+    }
+  ],
+  "citationAppendix": {
+    "heading": "Citation verification appendix",
+    "total": 9,
+    "verified": 8,
+    "unverified": 1,
+    "planned": 1
+  },
+  "applicationStructure": {
+    "structureDoc": "docs/APPLICATION_STRUCTURE.md",
+    "approvedRoots": ["."],
+    "layout": [
+      { "path": "services", "purpose": "Approved service/bundle root for the RuleGraph Host bundle and Cloudflare Worker." },
+      { "path": "spec", "purpose": "RuleGraph OpenAPI, graph JSON Schemas, SQL contract/rollback, consent boundary and parity ownership/report/gate contracts." },
+      { "path": "scripts", "purpose": "Repository checks, owner-run RuleGraph smoke tooling and read-only parity audit/gate/check/rule-activation gates." },
+      { "path": "docs", "purpose": "Developer/operator docs, including RULEGRAPH.md, the structure contract and docs/audits parity report." },
+      { "path": "settings", "purpose": "Non-secret Cloudflare/Worker parameters and credential reference names." },
+      { "path": "test", "purpose": "Shared contract tests for schemas, OpenAPI, SQL, catalog and parity report/rule fixtures." },
+      { "path": "research", "purpose": "Pinned DSH/Cloudflare research, provenance and engine proof." },
+      { "path": "plans", "purpose": "This reviewed plan and manifest." }
+    ],
+    "parameterSource": "settings/cloudflare.json",
+    "pathResolution": "All artifacts are repository-relative or resolved from settings/cloudflare.json at run time; no absolute host paths or secret values are embedded."
+  },
+  "secretsAndCredentials": {
+    "source": "DSH Host credential service / owner-only Vault by reference",
+    "credentialRefs": ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "RULEGRAPH_INGEST_TOKEN", "RULEGRAPH_QUERY_TOKEN"],
+    "fileReadsAllowed": false,
+    "ownerEntryOnly": true,
+    "sweepRule": "No secret value is read, copied, printed or embedded; new RuleGraph tokens are owner-entered and Worker-bound through the owner-approved Watchdog route."
+  },
+  "deploymentAccess": {
+    "route": "Owner-approved Watchdog Cloudflare deployment (new Worker aios-rulegraph and new D1 database aios-rulegraph) after T-792/T-800 hold release; dry-run-first in-repo tooling; no existing service changes",
+    "scopes": ["Workers Scripts Read/Write", "D1 Edit", "Workers Observability Read"],
+    "credentialRef": "CLOUDFLARE_API_TOKEN",
+    "ttlMinutes": 45,
+    "approval": "Owner approval required after plan review and security hold release; Watchdog runner required for apply",
+    "revocation": "Short-lived deployment token revoked in finally; record token id only; no secret value logged",
+    "tooling": "services",
+    "vaultReady": false
+  },
+  "securityHold": {
+    "status": "active",
+    "acceptanceTask": "T-800",
+    "remediationTask": "T-792",
+    "remediationComplete": false,
+    "accepted": false
+  }
+}

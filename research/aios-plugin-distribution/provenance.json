@@ -1,0 +1,339 @@
+{
+  "schemaVersion": "1.0",
+  "slice": "aios-plugin-distribution",
+  "planId": "aios-plugin-distribution",
+  "generatedAt": "2026-12-29T20:00:00.000Z",
+  "sources": [
+    {
+      "id": "SRC-DSH",
+      "type": "runtime-inspection",
+      "title": "Installed DSH 0.4.0-rc.1 bundle, locale and market contracts",
+      "path": "research/aios-plugin-distribution/pinned/dsh-bundle-market-contract.md",
+      "version": "DSH 0.4.0-rc.1 installed runtime",
+      "readAt": "2026-12-29"
+    },
+    {
+      "id": "SRC-DSH-BUNDLES",
+      "type": "source-repo",
+      "title": "dsh-bundles format-1 index and pin pattern",
+      "path": "research/aios-plugin-distribution/pinned/dsh-bundles-pattern.md",
+      "version": "commit acac3e77d723a812a0654bac5dc36ae05e5c003d",
+      "readAt": "2026-12-29"
+    },
+    {
+      "id": "SRC-LOCAL-INVENTORY",
+      "type": "capture",
+      "title": "Local read-only inventory baseline",
+      "path": "research/aios-plugin-distribution/inventory-baseline.json",
+      "version": "local bounded scan 2026-12-29",
+      "readAt": "2026-12-29"
+    },
+    {
+      "id": "SRC-CURRENT-BUNDLE",
+      "type": "source-repo",
+      "title": "Current desktop bundle workspace manifest and locale",
+      "path": "package.json",
+      "version": "workspace copy read 2026-12-29; no commits",
+      "readAt": "2026-12-29"
+    },
+    {
+      "id": "SRC-OWNER",
+      "type": "capture",
+      "title": "Owner direction — AI OS bundle packaging and unified plugin repository",
+      "path": "research/aios-plugin-distribution/owner-direction-2026-12-29.md",
+      "version": "owner instruction 2026-12-29",
+      "readAt": "2026-12-29"
+    }
+  ],
+  "entries": [
+    {
+      "id": "CAP-BUNDLE-PATCH",
+      "kind": "capability",
+      "claim": "A package is a DSH bundle only when dsh.bundle.patch is declared; plugin_manager.installBundle rejects a package without dsh.bundle, while generic dsh plugin add can install it as a plain dependency without adding a profile layer.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-DSH",
+      "locator": "Pinned DSH contract §1; dsh-package-manifest/src/types.ts:70-78; dsh-plugin-manager/src/operations.ts:81-85,106-112; dsh-app-boot/src/profile.ts:41-46,776-803",
+      "evidenceRef": "research/aios-plugin-distribution/pinned/dsh-bundle-market-contract.md",
+      "registerIds": ["EXT-DSH"]
+    },
+    {
+      "id": "CAP-ENGINES",
+      "kind": "capability",
+      "claim": "When engines.dsh is present it alone decides compatibility and peerDependencies are ignored; matching uses semver.satisfies(running, range, includePrerelease:true). The explicit product range >=0.4.0-rc.1 <0.5.0-0 accepts 0.4.0-rc.1, 0.4.0-rc.2, 0.4.0 and 0.4.99, and rejects 0.4.0-beta.1, 0.5.0-0, 0.5.0-alpha.1, 0.5.0-rc.1 and 0.5.0. The old >=0.4.0-rc.1 <0.5.0 upper bound admits 0.5.0-rc.1 under DSH's includePrerelease:true; ^0.4.0 and 0.4.0 reject the running prerelease.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-DSH",
+      "locator": "Pinned DSH contract §2; dsh-app-boot/src/plugin-compatibility.ts:44-73; dsh-app-boot/package.json",
+      "evidenceRef": "research/aios-plugin-distribution/pinned/dsh-bundle-market-contract.md",
+      "registerIds": ["EXT-DSH"],
+      "verificationCommand": "installed semver satisfies matrix with includePrerelease:true for range >=0.4.0-rc.1 <0.5.0-0",
+      "verificationOutput": "0.4.0-rc.1 true; 0.4.0-rc.2 true; 0.4.0 true; 0.4.99 true; 0.4.0-beta.1 false; 0.5.0-0 false; 0.5.0-alpha.1 false; 0.5.0-rc.1 false; 0.5.0 false; old >=0.4.0-rc.1 <0.5.0 gives 0.5.0-rc.1 true"
+    },
+    {
+      "id": "CAP-META-DETAIL",
+      "kind": "capability",
+      "claim": "meta.title/description come from locale JSON; meta.detail resolves inside the package with strict path rules and a 1 MiB default; a declared-but-missing detail is an error with no README fallback; icons are relative and <=256 KiB; the runtime reads installed files, not the npm files array.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-DSH",
+      "locator": "Pinned DSH contract §3; dsh-app-boot/src/package-meta.ts:15-64,104-199; dsh-plugin-detail/src/document.ts:16-110; dsh-plugin-manager/src/index.ts:342-345,401-402",
+      "evidenceRef": "research/aios-plugin-distribution/pinned/dsh-bundle-market-contract.md",
+      "registerIds": ["EXT-DSH"]
+    },
+    {
+      "id": "CAP-MARKET-INDEX",
+      "kind": "capability",
+      "claim": "DSH plugin market format 1 requires format/title/plugins and per-version exact SemVer, Unix-seconds publishTimestamp, and npm or git source; git commit is lowercase 40-hex plus optional relative path; there is no dist-tags field; the validator does not compare the index to package.json or enforce last-commit-changing-path.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-DSH",
+      "locator": "Pinned DSH contract §4; dsh-plugin-market-index/src/index.ts:28-42,162-335; dsh-plugin-market-index/README.md:71-72",
+      "evidenceRef": "research/aios-plugin-distribution/pinned/dsh-bundle-market-contract.md",
+      "registerIds": ["EXT-DSH"]
+    },
+    {
+      "id": "CAP-PACKAGING-POLICY",
+      "kind": "capability",
+      "claim": "files and packed-file completeness are packaging policy, not enforced by the installed runtime metadata/detail readers; an AI OS bundle gate must verify the packed/installed files and must not claim the runtime enforces docs packaging.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-DSH",
+      "locator": "Pinned DSH contract §3/§5; dsh-app-boot/src/package-meta.ts:124-137,179-185; dsh-doc references host-plugin.md:47 and plugin-details.md:21",
+      "evidenceRef": "research/aios-plugin-distribution/pinned/dsh-bundle-market-contract.md",
+      "registerIds": ["EXT-DSH"]
+    },
+    {
+      "id": "CAP-REGISTRY-PATTERN",
+      "kind": "capability",
+      "claim": "The dsh-bundles local clone uses a format-1 index as the single source of published versions and forbids the README from restating versions; its index uses npm sources, while the installed DSH validator supports npm and git. At the pinned commit the committed Plugin Monitor package and index both list 0.2.0; the dirty working tree changes the package to 0.2.1 without changing the index.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-DSH-BUNDLES",
+      "locator": "Pinned dsh-bundles pattern; README.md:15-35; local market/index.json; local package versions",
+      "evidenceRef": "research/aios-plugin-distribution/pinned/dsh-bundles-pattern.md",
+      "registerIds": ["EXT-DSH-BUNDLES"]
+    },
+    {
+      "id": "CAP-CURRENT-BUNDLE-GAPS",
+      "kind": "capability",
+      "claim": "The current root package has dsh.bundle.patch and docs in files, but engines.dsh is absent, meta.detail is absent and docs/DETAIL.md is absent; examples Will Run, Pulsegrid and Hello also lack engines.dsh and meta.detail/docs/DETAIL.md; Hello lacks README and Pulsegrid/Hello lack docs in files.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-CURRENT-BUNDLE",
+      "locator": "package.json fields; locale/en.json; examples package.json/locale",
+      "evidenceRef": "package.json"
+    },
+    {
+      "id": "CAP-INVENTORY-BASELINE",
+      "kind": "capability",
+      "claim": "The local bounded scan found active bundle candidates across the current repo, Harness, glaude-gode-v2, dsh-bundles and AI-OS-SHELL; no locally inspected package declares engines.dsh; several named repositories are missing/empty; Open Chat is an app inside the root client, not a standalone bundle.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-LOCAL-INVENTORY",
+      "locator": "inventory-baseline.json bundleCandidates, marketIndexes, gaps",
+      "evidenceRef": "research/aios-plugin-distribution/inventory-baseline.json"
+    },
+    {
+      "id": "CAP-OWNER-DIRECTION",
+      "kind": "capability",
+      "claim": "Owner direction requires the bundle manifest gate now, inventory before registry, one unified plugin repository with format-1 registry and pin discipline, pilot ordering Open Chat then Will Run then system plugins, and separate reviewers with verification.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-OWNER",
+      "locator": "owner-direction-2026-12-29.md; pinned/owner-direction-2026-12-29.md",
+      "evidenceRef": "research/aios-plugin-distribution/owner-direction-2026-12-29.md"
+    },
+    {
+      "id": "ENT-BUNDLE-MANIFEST",
+      "kind": "entity",
+      "claim": "BundleManifest is the package.json subset that identifies a DSH bundle, its engine range, files and exports; the current gate validates it before reading locale, docs, icon and packed contents.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-DSH",
+      "locator": "bundle-manifest.schema.json; pinned DSH contract §1-§3",
+      "evidenceRef": "spec/schemas/aios-plugin-distribution/bundle-manifest.schema.json"
+    },
+    {
+      "id": "ENT-BUNDLE-LOCALE",
+      "kind": "entity",
+      "claim": "BundleLocale is locale/en.json meta with plain title, description and detail; the AI OS gate requires detail to declare a packaged Markdown document.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-DSH",
+      "locator": "bundle-locale.schema.json; pinned DSH contract §3",
+      "evidenceRef": "spec/schemas/aios-plugin-distribution/bundle-locale.schema.json"
+    },
+    {
+      "id": "ENT-MARKET-INDEX",
+      "kind": "entity",
+      "claim": "MarketIndex is the official format-1 root/plugin/version/source document; versions carry exact SemVer, Unix-seconds timestamps, npm or git source and optional engines.dsh; no dist-tags field exists.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-DSH",
+      "locator": "market-index.schema.json; pinned DSH contract §4",
+      "evidenceRef": "spec/schemas/aios-plugin-distribution/market-index.schema.json"
+    },
+    {
+      "id": "ENT-INVENTORY",
+      "kind": "entity",
+      "claim": "InventoryRecord is one classified repository item; the inventory JSON/Markdown is the review artifact and the SQLite inventory_items table is a rebuilt local derived cache.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-LOCAL-INVENTORY",
+      "locator": "inventory-record.schema.json; migrations/0001_plugin_gate_ledger.sql",
+      "evidenceRef": "spec/schemas/aios-plugin-distribution/inventory-record.schema.json"
+    },
+    {
+      "id": "ENT-GATE",
+      "kind": "entity",
+      "claim": "GateRun records the evidence of one bundle manifest or registry parity check; gate_runs is a local derived cache, not a published registry.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-OWNER",
+      "locator": "gate-run.schema.json; migrations/0001_plugin_gate_ledger.sql",
+      "evidenceRef": "spec/schemas/aios-plugin-distribution/gate-run.schema.json"
+    },
+    {
+      "id": "FLD-MANIFEST-NAME",
+      "kind": "field",
+      "claim": "Bundle package name is a valid npm package identifier; the gate rejects names in reserved official DeepSeek scopes and requires an owner-chosen scope for publication.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-DSH",
+      "locator": "bundle-manifest.schema.json name; pinned DSH contract §5",
+      "evidenceRef": "spec/schemas/aios-plugin-distribution/bundle-manifest.schema.json"
+    },
+    {
+      "id": "FLD-MANIFEST-ENGINES",
+      "kind": "field",
+      "claim": "BundleManifest.engines.dsh is a non-empty SemVer range that must satisfy the running DSH 0.4.0-rc.1.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-DSH",
+      "locator": "bundle-manifest.schema.json engines; pinned DSH contract §2",
+      "evidenceRef": "spec/schemas/aios-plugin-distribution/bundle-manifest.schema.json"
+    },
+    {
+      "id": "FLD-MANIFEST-BUNDLE",
+      "kind": "field",
+      "claim": "BundleManifest.dsh.bundle.patch is a non-empty string or non-empty string list naming patch files that must exist.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-DSH",
+      "locator": "bundle-manifest.schema.json dsh.bundle; pinned DSH contract §1",
+      "evidenceRef": "spec/schemas/aios-plugin-distribution/bundle-manifest.schema.json"
+    },
+    {
+      "id": "FLD-LOCALE-DETAIL",
+      "kind": "field",
+      "claim": "BundleLocale.meta.detail must be a package-relative Markdown path whose file exists and is at most 1 MiB under the gate.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-DSH",
+      "locator": "bundle-locale.schema.json meta.detail; pinned DSH contract §3",
+      "evidenceRef": "spec/schemas/aios-plugin-distribution/bundle-locale.schema.json"
+    },
+    {
+      "id": "FLD-MARKET-VERSION",
+      "kind": "field",
+      "claim": "MarketIndex versions are unique exact SemVer entries with integer publishTimestamp in Unix seconds.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-DSH",
+      "locator": "market-index.schema.json versions; pinned DSH contract §4",
+      "evidenceRef": "spec/schemas/aios-plugin-distribution/market-index.schema.json"
+    },
+    {
+      "id": "FLD-MARKET-SOURCE",
+      "kind": "field",
+      "claim": "MarketIndex source is either npm with type and optional registry (no source name/version fields; the plugin name and version entry are authoritative) or git with canonical HTTPS URL, lowercase 40-hex commit and optional relative path.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-DSH",
+      "locator": "market-index.schema.json source; pinned DSH contract §4",
+      "evidenceRef": "spec/schemas/aios-plugin-distribution/market-index.schema.json",
+      "verificationCommand": "installed @deepseek-ai/dsh-plugin-market-index source parser read at src/index.ts:194-208 and src/types.ts:45-59; schema strictness asserted by additionalProperties:false on root, plugin, version, npm source and git source",
+      "verificationOutput": "npm source parser reads only type and optional registry; {type:'npm'} and {type:'npm',name,version} both parse and output source {type:'npm'} (extra fields dropped); AI OS schema accepts {type:'npm'} and rejects extra source fields, plus extra fields on root/plugin/version"
+    },
+    {
+      "id": "FLD-MARKET-ENGINES",
+      "kind": "field",
+      "claim": "MarketIndex version engines.dsh, when present, must be a non-blank SemVer range without workspace: and is copied unchanged from the package manifest by the generator.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-DSH",
+      "locator": "market-index.schema.json engines; pinned DSH contract §4",
+      "evidenceRef": "spec/schemas/aios-plugin-distribution/market-index.schema.json"
+    },
+    {
+      "id": "FLD-INVENTORY-ID",
+      "kind": "field",
+      "claim": "InventoryRecord.itemId is the stable primary key for one inventory row.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-LOCAL-INVENTORY",
+      "locator": "inventory-record.schema.json itemId; SQL inventory_items.item_id",
+      "evidenceRef": "spec/schemas/aios-plugin-distribution/inventory-record.schema.json"
+    },
+    {
+      "id": "FLD-INVENTORY-KIND",
+      "kind": "field",
+      "claim": "InventoryRecord.kind classifies each item as bundle, plain-cordis, skill, app, harness, governance, reference or archive.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-OWNER",
+      "locator": "inventory-record.schema.json kind; owner-direction-2026-12-29.md",
+      "evidenceRef": "spec/schemas/aios-plugin-distribution/inventory-record.schema.json"
+    },
+    {
+      "id": "FLD-INVENTORY-TARGET",
+      "kind": "field",
+      "claim": "InventoryRecord.targetAction records the proposed disposition ship/extract/adapt/hold/archive/exclude; it is a proposal until owner approval.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-OWNER",
+      "locator": "inventory-record.schema.json targetAction; owner-direction-2026-12-29.md",
+      "evidenceRef": "spec/schemas/aios-plugin-distribution/inventory-record.schema.json"
+    },
+    {
+      "id": "FLD-GATE-RESULT",
+      "kind": "field",
+      "claim": "GateRun.result is pass or fail; any required gate check that fails makes the gate fail closed.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-OWNER",
+      "locator": "gate-run.schema.json result; owner-direction-2026-12-29.md",
+      "evidenceRef": "spec/schemas/aios-plugin-distribution/gate-run.schema.json"
+    },
+    {
+      "id": "FLD-GATE-DIGEST",
+      "kind": "field",
+      "claim": "GateRun.manifestDigest is the SHA-256 of the validated package manifest; registryDigest records the registry input when a parity run includes one.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-OWNER",
+      "locator": "gate-run.schema.json manifestDigest/registryDigest",
+      "evidenceRef": "spec/schemas/aios-plugin-distribution/gate-run.schema.json"
+    },
+    {
+      "id": "DEC-MANIFEST-OWNER",
+      "kind": "decision",
+      "claim": "Each bundle's package.json is canonical for its metadata; registry/index.json is derived and must never be hand-edited; docs and icon are declared by the manifest and checked for existence.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-OWNER",
+      "locator": "owner-direction-2026-12-29.md: bundle manifest gate and unified repository",
+      "evidenceRef": "research/aios-plugin-distribution/owner-direction-2026-12-29.md"
+    },
+    {
+      "id": "DEC-PHASE2-GATE",
+      "kind": "decision",
+      "claim": "Inventory and owner decisions precede creation of the unified plugin repository and bundle migration; this implementation plan builds the gate and inventory tooling, while target-repo creation and migration require a separate reviewed implementation plan.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-OWNER",
+      "locator": "owner-direction-2026-12-29.md: inventory first, then registry; immediate decisions",
+      "evidenceRef": "research/aios-plugin-distribution/owner-direction-2026-12-29.md"
+    },
+    {
+      "id": "REJ-DIST-TAGS",
+      "kind": "rejected-option",
+      "claim": "Reject dist-tags in the AI OS registry index: official DSH format 1 has no dist-tags field, and latest is derived from the versions array.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-DSH",
+      "locator": "pinned DSH contract §4; dsh-plugin-market-index/src/index.ts:272-292; types.ts:68-93",
+      "evidenceRef": "research/aios-plugin-distribution/pinned/dsh-bundle-market-contract.md"
+    },
+    {
+      "id": "REJ-VENDOR-HARNESS",
+      "kind": "rejected-option",
+      "claim": "Do not vendor the DeepSeek Harness or use its package names as bundled code; it is the upstream base/reference and is pinned as an external dependency.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-OWNER",
+      "locator": "owner-direction-2026-12-29.md: upstream base and reference",
+      "evidenceRef": "research/aios-plugin-distribution/owner-direction-2026-12-29.md"
+    },
+    {
+      "id": "REJ-IMPORT-CLOUDFLARE",
+      "kind": "rejected-option",
+      "claim": "Do not place Cloudflare OS, Cloudflare starter/template repositories, applications or skills under plugin bundles; they are external references/repositories unless separately packaged as valid DSH bundles.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-OWNER",
+      "locator": "owner-direction-2026-12-29.md: classification",
+      "evidenceRef": "research/aios-plugin-distribution/owner-direction-2026-12-29.md"
+    }
+  ]
+}

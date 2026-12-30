@@ -1,0 +1,645 @@
+{
+  "schemaVersion": "2.0",
+  "planId": "repo-rule-guard",
+  "title": "Repository Rule Guard — deterministic pre-execution enforcement",
+  "planFile": "plans/repo-rule-guard.plan.md",
+  "planType": "implementation",
+  "status": "in_review",
+  "owner": "Jason",
+  "createdAt": "2026-12-29T17:30:00.000Z",
+  "openSourceRepos": [
+    {
+      "name": "ChthollyWn/dsh-flowgate",
+      "url": "https://github.com/ChthollyWn/dsh-flowgate",
+      "commit": "0ac2d48f3dedbc655e29f9f9ffadc449fcea5384",
+      "license": "MIT",
+      "usage": "Design reference only for monotonic guard denial and unlock explanations; no code copied. Direct installation is rejected for this slice because the README declares host compatibility below the running DSH version, and the inspected desktop runtime has no loaded dsh-flowgate entry."
+    }
+  ],
+  "apiDocs": [
+    {
+      "title": "DSH tools.guard Service contract",
+      "kind": "external",
+      "path": "research/repo-rule-guard/pinned/dsh-tools-guard.md",
+      "localPath": "research/repo-rule-guard/pinned/dsh-tools-guard.md",
+      "version": "0.4.0-rc.1",
+      "versionPin": "DSH 0.4.0-rc.1 runtime inspection, read 2026-12-29",
+      "status": "VERIFIED",
+      "retrievedAt": "2026-12-29",
+      "section": "tools Service guard(guard) and checkGuards(exec)",
+      "capabilityIds": ["CAP-001", "CAP-005"],
+      "note": "Pinned runtime contract note; no external URL is asserted because the source was the installed runtime, not a web page."
+    },
+    {
+      "title": "FlowGate stage/gate reference",
+      "kind": "external",
+      "path": "research/repo-rule-guard/pinned/flowgate-stages.md",
+      "localPath": "research/repo-rule-guard/pinned/flowgate-stages.md",
+      "url": "https://github.com/ChthollyWn/dsh-flowgate",
+      "commit": "0ac2d48f3dedbc655e29f9f9ffadc449fcea5384",
+      "version": "v0.1.0 main",
+      "versionPin": "commit 0ac2d48f3dedbc655e29f9f9ffadc449fcea5384; MIT; reference only",
+      "status": "VERIFIED",
+      "retrievedAt": "2026-12-29",
+      "section": "S0-S6 stage and G0-G6 gate table",
+      "capabilityIds": ["CAP-FLOWGATE"],
+      "note": "Pinned stage/gate reference only; no FlowGate code copied or installed."
+    },
+    {
+      "title": "AI OS Desktop shell API contract",
+      "kind": "contract",
+      "path": "spec/desktop-shell-api.json",
+      "version": "desktop contract read 2026-12-29",
+      "versionPin": "All nine Host route constants are represented in this contract (citation C-03)",
+      "status": "VERIFIED",
+      "retrievedAt": "2026-12-29",
+      "section": "host routes, container, developer surfaces"
+    },
+    {
+      "title": "Repository rule policy schema",
+      "kind": "contract",
+      "path": "spec/schemas/repo-rule-guard/repo-rules.schema.json",
+      "version": "1",
+      "versionPin": "JSON Schema 2020-12; policy version const 1",
+      "status": "VERIFIED",
+      "retrievedAt": "2026-12-29",
+      "section": "properties, required, layout, jsonRules, routeRule, textRules"
+    }
+  ],
+  "validationMethod": {
+    "commands": [
+      "node scripts/plan-gate.mjs",
+      "node scripts/security-structure-check.mjs --gate",
+      "npm run repo:test",
+      "npm run repo:check",
+      "npm run check"
+    ],
+    "checks": [
+      "The plan manifest and all plan files validate against spec/plan-manifest.schema.json",
+      "The policy document validates against the RepoRulePolicy schema and the SQL snapshot migration round-trips on node:sqlite",
+      "Negative and positive guard tests prove filesystem, JSON/OpenAPI schema and route-contract enforcement before dispatch",
+      "The whole-tree repo check exits 0 on the repository and non-zero on malformed fixtures",
+      "The existing verification and security gates remain green"
+    ],
+    "evidence": [
+      "research/repo-rule-guard/research.md",
+      "research/repo-rule-guard/provenance.json",
+      "spec/schemas/repo-rule-guard/repo-rules.schema.json",
+      "plans/repo-rule-guard.plan.md"
+    ]
+  },
+  "completionValidation": {
+    "commands": [
+      "npm run repo:test",
+      "npm run repo:check",
+      "npm run security:gate",
+      "npm run plan:check",
+      "npm run check"
+    ],
+    "checks": [
+      "B-01 through B-05 pass with recorded command output",
+      "Independent completed-work review verifies the diff against this plan and the live checklist",
+      "The owner accepts the work; the card is not moved to done by the builder"
+    ],
+    "evidence": [
+      "test/repo-rules.test.mjs",
+      "scripts/repo-rules-check.mjs",
+      "lib/repo-rules.js",
+      "settings/repo-rules.json"
+    ]
+  },
+  "planReview": {
+    "gate": "plan-review",
+    "reviewerRole": "independent plan reviewer who is not the author or repairer",
+    "resultPath": ".review/gate-result-repo-rule-guard.json",
+    "checklist": "review_gate_contract plan-review checklist; includes REP-018–REP-029",
+    "checklistVersion": "1.1",
+    "revision": 3,
+    "reviewerIdentity": "round-1 independent reviewers: plan-mechanics-reviewer, plan-repository-reviewer, plan-security-reviewer, plan-policy-router; author/repairer: lead (session-b6fac82c-6dce-4433-bde1-ae58b046916b); revision-2 review must be independent"
+  },
+  "relatedBoard": {
+    "goalId": "G-190",
+    "taskIds": ["T-832"]
+  },
+  "research": {
+    "index": "research/repo-rule-guard/research.md",
+    "provenance": "research/repo-rule-guard/provenance.json",
+    "openQuestions": "research/repo-rule-guard/open-questions.json",
+    "artifacts": [
+      {
+        "kind": "landscape",
+        "path": "research/repo-rule-guard/01-landscape.md",
+        "note": "Current boundary: sandbox/approval versus post-hoc checks; guard seam exists"
+      },
+      {
+        "kind": "oss",
+        "path": "research/repo-rule-guard/02-oss.md",
+        "note": "FlowGate design reference, MIT, commit 0ac2d48; not evidenced as loaded in the inspected desktop runtime"
+      },
+      {
+        "kind": "schemas",
+        "path": "research/repo-rule-guard/03-specs/schemas/README.md",
+        "note": "Policy field derivation map to provenance entries"
+      },
+      {
+        "kind": "capabilities",
+        "path": "research/repo-rule-guard/04-capabilities.md",
+        "note": "Verified DSH guard contract and existing repo surfaces"
+      },
+      {
+        "kind": "qualification",
+        "path": "research/repo-rule-guard/05-qualification.md",
+        "note": "Adopt/adapt/reject decisions and explicit limits"
+      },
+      {
+        "kind": "external-dependencies",
+        "path": "research/repo-rule-guard/external-dependencies.json",
+        "note": "Canonical external-contract register for the DSH tools.guard contract and FlowGate stage/gate reference"
+      }
+    ],
+    "gates": {
+      "documentationGate": {
+        "decision": "MISSING",
+        "note": "Independent documentation gate has not been recorded; author is lead. Honest open gate while status is in_review."
+      }
+    }
+  },
+  "schemaRefs": {
+    "entities": [
+      {
+        "name": "RepoRulePolicy",
+        "jsonSchema": "spec/schemas/repo-rule-guard/repo-rules.schema.json",
+        "tables": ["repo_rule_policy"],
+        "researchEntries": [
+          "ENT-POLICY",
+          "FLD-POLICY-VERSION",
+          "FLD-POLICY-SHA256",
+          "FLD-POLICY-VALIDATED-AT"
+        ]
+      }
+    ],
+    "migrations": [
+      {
+        "path": "spec/schemas/repo-rule-guard/migrations/0001_repo_rule_policy.sql",
+        "rollbackPath": "spec/schemas/repo-rule-guard/migrations/0001_repo_rule_policy.rollback.sql",
+        "engine": "node:sqlite (Node v24.6.0; SQLite dialect for the local policy snapshot proof)",
+        "engineEvidence": "node research/repo-rule-guard/engine-proof.mjs -> {\"forward\":true,\"rows\":[{\"id\":1,\"policy_version\":1,\"sha_len\":64}],\"tablesAfterRollback\":0,\"exitCode\":0} (citation C-06; real node:sqlite engine on Node v24.6.0)",
+        "researchEntries": [
+          "ENT-POLICY",
+          "FLD-POLICY-VERSION",
+          "FLD-POLICY-SHA256",
+          "FLD-POLICY-VALIDATED-AT"
+        ]
+      }
+    ],
+    "schemaGate": {
+      "decision": "MISSING",
+      "note": "Independent schema gate has not been recorded; author is lead. Honest open gate while status is in_review."
+    }
+  },
+  "design": {
+    "workflows": [
+      {
+        "id": "W1",
+        "name": "Pre-execution repository rule guard",
+        "entrypoint": "tools.guard callback registered through ctx.inject(['tools']) in index.js",
+        "steps": [
+          "A tool execution is offered after approval resolution",
+          "Existing Watchdog permission policy is evaluated",
+          "Repo rule policy is loaded for this repository root",
+          "Mutating target paths and proposed content are inspected",
+          "A denial is returned with rule id and unlock, or undefined allows dispatch"
+        ],
+        "invariants": [
+          "REQ-001 / B-01: guards can only deny; later rules cannot relax a denial",
+          "REQ-001 / B-01: malformed policy fails closed for mutating tools",
+          "REQ-002 / B-01: no secret value is read or logged"
+        ],
+        "failureModes": [
+          "B-01 / REQ-001: policy file missing or malformed",
+          "B-01 / REQ-002: target path escapes root or layout, uses a protected path, secret basename or symlink",
+          "B-02 / REQ-003: governed JSON or OpenAPI post-image is invalid",
+          "B-03 / REQ-004: host route is absent from spec or developer docs"
+        ],
+        "diagramIds": ["D-1", "D-2", "D-3"]
+      },
+      {
+        "id": "W2",
+        "name": "Whole-tree repository rule check",
+        "entrypoint": "node scripts/repo-rules-check.mjs",
+        "steps": [
+          "Load and validate settings/repo-rules.json",
+          "Validate layout and protected-path constraints",
+          "Parse governed JSON and OpenAPI files",
+          "Compare Host route constants with contract and docs",
+          "Apply and roll back the SQLite snapshot migration in memory",
+          "Print PASS or exit 1 with the failing rule id"
+        ],
+        "invariants": [
+          "REQ-005 / B-04: read-only against repository files",
+          "REQ-005 / B-04: uses no network and no dependency",
+          "REQ-005 / B-04: a malformed policy is a non-zero exit"
+        ],
+        "failureModes": [
+          "B-04 / REQ-005: invalid policy schema",
+          "B-02 / REQ-003: invalid governed JSON or OpenAPI version",
+          "B-03 / REQ-004: route drift",
+          "B-04 / REQ-005: migration or rollback engine failure"
+        ],
+        "diagramIds": ["D-4", "D-5"]
+      }
+    ],
+    "diagrams": [
+      {
+        "id": "D-1",
+        "kind": "context",
+        "type": "mermaid",
+        "caption": "Context: agent tool call, DSH guard, existing policy, repo guard and repository contracts",
+        "workflowIds": ["W1"],
+        "anchor": "8.1 Component / context"
+      },
+      {
+        "id": "D-2",
+        "kind": "dataflow",
+        "type": "mermaid",
+        "caption": "Data and control flow of a repo-guard decision",
+        "workflowIds": ["W1"],
+        "anchor": "8.2 Data and control flow"
+      },
+      {
+        "id": "D-3",
+        "kind": "sequence",
+        "type": "mermaid",
+        "caption": "Sequence of a denied or allowed guarded write",
+        "workflowIds": ["W1"],
+        "anchor": "8.3 Key sequence"
+      },
+      {
+        "id": "D-4",
+        "kind": "flowchart",
+        "type": "mermaid",
+        "caption": "Whole-tree repo check decision flow",
+        "workflowIds": ["W2"],
+        "anchor": "8.4 State transitions"
+      },
+      {
+        "id": "D-5",
+        "kind": "sequence",
+        "type": "mermaid",
+        "caption": "Sequence of the whole-tree check and SQLite engine proof",
+        "workflowIds": ["W2"],
+        "anchor": "8.5 Sequence"
+      }
+    ],
+    "fileStructure": [
+      {
+        "path": "settings/repo-rules.json",
+        "action": "create",
+        "responsibility": "Declarative repository policy consumed by the guard and whole-tree check",
+        "requirements": ["REQ-001", "REQ-002", "REQ-005"]
+      },
+      {
+        "path": "lib/repo-rules.js",
+        "action": "create",
+        "responsibility": "Pure policy validation, execution evaluation, target extraction and route-contract checker",
+        "requirements": ["REQ-001", "REQ-002", "REQ-003", "REQ-004"]
+      },
+      {
+        "path": "scripts/repo-rules-check.mjs",
+        "action": "create",
+        "responsibility": "Whole-tree deterministic repository rule gate with SQLite snapshot proof",
+        "requirements": ["REQ-005"]
+      },
+      {
+        "path": "test/repo-rules.test.mjs",
+        "action": "create",
+        "responsibility": "Positive and negative acceptance tests for the evaluator, route checker and repo gate",
+        "requirements": ["REQ-001", "REQ-002", "REQ-003", "REQ-004", "REQ-005", "REQ-006"]
+      },
+      {
+        "path": "index.js",
+        "action": "modify",
+        "responsibility": "Extend the existing ctx.tools.guard callback with repository rule evaluation",
+        "requirements": ["REQ-001"]
+      },
+      {
+        "path": "package.json",
+        "action": "modify",
+        "responsibility": "Add repo:check and repo:test scripts and wire repo:check into check",
+        "requirements": ["REQ-005", "REQ-006"]
+      },
+      {
+        "path": "docs/DEVELOPER_API.md",
+        "action": "modify",
+        "responsibility": "Document the repository rule guard, its coverage and its unlock instructions",
+        "requirements": ["REQ-002", "REQ-003", "REQ-004"]
+      },
+      {
+        "path": "docs/APPLICATION_STRUCTURE.md",
+        "action": "modify",
+        "responsibility": "Record pre-execution structure enforcement in the approved structure contract",
+        "requirements": ["REQ-002", "REQ-005"]
+      },
+      {
+        "path": "README.md",
+        "action": "modify",
+        "responsibility": "Point operators to the policy file and repo check command",
+        "requirements": ["REQ-005"]
+      },
+      {
+        "path": "spec/schemas/repo-rule-guard/migrations/0001_repo_rule_policy.sql",
+        "action": "modify",
+        "responsibility": "Policy snapshot audit schema",
+        "requirements": ["REQ-005"]
+      },
+      {
+        "path": "spec/schemas/repo-rule-guard/migrations/0001_repo_rule_policy.rollback.sql",
+        "action": "modify",
+        "responsibility": "Rollback for the policy snapshot audit schema",
+        "requirements": ["REQ-005"]
+      }
+    ],
+    "moduleMap": [
+      {
+        "module": "lib/repo-rules.js",
+        "responsibility": "Dependency-free policy and contract evaluator",
+        "requirements": ["REQ-001", "REQ-002", "REQ-003", "REQ-004"],
+        "dependsOn": ["settings/repo-rules.json", "spec/desktop-shell-api.json", "docs/DEVELOPER_API.md"]
+      },
+      {
+        "module": "index.js",
+        "responsibility": "Host guard integration",
+        "requirements": ["REQ-001"],
+        "dependsOn": ["lib/repo-rules.js"]
+      },
+      {
+        "module": "scripts/repo-rules-check.mjs",
+        "responsibility": "Whole-tree gate and SQLite proof",
+        "requirements": ["REQ-005"],
+        "dependsOn": ["lib/repo-rules.js", "spec/schemas/repo-rule-guard/repo-rules.schema.json", "spec/schemas/repo-rule-guard/migrations/0001_repo_rule_policy.sql"]
+      },
+      {
+        "module": "test/repo-rules.test.mjs",
+        "responsibility": "Acceptance tests for guard and gate",
+        "requirements": ["REQ-001", "REQ-002", "REQ-003", "REQ-004", "REQ-005", "REQ-006"],
+        "dependsOn": ["lib/repo-rules.js", "scripts/repo-rules-check.mjs"]
+      }
+    ],
+    "parameterSource": "settings/cloudflare.json",
+    "credentialRefs": ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"]
+  },
+  "behaviourSpecs": [
+    {
+      "id": "B-01",
+      "requirementIds": ["REQ-001", "REQ-002"],
+      "unit": "filesystem and policy guard",
+      "inputs": "synthetic ToolExecution objects for write/edit/apply_patch with target paths inside and outside the approved layout",
+      "outputs": "allowed compliant writes return undefined; violations return RepoRuleGuard denial with ruleId and unlock",
+      "errors": "path escape, protected path, secret basename, symlink escape, malformed policy",
+      "boundaries": "absolute target inside root is canonicalized; targets outside this repo are left to the host sandbox",
+      "testRef": "test/repo-rules.test.mjs",
+      "command": "npm run repo:test"
+    },
+    {
+      "id": "B-02",
+      "requirementIds": ["REQ-003"],
+      "unit": "JSON and OpenAPI schema guard",
+      "inputs": "write and edit executions targeting spec/**/*.json and spec/*-api.json",
+      "outputs": "valid post-image returns undefined; invalid content returns REPO-SCHEMA denial",
+      "errors": "malformed JSON, broken JSON Schema shape, OpenAPI version not 3.1, missing paths object, apply_patch on governed JSON",
+      "boundaries": "only governed JSON paths are parsed; non-governed text is not JSON-validated",
+      "testRef": "test/repo-rules.test.mjs",
+      "command": "npm run repo:test"
+    },
+    {
+      "id": "B-03",
+      "requirementIds": ["REQ-004"],
+      "unit": "route contract guard",
+      "inputs": "proposed index.js text plus spec and developer docs text",
+      "outputs": "all declared route constants present in both contract and docs returns undefined; otherwise REPO-ROUTE-CONTRACT denial",
+      "errors": "route missing in spec, route missing in docs, apply_patch on route source",
+      "boundaries": "declared ROUTE constants are authoritative; prose comments are not routes",
+      "testRef": "test/repo-rules.test.mjs",
+      "command": "npm run repo:test"
+    },
+    {
+      "id": "B-04",
+      "requirementIds": ["REQ-005"],
+      "unit": "whole-tree repo check",
+      "inputs": "the repository and temporary fixture roots",
+      "outputs": "exit 0 and PASS report for valid repository; exit 1 and rule id for invalid fixtures",
+      "errors": "invalid policy, invalid layout/protected path, invalid JSON/OpenAPI, route drift, SQLite migration failure",
+      "boundaries": "no network, no filesystem writes outside temp test fixtures",
+      "testRef": "test/repo-rules.test.mjs",
+      "command": "npm run repo:check"
+    },
+    {
+      "id": "B-05",
+      "requirementIds": ["REQ-006"],
+      "unit": "composite gate integration",
+      "inputs": "package scripts and existing verification suite",
+      "outputs": "npm run check exits 0 and includes repo:check",
+      "errors": "any existing verification failure remains non-zero",
+      "boundaries": "no existing check is removed or weakened",
+      "testRef": "scripts/verify.mjs",
+      "command": "npm run check"
+    }
+  ],
+  "journeyMap": [
+    {
+      "stepId": "J-01",
+      "actor": "agent",
+      "step": "Attempts a write that violates repository structure, schema or route rules",
+      "surface": "DSH tool dispatch",
+      "servedBy": [
+        {
+          "kind": "component",
+          "ref": "ctx.tools.guard -> evaluateRepoExecution",
+          "evidence": "index.js"
+        },
+        {
+          "kind": "component",
+          "ref": "lib/repo-rules.js",
+          "evidence": "lib/repo-rules.js"
+        }
+      ],
+      "testRef": "test/repo-rules.test.mjs"
+    },
+    {
+      "stepId": "J-02",
+      "actor": "agent or operator",
+      "step": "Runs the whole-tree repository gate before claiming completion",
+      "surface": "CLI job",
+      "servedBy": [
+        {
+          "kind": "job",
+          "ref": "node scripts/repo-rules-check.mjs",
+          "evidence": "scripts/repo-rules-check.mjs"
+        }
+      ],
+      "testRef": "test/repo-rules.test.mjs"
+    },
+    {
+      "stepId": "J-03",
+      "actor": "agent",
+      "step": "Changes a Host route and is forced to update the contract and developer docs first",
+      "surface": "Host source and contracts",
+      "servedBy": [
+        {
+          "kind": "component",
+          "ref": "REPO-ROUTE-CONTRACT",
+          "evidence": "docs/DEVELOPER_API.md"
+        },
+        {
+          "kind": "component",
+          "ref": "spec/desktop-shell-api.json",
+          "evidence": "spec/desktop-shell-api.json"
+        }
+      ],
+      "testRef": "test/repo-rules.test.mjs"
+    }
+  ],
+  "skills": [
+    {
+      "role": "planner",
+      "name": "planning-runbook",
+      "source": "repo",
+      "path": ".dsh/skills/planning-runbook/SKILL.md",
+      "versionPin": "repository copy read 2026-12-29; adopted from canonical runbook v1.0.0",
+      "verifiedAt": "2026-12-29",
+      "usedFor": "Loop 1 planning procedure and plan package"
+    },
+    {
+      "role": "researcher",
+      "name": "schema-first",
+      "source": "repo",
+      "path": ".dsh/skills/schema-first/SKILL.md",
+      "versionPin": "repository copy read 2026-12-29",
+      "verifiedAt": "2026-12-29",
+      "usedFor": "Research and schema derivation"
+    },
+    {
+      "role": "schema-reviewer",
+      "name": "schema-first",
+      "source": "repo",
+      "path": ".dsh/skills/schema-first/SKILL.md",
+      "versionPin": "repository copy read 2026-12-29",
+      "verifiedAt": "2026-12-29",
+      "usedFor": "Independent schema gate when recorded"
+    },
+    {
+      "role": "builder",
+      "name": "schema-first",
+      "source": "repo",
+      "path": ".dsh/skills/schema-first/SKILL.md",
+      "versionPin": "repository copy read 2026-12-29",
+      "verifiedAt": "2026-12-29",
+      "usedFor": "Implementing against the frozen policy schema after plan review passes"
+    },
+    {
+      "role": "plan-reviewer",
+      "name": "critical-security-audit",
+      "source": "repo",
+      "path": ".dsh/skills/critical-security-audit/SKILL.md",
+      "versionPin": "repository copy read 2026-12-29",
+      "verifiedAt": "2026-12-29",
+      "usedFor": "Independent plan review of structure and security"
+    },
+    {
+      "role": "completed-work-reviewer",
+      "name": "critical-security-audit",
+      "source": "repo",
+      "path": ".dsh/skills/critical-security-audit/SKILL.md",
+      "versionPin": "repository copy read 2026-12-29",
+      "verifiedAt": "2026-12-29",
+      "usedFor": "Independent completed-work review"
+    },
+    {
+      "role": "gate-lead",
+      "name": "planning-runbook",
+      "source": "repo",
+      "path": ".dsh/skills/planning-runbook/SKILL.md",
+      "versionPin": "repository copy read 2026-12-29",
+      "verifiedAt": "2026-12-29",
+      "usedFor": "Gate coordination and revision control"
+    },
+    {
+      "role": "release-operator",
+      "name": "cloudflare-deploy-access",
+      "source": "repo",
+      "path": ".dsh/skills/cloudflare-deploy-access/SKILL.md",
+      "versionPin": "repository copy read 2026-12-29",
+      "verifiedAt": "2026-12-29",
+      "usedFor": "No deployment in this slice; owner-routed if a later release is requested"
+    }
+  ],
+  "taskGates": [
+    {
+      "cardId": "PC-01",
+      "boardTaskId": "T-832",
+      "goalId": "G-190",
+      "gateId": "GATE-REPO-01",
+      "reads": "npm run repo:test, npm run repo:check, npm run check, settings/repo-rules.json, spec/schemas/repo-rule-guard/**",
+      "pass": "npm run repo:test exits 0 with all negative cases denied and positive cases allowed; npm run repo:check exits 0; npm run check exits 0; no existing check is removed",
+      "fail": "any rule case fails, any command exits non-zero, or required evidence is missing",
+      "evidence": "test/repo-rules.test.mjs output, scripts/repo-rules-check.mjs output, completed-work review record and command transcript",
+      "behaviourSpecIds": ["B-01", "B-02", "B-03", "B-04", "B-05"]
+    }
+  ],
+  "citationAppendix": {
+    "heading": "Citation verification appendix",
+    "total": 6,
+    "verified": 5,
+    "unverified": 1,
+    "planned": 1
+  },
+  "applicationStructure": {
+    "structureDoc": "docs/APPLICATION_STRUCTURE.md",
+    "approvedRoots": ["."],
+    "layout": [
+      {
+        "path": "lib",
+        "purpose": "Dependency-free Host libraries, including the repository rule evaluator."
+      },
+      {
+        "path": "test",
+        "purpose": "Node test suites for the plugin and repository gates."
+      },
+      {
+        "path": "scripts",
+        "purpose": "Deterministic repository checks and gates, including the new repo-rules check."
+      },
+      {
+        "path": "settings",
+        "purpose": "Non-secret policy and parameter configuration; holds settings/repo-rules.json."
+      },
+      {
+        "path": "spec",
+        "purpose": "Machine-readable contracts and per-entity JSON Schemas under spec/schemas/repo-rule-guard/."
+      },
+      {
+        "path": "docs",
+        "purpose": "Operator and developer documentation, including the structure contract and this feature's enforcement notes."
+      }
+    ],
+    "parameterSource": "settings/cloudflare.json",
+    "pathResolution": "repository-relative paths resolve from the runtime repository root; absolute target paths are canonicalized only to test containment and must remain inside the root"
+  },
+  "secretsAndCredentials": {
+    "source": "DSH Host credential service / owner-only Vault by reference",
+    "credentialRefs": ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"],
+    "fileReadsAllowed": false,
+    "ownerEntryOnly": true,
+    "sweepRule": "no secret value is read, copied, printed or embedded; this slice has no credential use"
+  },
+  "deploymentAccess": {
+    "route": "No deployment in this slice; repository-local Host guard and CLI check only",
+    "scopes": ["none: repository-local policy enforcement"],
+    "credentialRef": "CLOUDFLARE_API_TOKEN",
+    "ttlMinutes": 1,
+    "approval": "No deployment authorized; owner approval remains required for any later deploy",
+    "revocation": "Not applicable: no credential is acquired",
+    "tooling": "scripts",
+    "vaultReady": true
+  }
+}

@@ -1,0 +1,60 @@
+# .gitignore — AI OS Desktop (Native) workspace baseline
+#
+# Secrets live in the vault / DSH Host credential service by reference
+# (CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, ...). They are NEVER committed:
+# no environment/parameter files, token files, credential backups, private keys
+# or certificates belong in the tree (SEC-007 / SEC-008, docs/APPLICATION_STRUCTURE.md).
+# Sweep stray secret/parameter files into the vault and retire them; do not
+# replicate them here.
+
+# --- Environment / parameter files -------------------------------------------------
+.env
+.env.*
+*.env
+!.env.example
+!*.example
+
+# --- Secret / credential / token files ---------------------------------------------
+.secrets.env
+*.token
+*-token.txt
+.credentials.yaml
+.credentials.yml
+*.pem
+*.key
+*.p12
+*.pfx
+
+# --- Generated local bridge config / token file (defense in depth) -----------------
+# sidecar/bridge.mjs never writes token-bearing files inside the repository: the unpacked
+# extension (static files + generated config.js with the bridge URL and local token) is
+# staged under the DSH storage directory outside the repo (see
+# docs/audits/disposal-record-2026-12-29.md). These ignore lines stay as defense in depth
+# so an accidental in-tree config.js or local token file can never be committed.
+extensions/aios-companion/config.js
+sidecar/bridge-token.txt
+
+# --- Vault local state: ignore local secret material, keep the committed schema ----
+vault/*
+!vault/watchdog-schema.json
+
+# --- Dependency / build / cache output ---------------------------------------------
+node_modules/
+.wrangler/
+dist/
+build/
+out/
+coverage/
+*.log
+npm-debug.log*
+
+# --- OS / editor noise -------------------------------------------------------------
+.DS_Store
+Thumbs.db
+*.local
+
+# --- Vault sweep temp artifacts ----------------------------------------------------
+# secrets.sweep itself is value-free and stays committable (it maps project env files to
+# ${VAULT:...} references and records bindings). Only the atomic-rewrite temp files are
+# ignored; the same pattern covers a crashed env-file rewrite temp file in a project.
+*.sweep-*.tmp

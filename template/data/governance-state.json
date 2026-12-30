@@ -1,0 +1,314 @@
+{
+  "customerName": "Jason",
+  "customerEmail": "jason@proximitycapital.us",
+  "paidConsumerTier": "base_intelligence",
+  "developerEnrolled": false,
+  "pricingOverrides": {
+    "base_intelligence": 0,
+    "small_business_advisor": 49,
+    "enterprise_advisor": 199,
+    "developer_intelligence": 79
+  },
+  "activatedAppIds": [],
+  "trials": [],
+  "recommendations": [],
+  "currentActiveAgents": 1,
+  "concurrencySamples": [
+    {
+      "timestamp": 1797403419269,
+      "activeAgents": 0
+    },
+    {
+      "timestamp": 1797404019269,
+      "activeAgents": 1
+    },
+    {
+      "timestamp": 1797404919269,
+      "activeAgents": 1
+    }
+  ],
+  "readinessFactors": [
+    {
+      "key": "goal_clarity",
+      "label": "Value proposition & timing clarity",
+      "ready": false,
+      "detail": "Awaiting customer answers on what value you add and when you deliver it."
+    },
+    {
+      "key": "dependency_readiness",
+      "label": "Business model friction & market data",
+      "ready": false,
+      "detail": "Awaiting market/competition research and founder decision on business model friction removal."
+    },
+    {
+      "key": "resolved_concerns",
+      "label": "Resolved concerns",
+      "ready": false,
+      "detail": "Open preparation concerns remain in the knowledge graph."
+    },
+    {
+      "key": "validated_handoffs",
+      "label": "Acquisition, validation & feedback loops",
+      "ready": false,
+      "detail": "Awaiting concept validation plus customer acquisition and feedback loop definitions."
+    },
+    {
+      "key": "available_resources",
+      "label": "Available resources",
+      "ready": true,
+      "detail": "Workspace compute and structured storage resources are ready."
+    },
+    {
+      "key": "required_approvals",
+      "label": "Execution plan & approval gates",
+      "ready": false,
+      "detail": "Sequenced execution plan and governance approval checkpoints are pending."
+    },
+    {
+      "key": "active_gates",
+      "label": "Active gates",
+      "ready": true,
+      "detail": "No emergency stop gates are blocking execution."
+    }
+  ],
+  "concerns": [
+    {
+      "id": "concern-value-model",
+      "factorKey": "goal_clarity",
+      "title": "Unresolved value added & delivery timing",
+      "blockingReason": "The Advisor can research ideas, but cannot decide what differentiated value you add or when you deliver it in the customer workflow.",
+      "recommendedPlanningWork": "Run Advisor idea research, then answer what value you add and when you add it (no purchase required).",
+      "resolved": false
+    },
+    {
+      "id": "concern-business-friction",
+      "factorKey": "dependency_readiness",
+      "title": "Unresolved business model friction & competitive gap",
+      "blockingReason": "The Advisor can generate market data and analyze competition, but cannot decide which friction you will remove from the business model.",
+      "recommendedPlanningWork": "Generate market data and competitor analysis, then define the exact business model friction you remove.",
+      "resolved": false
+    },
+    {
+      "id": "concern-acquisition-feedback",
+      "factorKey": "validated_handoffs",
+      "title": "Missing customer acquisition & feedback loops",
+      "blockingReason": "The Advisor can validate concept structure, but cannot invent your customer acquisition channel or real feedback loops.",
+      "recommendedPlanningWork": "Validate the concept, then record how you acquire customers and which feedback loops verify outcomes.",
+      "resolved": false
+    },
+    {
+      "id": "concern-execution-plan",
+      "factorKey": "required_approvals",
+      "title": "Execution plan & milestone gates not sequenced",
+      "blockingReason": "Parallel agents require a sequenced execution plan with validated milestones and approval gates before scaling.",
+      "recommendedPlanningWork": "Have Personal Advisor create the structured execution plan once core business decisions are recorded.",
+      "resolved": false
+    }
+  ],
+  "customApps": [],
+  "workflowRecords": [
+    {
+      "id": "wf-seed-1",
+      "workflowKey": "base-knowledge-brief",
+      "workflowTitle": "Structured Goal Brief",
+      "productUsed": "base_intelligence",
+      "executedDuringTrial": false,
+      "goal": "Organize weekly executive priorities",
+      "structuredOutput": {
+        "summary": "Baseline goal captured under Base Intelligence with single-agent structured memory.",
+        "deliverables": [
+          "Weekly priority register initialized",
+          "Knowledge graph root objective linked"
+        ],
+        "nextCheckpoints": [
+          "Map workflow dependencies before requesting additional concurrent agents"
+        ]
+      },
+      "createdAt": "2026-12-16T06:48:39.269Z"
+    }
+  ],
+  "auditLog": [
+    {
+      "id": "evt-init",
+      "timestamp": "2026-12-16T06:43:39.269Z",
+      "type": "concurrency_evaluated",
+      "actor": "entitlement_service",
+      "channel": "system",
+      "summary": "Workspace initialized on Base Intelligence (Max 1 concurrent agent).",
+      "metadata": {
+        "tier": "base_intelligence",
+        "maxAgents": 1
+      }
+    }
+  ],
+  "advancedSettings": {
+    "chatModel": "gemini-4-hydrogen",
+    "reasoningLevel": "low"
+  },
+  "schemaVersion": 2,
+  "knowledgeQuestions": [
+    {
+      "id": "q-research-idea",
+      "concernId": "concern-value-model",
+      "factorKey": "goal_clarity",
+      "topic": "research_ideas",
+      "topicLabel": "Idea Research",
+      "prompt": "What adjacent demand signals, buyer pain points, and reference patterns inform this concept?",
+      "answerAuthority": "advisor_research",
+      "systemOutputType": "research_idea",
+      "systemOutputLabel": "Research Idea",
+      "dependsOnQuestionIds": [],
+      "status": "open",
+      "answer": null,
+      "answeredBy": null
+    },
+    {
+      "id": "q-value-added",
+      "concernId": "concern-value-model",
+      "factorKey": "goal_clarity",
+      "topic": "value_added",
+      "topicLabel": "What Value You Add",
+      "prompt": "What specific value do you add that customers cannot easily replicate or replace?",
+      "answerAuthority": "customer_required",
+      "whyAdvisorCannotAnswer": "The Advisor cannot decide your unique value proposition—only you know what real advantage you commit to delivering.",
+      "dependsOnQuestionIds": [
+        "q-research-idea"
+      ],
+      "status": "open",
+      "answer": null,
+      "answeredBy": null
+    },
+    {
+      "id": "q-value-timing",
+      "concernId": "concern-value-model",
+      "factorKey": "goal_clarity",
+      "topic": "value_timing",
+      "topicLabel": "When You Add Value",
+      "prompt": "When exactly in the customer's workflow or buying journey do you deliver that value?",
+      "answerAuthority": "customer_required",
+      "whyAdvisorCannotAnswer": "Delivery timing depends on your operating model and the exact trigger moment you choose to own.",
+      "dependsOnQuestionIds": [
+        "q-value-added"
+      ],
+      "status": "open",
+      "answer": null,
+      "answeredBy": null
+    },
+    {
+      "id": "q-market-data",
+      "concernId": "concern-business-friction",
+      "factorKey": "dependency_readiness",
+      "topic": "market_data",
+      "topicLabel": "Market Data",
+      "prompt": "What market sizing, buyer segments, and structural pricing benchmarks apply to this space?",
+      "answerAuthority": "advisor_research",
+      "systemOutputType": "generate_market_data",
+      "systemOutputLabel": "Generate Market Data",
+      "dependsOnQuestionIds": [],
+      "status": "open",
+      "answer": null,
+      "answeredBy": null
+    },
+    {
+      "id": "q-analyze-competition",
+      "concernId": "concern-business-friction",
+      "factorKey": "dependency_readiness",
+      "topic": "competition",
+      "topicLabel": "Competitive Analysis",
+      "prompt": "Who are the primary competitors and where are the structural gaps in their offerings?",
+      "answerAuthority": "advisor_research",
+      "systemOutputType": "analyze_competition",
+      "systemOutputLabel": "Analyze Competition",
+      "dependsOnQuestionIds": [
+        "q-market-data"
+      ],
+      "status": "open",
+      "answer": null,
+      "answeredBy": null
+    },
+    {
+      "id": "q-friction-removal",
+      "concernId": "concern-business-friction",
+      "factorKey": "dependency_readiness",
+      "topic": "friction_removal",
+      "topicLabel": "Removing Business Model Friction",
+      "prompt": "What specific friction are you removing from the business model, onboarding, or buying process?",
+      "answerAuthority": "customer_required",
+      "whyAdvisorCannotAnswer": "Choosing which commercial or operational friction to eliminate is a strategic business model decision only the founder can commit to.",
+      "dependsOnQuestionIds": [
+        "q-market-data",
+        "q-analyze-competition"
+      ],
+      "status": "open",
+      "answer": null,
+      "answeredBy": null
+    },
+    {
+      "id": "q-validate-concept",
+      "concernId": "concern-acquisition-feedback",
+      "factorKey": "validated_handoffs",
+      "topic": "concept_validation",
+      "topicLabel": "Concept Validation",
+      "prompt": "Does the concept structure satisfy feasibility, scope clarity, and structured handoff validation?",
+      "answerAuthority": "advisor_research",
+      "systemOutputType": "validate_concept",
+      "systemOutputLabel": "Validate Concept",
+      "dependsOnQuestionIds": [
+        "q-value-added"
+      ],
+      "status": "open",
+      "answer": null,
+      "answeredBy": null
+    },
+    {
+      "id": "q-customer-acquisition",
+      "concernId": "concern-acquisition-feedback",
+      "factorKey": "validated_handoffs",
+      "topic": "customer_acquisition",
+      "topicLabel": "Customer Acquisition",
+      "prompt": "How will you acquire customers repeatably, and which channel earns their first commitment?",
+      "answerAuthority": "customer_required",
+      "whyAdvisorCannotAnswer": "The Advisor cannot fabricate your distribution advantage, relationships, or customer acquisition commitments.",
+      "dependsOnQuestionIds": [
+        "q-friction-removal"
+      ],
+      "status": "open",
+      "answer": null,
+      "answeredBy": null
+    },
+    {
+      "id": "q-feedback-loops",
+      "concernId": "concern-acquisition-feedback",
+      "factorKey": "validated_handoffs",
+      "topic": "feedback_loops",
+      "topicLabel": "Feedback Loops",
+      "prompt": "What customer feedback loops will prove real outcomes and continuously sharpen your offer?",
+      "answerAuthority": "customer_required",
+      "whyAdvisorCannotAnswer": "Only you can define which real customer signals and review cadences close your product learning loop.",
+      "dependsOnQuestionIds": [
+        "q-customer-acquisition"
+      ],
+      "status": "open",
+      "answer": null,
+      "answeredBy": null
+    },
+    {
+      "id": "q-create-plan",
+      "concernId": "concern-execution-plan",
+      "factorKey": "required_approvals",
+      "topic": "execution_plan",
+      "topicLabel": "Structured Execution Plan",
+      "prompt": "What sequenced plan, milestones, and handoff gates convert these validated decisions into execution?",
+      "answerAuthority": "advisor_research",
+      "systemOutputType": "create_plan",
+      "systemOutputLabel": "Create Plan",
+      "dependsOnQuestionIds": [
+        "q-value-timing",
+        "q-feedback-loops"
+      ],
+      "status": "open",
+      "answer": null,
+      "answeredBy": null
+    }
+  ]
+}

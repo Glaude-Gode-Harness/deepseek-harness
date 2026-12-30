@@ -1,0 +1,150 @@
+{
+  "agent": "mechanics-reviewer",
+  "checks": [
+    {
+      "id": "PLG-001",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Plan header records DSH 0.4.0-rc.1, reviewed plugin @local/dsh-aios-desktop-native@0.1.0 and Wrangler 4.173.0; dsh --version confirms the host and package.json confirms the plugin version.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:10",
+        "dsh --version -> 0.4.0-rc.1",
+        "package.json:3 -> \"version\": \"0.1.0\"",
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/package.json:3 -> \"version\": \"1.1.0\""
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-002",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Stable review rules for source boundaries, evidence, severity, allowed outputs and team merge ship in the plan-review and local-review-team SKILL.md files; the plan cites the shipped plan-review skill and review_gate_contract instead of retyping rules.",
+      "evidence": [
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/skills/plan-review/SKILL.md:12-93",
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/skills/local-review-team/SKILL.md:6-64",
+        "plans/agency-foundation-phase1.plan.md:346",
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/contracts/checklist.json:36-165"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-003",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "The plan-review gate is read-only: scripts/plan-gate.mjs only reads files, verify.mjs writes only under os.tmpdir(), and the plan puts all writes after Step 0 approval and gates deployment, real SMS/email and live checks behind explicit owner approval.",
+      "evidence": [
+        "scripts/plan-gate.mjs:7-9 -> header states 'Reads only; never modifies files'",
+        "grep 'writeFile|appendFile|mkdir|rmSync|unlink|rename' scripts/plan-gate.mjs -> no matches",
+        "scripts/verify.mjs:854,940 -> temp workspace under os.tmpdir() is created and removed; reviewed tree not written",
+        "plans/agency-foundation-phase1.plan.md:273,280,321 -> Step 0 approval gate; deployment uses an approved token; real invitation/SMS/email needs explicit owner go-ahead",
+        "node scripts/plan-gate.mjs -> PASS: plan manifest gate — 2 plans validated"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-004",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "The review contract requires an evidence array on every check and a concrete fix on every failed blocker; the plan-review skill repeats the requirement and section 11 fixes the artifact and rule separation.",
+      "evidence": [
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/contracts/gate-result.schema.json:98-113",
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/skills/plan-review/SKILL.md:40-55",
+        "plans/agency-foundation-phase1.plan.md:347-349",
+        "plans/agency-foundation-phase1.plan.md:351-363 -> section 11.1 records actual role identities and authorship"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-005",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Plan section 9 declares known coverage gaps with reasons: no real SMS/SendGrid call, no browser automation, no broader load test, no account recovery, no pen test and no cache; the manifest requires them in the completion report.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:324",
+        "plans/agency-foundation-phase1.manifest.json:92",
+        "plans/agency-foundation-phase1.manifest.json:91-92 -> completed-work review recorded and known coverage gaps stated in the completion report"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-006",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Structured artifacts exist and a gate reads them: the JSON manifest and schema, the authoritative OpenAPI contract spec/account-service-api.json (16 paths, 19 operations), the declared .review/gate-result JSON, and the gate-result schema; node scripts/plan-gate.mjs returned PASS for 2 plans.",
+      "evidence": [
+        "plans/agency-foundation-phase1.manifest.json:1-113",
+        "spec/plan-manifest.schema.json:1-98",
+        "plans/agency-foundation-phase1.manifest.json:103-108",
+        "spec/account-service-api.json:1-675 -> OpenAPI 3.1.0 contract, version 0.1.0",
+        "node contract check -> openapi=3.1.0 version=0.1.0 paths=16 operations=19 schemas=32",
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/contracts/gate-result.schema.json:1-127",
+        "node scripts/plan-gate.mjs -> PASS: plan manifest gate — 2 plans validated"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-007",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: the slice adds a standalone Cloudflare Worker + D1 account service, not a DSH plugin package, and declares no base skill sets or verticals; the plan explicitly notes plugin composition rules do not apply.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:39 -> new standalone Worker aios-account-service plus new D1",
+        "plans/agency-foundation-phase1.plan.md:50 -> desktop UI, agent tools and IdP are out of scope",
+        "plans/agency-foundation-phase1.plan.md:346 -> plugin composition/vertical rules noted as not applicable",
+        "plans/agency-foundation-phase1.plan.md:273-283 -> work breakdown adds contract, Worker source, tests and docs only; no plugin package",
+        "package.json:29-45 -> existing DSH bundle declaration unchanged; no base/vertical composition introduced"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-008",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: no base skill set or vertical overlay is defined by this plan, so there are no skill ids that could overlap; the work breakdown adds only the OpenAPI contract and Worker source, migration, tests and docs.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:273-283 -> breakdown adds only spec/account-service-api.json, services/account-service Worker source, migration, tests and docs",
+        "plans/agency-foundation-phase1.plan.md:346 -> plugin composition/vertical rules not applicable",
+        "package.json:29-45 -> no vertical or skill-set files declared",
+        "plans/agency-foundation-phase1.plan.md:39-50 -> scope is hosted account service only"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-009",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: no vertical overlay is introduced, so no base skill or gate is removed or downgraded; the plan adds only a standalone Worker + D1 service and leaves the existing plugin bundle declaration unchanged.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:346 -> vertical rules not applicable; reviewer records pass with evidence",
+        "plans/agency-foundation-phase1.plan.md:39-50 -> no skills, gates or plugin composition added or removed",
+        "plans/agency-foundation-phase1.plan.md:273-283 -> work breakdown adds contract, Worker source, migration, tests and docs only",
+        "package.json:29-45 -> existing bundle declaration unchanged"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-010",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable to plugin packaging: the plan revises the existing services/account-service migration in place and adds one Worker + D1; the plan's co-owners are Agency group roles (REQ-012), not package or vertical ownership.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:29 -> paused T-792 email-keyed draft migration is superseded and replaced in place after approval",
+        "services/account-service/migrations/0001_init.sql:1-83 -> existing single account-service migration being revised",
+        "plans/agency-foundation-phase1.plan.md:39 -> one new Worker aios-account-service and one new D1, not a second bundle",
+        "plans/agency-foundation-phase1.plan.md:74 -> co-owners are Agency group roles (REQ-012), not plugin-subject ownership",
+        "plans/agency-foundation-phase1.plan.md:346 -> plugin composition rules not applicable"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    }
+  ]
+}

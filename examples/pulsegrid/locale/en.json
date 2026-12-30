@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Pulsegrid",
+    "description": "Reference AI OS Desktop game plugin. A neon signal-runner arcade rendered beside the native Chat Assistant, with a local demo board and an optional Cloudflare Worker + D1 leaderboard. Requires AI OS Desktop (Native); no cloud calls unless built with PULSEGRID_API_BASE."
+  }
+}

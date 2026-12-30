@@ -1,0 +1,29 @@
+# Arazzo 1.0.1 workflow contract status — agency-foundation-phase1
+# NOT an Arazzo implementation. This file records the honest applicability and MISSING status.
+kind: research-arazzo-status
+status: MISSING
+applicability: applicable — the slice defines multi-step journeys over the approved operations
+  (invite -> email -> preview -> OTP start -> accept; promote co-owner -> step-down; resend/rotate -> revoke).
+reason: >-
+  No Arazzo 1.0.1 workflow spec or generator exists in this repository; no Arazzo validator is installed and
+  the repository forbids new runtime dependencies. Hand-authoring an unvalidated Arazzo file was rejected
+  (REJ-010); the applicable artefact is recorded MISSING with a probe instead.
+openQuestion: OQ-agency-foundation-phase1-12
+probe: >-
+  Author research/agency-foundation-phase1/03-specs/workflows.declaration.yaml + a dependency-free generator
+  + drift check and commit the generated arazzo.yaml, or record an owner-approved not-applicable decision.
+authoritativeContract: spec/account-service-api.json
+sourceDescriptions:
+  - name: accountService
+    url: ../../../spec/account-service-api.json
+    type: openapi
+workflowsPlanned:
+  - workflowId: invite-and-accept
+    summary: Owner/admin creates a phone-bound invitation; invitee previews, requests the bound-phone OTP and accepts.
+    operations: [createInvitation, previewInvitation, inviteOtpStart, acceptInvitation]
+  - workflowId: resend-and-revoke
+    summary: Owner/admin resends (rotating the token) or revokes a pending/expired invitation.
+    operations: [listInvitations, resendInvitation, revokeInvitation]
+  - workflowId: promote-and-step-down
+    summary: Owner promotes another active member to co-owner, then steps down while at least one owner remains.
+    operations: [getGroup, updateMemberRole]

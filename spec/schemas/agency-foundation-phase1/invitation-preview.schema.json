@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "spec/schemas/agency-foundation-phase1/invitation-preview.schema.json",
+  "title": "InvitationPreview (public preview view)",
+  "$comment": "PROV: ENT-INVITATION-PREVIEW, DEC-002, FLD-INVITATION-TARGET-PHONE, FLD-INVITATION-TARGET-EMAIL; mirrors #/components/schemas/InvitationPreview; storage table group_invitations",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ok",
+    "status",
+    "group",
+    "inviter",
+    "role",
+    "maskedPhone",
+    "maskedEmail",
+    "expiresAt"
+  ],
+  "properties": {
+    "ok": {
+      "const": true,
+      "$comment": "PROV: CON-007, DEC-002"
+    },
+    "status": {
+      "const": "pending",
+      "$comment": "PROV: FLD-INVITATION-STATUS"
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "$comment": "PROV: FLD-INVITATION-GROUP-ID"
+    },
+    "inviter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "displayName"
+      ],
+      "properties": {
+        "displayName": {
+          "type": "string"
+        }
+      },
+      "$comment": "PROV: FLD-INVITATION-INVITER-ID"
+    },
+    "role": {
+      "enum": [
+        "admin",
+        "customer"
+      ],
+      "$comment": "PROV: FLD-INVITATION-ROLE"
+    },
+    "maskedPhone": {
+      "type": "string",
+      "minLength": 1,
+      "$comment": "PROV: FLD-PREVIEW-MASKED-PHONE"
+    },
+    "maskedEmail": {
+      "type": "string",
+      "$comment": "PROV: FLD-PREVIEW-MASKED-EMAIL"
+    },
+    "expiresAt": {
+      "type": "string",
+      "format": "date-time",
+      "$comment": "PROV: FLD-INVITATION-EXPIRES-AT"
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.ai-os/repo-rule-guard/repo-rules.schema.json",
+  "title": "Repository rule guard policy",
+  "$comment": "PROV: ENT-POLICY, CON-001, CON-003, FLD-POLICY-VERSION",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "layout",
+    "protectedPaths",
+    "jsonRules",
+    "routeRule",
+    "textRules"
+  ],
+  "properties": {
+    "version": {
+      "const": 1,
+      "description": "Policy document version; incompatible versions fail closed."
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["approvedRoots", "allowedEntries"],
+      "properties": {
+        "approvedRoots": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "const": "." }
+        },
+        "allowedEntries": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "maxLength": 128 }
+        }
+      }
+    },
+    "protectedPaths": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1, "maxLength": 256 }
+    },
+    "jsonRules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "glob", "kind"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^REPO-SCHEMA-[A-Z0-9-]+$" },
+          "glob": { "type": "string", "minLength": 1, "maxLength": 256 },
+          "kind": { "enum": ["valid-json", "json-schema-shape", "openapi-3.1"] }
+        }
+      }
+    },
+    "routeRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "sourceFile", "contractFile", "docsFile", "constantPattern"],
+      "properties": {
+        "id": { "const": "REPO-ROUTE-CONTRACT" },
+        "sourceFile": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "contractFile": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "docsFile": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "constantPattern": { "type": "string", "minLength": 1, "maxLength": 512 }
+      }
+    },
+    "textRules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "artifactGlobs", "forbidAbsoluteHostPaths", "lineEndings"],
+      "properties": {
+        "id": { "const": "REPO-TEXT-RULES" },
+        "artifactGlobs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1, "maxLength": 256 }
+        },
+        "forbidAbsoluteHostPaths": { "const": true },
+        "lineEndings": { "const": "lf" }
+      }
+    }
+  }
+}

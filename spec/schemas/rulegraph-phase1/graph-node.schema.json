@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.ai-os/rulegraph-phase1/graph-node.schema.json",
+  "title": "RuleGraph graph node",
+  "$comment": "PROV: ENT-NODE, CON-PRIVACY",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["installation_id", "node_id", "kind", "occurred_at", "attrs"],
+  "properties": {
+    "installation_id": { "type": "string", "minLength": 8, "maxLength": 128 },
+    "node_id": { "type": "string", "minLength": 4, "maxLength": 256 },
+    "kind": {
+      "enum": [
+        "Session", "Turn", "Step", "ToolCall", "ReasoningStep", "Error",
+        "WatchdogEvent", "CodeRule", "LogicPattern", "RuleViolation",
+        "GoalRound", "ConformanceRun", "ExecutionEnvironment"
+      ]
+    },
+    "session_id": { "type": "string", "maxLength": 128 },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "provenance_event_key": { "type": "string", "maxLength": 256 },
+    "attrs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "model": { "type": "string", "maxLength": 128 },
+        "thinking_effort": { "type": "string", "maxLength": 32 },
+        "agent_preset": { "type": "string", "maxLength": 64 },
+        "origin": { "type": "string", "maxLength": 32 },
+        "delegation_depth": { "type": "integer", "minimum": 0 },
+        "parent_session_id": { "type": "string", "maxLength": 128 },
+        "turn": { "type": "integer", "minimum": 0 },
+        "step": { "type": "integer", "minimum": 0 },
+        "name": { "type": "string", "maxLength": 128 },
+        "call_id": { "type": "string", "maxLength": 128 },
+        "tool_name": { "type": "string", "maxLength": 128 },
+        "command_class": { "type": "string", "maxLength": 128 },
+        "is_error": { "type": "boolean" },
+        "error_name": { "type": "string", "maxLength": 128 },
+        "error_code": { "type": "string", "maxLength": 128 },
+        "input_bytes": { "type": "integer", "minimum": 0 },
+        "output_bytes": { "type": "integer", "minimum": 0 },
+        "text_chars": { "type": "integer", "minimum": 0 },
+        "reasoning_chars": { "type": "integer", "minimum": 0 },
+        "has_reasoning": { "type": "boolean" },
+        "assistant_attempt_count": { "type": "integer", "minimum": 0 },
+        "content_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "interrupted": { "type": "boolean" },
+        "usage": { "type": "object", "additionalProperties": true },
+        "phase": { "enum": ["active", "paused", "blocked", "complete"] },
+        "rounds_started": { "type": "integer", "minimum": 0 },
+        "max_rounds": { "type": "integer", "minimum": 1 },
+        "revision": { "type": "integer", "minimum": 0 },
+        "objective_chars": { "type": "integer", "minimum": 0 },
+        "objective_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "rule_id": { "type": "string", "maxLength": 128 },
+        "unlock": { "type": "string", "maxLength": 2000 },
+        "requirement_ids": { "type": "array", "items": { "type": "string", "maxLength": 64 }, "maxItems": 32 },
+        "gate_id": { "type": "string", "maxLength": 128 },
+        "stage": { "type": "string", "maxLength": 16 },
+        "tier": { "type": "string", "maxLength": 32 },
+        "intervention": { "type": "string", "maxLength": 128 },
+        "evidence_digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "source_plugin": { "type": "string", "maxLength": 128 },
+        "source_ref": { "type": "string", "maxLength": 256 },
+        "pattern_version": { "type": "string", "maxLength": 32 },
+        "end_reason": { "type": "string", "maxLength": 64 },
+        "severity": { "enum": ["info", "warn", "error"] }
+      }
+    }
+  }
+}

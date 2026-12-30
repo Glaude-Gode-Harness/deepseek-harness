@@ -1,0 +1,353 @@
+{
+  "schemaVersion": "1.0",
+  "slice": "repo-rule-guard",
+  "planId": "repo-rule-guard",
+  "generatedAt": "2026-12-29T17:20:00.000Z",
+  "sources": [
+    {
+      "id": "LOCAL-STRUCTURE",
+      "type": "local-doc",
+      "title": "Application structure, parameter source and credential contract",
+      "path": "docs/APPLICATION_STRUCTURE.md",
+      "version": "owner-approved T-800 structure, 2026-12-29",
+      "readAt": "2026-12-29"
+    },
+    {
+      "id": "LOCAL-API",
+      "type": "local-doc",
+      "title": "AI OS Desktop developer API guide",
+      "path": "docs/DEVELOPER_API.md",
+      "version": "AI OS Desktop 0.1.0 on DSH 0.4.0-rc.1",
+      "readAt": "2026-12-29"
+    },
+    {
+      "id": "LOCAL-HOST",
+      "type": "source-repo",
+      "title": "AI OS Desktop Host half",
+      "path": "index.js",
+      "version": "plugin 0.1.0; sha256 06fad00de81b500ca7145857bd5f0f826d2e78654aa03d31ecaeb80f5b344dbc",
+      "readAt": "2026-12-29"
+    },
+    {
+      "id": "LOCAL-CLIENT",
+      "type": "source-repo",
+      "title": "AI OS Desktop Client half — Container reminder evidence",
+      "path": "research/repo-rule-guard/pinned/client-container-evidence.md",
+      "version": "plugin 0.1.0; sanitized excerpt of client.js L6392-L6395",
+      "readAt": "2026-12-29"
+    },
+    {
+      "id": "LOCAL-SPEC",
+      "type": "local-doc",
+      "title": "Desktop shell API contract",
+      "path": "spec/desktop-shell-api.json",
+      "version": "repository contract read 2026-12-29",
+      "readAt": "2026-12-29"
+    },
+    {
+      "id": "SRC-AUDIT",
+      "type": "local-doc",
+      "title": "Security and structure audit — sanitized research summary",
+      "path": "research/repo-rule-guard/audit-summary.md",
+      "version": "derived from AUDIT-2026-12-29-01; no raw host paths or credential-file names",
+      "readAt": "2026-12-29"
+    },
+    {
+      "id": "SRC-DSH-GUARD",
+      "type": "runtime-inspection",
+      "title": "DSH tools Service contract: guard and checkGuards",
+      "path": "research/repo-rule-guard/pinned/dsh-tools-guard.md",
+      "version": "DSH 0.4.0-rc.1",
+      "readAt": "2026-12-29"
+    },
+    {
+      "id": "SRC-FLOWGATE",
+      "type": "source-repo",
+      "title": "FlowGate README and stage design",
+      "url": "https://github.com/ChthollyWn/dsh-flowgate",
+      "commit": "0ac2d48f3dedbc655e29f9f9ffadc449fcea5384",
+      "version": "v0.1.0 main",
+      "readAt": "2026-12-29"
+    }
+  ],
+  "entries": [
+    {
+      "id": "CAP-001",
+      "kind": "capability",
+      "claim": "DSH registers a monotonic tool guard evaluated after pre-execute policy and approval resolution; it receives the tool name, arguments, agent and execution host fields and returns a denial reason/info or undefined.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-DSH-GUARD",
+      "locator": "Host Service tools: guard(guard) and checkGuards(exec)",
+      "evidenceRef": "research/repo-rule-guard/pinned/dsh-tools-guard.md",
+      "downstream": [
+        {
+          "artifact": "plans/repo-rule-guard.plan.md",
+          "relationship": "justifies"
+        }
+      ],
+      "registerIds": [
+        "EXT-DSH-GUARD"
+      ]
+    },
+    {
+      "id": "CAP-002",
+      "kind": "capability",
+      "claim": "The plugin already owns a guard registration at index.js L2101-L2118 and can append repo policy evaluation to it.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-HOST",
+      "locator": "index.js L2101-L2118",
+      "evidenceRef": "index.js",
+      "downstream": [
+        {
+          "artifact": "plans/repo-rule-guard.plan.md",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "CAP-003",
+      "kind": "capability",
+      "claim": "The repository defines an approved root, layout, path-resolution rule and enforcement contract.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-STRUCTURE",
+      "locator": "docs/APPLICATION_STRUCTURE.md §1, §2, §3, §9",
+      "evidenceRef": "docs/APPLICATION_STRUCTURE.md",
+      "downstream": [
+        {
+          "artifact": "plans/repo-rule-guard.plan.md",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "CAP-004",
+      "kind": "capability",
+      "claim": "Nine Host route constants in index.js L50-L61 are all present in spec/desktop-shell-api.json and docs/DEVELOPER_API.md.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-HOST",
+      "locator": "index.js L50-L61; plan citation C-03",
+      "evidenceRef": "plans/repo-rule-guard.plan.md",
+      "downstream": [
+        {
+          "artifact": "plans/repo-rule-guard.plan.md",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "CAP-005",
+      "kind": "capability",
+      "claim": "ToolExecution exposes name, arguments, agent.id and host.cwd to guards, and ToolGuardDenial carries a reason and optional ToolErrorInfo.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-DSH-GUARD",
+      "locator": "tools Service ToolExecution, ToolExecutionInput, ToolGuard and ToolGuardDenial",
+      "evidenceRef": "research/repo-rule-guard/pinned/dsh-tools-guard.md",
+      "downstream": [
+        {
+          "artifact": "plans/repo-rule-guard.plan.md",
+          "relationship": "justifies"
+        }
+      ],
+      "registerIds": [
+        "EXT-DSH-GUARD"
+      ]
+    },
+    {
+      "id": "CAP-FLOWGATE",
+      "kind": "capability",
+      "claim": "FlowGate S0-S6 stages and G0-G6 gates are available as a pinned design reference under MIT at commit 0ac2d48f3dedbc655e29f9f9ffadc449fcea5384; no FlowGate code is copied or installed.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-FLOWGATE",
+      "locator": "S0-S6 stages and G0-G6 gates",
+      "evidenceRef": "research/repo-rule-guard/pinned/flowgate-stages.md",
+      "registerIds": [
+        "EXT-FLOWGATE"
+      ]
+    },
+    {
+      "id": "CON-001",
+      "kind": "constraint",
+      "claim": "The approved root is the repository root only; artifacts must use repository-relative references and must not embed absolute host paths, secret-file references, or out-of-tree symlink substitutes.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-STRUCTURE",
+      "locator": "§1 approved root; §3 path resolution; §7 relocation rule",
+      "evidenceRef": "docs/APPLICATION_STRUCTURE.md",
+      "downstream": [
+        {
+          "artifact": "plans/repo-rule-guard.plan.md",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "CON-002",
+      "kind": "constraint",
+      "claim": "Structural and credential failures passed the existing checks before remediation; after-the-fact green checks do not prevent an agent from writing a rule-violating artifact.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-AUDIT",
+      "locator": "AUD-01, AUD-04, AUD-05, AUD-07, AUD-08",
+      "evidenceRef": "docs/audits/security-structure-audit-2026-12-29.md",
+      "downstream": [
+        {
+          "artifact": "plans/repo-rule-guard.plan.md",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "CON-003",
+      "kind": "constraint",
+      "claim": "The desktop Host route constants must stay represented in the machine-readable contract and the developer API guide; route changes are contract changes.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-API",
+      "locator": "What is native; Host half; route list; spec/desktop-shell-api.json",
+      "evidenceRef": "docs/DEVELOPER_API.md",
+      "downstream": [
+        {
+          "artifact": "plans/repo-rule-guard.plan.md",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "spec/desktop-shell-api.json",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "API-001",
+      "kind": "api",
+      "claim": "The plugin already installs ctx.tools.guard for per-agent permissions at index.js L2101-L2118; the repo guard must be added to that same guard chain.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-HOST",
+      "locator": "index.js L2101-L2118",
+      "evidenceRef": "index.js",
+      "downstream": [
+        {
+          "artifact": "plans/repo-rule-guard.plan.md",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "index.js",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "DEC-001",
+      "kind": "decision",
+      "claim": "The Chat Container docs pin is injected only as a system-reminder in the client prompt; it is advisory context and cannot by itself enforce repo rules.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-CLIENT",
+      "locator": "client.js L6392-L6395",
+      "evidenceRef": "client.js",
+      "downstream": [
+        {
+          "artifact": "plans/repo-rule-guard.plan.md",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "docs/DEVELOPER_API.md",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "DEC-002",
+      "kind": "decision",
+      "claim": "FlowGate's seven-stage model and rule order are a design reference only; this slice does not install FlowGate or copy its code.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-FLOWGATE",
+      "locator": "README 7-stage pipeline, rule reference, host compatibility",
+      "evidenceRef": "https://github.com/ChthollyWn/dsh-flowgate",
+      "downstream": [
+        {
+          "artifact": "plans/repo-rule-guard.plan.md",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "REJ-001",
+      "kind": "rejected-option",
+      "claim": "Directly installing FlowGate in the desktop profile is not qualified because its declared host range is >=0.2.1-rc.5 <0.3.0 while the running Host is 0.4.0-rc.1.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-FLOWGATE",
+      "locator": "README Host requirement",
+      "evidenceRef": "https://github.com/ChthollyWn/dsh-flowgate",
+      "downstream": [
+        {
+          "artifact": "plans/repo-rule-guard.plan.md",
+          "relationship": "informs"
+        }
+      ]
+    },
+    {
+      "id": "ENT-POLICY",
+      "kind": "entity",
+      "claim": "RepoRulePolicy is the versioned policy document read from settings/repo-rules.json; it contains layout, protected paths, JSON schema rules, route contract rules and text rules.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-STRUCTURE",
+      "locator": "§2 repository layout and §9 enforcement",
+      "evidenceRef": "docs/APPLICATION_STRUCTURE.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/repo-rule-guard/repo-rules.schema.json",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "spec/schemas/repo-rule-guard/migrations/0001_repo_rule_policy.sql",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-POLICY-VERSION",
+      "kind": "field",
+      "claim": "The policy version is an integer pinned to 1 so incompatible policy documents fail closed rather than being guessed at.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-DSH-GUARD",
+      "locator": "guard denial is monotonic; malformed input must not relax policy",
+      "evidenceRef": "research/repo-rule-guard/pinned/dsh-tools-guard.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/repo-rule-guard/repo-rules.schema.json",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "spec/schemas/repo-rule-guard/migrations/0001_repo_rule_policy.sql",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-POLICY-SHA256",
+      "kind": "field",
+      "claim": "The policy snapshot audit table records a SHA-256 digest of the policy bytes so the validated policy is attributable without storing any credential or secret.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-STRUCTURE",
+      "locator": "§9 enforcement and §8 review scope",
+      "evidenceRef": "docs/APPLICATION_STRUCTURE.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/repo-rule-guard/migrations/0001_repo_rule_policy.sql",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "FLD-POLICY-VALIDATED-AT",
+      "kind": "field",
+      "claim": "The policy snapshot audit table stores a UTC validation timestamp so the evidence chain records when the policy was checked.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-STRUCTURE",
+      "locator": "§8 review scope and §9 enforcement",
+      "evidenceRef": "docs/APPLICATION_STRUCTURE.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/repo-rule-guard/migrations/0001_repo_rule_policy.sql",
+          "relationship": "justifies"
+        }
+      ]
+    }
+  ]
+}

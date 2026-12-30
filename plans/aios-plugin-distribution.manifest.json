@@ -1,0 +1,1142 @@
+{
+  "schemaVersion": "2.0",
+  "planId": "aios-plugin-distribution",
+  "title": "AI OS Plugin Distribution — bundle manifest gate and unified plugin repository",
+  "planFile": "plans/aios-plugin-distribution.plan.md",
+  "planType": "implementation",
+  "status": "in_review",
+  "owner": "Jason Trindade",
+  "createdAt": "2026-12-29T22:00:00.000Z",
+  "openSourceRepos": [
+    {
+      "name": "Platform-Economics/dsh-bundles",
+      "url": "https://github.com/Platform-Economics/dsh-bundles",
+      "commit": "acac3e77d723a812a0654bac5dc36ae05e5c003d",
+      "license": "Apache-2.0",
+      "usage": "Pattern reference only for one repository with separate bundle directories and one official format-1 market index. No code copied, installed or vendored; the committed package and index match at the pinned commit while the dirty working tree diverges, which is treated as a finding to prevent, not a pattern to copy."
+    }
+  ],
+  "apiDocs": [
+    {
+      "title": "DSH 0.4.0-rc.1 bundle, metadata and market contract",
+      "kind": "external",
+      "path": "research/aios-plugin-distribution/pinned/dsh-bundle-market-contract.md",
+      "localPath": "research/aios-plugin-distribution/pinned/dsh-bundle-market-contract.md",
+      "version": "0.4.0-rc.1",
+      "versionPin": "DSH 0.4.0-rc.1 installed runtime; dsh-package-manifest, dsh-app-boot, dsh-plugin-manager, dsh-plugin-detail, dsh-plugin-market and dsh-plugin-market-index source inspection",
+      "retrievedAt": "2026-12-29",
+      "section": "Bundle/profile, engines.dsh, locale/detail/icon, format-1 registry and policy-vs-enforcement",
+      "capabilityIds": ["CAP-BUNDLE-PATCH", "CAP-ENGINES", "CAP-META-DETAIL", "CAP-MARKET-INDEX", "CAP-PACKAGING-POLICY"],
+      "status": "VERIFIED",
+      "note": "Pinned local note; the source was the installed runtime, not a web page."
+    },
+    {
+      "title": "dsh-bundles format-1 index and pin pattern",
+      "kind": "external",
+      "path": "research/aios-plugin-distribution/pinned/dsh-bundles-pattern.md",
+      "localPath": "research/aios-plugin-distribution/pinned/dsh-bundles-pattern.md",
+      "version": "commit acac3e77d723a812a0654bac5dc36ae05e5c003d",
+      "versionPin": "commit acac3e77d723a812a0654bac5dc36ae05e5c003d",
+      "commit": "acac3e77d723a812a0654bac5dc36ae05e5c003d",
+      "retrievedAt": "2026-12-29",
+      "section": "Observed index/bundle layout and dirty working-tree divergence",
+      "capabilityIds": ["CAP-REGISTRY-PATTERN"],
+      "status": "VERIFIED",
+      "note": "Local read-only reference; no code copied or installed."
+    },
+    {
+      "title": "Bundle manifest schema",
+      "kind": "contract",
+      "path": "spec/schemas/aios-plugin-distribution/bundle-manifest.schema.json",
+      "version": "1",
+      "versionPin": "JSON Schema 2020-12; bundle package gate subset",
+      "status": "VERIFIED",
+      "retrievedAt": "2026-12-29",
+      "capabilityIds": ["ENT-BUNDLE-MANIFEST", "FLD-MANIFEST-NAME", "FLD-MANIFEST-ENGINES", "FLD-MANIFEST-BUNDLE"],
+      "section": "name, version, dsh.bundle.patch, engines.dsh, files, exports"
+    },
+    {
+      "title": "Bundle locale schema",
+      "kind": "contract",
+      "path": "spec/schemas/aios-plugin-distribution/bundle-locale.schema.json",
+      "version": "1",
+      "versionPin": "JSON Schema 2020-12; locale meta gate subset",
+      "status": "VERIFIED",
+      "retrievedAt": "2026-12-29",
+      "capabilityIds": ["ENT-BUNDLE-LOCALE", "FLD-LOCALE-DETAIL"],
+      "section": "meta.title, meta.description, meta.detail"
+    },
+    {
+      "title": "Market index schema",
+      "kind": "contract",
+      "path": "spec/schemas/aios-plugin-distribution/market-index.schema.json",
+      "version": "1",
+      "versionPin": "JSON Schema 2020-12; official format 1 gate subset with strict unknown-field rejection and no dist-tags",
+      "status": "VERIFIED",
+      "retrievedAt": "2026-12-29",
+      "capabilityIds": ["ENT-MARKET-INDEX", "FLD-MARKET-VERSION", "FLD-MARKET-SOURCE", "FLD-MARKET-ENGINES"],
+      "section": "format, title, plugins, versions, source, engines, icon"
+    },
+    {
+      "title": "Inventory record schema",
+      "kind": "contract",
+      "path": "spec/schemas/aios-plugin-distribution/inventory-record.schema.json",
+      "version": "1",
+      "versionPin": "JSON Schema 2020-12; classified inventory item",
+      "status": "VERIFIED",
+      "retrievedAt": "2026-12-29",
+      "capabilityIds": ["ENT-INVENTORY", "FLD-INVENTORY-ID", "FLD-INVENTORY-KIND", "FLD-INVENTORY-TARGET"],
+      "section": "item id, repo/path, kind, owner plane, target action, classification status"
+    },
+    {
+      "title": "Gate run schema",
+      "kind": "contract",
+      "path": "spec/schemas/aios-plugin-distribution/gate-run.schema.json",
+      "version": "1",
+      "versionPin": "JSON Schema 2020-12; gate evidence run",
+      "status": "VERIFIED",
+      "retrievedAt": "2026-12-29",
+      "capabilityIds": ["ENT-GATE", "FLD-GATE-RESULT", "FLD-GATE-DIGEST"],
+      "section": "run id, bundle path, digests, result, checks"
+    },
+    {
+      "title": "Ledger migration",
+      "kind": "contract",
+      "path": "spec/schemas/aios-plugin-distribution/migrations/0001_plugin_gate_ledger.sql",
+      "version": "0001",
+      "versionPin": "SQLite forward migration",
+      "status": "VERIFIED",
+      "retrievedAt": "2026-12-29",
+      "capabilityIds": ["ENT-INVENTORY", "ENT-GATE"],
+      "section": "inventory_items and gate_runs tables"
+    },
+    {
+      "title": "Ledger rollback",
+      "kind": "contract",
+      "path": "spec/schemas/aios-plugin-distribution/migrations/0001_plugin_gate_ledger.rollback.sql",
+      "version": "0001",
+      "versionPin": "SQLite rollback migration",
+      "status": "VERIFIED",
+      "retrievedAt": "2026-12-29",
+      "capabilityIds": ["ENT-INVENTORY", "ENT-GATE"],
+      "section": "drop gate_runs and inventory_items"
+    }
+  ],
+  "validationMethod": {
+    "commands": [
+      "node scripts/plan-gate.mjs",
+      "node scripts/security-structure-check.mjs --gate",
+      "node research/aios-plugin-distribution/engine-proof.mjs",
+      "node scripts/bundle-manifest-gate.mjs --all",
+      "node scripts/bundle-manifest-gate.mjs --all --publish",
+      "node scripts/plugin-inventory.mjs --scan",
+      "node scripts/plugin-registry-check.mjs --self-test",
+      "node --test test/bundle-manifest-gate.test.mjs",
+      "node --test test/plugin-inventory.test.mjs",
+      "node --test test/plugin-registry-check.test.mjs",
+      "node --test test/plugin-gate-ledger.test.mjs",
+      "node --test test/plugin-gate-integration.test.mjs",
+      "npm run check"
+    ],
+    "checks": [
+      "The plan manifest and all plan files validate against spec/plan-manifest.schema.json",
+      "The security/structure gate reports zero workspace-blocking findings",
+      "The ledger forward/rollback proof produces one inventory row, one gate run and zero application tables after rollback on node:sqlite",
+      "The bundle gate fails closed on malformed package, locale, detail, icon, pack, naming and dependency fixtures and passes the remediated local bundles in local mode",
+      "The inventory scanner is deterministic, read-only and reports unavailable repositories rather than claiming completeness",
+      "The registry validator accepts a valid format-1 fixture and rejects forbidden, drifted or unpinned fixtures",
+      "The composite check keeps all existing checks and adds the new gate/test commands"
+    ],
+    "evidence": [
+      "research/aios-plugin-distribution/research.md",
+      "research/aios-plugin-distribution/provenance.json",
+      "research/aios-plugin-distribution/inventory-baseline.json",
+      "spec/schemas/aios-plugin-distribution/**",
+      "plans/aios-plugin-distribution.plan.md",
+      "docs/audits/aios-plugin-inventory-2026-12-29.json",
+      "docs/audits/aios-plugin-inventory-2026-12-29.md"
+    ]
+  },
+  "completionValidation": {
+    "commands": [
+      "node scripts/plan-gate.mjs",
+      "node scripts/security-structure-check.mjs --gate",
+      "node research/aios-plugin-distribution/engine-proof.mjs",
+      "node scripts/bundle-manifest-gate.mjs --all",
+      "node scripts/bundle-manifest-gate.mjs --all --publish",
+      "node scripts/plugin-inventory.mjs --scan",
+      "node scripts/plugin-registry-check.mjs --self-test",
+      "node --test test/bundle-manifest-gate.test.mjs",
+      "node --test test/plugin-inventory.test.mjs",
+      "node --test test/plugin-registry-check.test.mjs",
+      "node --test test/plugin-gate-ledger.test.mjs",
+      "node --test test/plugin-gate-integration.test.mjs",
+      "npm run check"
+    ],
+    "checks": [
+      "B-01 through B-13 pass with recorded command output",
+      "Local gate passes the root and three example bundles; publish mode remains non-zero until owner identity/licence/source decisions are recorded",
+      "Inventory evidence explicitly reports unavailable repositories and does not claim completion",
+      "Registry self-test passes and no registry index was hand-edited in this slice",
+      "Independent completed-work review verifies the diff against this plan and the live checklist with no blocking failure",
+      "Owner accepts the work; the builder does not move the task to done"
+    ],
+    "evidence": [
+      "test/bundle-manifest-gate.test.mjs",
+      "test/plugin-inventory.test.mjs",
+      "test/plugin-registry-check.test.mjs",
+      "test/plugin-gate-ledger.test.mjs",
+      "docs/audits/aios-plugin-inventory-2026-12-29.json",
+      "docs/audits/aios-plugin-inventory-2026-12-29.md",
+      ".review/gate-result-aios-plugin-distribution.json"
+    ]
+  },
+  "planReview": {
+    "gate": "plan-review",
+    "reviewerRole": "independent plan reviewer who is not the author or repairer",
+    "resultPath": ".review/gate-result-aios-plugin-distribution-r5.json",
+    "checklist": "review_gate_contract plan-review checklist 1.1 including REP-018–REP-029",
+    "checklistVersion": "1.1",
+    "revision": 2,
+    "reviewerIdentity": "revision 1.2 candidate pending fresh independent plan review; historical revision-1 SEC-008 failure remains at .review/gate-result-aios-plugin-distribution-r4.json (39 pass, 1 blocker, 8 advisory policy/legal items). Owner Phase 1-only exception recorded 2026-12-30; REQ-014/B-13 repair added after fresh SEC-003 review. Author/repairer: lead, session-b6fac82c-6dce-4433-bde1-ae58b046916b; independent reviewer identities are recorded by the fresh result."
+  },
+  "relatedBoard": {
+    "goalId": "G-192",
+    "taskIds": ["T-837"]
+  },
+  "research": {
+    "index": "research/aios-plugin-distribution/research.md",
+    "provenance": "research/aios-plugin-distribution/provenance.json",
+    "openQuestions": "research/aios-plugin-distribution/open-questions.json",
+    "artifacts": [
+      {
+        "kind": "landscape",
+        "path": "research/aios-plugin-distribution/01-landscape.md",
+        "note": "Current bundle/example gaps, Open Chat inside the root client, inventory repositories and constraints"
+      },
+      {
+        "kind": "oss",
+        "path": "research/aios-plugin-distribution/02-oss.md",
+        "note": "dsh-bundles reference pattern and installed DSH contract versus policy"
+      },
+      {
+        "kind": "schemas",
+        "path": "research/aios-plugin-distribution/03-specs/schemas/README.md",
+        "note": "Schema derivation map and field provenance"
+      },
+      {
+        "kind": "capabilities",
+        "path": "research/aios-plugin-distribution/04-capabilities.md",
+        "note": "Verified DSH, reference, current-bundle and inventory capabilities"
+      },
+      {
+        "kind": "qualification",
+        "path": "research/aios-plugin-distribution/05-qualification.md",
+        "note": "Adopt/adapt/reject decisions, limits and owner decisions"
+      },
+      {
+        "kind": "external-dependencies",
+        "path": "research/aios-plugin-distribution/external-dependencies.json",
+        "note": "Canonical register for the pinned DSH contract and dsh-bundles reference"
+      }
+    ],
+    "gates": {
+      "documentationGate": {
+        "decision": "MISSING",
+        "note": "Independent documentation review has not been recorded; status remains in_review. This is an open gate, not a pass."
+      }
+    }
+  },
+  "schemaRefs": {
+    "entities": [
+      {
+        "name": "InventoryRecord",
+        "jsonSchema": "spec/schemas/aios-plugin-distribution/inventory-record.schema.json",
+        "tables": ["inventory_items"],
+        "researchEntries": [
+          "ENT-INVENTORY",
+          "FLD-INVENTORY-ID",
+          "FLD-INVENTORY-KIND",
+          "FLD-INVENTORY-TARGET"
+        ]
+      },
+      {
+        "name": "GateRun",
+        "jsonSchema": "spec/schemas/aios-plugin-distribution/gate-run.schema.json",
+        "tables": ["gate_runs"],
+        "researchEntries": [
+          "ENT-GATE",
+          "FLD-GATE-RESULT",
+          "FLD-GATE-DIGEST"
+        ]
+      }
+    ],
+    "migrations": [
+      {
+        "path": "spec/schemas/aios-plugin-distribution/migrations/0001_plugin_gate_ledger.sql",
+        "rollbackPath": "spec/schemas/aios-plugin-distribution/migrations/0001_plugin_gate_ledger.rollback.sql",
+        "engine": "node:sqlite (Node v24.6.0; local derived gate ledger)",
+        "engineEvidence": "node research/aios-plugin-distribution/engine-proof.mjs -> {\"forward\":true,\"counts\":{\"inventory_items\":1,\"gate_runs\":1},\"tablesAfterRollback\":0,\"exitCode\":0} (citation C-03; real node:sqlite engine on Node v24.6.0)",
+        "researchEntries": [
+          "ENT-INVENTORY",
+          "ENT-GATE",
+          "FLD-INVENTORY-ID",
+          "FLD-INVENTORY-KIND",
+          "FLD-INVENTORY-TARGET",
+          "FLD-GATE-RESULT",
+          "FLD-GATE-DIGEST"
+        ]
+      }
+    ],
+    "schemaGate": {
+      "decision": "MISSING",
+      "note": "Independent schema gate has not been recorded; author is lead. This is an honest open gate while status is in_review."
+    }
+  },
+  "design": {
+    "workflows": [
+      {
+        "id": "W1",
+        "name": "Read-only inventory and classification",
+        "entrypoint": "node scripts/plugin-inventory.mjs --scan",
+        "steps": [
+          "Resolve the versioned scope manifest and runtime-supplied repository roots without writing to them",
+          "Read git commit/dirty state and candidate manifests read-only",
+          "Classify every candidate item and record unavailable repositories",
+          "Emit deterministic JSON and markdown evidence",
+          "Write the derived local ledger when requested"
+        ],
+        "invariants": [
+          "REQ-001 / B-01: no source write, network, install or clone",
+          "REQ-001 / B-01: deterministic sorted output and every item classified",
+          "REQ-002 / B-02: unavailable/empty repos block a complete-inventory claim and Phase 2 migration"
+        ],
+        "failureModes": [
+          "B-01 / REQ-001: unclassified or ambiguous item",
+          "B-02 / REQ-002: missing/empty/unconfirmed repository",
+          "B-12 / REQ-013: path escape or write attempt"
+        ],
+        "diagramIds": ["D-1", "D-2", "D-6"]
+      },
+      {
+        "id": "W2",
+        "name": "Bundle manifest gate",
+        "entrypoint": "node scripts/bundle-manifest-gate.mjs --all",
+        "steps": [
+          "Read package.json and locale/en.json",
+          "Validate bundle patch, engines, metadata, detail, icon and naming",
+          "Run a script-disabled no-install dry-run pack and verify required files",
+          "Evaluate local or publish policy and emit rule checks with rule ids",
+          "Write digest-bound evidence to the derived ledger"
+        ],
+        "invariants": [
+          "REQ-003 / B-03: a non-bundle, missing patch, absent/invalid engines or workspace range fails closed",
+          "REQ-004 / B-04: declared invalid detail never falls back to README; detail limit is 1,048,576 bytes",
+          "REQ-005 / B-05: icon is inside package, supported format and at most 262,144 bytes",
+          "REQ-006 / B-06: pack failure or missing required packed path fails closed",
+          "REQ-007 / B-07: local mode never claims publish readiness"
+        ],
+        "failureModes": [
+          "B-03 / REQ-003: missing dsh.bundle.patch or incompatible engines",
+          "B-04 / REQ-004: missing/oversized detail or remote image",
+          "B-05 / REQ-005: symlink escape or oversized icon",
+          "B-06 / REQ-006: missing locale/patch/detail/icon/README in pack",
+          "B-07 / REQ-007: local name/private publish attempt or unbundled dependency"
+        ],
+        "diagramIds": ["D-1", "D-2", "D-3", "D-4"]
+      },
+      {
+        "id": "W3",
+        "name": "Format-1 registry and parity",
+        "entrypoint": "node scripts/plugin-registry-check.mjs",
+        "steps": [
+          "Parse strict JSON and validate the format-1 schema and policy",
+          "Validate versions, sources, commits, engines and icons",
+          "Compare supplied package manifests with registry entries",
+          "Check git last-commit path policy and README version discipline",
+          "Emit pass or non-zero drift report with JSON path"
+        ],
+        "invariants": [
+          "REQ-008 / B-08: no dist-tags, unique npm-valid names, exact versions and timestamps",
+          "REQ-008 / B-08: only npm or git sources and safe lowercase 40-hex git commits",
+          "REQ-009 / B-09: package/index parity, engine copy and last-commit path policy",
+          "REQ-013 / B-08: no network; non-hand-edit provenance is a Phase 2 generator/CI workflow policy, not a Phase 1 validator claim"
+        ],
+        "failureModes": [
+          "B-08 / REQ-008: forbidden field, malformed JSON or invalid icon",
+          "B-09 / REQ-009: package/index drift, wrong commit or README version restatement"
+        ],
+        "diagramIds": ["D-1", "D-5", "D-7"]
+      },
+      {
+        "id": "W4",
+        "name": "Gated Phase 2 migration (not authorized)",
+        "entrypoint": "owner-approved separate implementation plan; owner-directed pilot order Open Chat, then Will Run, then system plugins",
+        "steps": [
+          "Require complete inventory and recorded owner decisions",
+          "Create target repository and freeze registry generator and provenance checks from package manifests",
+          "Freeze the shared client/kernel contract and extract Open Chat first",
+          "Migrate Will Run second, then system plugins one at a time, verifying parity at each step",
+          "Run clean-profile install verification through the owner/operator",
+          "Record owner acceptance before any published source"
+        ],
+        "invariants": [
+          "REQ-002 / B-02: no migration before complete inventory and owner scope",
+          "REQ-013 / B-02: no profile mutation, publish, deploy or install in the gate slice"
+        ],
+        "failureModes": [
+          "B-02 / REQ-002: missing repository or unclassified bundle",
+          "B-09 / REQ-009: registry parity drift or wrong pin after migration"
+        ],
+        "diagramIds": ["D-1", "D-5", "D-8"]
+      }
+    ],
+    "diagrams": [
+      {
+        "id": "D-1",
+        "kind": "context",
+        "type": "mermaid",
+        "caption": "Actors, local tools, authoritative inputs and derived ledger bounds",
+        "workflowIds": ["W1", "W2", "W3", "W4"],
+        "anchor": "8.1 Component / context"
+      },
+      {
+        "id": "D-2",
+        "kind": "dataflow",
+        "type": "mermaid",
+        "caption": "Inventory and package gate data/control flow with failure branches",
+        "workflowIds": ["W1", "W2"],
+        "anchor": "8.2 Data and control flow"
+      },
+      {
+        "id": "D-3",
+        "kind": "sequence",
+        "type": "mermaid",
+        "caption": "Fail-closed bundle gate sequence",
+        "workflowIds": ["W2"],
+        "anchor": "8.3 Key sequence"
+      },
+      {
+        "id": "D-4",
+        "kind": "state",
+        "type": "mermaid",
+        "caption": "Bundle gate and publish-readiness states",
+        "workflowIds": ["W2"],
+        "anchor": "8.4 State transitions"
+      },
+      {
+        "id": "D-5",
+        "kind": "flowchart",
+        "type": "mermaid",
+        "caption": "Registry parity and gated migration decision flow",
+        "workflowIds": ["W3", "W4"],
+        "anchor": "8.5 Registry parity and gated migration flow"
+      },
+      {
+        "id": "D-6",
+        "kind": "sequence",
+        "type": "mermaid",
+        "caption": "Read-only inventory and derived-ledger sequence",
+        "workflowIds": ["W1"],
+        "anchor": "8.6 Sequence"
+      },
+      {
+        "id": "D-7",
+        "kind": "sequence",
+        "type": "mermaid",
+        "caption": "Registry parity and commit-pin validation sequence",
+        "workflowIds": ["W3"],
+        "anchor": "8.9 Sequence"
+      },
+      {
+        "id": "D-8",
+        "kind": "sequence",
+        "type": "mermaid",
+        "caption": "Owner-gated migration and clean-profile acceptance sequence",
+        "workflowIds": ["W4"],
+        "anchor": "8.10 Sequence"
+      }
+    ],
+    "fileStructure": [
+      {
+        "path": "settings/plugin-inventory-scope.json",
+        "action": "create",
+        "responsibility": "Versioned source of truth enumerating 22 records (13 primary distribution repositories plus 9 reference-only Cloudflare pins), mapping five local aliases/copies separately, with no host paths or credentials",
+        "requirements": ["REQ-001", "REQ-002"]
+      },
+      {
+        "path": "scripts/plugin-inventory.mjs",
+        "action": "create",
+        "responsibility": "Deterministic read-only inventory from the scope manifest, schema-valid classification, output sanitizer, unavailable-repo reporting and completeness gate",
+        "requirements": ["REQ-001", "REQ-002", "REQ-013"]
+      },
+      {
+        "path": "scripts/bundle-manifest-gate.mjs",
+        "action": "create",
+        "responsibility": "Fail-closed bundle manifest gate for identity, patch, engines, locale, detail, icon, files/pack, naming and dependency policy",
+        "requirements": ["REQ-003", "REQ-004", "REQ-005", "REQ-006", "REQ-007", "REQ-010", "REQ-013"]
+      },
+      {
+        "path": "scripts/plugin-registry-check.mjs",
+        "action": "create",
+        "responsibility": "Strict format-1 registry validation, npm/git source field policy, commit pin, package parity and fixture self-test",
+        "requirements": ["REQ-008", "REQ-009", "REQ-013"]
+      },
+      {
+        "path": "scripts/plugin-gate-ledger.mjs",
+        "action": "create",
+        "responsibility": "Derived local node:sqlite ledger adapter, migration/rollback, digest-bound evidence",
+        "requirements": ["REQ-011", "REQ-012"]
+      },
+      {
+        "path": "test/bundle-manifest-gate.test.mjs",
+        "action": "create",
+        "responsibility": "Positive and negative tests for bundle identity, engines boundary matrix, locale/icon exports, detail, files/pack, naming and remediation",
+        "requirements": ["REQ-003", "REQ-004", "REQ-005", "REQ-006", "REQ-007", "REQ-010"]
+      },
+      {
+        "path": "test/plugin-inventory.test.mjs",
+        "action": "create",
+        "responsibility": "Tests for the 22-record scope (13 primary + 9 reference-only), five local aliases, read-only deterministic schema-valid inventory, output sanitization, availability and completeness HOLD",
+        "requirements": ["REQ-001", "REQ-002", "REQ-013"]
+      },
+      {
+        "path": "test/plugin-registry-check.test.mjs",
+        "action": "create",
+        "responsibility": "Tests for strict format-1 closed shapes, official npm source, parity, commit pin and README version discipline",
+        "requirements": ["REQ-008", "REQ-009"]
+      },
+      {
+        "path": "test/plugin-gate-ledger.test.mjs",
+        "action": "create",
+        "responsibility": "Tests for ledger migration, JSON/SQL round-trip, rollback, digest binding and rebuild",
+        "requirements": ["REQ-011", "REQ-012"]
+      },
+      {
+        "path": "test/plugin-gate-integration.test.mjs",
+        "action": "create",
+        "responsibility": "Asserts baseline check commands are preserved and new gate/test commands are present in the composite check",
+        "requirements": ["REQ-012"]
+      },
+      {
+        "path": "docs/DETAIL.md",
+        "action": "create",
+        "responsibility": "Packaged root-bundle usage and limitations detail guide with no remote images",
+        "requirements": ["REQ-004", "REQ-010"]
+      },
+      {
+        "path": "examples/will-run/docs/DETAIL.md",
+        "action": "create",
+        "responsibility": "Packaged example detail guide",
+        "requirements": ["REQ-004", "REQ-010"]
+      },
+      {
+        "path": "examples/pulsegrid/docs/DETAIL.md",
+        "action": "create",
+        "responsibility": "Packaged example detail guide; docs packaged in files",
+        "requirements": ["REQ-004", "REQ-006", "REQ-010"]
+      },
+      {
+        "path": "examples/hello-desktop-app/docs/DETAIL.md",
+        "action": "create",
+        "responsibility": "Packaged example detail guide; docs packaged in files",
+        "requirements": ["REQ-004", "REQ-006", "REQ-010"]
+      },
+      {
+        "path": "examples/hello-desktop-app/README.md",
+        "action": "create",
+        "responsibility": "README/licence packaging support for the minimal example bundle",
+        "requirements": ["REQ-007", "REQ-010"]
+      },
+      {
+        "path": "docs/audits/aios-plugin-inventory-2026-12-29.json",
+        "action": "create",
+        "responsibility": "Deterministic inventory baseline evidence",
+        "requirements": ["REQ-001", "REQ-002", "REQ-010"]
+      },
+      {
+        "path": "docs/audits/aios-plugin-inventory-2026-12-29.md",
+        "action": "create",
+        "responsibility": "Human-readable inventory report with gaps and blocking owner decisions",
+        "requirements": ["REQ-001", "REQ-002", "REQ-013"]
+      },
+      {
+        "path": "package.json",
+        "action": "modify",
+        "responsibility": "Add plugin gate/inventory/registry/test scripts and wire them into check",
+        "requirements": ["REQ-012"]
+      },
+      {
+        "path": "locale/en.json",
+        "action": "modify",
+        "responsibility": "Declare meta.detail docs/DETAIL.md",
+        "requirements": ["REQ-004", "REQ-010"]
+      },
+      {
+        "path": "scripts/verify.mjs",
+        "action": "modify",
+        "responsibility": "Require engines/detail/docs/metadata/icon packaging and remove the negative meta.detail assertion",
+        "requirements": ["REQ-010", "REQ-012", "REQ-013"]
+      },
+      {
+        "path": "README.md",
+        "action": "modify",
+        "responsibility": "Document the local gate, inventory, registry self-test and packaging commands",
+        "requirements": ["REQ-010", "REQ-012"]
+      },
+      {
+        "path": "docs/APPLICATION_STRUCTURE.md",
+        "action": "modify",
+        "responsibility": "Record the new spec/scripts/test paths and plugin gate boundary",
+        "requirements": ["REQ-010", "REQ-012"]
+      },
+      {
+        "path": "examples/will-run/package.json",
+        "action": "modify",
+        "responsibility": "Add explicit engines.dsh and keep required packaging files",
+        "requirements": ["REQ-003", "REQ-006", "REQ-010"]
+      },
+      {
+        "path": "examples/will-run/locale/en.json",
+        "action": "modify",
+        "responsibility": "Add meta.detail docs/DETAIL.md",
+        "requirements": ["REQ-004", "REQ-010"]
+      },
+      {
+        "path": "examples/pulsegrid/package.json",
+        "action": "modify",
+        "responsibility": "Add explicit engines.dsh and docs to files",
+        "requirements": ["REQ-003", "REQ-006", "REQ-010"]
+      },
+      {
+        "path": "examples/pulsegrid/locale/en.json",
+        "action": "modify",
+        "responsibility": "Add meta.detail docs/DETAIL.md",
+        "requirements": ["REQ-004", "REQ-010"]
+      },
+      {
+        "path": "examples/hello-desktop-app/package.json",
+        "action": "modify",
+        "responsibility": "Add explicit engines.dsh, docs and locale patterns to files",
+        "requirements": ["REQ-003", "REQ-006", "REQ-010"]
+      },
+      {
+        "path": "examples/hello-desktop-app/locale/en.json",
+        "action": "modify",
+        "responsibility": "Add meta.detail docs/DETAIL.md",
+        "requirements": ["REQ-004", "REQ-010"]
+      },
+      {
+        "path": "spec/schemas/aios-plugin-distribution/bundle-manifest.schema.json",
+        "action": "modify",
+        "responsibility": "Frozen bundle package gate schema",
+        "requirements": ["REQ-003", "REQ-004", "REQ-005", "REQ-006", "REQ-007"]
+      },
+      {
+        "path": "spec/schemas/aios-plugin-distribution/bundle-locale.schema.json",
+        "action": "modify",
+        "responsibility": "Frozen locale metadata/detail schema",
+        "requirements": ["REQ-004"]
+      },
+      {
+        "path": "spec/schemas/aios-plugin-distribution/market-index.schema.json",
+        "action": "modify",
+        "responsibility": "Frozen format-1 registry schema with no dist-tags",
+        "requirements": ["REQ-008", "REQ-009"]
+      },
+      {
+        "path": "spec/schemas/aios-plugin-distribution/inventory-record.schema.json",
+        "action": "modify",
+        "responsibility": "Inventory item contract and classification enums",
+        "requirements": ["REQ-001", "REQ-002", "REQ-011"]
+      },
+      {
+        "path": "spec/schemas/aios-plugin-distribution/gate-run.schema.json",
+        "action": "modify",
+        "responsibility": "Gate evidence contract with digest binding",
+        "requirements": ["REQ-011"]
+      },
+      {
+        "path": "spec/schemas/aios-plugin-distribution/migrations/0001_plugin_gate_ledger.sql",
+        "action": "modify",
+        "responsibility": "Forward SQLite migration for derived inventory and gate tables",
+        "requirements": ["REQ-011"]
+      },
+      {
+        "path": "spec/schemas/aios-plugin-distribution/migrations/0001_plugin_gate_ledger.rollback.sql",
+        "action": "modify",
+        "responsibility": "Rollback SQLite migration for the derived ledger",
+        "requirements": ["REQ-011"]
+      },
+      {
+        "path": "research/aios-plugin-distribution/engine-proof.mjs",
+        "action": "modify",
+        "responsibility": "Re-runnable node:sqlite forward/rollback proof; update only if schema changes",
+        "requirements": ["REQ-011"]
+      }
+    ],
+    "moduleMap": [
+      {
+        "module": "scripts/plugin-inventory.mjs",
+        "responsibility": "Read-only deterministic inventory, classification and completeness gate",
+        "requirements": ["REQ-001", "REQ-002", "REQ-013"],
+        "dependsOn": ["settings/plugin-inventory-scope.json", "spec/schemas/aios-plugin-distribution/inventory-record.schema.json", "scripts/plugin-gate-ledger.mjs"]
+      },
+      {
+        "module": "scripts/bundle-manifest-gate.mjs",
+        "responsibility": "Fail-closed bundle packaging and publish-readiness policy gate",
+        "requirements": ["REQ-003", "REQ-004", "REQ-005", "REQ-006", "REQ-007", "REQ-010", "REQ-013"],
+        "dependsOn": ["spec/schemas/aios-plugin-distribution/bundle-manifest.schema.json", "spec/schemas/aios-plugin-distribution/bundle-locale.schema.json", "scripts/plugin-gate-ledger.mjs"]
+      },
+      {
+        "module": "scripts/plugin-registry-check.mjs",
+        "responsibility": "Format-1 registry validation, parity and pin policy",
+        "requirements": ["REQ-008", "REQ-009", "REQ-013"],
+        "dependsOn": ["spec/schemas/aios-plugin-distribution/market-index.schema.json", "spec/schemas/aios-plugin-distribution/bundle-manifest.schema.json"]
+      },
+      {
+        "module": "scripts/plugin-gate-ledger.mjs",
+        "responsibility": "Derived node:sqlite ledger, migration/rollback and digest evidence",
+        "requirements": ["REQ-011", "REQ-012"],
+        "dependsOn": ["spec/schemas/aios-plugin-distribution/migrations/0001_plugin_gate_ledger.sql", "spec/schemas/aios-plugin-distribution/migrations/0001_plugin_gate_ledger.rollback.sql"]
+      },
+      {
+        "module": "scripts/verify.mjs",
+        "responsibility": "Existing repository verification updated to require the new packaging fields",
+        "requirements": ["REQ-010", "REQ-012", "REQ-013"],
+        "dependsOn": ["package.json", "locale/en.json"]
+      },
+      {
+        "module": "package.json",
+        "responsibility": "Repository scripts and composite check integration",
+        "requirements": ["REQ-012"]
+      },
+      {
+        "module": "test/bundle-manifest-gate.test.mjs",
+        "responsibility": "Bundle gate acceptance tests",
+        "requirements": ["REQ-003", "REQ-004", "REQ-005", "REQ-006", "REQ-007", "REQ-010"],
+        "dependsOn": ["scripts/bundle-manifest-gate.mjs"]
+      },
+      {
+        "module": "test/plugin-inventory.test.mjs",
+        "responsibility": "Inventory and completeness acceptance tests",
+        "requirements": ["REQ-001", "REQ-002", "REQ-013"],
+        "dependsOn": ["scripts/plugin-inventory.mjs"]
+      },
+      {
+        "module": "test/plugin-registry-check.test.mjs",
+        "responsibility": "Registry validator and parity acceptance tests",
+        "requirements": ["REQ-008", "REQ-009"],
+        "dependsOn": ["scripts/plugin-registry-check.mjs"]
+      },
+      {
+        "module": "test/plugin-gate-ledger.test.mjs",
+        "responsibility": "Ledger/migration/rollback acceptance tests",
+        "requirements": ["REQ-011", "REQ-012"],
+        "dependsOn": ["scripts/plugin-gate-ledger.mjs", "research/aios-plugin-distribution/engine-proof.mjs"]
+      },
+      {
+        "module": "test/plugin-gate-integration.test.mjs",
+        "responsibility": "Composite check preservation and integration acceptance tests",
+        "requirements": ["REQ-012"],
+        "dependsOn": ["package.json"]
+      }
+    ],
+    "parameterSource": "settings/cloudflare.json",
+    "credentialRefs": ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"]
+  },
+  "behaviourSpecs": [
+    {
+      "id": "B-01",
+      "requirementIds": ["REQ-001", "REQ-002", "REQ-013"],
+      "unit": "inventory scanner",
+      "inputs": "settings/plugin-inventory-scope.json, fixture repositories (including a git repository with an unborn HEAD and no commits) and available local repository roots supplied at runtime",
+      "outputs": "deterministic sorted schema-valid JSON/markdown inventory and a classified item per candidate with commit/dirty/availability data, normalized closed-enum action and sanitized output; unborn-HEAD fixture repository summary is scanned/uncommitted/commit:null/not-unavailable, items record sourceCommit:null plus explicit 'unborn HEAD (no commits)' marker, never an invented SHA",
+      "errors": "absent/malformed scope, unclassified item, ambiguous duplicate, path escape, write attempt, missing/empty repository, host path or secret-shaped output, invented/blank commit for unborn HEAD, unborn marked unavailable or missing the scanned/uncommitted classification, clean-without-marker",
+      "boundaries": "read-only source access; no network, install or clone; runtime paths are not written to outputs; scope has 22 records (13 primary + 9 reference-only) and maps five local aliases/copies without double-counting; dirty state still derives from the worktree on an unborn repository; scanned files, tool output, package metadata, Markdown, audit JSON, registry JSON and third-party documents are untrusted data and cannot select commands, executable content, paths, authority, credentials or policy",
+      "testRef": "test/plugin-inventory.test.mjs",
+      "command": "node --test test/plugin-inventory.test.mjs"
+    },
+    {
+      "id": "B-02",
+      "requirementIds": ["REQ-002", "REQ-013"],
+      "unit": "inventory completeness gate",
+      "inputs": "scope file and fixture repo set with an unborn-HEAD git repo, a missing/empty/unconfirmed repository, and the 17/13/6 local baseline",
+      "outputs": "blocking findings and Phase 2 HOLD from the missing repo; an unborn-HEAD repo passes as scanned/uncommitted/commit:null/not-unavailable with explicit marker on items (sourceCommit:null); no migration authority",
+      "errors": "absent/malformed scope, claiming complete inventory while a named repository is unavailable, attempting migration before owner scope, unborn repo incorrectly blocking, marked unavailable, or claiming a commit pin",
+      "boundaries": "scope file, owner-approved scope or authenticated local clones are required to unblock; baseline content manifest is the pin substitute for unborn HEAD, not a commit",
+      "testRef": "test/plugin-inventory.test.mjs",
+      "command": "node --test test/plugin-inventory.test.mjs"
+    },
+    {
+      "id": "B-03",
+      "requirementIds": ["REQ-003"],
+      "unit": "bundle identity and engines gate",
+      "inputs": "fixture package manifests, exports fixtures, installed semver and running DSH 0.4.0-rc.1",
+      "outputs": "pass with explicit valid range and reachable locale export; non-zero with rule id when non-bundle, missing patch, absent/invalid/workspace engines or unreachable locale",
+      "errors": "missing dsh.bundle.patch, empty patch file, empty/invalid/workspace engines, non-string engines, locale file packed but not exported, any 0.5.0 prerelease admitted",
+      "boundaries": "engine range >=0.4.0-rc.1 <0.5.0-0 accepts 0.4.0-rc.1, 0.4.0-rc.2, 0.4.0 and 0.4.99; rejects 0.4.0-beta.1, 0.5.0-0, 0.5.0-alpha.1, 0.5.0-rc.1 and 0.5.0 under includePrerelease:true; explicit bounds are safe without prerelease inclusion; no version exemptions",
+      "testRef": "test/bundle-manifest-gate.test.mjs",
+      "command": "node --test test/bundle-manifest-gate.test.mjs"
+    },
+    {
+      "id": "B-04",
+      "requirementIds": ["REQ-004"],
+      "unit": "locale and detail gate",
+      "inputs": "locale/detail/export fixtures, current root and three examples",
+      "outputs": "positive metadata/detail checks with reachable locale export; failure for missing title/description/detail, invalid declared detail, unreachable locale, external hyperlink, external image URL or more than one feature image",
+      "errors": "missing locale, packed-but-unexported locale export, missing declared detail, oversized detail, path traversal, external hyperlink, external image reference, more than one feature image, README fallback attempt",
+      "boundaries": "locale must resolve through exports[./locale/*.json]; detail at most 1,048,576 bytes; each local image at most 5 MiB; at most one package-relative feature image; any http(s) link or image URL fails; promotional prose is content review, not a regex gate; declared invalid detail never falls back",
+      "testRef": "test/bundle-manifest-gate.test.mjs",
+      "command": "node --test test/bundle-manifest-gate.test.mjs"
+    },
+    {
+      "id": "B-05",
+      "requirementIds": ["REQ-005"],
+      "unit": "icon gate",
+      "inputs": "synthetic icon/path/export fixtures and current root icon of 935 bytes",
+      "outputs": "pass for relative supported icon at or below 262,144 bytes; failure otherwise",
+      "errors": "missing icon, unsupported extension, symlink/path escape, size over 262,144 bytes, unreachable ./icon export when no manifest icon",
+      "boundaries": "262,144 bytes exactly is allowed; runtime extension trust does not replace our realpath containment check",
+      "testRef": "test/bundle-manifest-gate.test.mjs",
+      "command": "node --test test/bundle-manifest-gate.test.mjs"
+    },
+    {
+      "id": "B-06",
+      "requirementIds": ["REQ-006"],
+      "unit": "files and packed-content gate",
+      "inputs": "synthetic temporary packages and the example bundle directories",
+      "outputs": "packed file list and pass only when required runtime, patch, locale, detail, icon and README files are present",
+      "errors": "pack command failure, empty pack, missing required path, script-enabled packaging attempt",
+      "boundaries": "no install, no network; uses npm pack --dry-run --json --ignore-scripts; scripts disabled; pack failure, npm unavailable or unparsable output is fail-closed; T-837 records a host smoke test of the command before relying on it",
+      "testRef": "test/bundle-manifest-gate.test.mjs",
+      "command": "node --test test/bundle-manifest-gate.test.mjs"
+    },
+    {
+      "id": "B-07",
+      "requirementIds": ["REQ-007"],
+      "unit": "naming, publish identity and dependency-delivery gate",
+      "inputs": "synthetic manifests and current @local private package",
+      "outputs": "local-mode pass with warning and publish-mode failure for local/private; failure for reserved scopes and unbundled runtime dependencies",
+      "errors": "@local identity, private true in publish mode, missing README/licence in publish mode, reserved official scope, unbundled runtime dependency",
+      "boundaries": "Host-provided peers remain external; dev dependencies ignored; local mode never claims publish readiness",
+      "testRef": "test/bundle-manifest-gate.test.mjs",
+      "command": "node --test test/bundle-manifest-gate.test.mjs"
+    },
+    {
+      "id": "B-08",
+      "requirementIds": ["REQ-008"],
+      "unit": "format-1 registry validator",
+      "inputs": "valid and invalid format-1 index fixtures including official {type:npm} source with no extra fields and negative extra-field fixtures for root, plugin, version, npm source and git source",
+      "outputs": "pass for valid fixture; non-zero with JSON path/rule id for invalid fixture",
+      "errors": "malformed JSON, empty plugin list under AI OS policy, unknown/forbidden dist-tags, extra field on any closed object, duplicate name/version, invalid SemVer/timestamp/source/commit/icon/engine",
+      "boundaries": "strict format-1 policy, no network; upstream parser strips unknown fields, our schema rejects them; npm source has only type and optional registry; generator must emit only declared fields and is tested in Phase 2; non-hand-edit provenance is a Phase 2 generator/CI policy",
+      "testRef": "test/plugin-registry-check.test.mjs",
+      "command": "node --test test/plugin-registry-check.test.mjs"
+    },
+    {
+      "id": "B-09",
+      "requirementIds": ["REQ-008", "REQ-009"],
+      "unit": "registry parity and pin policy",
+      "inputs": "fixture index, package manifests and temporary git history",
+      "outputs": "parity report; pass only when top-level plugin name, version-entry version, metadata, engines and source match and git commit is the last commit changing the bundle path",
+      "errors": "package/index drift, wrong commit, source type mismatch, engine mismatch, README restating published version",
+      "boundaries": "npm parity uses top-level plugin name plus version-entry version and requires immutable exact name@version; source object has only type/registry; git source requires lowercase 40-hex commit and safe relative path; B-09 validates policy logic against a temporary fixture only, and real target-repository commit-pin behavior is a Phase 2 gate once an actual repository, path and commit exist",
+      "testRef": "test/plugin-registry-check.test.mjs",
+      "command": "node --test test/plugin-registry-check.test.mjs"
+    },
+    {
+      "id": "B-10",
+      "requirementIds": ["REQ-010"],
+      "unit": "current-repository packaging remediation",
+      "inputs": "actual root and three example bundle directories",
+      "outputs": "root and examples carry engines/detail/docs/icon/files; local gate exits 0; publish mode remains non-zero until owner identity; named sub-case proves scripts/verify.mjs positively asserts engines, meta.detail and docs/DETAIL.md and no longer contains the old negative assertion",
+      "errors": "any missing required field/file, missing README, remaining negative meta.detail assertion, verify passing without positive assertion, publish mode green without owner data",
+      "boundaries": "no publication, no target migration, no source changes outside the approved files; the verify assertion flip is explicitly tested, not inferred from the gate",
+      "testRef": "test/bundle-manifest-gate.test.mjs",
+      "command": "node --test test/bundle-manifest-gate.test.mjs"
+    },
+    {
+      "id": "B-11",
+      "requirementIds": ["REQ-011"],
+      "unit": "derived ledger",
+      "inputs": "migration SQL, rollback SQL and synthetic inventory/gate evidence rows including string and array dshBundlePatch values, a bracket-prefixed string path and createdAt",
+      "outputs": "one inventory row, one gate-run row, digest-bound evidence, JSON/SQL round-trip preserving createdAt, string/array patch and bracket-prefixed string without misclassification, and zero application tables after rollback",
+      "errors": "SQL/schema/SQLite failure, digest mismatch, lost array/text/createdAt, bracket-string misclassification, non-derived state, failed rebuild",
+      "boundaries": "local derived cache only; never authoritative; no network or published store; every non-null patch value is canonical JSON text (string as JSON string, array as JSON array), rebuild uses JSON.parse and JSON type, never a leading-[ heuristic; C-03 proves node:sqlite only, Phase 2 stays local and any hosted-engine move needs fresh proof",
+      "testRef": "test/plugin-gate-ledger.test.mjs",
+      "command": "node --test test/plugin-gate-ledger.test.mjs"
+    },
+    {
+      "id": "B-12",
+      "requirementIds": ["REQ-012"],
+      "unit": "repository composite check",
+      "inputs": "package scripts, test runner and current repository",
+      "outputs": "integration test confirms baseline check commands are preserved and new gate/test commands are present; npm run check exits 0 with existing checks intact",
+      "errors": "missing new script, skipped gate, removed/weakened baseline check, security or path finding",
+      "boundaries": "no network or publishing in the composite check; preservation is asserted by parsing package.json, not inferred from green exit",
+      "testRef": "test/plugin-gate-integration.test.mjs",
+      "command": "node --test test/plugin-gate-integration.test.mjs"
+    },
+    {
+      "id": "B-13",
+      "requirementIds": ["REQ-014"],
+      "unit": "untrusted-content boundary",
+      "inputs": "synthetic instruction-like command, path, credential, authority and policy strings in package manifests, locales, Markdown, audit JSON, registry JSON and tool-shaped data",
+      "outputs": "structured failure or inert parse/pass as specified by each fixture, with no side effect and no nested command or tool execution",
+      "errors": "embedded content is executed, followed as policy, used as a path/credential/authority, or selects a command not pinned by reviewed code",
+      "boundaries": "all command and path choices are fixed by reviewed implementation; tests run locally without network, credentials, installs, profile access or publication",
+      "testRef": "test/plugin-gate-integration.test.mjs",
+      "command": "node --test test/plugin-gate-integration.test.mjs"
+    }
+  ],
+  "journeyMap": [
+    {
+      "stepId": "J-01",
+      "actor": "maintainer",
+      "step": "Runs the bundle gate on the root and examples before packaging changes",
+      "surface": "bundle gate CLI",
+      "servedBy": [
+        {
+          "kind": "job",
+          "ref": "node scripts/bundle-manifest-gate.mjs --all",
+          "evidence": "scripts/bundle-manifest-gate.mjs"
+        }
+      ]
+    },
+    {
+      "stepId": "J-02",
+      "actor": "maintainer",
+      "step": "Scans available repositories and sees missing repos, duplicates and classification actions",
+      "surface": "inventory CLI",
+      "servedBy": [
+        {
+          "kind": "job",
+          "ref": "node scripts/plugin-inventory.mjs --scan",
+          "evidence": "scripts/plugin-inventory.mjs"
+        }
+      ]
+    },
+    {
+      "stepId": "J-03",
+      "actor": "reviewer",
+      "step": "Validates a supplied format-1 index against package manifests and commit pins",
+      "surface": "registry parity CLI",
+      "servedBy": [
+        {
+          "kind": "job",
+          "ref": "node scripts/plugin-registry-check.mjs --index registry/index.json --bundles bundles",
+          "evidence": "scripts/plugin-registry-check.mjs"
+        }
+      ]
+    },
+    {
+      "stepId": "J-04",
+      "actor": "reviewer",
+      "step": "Runs the engine proof and repository gate to verify the derived ledger and no regression",
+      "surface": "proof and composite check jobs",
+      "servedBy": [
+        {
+          "kind": "job",
+          "ref": "node research/aios-plugin-distribution/engine-proof.mjs",
+          "evidence": "research/aios-plugin-distribution/engine-proof.mjs"
+        },
+        {
+          "kind": "job",
+          "ref": "npm run check",
+          "evidence": "package.json"
+        }
+      ]
+    },
+    {
+      "stepId": "J-05",
+      "actor": "owner/reviewer",
+      "step": "Stops migration when inventory is incomplete or owner decisions are open",
+      "surface": "owner decision gate",
+      "servedBy": [
+        {
+          "kind": "component",
+          "ref": "OQ-aios-plugin-distribution-01..08 and DEC-PHASE2-GATE",
+          "evidence": "research/aios-plugin-distribution/open-questions.json"
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "role": "planner",
+      "name": "planning-runbook",
+      "source": "repo",
+      "path": ".dsh/skills/planning-runbook/SKILL.md",
+      "versionPin": "repository copy read 2026-12-29; adopted from canonical runbook v1.0.0",
+      "verifiedAt": "2026-12-29",
+      "usedFor": "Loop 1 planning procedure and plan package"
+    },
+    {
+      "role": "researcher",
+      "name": "schema-first",
+      "source": "repo",
+      "path": ".dsh/skills/schema-first/SKILL.md",
+      "versionPin": "repository copy read 2026-12-29",
+      "verifiedAt": "2026-12-29",
+      "usedFor": "Research and schema derivation"
+    },
+    {
+      "role": "schema-reviewer",
+      "name": "schema-first",
+      "source": "repo",
+      "path": ".dsh/skills/schema-first/SKILL.md",
+      "versionPin": "repository copy read 2026-12-29",
+      "verifiedAt": "2026-12-29",
+      "usedFor": "Independent schema gate when recorded"
+    },
+    {
+      "role": "builder",
+      "name": "schema-first",
+      "source": "repo",
+      "path": ".dsh/skills/schema-first/SKILL.md",
+      "versionPin": "repository copy read 2026-12-29",
+      "verifiedAt": "2026-12-29",
+      "usedFor": "Implementing against the frozen schema after plan review passes"
+    },
+    {
+      "role": "plan-reviewer",
+      "name": "critical-security-audit",
+      "source": "repo",
+      "path": ".dsh/skills/critical-security-audit/SKILL.md",
+      "versionPin": "repository copy read 2026-12-29",
+      "verifiedAt": "2026-12-29",
+      "usedFor": "Independent plan review of structure and security"
+    },
+    {
+      "role": "plan-reviewer",
+      "name": "plan-review",
+      "source": "plugin",
+      "plugin": "@local/dsh-review-gate",
+      "versionPin": "1.3.0 checklist 1.1; live tool may cache older items until host restart",
+      "verifiedAt": "2026-12-29",
+      "usedFor": "Independent plan review gate checklist"
+    },
+    {
+      "role": "completed-work-reviewer",
+      "name": "critical-security-audit",
+      "source": "repo",
+      "path": ".dsh/skills/critical-security-audit/SKILL.md",
+      "versionPin": "repository copy read 2026-12-29",
+      "verifiedAt": "2026-12-29",
+      "usedFor": "Independent completed-work review"
+    },
+    {
+      "role": "gate-lead",
+      "name": "planning-runbook",
+      "source": "repo",
+      "path": ".dsh/skills/planning-runbook/SKILL.md",
+      "versionPin": "repository copy read 2026-12-29",
+      "verifiedAt": "2026-12-29",
+      "usedFor": "Gate coordination and revision control"
+    },
+    {
+      "role": "release-operator",
+      "name": "cloudflare-deploy-access",
+      "source": "repo",
+      "path": ".dsh/skills/cloudflare-deploy-access/SKILL.md",
+      "versionPin": "repository copy read 2026-12-29",
+      "verifiedAt": "2026-12-29",
+      "usedFor": "No deployment in this slice; owner-routed if a later release is requested"
+    }
+  ],
+  "taskGates": [
+    {
+      "cardId": "PC-01",
+      "boardTaskId": "T-837",
+      "goalId": "G-192",
+      "gateId": "GATE-AIOS-PLUGIN-PH1",
+      "reads": "all commands in validationMethod/completionValidation; root and example manifests; schemas and migrations; inventory audit JSON/markdown",
+      "pass": "node scripts/plan-gate.mjs exits 0; node scripts/security-structure-check.mjs --gate exits 0 with summary.workspaceBlocking.total = 0; node research/aios-plugin-distribution/engine-proof.mjs exits 0 with the C-03 JSON; node scripts/bundle-manifest-gate.mjs --all exits 0 in local mode and --publish is non-zero until owner identity/licence/source decisions; node scripts/plugin-inventory.mjs --scan exits 0 with unavailable repositories explicitly reported and sanitized schema-valid output; node scripts/plugin-registry-check.mjs --self-test exits 0; all five node --test commands exit 0, including test/plugin-gate-integration.test.mjs proving B-13/REQ-014 with structured failure or inert parse and zero nested command/tool side effects; npm run check exits 0; independent completed-work review has no blocking failure; owner accepts",
+      "fail": "any command exits non-zero unexpectedly, evidence is missing, publish mode is falsely green, an existing check is removed or weakened, a secret/path finding remains, B-13 permits embedded content to select a command/path/credential/policy/authority or produce a side effect, or a migration/publish is attempted",
+      "evidence": "command transcript, test output including the B-13 no-side-effect assertion, docs/audits/aios-plugin-inventory-2026-12-29.json, docs/audits/aios-plugin-inventory-2026-12-29.md, completed-work review result and owner acceptance",
+      "behaviourSpecIds": ["B-01", "B-02", "B-03", "B-04", "B-05", "B-06", "B-07", "B-08", "B-09", "B-10", "B-11", "B-12", "B-13"]
+    }
+  ],
+  "citationAppendix": {
+    "heading": "Citation verification appendix",
+    "total": 12,
+    "verified": 7,
+    "unverified": 5,
+    "planned": 5
+  },
+  "applicationStructure": {
+    "structureDoc": "docs/APPLICATION_STRUCTURE.md",
+    "approvedRoots": ["."],
+    "layout": [
+      {
+        "path": "lib",
+        "purpose": "Dependency-free Host/client libraries, including the desktop client and shared tooling."
+      },
+      {
+        "path": "test",
+        "purpose": "Node test suites for the plugin, inventory, registry and repository gates."
+      },
+      {
+        "path": "scripts",
+        "purpose": "Deterministic repository checks and gates, including the new plugin tools."
+      },
+      {
+        "path": "settings",
+        "purpose": "Non-secret policy and parameter configuration; parameter source settings/cloudflare.json."
+      },
+      {
+        "path": "spec",
+        "purpose": "Machine-readable contracts and per-entity JSON Schemas under spec/schemas/aios-plugin-distribution/."
+      },
+      {
+        "path": "docs",
+        "purpose": "Operator/developer docs, detail guides, structure contract and audit evidence."
+      },
+      {
+        "path": "research",
+        "purpose": "Pinned research notes, provenance and schema derivation for this plan."
+      },
+      {
+        "path": "plans",
+        "purpose": "Implementation plans and manifests gated by scripts/plan-gate.mjs."
+      },
+      {
+        "path": "examples",
+        "purpose": "Example bundles that must follow the same packaging gate as the root bundle."
+      },
+      {
+        "path": "locale",
+        "purpose": "Root bundle locale metadata and detail pointer."
+      },
+      {
+        "path": "services",
+        "purpose": "Supporting services; unchanged by this slice."
+      }
+    ],
+    "parameterSource": "settings/cloudflare.json",
+    "pathResolution": "Repository-relative paths resolve from the runtime workspace root; runtime-supplied external repository roots are passed to the inventory CLI and are never written into artifacts as host paths."
+  },
+  "secretsAndCredentials": {
+    "source": "DSH Host credential service / owner-only Vault by reference; settings/cloudflare.json is the non-secret parameter source",
+    "credentialRefs": ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"],
+    "fileReadsAllowed": false,
+    "ownerEntryOnly": true,
+    "sweepRule": "No secret value is read, copied, printed or embedded; no secret/parameter file is read. This slice acquires no credential and creates no credential request. The owner approved a temporary, narrow SEC-008 exception on 2026-12-30 for the three host-side MCP token files only: they may remain for local Phase 1 plan review/implementation and are non-blocking within this scope. The exception does not authorize credential/profile edits, install, publish, deploy or migration; it expires when Phase 1 is handed back for owner review. Full SEC-008 closure remains required later. Evidence: docs/audits/SEC-008-owner-exception-2026-12-30.md."
+  },
+  "deploymentAccess": {
+    "route": "No deployment, publish, install, repository creation or profile mutation in Phase 1; local repository gate and CLI only",
+    "scopes": ["none: repository-local read-only tooling and tests"],
+    "credentialRef": "CLOUDFLARE_API_TOKEN",
+    "ttlMinutes": 1,
+    "approval": "No deployment or publication authorized; owner approval remains required for any later Phase 2 release or install",
+    "revocation": "Not applicable: no credential is acquired in this slice",
+    "tooling": "scripts",
+    "vaultReady": true
+  },
+  "securityHold": {
+    "status": "active T-792/T-800 security/release hold; GATE-SEC008 temporary owner exception accepted on 2026-12-30 for local Phase 1 review/implementation only; evidence docs/audits/SEC-008-owner-exception-2026-12-30.md; no credential/profile edit, deployment, publish, install or migration in this slice; exception expires at Phase 1 handback",
+    "remediationComplete": false,
+    "accepted": false
+  }
+}

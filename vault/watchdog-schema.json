@@ -1,0 +1,41 @@
+{
+  "schema": "glaude-gode.vault-schema/1",
+  "credential_source": "DEPENDENCY_HYGIENE_KEY",
+  "vault_paths": [
+    "read:research/*",
+    "read:schema/*",
+    "read:secrets/*"
+  ],
+  "roles": {
+    "researcher": {
+      "scopes": [
+        "read:research/*"
+      ],
+      "ttlMinutes": 60,
+      "privileged": false
+    },
+    "planner": {
+      "scopes": [
+        "read:research/*",
+        "read:schema/*"
+      ],
+      "ttlMinutes": 120,
+      "privileged": false
+    },
+    "coder": {
+      "scopes": [
+        "read:secrets/cloudflare/*",
+        "read:secrets/supabase/*"
+      ],
+      "ttlMinutes": 30,
+      "privileged": false
+    },
+    "watchdog": {
+      "scopes": [
+        "*"
+      ],
+      "ttlMinutes": 1440,
+      "privileged": true
+    }
+  }
+}

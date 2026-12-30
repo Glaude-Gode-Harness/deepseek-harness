@@ -1,0 +1,147 @@
+{
+  "agent": "policy-router",
+  "checks": [
+    {
+      "id": "POL-001",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "Retention is recorded only as editable targets in settings/policy.json (users 30d post-closure, otp_starts 24h, sessions 7d, invitations 90d post-terminal, events 24 months); no purge job is built and no human signoff is recorded. Owner, with legal/records counsel, must confirm retention and deletion for stored phone/email, OTP starts, sessions, invitations and append-only events.",
+      "evidence": [
+        "review_gate_contract checklist 1.1, id POL-001: the retention requirement for the data this change stores or forwards must be confirmed by an authorized reviewer",
+        "plans/agency-foundation-phase1.plan.md section 10 line 374: retention of phone numbers, invitation records and events is listed as policy/legal owner signoff, not resolved by the plan author",
+        "plans/agency-foundation-phase1.plan.md section 15 line 451: retention targets recorded (otp_starts 24 h; sessions 30-day TTL and 7-day deletion; users 30 days post-closure; invitations 90 days post-terminal; events 24 months), and 'The scheduled purge job is NOT implemented in this slice' with counsel-confirm flags for users, invitations, events and notice",
+        "plans/agency-foundation-phase1.plan.md section 24 line 1040 (J-23): retention purge is 'None - not served in this slice'; targets only in settings/policy.json, no scheduler and no delete endpoint",
+        "settings/policy.json lines 84-131: dataRetention users counselConfirm true (89), invitations (109), groupEvents (116), invitationEvents (123); enforcement.implementedInThisSlice false (128); line 19 reviewItemStatus says no reviewer signoff, pass or resolution is recorded",
+        "plans/agency-foundation-phase1.plan.md section 5 lines 115-130 and 163-180: D1 users.phone_e164/email, otp_starts.phone_e164, group_invitations.target_phone_e164/target_email stored with no retention schedule in the schema",
+        "docs/USERS_AND_GROUPS.md line 87: invitation and membership events are retained with the inviter/actor identity"
+      ],
+      "reviewer": "human:Jason",
+      "fix": "Owner (human:Jason), with legal/records counsel, confirms the retention and deletion periods for users, otp_starts, sessions, group_invitations, group_events and invitation_events (including the counsel-confirm flags and backup/log copies), records the decision against settings/policy.json dataRetention and signs POL-001; building the scheduled purge job and verified-closure deletion path is a separate follow-up."
+    },
+    {
+      "id": "POL-002",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "Stores verified phone (PII), email, display name and roster data; forwards phone to Twilio and email to SendGrid. Masking, processors, residency and notice placement are advisory defaults only, the full notice URL is null, and no human signoff is recorded. Owner, with legal/counsel, must approve the personal-data handling, residency and privacy-notice basis before release.",
+      "evidence": [
+        "review_gate_contract checklist 1.1, id POL-002: handling of regulated or personal data (financial, PII) must be approved by an authorized reviewer before release",
+        "plans/agency-foundation-phase1.plan.md section 5 lines 115-123, 151-161 and 163-180: users.phone_e164, users.email, users.display_name; group_members roster rows; group_invitations.target_phone_e164/target_email",
+        "plans/agency-foundation-phase1.plan.md REQ-010 line 73 and REQ-029 line 98: roster privacy; phone numbers are PII and masked in previews/rosters; REQ-017 line 83 sends email via SendGrid; REQ-022 line 88 sends SMS OTP via the Twilio Verify route",
+        "plans/agency-foundation-phase1.plan.md section 10 line 374 and section 15 lines 450-452: data residency/privacy notices outstanding owner signoff; processors Cloudflare/Twilio/SendGrid; US preference and actual region to be recorded on deployment; full notice URL is an owner setting to publish",
+        "settings/policy.json lines 64-82 (dataMinimization, masking), 133-164 (privacy: subprocessors 135-139; residency.counselConfirm true at 143; notice.fullNoticeUrl null at 159; ownerMustPublishFinalNotice true at 160; notice.counselConfirm true at 161), line 19 no signoff recorded",
+        "spec/account-service-api.json lines 1348-1361 (Phone), 1421-1449 (User phone/email/displayName), 1570-1602 and 1808-1841 (masked fields), 1894-1909 (CreateInvitationRequest phone/email)",
+        "docs/USERS_AND_GROUPS.md lines 81-87: privacy and security invariants (roster visibility limited; invitation and membership events retained with actor identity)"
+      ],
+      "reviewer": "human:Jason",
+      "fix": "Owner (human:Jason), with legal/counsel, approves the personal-data handling (phone, email, display name, roster/membership/invitation records), masking/log rules, processor list and residency, publishes the final privacy notice text/URL, records the decision and signs POL-002 before public or commercial release."
+    },
+    {
+      "id": "POL-003",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "This slice adds a standalone Worker aios-account-service and a new D1 database, not a plugin in a managed workspace; settings/policy.json records the owner as workspace administrator (managedWorkspace false) and states authorization, but no human signoff exists. The workspace administrator/owner must confirm the Worker/D1 (and any later desktop Groups plugin) is permitted and record the decision.",
+      "evidence": [
+        "review_gate_contract checklist 1.1, id POL-003: a managed workspace must confirm the plugin is permitted; a 'Disabled by admin' state is a policy answer, not a defect",
+        "plans/agency-foundation-phase1.plan.md section 1 line 19 and section 3 lines 40-51: hosted authority only (new Cloudflare Worker + D1 account service); sharing grants and desktop Groups UI / Phase 2 plugin are explicitly out of scope",
+        "plans/agency-foundation-phase1.plan.md REQ-030 line 102: new Worker aios-account-service and new D1 database aios-account-service; no change to the signup Worker or its D1",
+        "plans/agency-foundation-phase1.plan.md section 15 line 453: workspace policy - owner authorizes the new standalone Worker + new D1 for this project; live signup Worker/D1 remain untouched; the later desktop Groups plugin gets its own plan and policy review",
+        "settings/policy.json lines 173-194: workspaceAdministrator 'Jason (owner)' (174), managedWorkspace false (175), standaloneWorker and d1Database authorizedByOwner true (178, 184), desktopGroupsPlugin.inThisSlice false and requiresOwnPlanAndPolicyReview true (189-190); line 19 no signoff recorded; line 5 status recommended-defaults",
+        "plans/agency-foundation-phase1.manifest.json lines 7-8: status in_review; owner Jason",
+        "docs/USERS_AND_GROUPS.md lines 186-196: delivery stages - Stage A hosted account service, optional Stage B local preview; do not invite Jeremy to a local preview"
+      ],
+      "reviewer": "human:Jason",
+      "fix": "Workspace administrator/owner (human:Jason) confirms that no managed-workspace admin policy applies (or records the admin allow/deny decision), confirms the new standalone Worker aios-account-service and new D1 are permitted for this project, confirms the later desktop Groups plugin requires its own plan and policy review, records the decision against settings/policy.json workspacePolicy, and signs POL-003."
+    },
+    {
+      "id": "POL-004",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "Whether this review/validation gate satisfies any compliance obligation (privacy notice, SMS/email consent, audit evidence) is a legal determination, not an engineering verdict. settings/policy.json records the gate as engineering evidence only (gateIsLegalComplianceCertification false, counselConfirm true) with no human signoff; the owner must confirm the obligations or name counsel.",
+      "evidence": [
+        "review_gate_contract checklist 1.1, id POL-004: whether this review gate satisfies a compliance obligation is a legal determination and must be confirmed by an authorized reviewer",
+        "plans/agency-foundation-phase1.plan.md section 11 lines 382-385: the fresh review under checklist 1.1 is pending at .review/gate-result-agency-foundation-plan-v2.json; policy/legal items are recorded as needs_policy_legal_verification for the owner's authorized signoff, not silently resolved",
+        "plans/agency-foundation-phase1.plan.md section 11.1 lines 387-399 and section 25 lines 1055-1064: actual role identities recorded (owner human:Jason; builder, gate lead and release operator lead); section 25 lines 1058, 1061 and 1080: revision-2 author agency-plan-agent, fresh checklist 1.1 reviewers to be named, historical identities do not count as the fresh review",
+        "plans/agency-foundation-phase1.plan.md section 15 line 455: policy items remain advisory; the Policy Advisor gives recommendations and settings but does not mark the 8 policy items human-signed/passed",
+        "settings/policy.json lines 165-172: complianceGate.gateSatisfiesEngineeringReadinessEvidence true, gateIsLegalComplianceCertification false (167), legalReviewBeforeGeneralPublicOrCommercialLaunch true (169), counselConfirm true (170); line 19 no signoff recorded",
+        "plans/policy-review-agency-foundation.md lines 7 and 12: advisory recommendations and editable defaults only; 'Not legal advice; no legal risk is cleared'; the note does not change the policy-router returns",
+        "plans/agency-foundation-phase1.manifest.json lines 286-293: planReview revision 2, checklist 1.1, resultPath .review/gate-result-agency-foundation-plan-v2.json, reviewerIdentity 'NOT YET RECORDED'; plan section 11 line 382 and C-14 line 1196: live checklist 1.1 requires a DSH Host restart"
+      ],
+      "reviewer": "human:Jason",
+      "fix": "Owner (human:Jason) records which compliance obligations (privacy notice, SMS/email consent, records/audit evidence) apply and either confirms this gate's evidence satisfies them or names legal counsel to make that determination and records the additional control required; then signs POL-004."
+    },
+    {
+      "id": "POL-005",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "No marketplace or plugin-store submission is in this slice; settings/policy.json leaves publisherIdentity null and requires the owner to set and verify the developer/business name before any future submission, with no package override. The owner must confirm the verified developer/business name, or record that no submission is planned in this slice, and sign the item.",
+      "evidence": [
+        "review_gate_contract checklist 1.1, id POL-005: the verified developer or business name used for marketplace submission must be confirmed by the owner; the package cannot override the verified identity",
+        "plans/agency-foundation-phase1.plan.md section 1 line 19 and section 3 lines 40-51: hosted account service scope only; desktop UI/plugin, agent tools and marketplace submission are not in scope",
+        "plans/agency-foundation-phase1.plan.md section 15 line 453: 'Marketplace: no submission in this slice; publisher identity is owner-set before any future submission'",
+        "settings/policy.json lines 195-202: marketplace.submissionInThisSlice false (196), publisherIdentity null (197), publisherIdentityMustBeSetByOwner true (198), publisherIdentityMustBeVerifiedForTheMarketplace true (199), packageCannotOverridePublisherIdentity true (200); line 19 no signoff recorded",
+        "plans/agency-foundation-phase1.manifest.json lines 7-8 (status in_review, owner Jason) and lines 286-293 (planReview identity not yet recorded; no publisher identity recorded)",
+        "plans/policy-review-agency-foundation.md lines 104-114: POL-005 question and advisory guidance - publisher identity stays unset and owner-only; no submission in this slice"
+      ],
+      "reviewer": "human:Jason",
+      "fix": "Owner (human:Jason) confirms no marketplace submission is planned in this slice and, if any future submission is intended, records the verified developer/business name to be used (matching marketplace verification rules) and confirms the package cannot override it; then signs POL-005."
+    },
+    {
+      "id": "POL-006",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "Invitation email is sent via SendGrid from 'Glaude Gode' <jason@glaudegode.com> and SMS OTP via the Twilio Verify route; consent, opt-out and sender identity are advisory defaults only (counselConfirm true), no real send is authorized and Jeremy's goAheadGiven is false. Owner/legal must confirm the consent basis for email and SMS and give explicit go-ahead before any real send.",
+      "evidence": [
+        "review_gate_contract checklist 1.1, id POL-006: where a change touches outbound messaging, the consent basis (opt-in, verification, unsubscribe and sender identity) must be confirmed against the applicable rules",
+        "plans/agency-foundation-phase1.plan.md REQ-017 line 83 and section 2 line 29: SendGrid invitation delivery from name 'Glaude Gode' and owner-approved sender jason@glaudegode.com via SENDGRID_APPROVED_SENDER; no secret value in repo",
+        "plans/agency-foundation-phase1.plan.md REQ-003 line 63, REQ-005 line 65 and REQ-022 line 88: SMS OTP via the verified signup Worker/Twilio Verify route on request to the bound phone, 3 starts per phone per rolling 15 minutes; no code stored or returned",
+        "plans/agency-foundation-phase1.plan.md section 10 line 374 and section 15 lines 446-449: consent to send SMS/email to customers (e.g. Jeremy) is outstanding owner signoff; transactional only, no marketing, why-you-received line, opt-out ignore/decline, no further email unless explicitly resent, real invitation requires owner go-ahead",
+        "plans/agency-foundation-phase1.plan.md section 24 line 1041 (J-24): real invitation/SMS/email to Jeremy or any customer is 'None - not authorized'; blocked on owner go-ahead (jeremyInvitation.goAheadGiven is false)",
+        "settings/policy.json lines 20-27 (approvedSender), 28-39 (emailPurposeConsent, counselConfirm true at 37, opt-out ignore/decline, no List-Unsubscribe header), 40-48 (smsOtpConsent, counselConfirm true at 46), 59-62 (jeremyInvitation requires owner go-ahead, goAheadGiven false at 61); line 19 no signoff recorded",
+        "plans/policy-review-agency-foundation.md lines 118-133: advisory guidance and counsel-confirm flags for email/SMS consent and opt-out basis before sending at scale"
+      ],
+      "reviewer": "human:Jason",
+      "fix": "Owner/legal reviewer (human:Jason) confirms the consent basis for transactional invitation email and OTP SMS (opt-in/request, opt-out handling, sender identity 'Glaude Gode' <jason@glaudegode.com>, whether unsubscribe or sender postal address is required), records the decision against settings/policy.json emailPurposeConsent and smsOtpConsent, gives explicit go-ahead before any real send including Jeremy's, and signs POL-006."
+    },
+    {
+      "id": "POL-007",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "The hosted acceptance page is specified and implemented as self-contained inline HTML/CSS/JS with a system font stack and no third-party icons/images/fonts/scripts/styles; settings/policy.json records this as an unverified default and no human signoff exists. Owner must confirm no third-party artwork or font is redistributed, or record licence and attribution for any later asset.",
+      "evidence": [
+        "review_gate_contract checklist 1.1, id POL-007: any icon, image or font shipped must be original or licensed for redistribution, with attribution retained where required",
+        "plans/agency-foundation-phase1.plan.md REQ-026 line 95: self-contained mobile-first inline HTML/CSS/JS page with 'No third-party resources' and CSP default-src 'none'",
+        "plans/agency-foundation-phase1.plan.md section 3 line 45 and section 15 line 454: hosted page self-contained with no inline untrusted HTML; assets self-contained, system fonts only, no third-party icons/images/scripts/styles; verify at completion",
+        "settings/policy.json lines 203-215: assets.hostedPageIsSelfContained true, thirdPartyIcons/Images/Fonts/ScriptsOrStyles false (205-208), fontStrategy 'System font stack only (no webfont downloads)', wordmark text only, cspDefaultSrcNone true, verifyAtCompletion true; line 19 no signoff recorded",
+        "services/account-service/src/index.js lines 369-420: INVITE_PAGE_HTML is inline HTML/CSS/JS; system font stack at line 378; footer notice at line 419; no external asset references in the page template; CSP header at line 72",
+        "services/account-service/test/api.test.mjs lines 431-458: page test asserts no https:// URL in the HTML (451), CSP default-src 'none' (441), nosniff/no-store (445-446), textContent not innerHTML (447-448)"
+      ],
+      "reviewer": "human:Jason",
+      "fix": "Owner (human:Jason) confirms the hosted acceptance page ships no third-party icons, images, fonts, scripts or styles and signs POL-007; if a logo, image or webfont is later added, record its source, licence and attribution in settings/policy.json assets and on the page before it ships."
+    },
+    {
+      "id": "POL-008",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "The plan uses cloudflare/cloudflare-os (Apache-2.0, commit f348329, patterns/invariants only, no code copied) and calls Twilio Verify and SendGrid APIs; manifest and licensing settings record no attribution triggered now, but provider doc pins are UNVERIFIED and no human signoff exists. Owner must confirm the third-party terms and record attribution if code is later copied or content embedded.",
+      "evidence": [
+        "review_gate_contract checklist 1.1, id POL-008: a third-party API, dataset or document embedded or redistributed is used within its terms; the owner confirms",
+        "plans/agency-foundation-phase1.manifest.json lines 10-18: openSourceRepos cloudflare/cloudflare-os, commit f348329877d85e98087aa80f5ff984f1d20b2b67, license Apache-2.0, usage 'Patterns and invariants only ... no code copied'",
+        "plans/agency-foundation-phase1.plan.md section 2 lines 28-29 and section 13 line 416: Twilio Verify SMS route and SendGrid email APIs are used; open-source repo location, commit, license and usage recorded; no local checkout path",
+        "plans/agency-foundation-phase1.plan.md section 15 line 454: Cloudflare OS patterns only with no code copied so no attribution triggered now; Twilio Verify and SendGrid used via API under their terms; attribution required if code is later copied",
+        "research/agency-foundation-phase1/02-oss.md lines 3 and 12: Apache-2.0 prior-art patterns only, no code copied, no attribution now, attribution if code copied; research/agency-foundation-phase1/05-qualification.md lines 30-33: licence position and Twilio/SendGrid API terms",
+        "settings/policy.json lines 216-234: licensing.openSource codeCopied false (223), attributionRequiredNow false (224), ifCodeCopied requires Apache-2.0 license text, attribution/NOTICE and change markers; thirdPartyApis twilioVerify/sendgrid; vendorContentEmbedded false (231); counselConfirm false (232); line 19 no signoff recorded",
+        "plans/agency-foundation-phase1.manifest.json lines 124-150: Twilio Verify API and Twilio SendGrid v3 Mail Send docs entries are UNVERIFIED (external docs not fetched); plan section 22 lines 951-952 carries the same UNVERIFIED status"
+      ],
+      "reviewer": "human:Jason",
+      "fix": "Owner (human:Jason) confirms the Apache-2.0 patterns-only use of cloudflare/cloudflare-os (no copied code, no attribution triggered now), confirms Twilio Verify and SendGrid usage is within provider terms, records the attribution/licence review before any code is copied or third-party content embedded, and signs POL-008."
+    }
+  ]
+}

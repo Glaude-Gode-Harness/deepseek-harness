@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" role="img" aria-label="Pulsegrid game app">
+  <defs>
+    <linearGradient id="pgIconBg" x1="4" y1="3" x2="32" y2="33" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0b1d33"/>
+      <stop offset="1" stop-color="#050d19"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="32" height="32" rx="9" fill="url(#pgIconBg)" stroke="#38bdf8" stroke-width="1.5"/>
+  <g stroke="#2b6f9f" stroke-width="0.8" opacity="0.6">
+    <path d="M11 4v28M18 4v28M25 4v28M4 11h28M4 18h28M4 25h28"/>
+  </g>
+  <circle cx="18" cy="18" r="6" fill="none" stroke="#ffe066" stroke-width="2"/>
+  <circle cx="18" cy="18" r="2.4" fill="#fff3b0"/>
+  <path d="M18 8.5v3.5M18 24v3.5M8.5 18H12M24 18h3.5" stroke="#3fe6ff" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M28 7l2.2 2.2L28 11.4 25.8 9.2z" fill="#ff3d6e"/>
+</svg>

@@ -1,0 +1,5 @@
+# AI OS Desktop (Native) — one additive sidebar entry and one keyed native main panel.
+- insert:
+    - id: aios-desktop-native
+      name: '@local/dsh-aios-desktop-native'
+      config: {}

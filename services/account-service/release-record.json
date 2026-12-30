@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1.0",
+  "release": "Agency Foundation Phase 1 — aios-account-service",
+  "revision": {
+    "worker": "aios-account-service",
+    "workerUrl": "https://aios-account-service.sparkling-sky-bb67.workers.dev",
+    "uploadEtag": "8b6230f08988c841d93574946ec912223667e9e853e1139e198fac8373ad45e2",
+    "deployedAt": "2026-12-29T01:40:18Z",
+    "d1Database": "05fe7d28-4b05-4912-9084-609da347e014",
+    "migrationStatements": 16
+  },
+  "releaseOperator": "lead (root agent, DSH session session-1ddbc7b2-56a6-446e-9d92-6c1798362ef7)",
+  "qualityGate": {
+    "statement": "A quality gate pass records the independent review outcome only. It is not release authorization, and the release operator cannot waive a failed gate.",
+    "planReview": {
+      "reviewType": "plan",
+      "result": ".review/gate-result-agency-foundation-phase1.json",
+      "decision": "pass",
+      "counts": {
+        "pass": 24,
+        "needs_policy_legal_verification": 8,
+        "fail": 0
+      },
+      "role": "Precondition for build and release per plan section 11",
+      "recordedBeforeDeployment": true
+    },
+    "completedWorkReview": {
+      "reviewType": "completed_work",
+      "result": ".review/gate-result-agency-foundation-phase1-completed.json",
+      "decision": "pass",
+      "counts": {
+        "checks": 32,
+        "pass": 28,
+        "fail": 0,
+        "needs_policy_legal_verification": 4,
+        "blocking": 0
+      },
+      "reviewers": [
+        "mechanics-reviewer",
+        "repository-reviewer",
+        "security-reviewer",
+        "policy-router"
+      ],
+      "recordedAt": "2026-12-29T01:48:50Z",
+      "role": "Post-deployment completion validation required by the owner",
+      "recordedAfterDeployment": true
+    }
+  },
+  "releaseAuthorization": {
+    "authority": "Jason (owner, human)",
+    "decision": "Owner approved option B (staged) and decisions 9.1–9.12 (9.5B phone-only identity), mandated the detailed plan, independent plan review, completion validation and plan-manifest gate, authorized the new standalone Worker and new D1 for this slice, and directed continuation to 100% completion (2026-12-29 UTC).",
+    "evidence": [
+      "settings/policy.json workspacePolicy.standaloneWorker.name aios-account-service, authorizedByOwner true",
+      "settings/policy.json workspacePolicy.d1Database.name aios-account-service, newDatabase true, authorizedByOwner true",
+      "docs/AGENCY_INSTRUCTIONS.md:3 — owner directive to continue to 100% completion (2026-12-29 UTC)",
+      "plans/agency-foundation-phase1.plan.md section 11.1 — the owner approves release; the release operator deploys only after the owner go-ahead and a passing plan review",
+      "plans/agency-foundation-phase1.plan.md section 12 — owner-approved decisions 9.1–9.12"
+    ],
+    "scope": "Deploy the new Worker aios-account-service and create the new D1 database aios-account-service for Agency Foundation Phase 1 only. It does not authorize any real invitation, SMS or email (jeremyInvitation.goAheadGiven is false), the desktop Groups UI, or any marketplace publication.",
+    "status": "authorized"
+  },
+  "sequence": "Plan review passed before deployment. The Worker/D1 deployment (2026-12-29T01:40:18Z) was executed by the release operator under the owner release authorization. The completed-work review is recorded after deployment as the completion gate the owner required. Any further release or redeploy requires a fresh passing gate for the changed revision and owner confirmation; no gate is waived.",
+  "securityHold": {
+    "status": "active",
+    "task": "T-800",
+    "audit": "docs/audits/security-structure-audit-2026-12-29.md",
+    "recordedAt": "2026-12-29T02:28:11Z",
+    "summary": "Owner-approved T-800 remediation. The delivered revision's deployment route (a host secret/parameter file and account admin key; audit AUD-01/AUD-09) is a critical finding and is prohibited. The skill, structure contract, parameter source and deployment tooling have been rewritten to the approved vault/credential-ref route; the vault schema is initialized and the in-repo generated extension config was disposed (docs/audits/disposal-record-2026-12-29.md). The facts recorded in this release record remain the delivered revision's history and do not lift the hold.",
+    "remediation": "in progress — not complete. Measured state (2026-12-29 UTC read-only preflight): the vault is initialized (vault/watchdog-schema.json present; vault_status ok:true, schemaDigest 2b20d825ccb55622906b03604733cd8dfdeaf836a6fcc10c6812cb3d5bc15b06, roles coder/planner/researcher/watchdog); the owner entered/confirmed both required credential refs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in the owner-only Vault on 2026-12-29 ~08:40 UTC (metadata only; source=file), so deploymentAccess.vaultReady is now true. A direct-shell deploy --dry-run still reports Vault readiness READY / Overall readiness NOT READY and exits 2 because the refs are not in the process environment; the approved host wrapper/runner is the sole injector and --apply remains blocked by the T-792/T-800 security hold. The Watchdog runner/Cloudflare adapter remain inactive and the D1-capable host route is pending. Remaining owner actions: sweep/retire the remaining AUD-02 host-side secret/parameter files into the vault and record disposal without values, decide rotation for the value exposed to the historical read, relocate profile plugin links, authorise the approved host wrapper/runner run, and decide the watchdog mode/runner configuration. Independent verification and re-review follow.",
+    "acceptance": "T-792 must not be accepted as done until remediation is complete and independently verified; only the human owner accepts. No further deployment or redeploy is authorized while the security hold is active.",
+    "references": [
+      "docs/APPLICATION_STRUCTURE.md",
+      "settings/cloudflare.json",
+      "plans/agency-foundation-phase1.plan.md sections 16-18",
+      "plans/agency-foundation-phase1.manifest.json (applicationStructure, secretsAndCredentials, deploymentAccess)",
+      ".dsh/skills/cloudflare-deploy-access/SKILL.md",
+      "services/account-service/deploy/"
+    ]
+  },
+  "recordedAt": "2026-12-29T01:47:16Z",
+  "recordedBy": "lead"
+}

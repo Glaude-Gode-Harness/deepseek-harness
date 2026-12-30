@@ -1,0 +1,52 @@
+{
+  "openQuestions": [
+    {
+      "id": "OQ-rulegraph-phase1-01",
+      "question": "The peer-named external watchdog plugins/artifact format (.dsh-watchdog reports and goal-watchdog resume logs) are not installed in the inspected desktop profile/workspace, so their real file layout is not verified.",
+      "probe": "When the watchdog plugin is installed or a sample artifact is supplied, inspect the allowlisted fields and add a fixture-backed parser; until then the optional adapter stays disabled and records its source as unavailable.",
+      "owner": "researcher",
+      "blocking": false,
+      "resolves": ["CAP-WATCHDOG"]
+    },
+    {
+      "id": "OQ-rulegraph-phase1-02",
+      "question": "The RuleGraph Worker, new D1 database, and new owner credentials RULEGRAPH_INGEST_TOKEN and RULEGRAPH_QUERY_TOKEN are not provisioned; resource identifiers and secret readiness are unknown at plan time.",
+      "probe": "Owner/Watchdog provisioning gate: create Worker/D1 under the Cloudflare account, add resolved keys to settings/cloudflare.json, enter token values in the owner Vault, then run deployment dry-run and verify readiness before --apply.",
+      "owner": "owner",
+      "blocking": true,
+      "resolves": ["CON-DEPLOY"]
+    },
+    {
+      "id": "OQ-rulegraph-phase1-03",
+      "question": "Retention duration for metadata-only graph records in private D1 and local outbox has not been decided by the owner; consent basis is approved by OD-RG-001; retention defaults are proposals only.",
+      "probe": "Owner decision before cloud mode is enabled: approve or change 14-day local outbox retention and 30-day D1 metadata retention under OD-RG-001.",
+      "owner": "human:Jason Trindade",
+      "blocking": true,
+      "resolves": ["CON-CONSENT", "CON-PRIVACY"]
+    },
+    {
+      "id": "OQ-rulegraph-phase1-04",
+      "question": "Whether any later phase may store redacted content-bearing reasoning/tool text in the graph is not approved; Phase 1 excludes it.",
+      "probe": "A separate reviewed content-connectors plan with explicit consent, redaction, retention and deletion design; do not enable in Phase 1.",
+      "owner": "owner",
+      "blocking": false,
+      "resolves": []
+    },
+    {
+      "id": "OQ-rulegraph-phase1-05",
+      "question": "The canonical board is not named: the local pm_* board (P-22/G-191/T-833) and the live MCP board (G-244/T-820/asg_b47d01d1d33741c9893b0a10) are separate stores. The ownership contract marks the canonical board field as proposed.",
+      "probe": "Owner names the canonical board and confirms the board-vs-goal status boundary in spec/parity/ownership.v1.json; until then the audit records the local-vs-live mismatch with IDs/fields/severity and no check reconciles or repairs either store.",
+      "owner": "human:Jason Trindade",
+      "blocking": true,
+      "resolves": ["CON-PARITY"]
+    },
+    {
+      "id": "OQ-rulegraph-phase1-06",
+      "question": "The Slice 0 read-only audit report docs/audits/system-of-record-parity-audit-2026-12-29.md is planned but not yet generated, so the drift baseline and rule-claim parity matrix are not yet observed and GATE-RG-PARITY-0 has not passed.",
+      "probe": "After plan approval, run npm run parity:audit read-only as Slice 0 and record the report with named findings, then run npm run parity:gate; only when all eight explicit criteria pass may the collector contract be finalized and any write or rule activation proceed.",
+      "owner": "lead",
+      "blocking": true,
+      "resolves": ["CON-REPAIR", "CON-RULE-GATE"]
+    }
+  ]
+}

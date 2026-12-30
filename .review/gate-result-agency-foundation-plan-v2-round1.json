@@ -1,0 +1,773 @@
+{
+  "schema_version": "1.0",
+  "review_type": "plan",
+  "target": {
+    "plan": "plans/agency-foundation-phase1.plan.md",
+    "revision": "revision 2 — 2026-12-29 UTC plan-standard 2.0 amendment (manifest status in_review; checklist 1.1, 55 items)",
+    "base": "plans/agency-foundation-phase1.manifest.json"
+  },
+  "decision": "fail",
+  "reviewer": "team:lead",
+  "checks": [
+    {
+      "id": "PLG-001",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Plan records DSH host 0.4.0-rc.1 and plugin @local/dsh-aios-desktop-native@0.1.0 in the header and pins review-gate plugin skills to 1.3.0 for checklist 1.1; dsh --version and package.json confirm both, and the live contract serves checklist 1.1 (55 items).",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:11 -> records DSH 0.4.0-rc.1 host, plugin @local/dsh-aios-desktop-native@0.1.0, Wrangler 4.173.0",
+        "dsh --version -> 0.4.0-rc.1",
+        "package.json:2-3 -> name @local/dsh-aios-desktop-native, version 0.1.0",
+        "plans/agency-foundation-phase1.plan.md:1070-1078 -> skills table pins plan-review/completed-work-review to @local/dsh-review-gate 1.3.0 for checklist 1.1 and lists the repo skills with version pins",
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/package.json:3 -> version 1.3.0; contracts/checklist.json:2 -> schema_version 1.1 (55 items); live review_gate_contract returned schemaVersion 1.1 total 55"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-002",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Stable review rules ship as plugin skills: plan-review SKILL.md defines source boundaries, severity, allowed outputs and what counts as evidence, and local-review-team defines the roster and merge; the plan cites the plan-review skill and review_gate_contract instead of retyping rules.",
+      "evidence": [
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/skills/plan-review/SKILL.md:12,120,134,142 -> headings Source boundaries, Severity, Allowed outputs, What counts as evidence",
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/skills/local-review-team/SKILL.md:15-70 -> roster, procedure, allowed outputs",
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/contracts/checklist.json:2 -> schema_version 1.1, 55 items (PLG-001 at line 38)",
+        "plans/agency-foundation-phase1.plan.md:382 -> review uses the plan-review skill and the review_gate_contract checklist; line 1073 records plan-review for the plan-reviewer role",
+        ".dsh/skills/planning-runbook/SKILL.md, .dsh/skills/schema-first/SKILL.md, .dsh/skills/critical-security-audit/SKILL.md, .dsh/skills/cloudflare-deploy-access/SKILL.md -> frontmatter names match directory names"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-003",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Review gates and scans are read-only: plan-gate and security-structure-check contain no write calls, verify.mjs writes only an os.tmpdir() workspace, and the only tree write path (deploy --apply writing deployment-result.json) sits behind --apply, vault readiness, owner approval and the active hold.",
+      "evidence": [
+        "scripts/plan-gate.mjs:7 -> header: Reads only; never modifies files; grep 'writeFile|appendFile|mkdir|rmSync|unlink|rename' scripts/plan-gate.mjs -> 0 matches",
+        "scripts/security-structure-check.mjs:9 -> Read-only; grep 'writeFile|appendFile|mkdir|rmSync|unlink|rename' scripts/security-structure-check.mjs -> 0 matches; run header: Security & structure check (read-only; no secret values read)",
+        "scripts/verify.mjs:858,944 -> mkdtempSync workspace under os.tmpdir() created and rmSync removed; no write into the reviewed tree",
+        "spec/schemas/agency-foundation-phase1/consistency-check.mjs:154 -> new DatabaseSync(':memory:'); no filesystem writes",
+        "services/account-service/deploy/deploy.mjs:13,57,808,943 -> dry-run default, --apply required and vault-gated, only write is deployment-result.json",
+        "plans/agency-foundation-phase1.plan.md:302,358,614-618 -> Step 0 owner approval gate; security hold; deployment tooling dry-run default, owner-approved credential ref, --apply required",
+        "npm run security:gate -> 0 workspace-blocking, RESULT: PASS, exit 0; npm run check -> exit 0"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-004",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Findings carry evidence and remediation: the gate-result schema requires an evidence array and a concrete fix on each failed blocker, security-structure-check prints file:line plus a fix for every finding, and audit findings AUD-01..AUD-12 map to remediation R-1..R-8 cited by plan sections 17-18.",
+      "evidence": [
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/contracts/gate-result.schema.json:67,98-113 -> evidence required array of paths/commands/URLs (max 40) and fix max 1000 chars",
+        "docs/audits/security-structure-audit-2026-12-29.md:37-48 -> AUD-01..AUD-12 findings; :272-350 -> remediation R-1..R-8 with acceptance criteria",
+        "plans/agency-foundation-phase1.plan.md:599,612,618 -> maps audit remediation R-3/R-4/R-6/R-8 to plan sections 17-18 and records the hold",
+        "node scripts/security-structure-check.mjs --gate --json -> every finding carries path:line, category and fix (e.g. ~/.dsh/profiles/desktop/package.json:14 with fix: Relocate the package...); findings 14, exit 0"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-005",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Coverage gaps are declared, not implied away: plan sections 9, 23.3 and 27 list unmet coverage (no live SMS/email, browser automation, load, recovery, purge, fault injection, Mermaid render, D1 parity) and section 19 marks MISSING research with OQ ids; the manifest requires them in the completion report.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:360 -> Known coverage gaps (declared): no real SMS/SendGrid, no browser automation, no load/concurrency beyond two accepts, no recovery, no pen test, no cache",
+        "plans/agency-foundation-phase1.plan.md:1004-1010 -> section 23.3 Declared behaviour-spec gaps (not papered over), incl. no leftover-user negative test, no DB fault injection, no Mermaid renderer check",
+        "plans/agency-foundation-phase1.plan.md:1175 -> 11 declared coverage gaps listed for the completion report",
+        "plans/agency-foundation-phase1.plan.md:637,641,644 -> landscape MISSING, Arazzo MISSING, external snapshots MISSING with OQ ids and probes",
+        "plans/agency-foundation-phase1.manifest.json -> completionValidation.checks: Known coverage gaps are stated in the completion report",
+        "npm run security:gate -> 14 owner/host-blocked findings reported separately under OWNER/HOST ACTION REQUIRED; RESULT: PASS; exit 0"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-006",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Structured artifacts exist and a gate reads them: schema-2.0 manifest validated by plan:check, OpenAPI contract, 10 entity JSON Schemas, gate-result schema and recorded .review result, and a JSON findings report from the security scan; npm run plan:check exits 0 with 27 citation rows parsed.",
+      "evidence": [
+        "plans/agency-foundation-phase1.manifest.json -> schemaVersion 2.0, status in_review; npm run plan:check -> PASS: plan manifest gate — 2 plans validated; exit 0",
+        "spec/plan-manifest.schema.json -> manifest contract; node spec/schemas/agency-foundation-phase1/consistency-check.mjs -> CONSISTENCY CHECK PASS; exit 0",
+        "spec/account-service-api.json -> OpenAPI 3.1.0, 16 paths / 19 operations / 32 component schemas (consistency check ok contract lines)",
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/contracts/gate-result.schema.json:9,67 -> structured result schema requires checks with id/source/status/severity/summary/evidence; .review/gate-result-agency-foundation-phase1.json -> 32 checks recorded (historical)",
+        "node scripts/security-structure-check.mjs --gate --json -> parseable JSON: findings=14, workspaceBlocking.total=0, pass=true, exit 0",
+        "plans/agency-foundation-phase1.plan.md:1181-1209 -> 27-row citation verification appendix table parsed by the plan gate (16 verified, 11 unverified, 4 planned)"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-007",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: this slice adds a standalone Cloudflare Worker + D1 service, not a DSH plugin package; no base skill sets or verticals are declared, and the existing desktop bundle declaration in package.json is unchanged.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:38-51 -> in scope: standalone Worker aios-account-service + new D1 in services/account-service; out of scope: desktop UI, agent tools, plugin packages",
+        "services/ -> only account-service (Get-ChildItem services -> account-service); no plugin package or vertical bundle added",
+        "package.json:29-31 -> unchanged dsh.bundle ./cordis.patch.yml only; no base-skill-set or vertical declaration",
+        "plans/agency-foundation-phase1.manifest.json -> design.fileStructure 61 entries, all action modify; no create path for a plugin package or vertical",
+        "plans/agency-foundation-phase1.plan.md:382 -> items that do not apply are recorded pass with explicit not-applicable evidence; no blocker skipped",
+        "grep 'vertical|base skill' plans/agency-foundation-phase1.plan.md -> 0 matches"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-008",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: no base skill set or vertical overlay is defined by this plan, so no skill id can be duplicated or overlap; the manifest skills[] entries are role-to-skill resolutions (six distinct skills across nine roles), not package composition.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:39-51 -> scope is hosted account service only; no base skill set or vertical overlay introduced",
+        "plans/agency-foundation-phase1.manifest.json -> skills[] 9 entries = six distinct skills (planning-runbook, schema-first, plan-review, critical-security-audit, completed-work-review, cloudflare-deploy-access) resolved per role; no base/vertical split",
+        "plans/agency-foundation-phase1.plan.md:1049-1078 -> skills resolve to .dsh/skills/*/SKILL.md or the @local/dsh-review-gate plugin with a version pin",
+        ".dsh/skills -> four distinct SKILL.md files (cloudflare-deploy-access, critical-security-audit, planning-runbook, schema-first); frontmatter names match",
+        "package.json:29-31 -> no vertical overlays or skill-set files declared; existing bundle unchanged"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-009",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: no vertical overlay is introduced, so no base skill, question or gate is removed or downgraded; the amendment adds plan-standard artifacts and gates PC-01..PC-10/HOLD-1..3 and keeps npm run check (plugin checks + plan gate + security:gate) green.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:39-51 -> no vertical, skill set or base requirement is removed; scope is hosted account service only",
+        "plans/agency-foundation-phase1.plan.md:1090-1141 -> adds task cards PC-01..PC-10 and gates GATE-PC-01..10 and HOLD-1..3; no base gate id removed or downgraded",
+        "package.json:47 -> npm run check still runs client/index syntax, verify.mjs, plan-gate.mjs and security-structure-check.mjs --gate; npm run check -> exit 0",
+        "plans/agency-foundation-phase1.plan.md:382 -> where an item does not apply the reviewer records pass with not-applicable evidence",
+        "plans/agency-foundation-phase1.manifest.json -> design.fileStructure 61 modify entries only; no removal of skills or gates"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-010",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable to plugin packaging: the plan revises the existing agency-foundation-phase1 plan and account-service in place (same planId, one services/account-service, one root plugin bundle) and adds no second bundle or vertical; co-owners at REQ-012 are Agency group roles, not package ownership.",
+      "evidence": [
+        "plans/agency-foundation-phase1.manifest.json -> planId agency-foundation-phase1, planFile plans/agency-foundation-phase1.plan.md, revision 2: existing plan amended in place, not forked",
+        "services/ -> single existing account-service directory; plans/ has only the implementation plan and the approved options plan; no second bundle for the subject",
+        "plans/agency-foundation-phase1.plan.md:30,38-51 -> supersedes the paused T-792 email-keyed draft migration and replaces it after approval; one Worker aios-account-service + one D1",
+        "plans/agency-foundation-phase1.plan.md:74 -> co-owners are Agency group roles (REQ-011/REQ-012), not plugin or package ownership seats",
+        "package.json:2-3,29-31 -> single root bundle @local/dsh-aios-desktop-native@0.1.0 unchanged; no new bundle declared",
+        "plans/agency-foundation-phase1.plan.md:7 -> board P-27 / goal G-179 / planning task T-794, cards T-804..T-813; one owner chain"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "POL-001",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "Retention is recorded only as editable targets in settings/policy.json (users 30d post-closure, otp_starts 24h, sessions 7d, invitations 90d post-terminal, events 24 months); no purge job is built and no human signoff is recorded. Owner, with legal/records counsel, must confirm retention and deletion for stored phone/email, OTP starts, sessions, invitations and append-only events.",
+      "evidence": [
+        "review_gate_contract checklist 1.1, id POL-001: the retention requirement for the data this change stores or forwards must be confirmed by an authorized reviewer",
+        "plans/agency-foundation-phase1.plan.md section 10 line 374: retention of phone numbers, invitation records and events is listed as policy/legal owner signoff, not resolved by the plan author",
+        "plans/agency-foundation-phase1.plan.md section 15 line 451: retention targets recorded (otp_starts 24 h; sessions 30-day TTL and 7-day deletion; users 30 days post-closure; invitations 90 days post-terminal; events 24 months), and 'The scheduled purge job is NOT implemented in this slice' with counsel-confirm flags for users, invitations, events and notice",
+        "plans/agency-foundation-phase1.plan.md section 24 line 1040 (J-23): retention purge is 'None - not served in this slice'; targets only in settings/policy.json, no scheduler and no delete endpoint",
+        "settings/policy.json lines 84-131: dataRetention users counselConfirm true (89), invitations (109), groupEvents (116), invitationEvents (123); enforcement.implementedInThisSlice false (128); line 19 reviewItemStatus says no reviewer signoff, pass or resolution is recorded",
+        "plans/agency-foundation-phase1.plan.md section 5 lines 115-130 and 163-180: D1 users.phone_e164/email, otp_starts.phone_e164, group_invitations.target_phone_e164/target_email stored with no retention schedule in the schema",
+        "docs/USERS_AND_GROUPS.md line 87: invitation and membership events are retained with the inviter/actor identity"
+      ],
+      "reviewer": "human:Jason",
+      "fix": "Owner (human:Jason), with legal/records counsel, confirms the retention and deletion periods for users, otp_starts, sessions, group_invitations, group_events and invitation_events (including the counsel-confirm flags and backup/log copies), records the decision against settings/policy.json dataRetention and signs POL-001; building the scheduled purge job and verified-closure deletion path is a separate follow-up."
+    },
+    {
+      "id": "POL-002",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "Stores verified phone (PII), email, display name and roster data; forwards phone to Twilio and email to SendGrid. Masking, processors, residency and notice placement are advisory defaults only, the full notice URL is null, and no human signoff is recorded. Owner, with legal/counsel, must approve the personal-data handling, residency and privacy-notice basis before release.",
+      "evidence": [
+        "review_gate_contract checklist 1.1, id POL-002: handling of regulated or personal data (financial, PII) must be approved by an authorized reviewer before release",
+        "plans/agency-foundation-phase1.plan.md section 5 lines 115-123, 151-161 and 163-180: users.phone_e164, users.email, users.display_name; group_members roster rows; group_invitations.target_phone_e164/target_email",
+        "plans/agency-foundation-phase1.plan.md REQ-010 line 73 and REQ-029 line 98: roster privacy; phone numbers are PII and masked in previews/rosters; REQ-017 line 83 sends email via SendGrid; REQ-022 line 88 sends SMS OTP via the Twilio Verify route",
+        "plans/agency-foundation-phase1.plan.md section 10 line 374 and section 15 lines 450-452: data residency/privacy notices outstanding owner signoff; processors Cloudflare/Twilio/SendGrid; US preference and actual region to be recorded on deployment; full notice URL is an owner setting to publish",
+        "settings/policy.json lines 64-82 (dataMinimization, masking), 133-164 (privacy: subprocessors 135-139; residency.counselConfirm true at 143; notice.fullNoticeUrl null at 159; ownerMustPublishFinalNotice true at 160; notice.counselConfirm true at 161), line 19 no signoff recorded",
+        "spec/account-service-api.json lines 1348-1361 (Phone), 1421-1449 (User phone/email/displayName), 1570-1602 and 1808-1841 (masked fields), 1894-1909 (CreateInvitationRequest phone/email)",
+        "docs/USERS_AND_GROUPS.md lines 81-87: privacy and security invariants (roster visibility limited; invitation and membership events retained with actor identity)"
+      ],
+      "reviewer": "human:Jason",
+      "fix": "Owner (human:Jason), with legal/counsel, approves the personal-data handling (phone, email, display name, roster/membership/invitation records), masking/log rules, processor list and residency, publishes the final privacy notice text/URL, records the decision and signs POL-002 before public or commercial release."
+    },
+    {
+      "id": "POL-003",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "This slice adds a standalone Worker aios-account-service and a new D1 database, not a plugin in a managed workspace; settings/policy.json records the owner as workspace administrator (managedWorkspace false) and states authorization, but no human signoff exists. The workspace administrator/owner must confirm the Worker/D1 (and any later desktop Groups plugin) is permitted and record the decision.",
+      "evidence": [
+        "review_gate_contract checklist 1.1, id POL-003: a managed workspace must confirm the plugin is permitted; a 'Disabled by admin' state is a policy answer, not a defect",
+        "plans/agency-foundation-phase1.plan.md section 1 line 19 and section 3 lines 40-51: hosted authority only (new Cloudflare Worker + D1 account service); sharing grants and desktop Groups UI / Phase 2 plugin are explicitly out of scope",
+        "plans/agency-foundation-phase1.plan.md REQ-030 line 102: new Worker aios-account-service and new D1 database aios-account-service; no change to the signup Worker or its D1",
+        "plans/agency-foundation-phase1.plan.md section 15 line 453: workspace policy - owner authorizes the new standalone Worker + new D1 for this project; live signup Worker/D1 remain untouched; the later desktop Groups plugin gets its own plan and policy review",
+        "settings/policy.json lines 173-194: workspaceAdministrator 'Jason (owner)' (174), managedWorkspace false (175), standaloneWorker and d1Database authorizedByOwner true (178, 184), desktopGroupsPlugin.inThisSlice false and requiresOwnPlanAndPolicyReview true (189-190); line 19 no signoff recorded; line 5 status recommended-defaults",
+        "plans/agency-foundation-phase1.manifest.json lines 7-8: status in_review; owner Jason",
+        "docs/USERS_AND_GROUPS.md lines 186-196: delivery stages - Stage A hosted account service, optional Stage B local preview; do not invite Jeremy to a local preview"
+      ],
+      "reviewer": "human:Jason",
+      "fix": "Workspace administrator/owner (human:Jason) confirms that no managed-workspace admin policy applies (or records the admin allow/deny decision), confirms the new standalone Worker aios-account-service and new D1 are permitted for this project, confirms the later desktop Groups plugin requires its own plan and policy review, records the decision against settings/policy.json workspacePolicy, and signs POL-003."
+    },
+    {
+      "id": "POL-004",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "Whether this review/validation gate satisfies any compliance obligation (privacy notice, SMS/email consent, audit evidence) is a legal determination, not an engineering verdict. settings/policy.json records the gate as engineering evidence only (gateIsLegalComplianceCertification false, counselConfirm true) with no human signoff; the owner must confirm the obligations or name counsel.",
+      "evidence": [
+        "review_gate_contract checklist 1.1, id POL-004: whether this review gate satisfies a compliance obligation is a legal determination and must be confirmed by an authorized reviewer",
+        "plans/agency-foundation-phase1.plan.md section 11 lines 382-385: the fresh review under checklist 1.1 is pending at .review/gate-result-agency-foundation-plan-v2.json; policy/legal items are recorded as needs_policy_legal_verification for the owner's authorized signoff, not silently resolved",
+        "plans/agency-foundation-phase1.plan.md section 11.1 lines 387-399 and section 25 lines 1055-1064: actual role identities recorded (owner human:Jason; builder, gate lead and release operator lead); section 25 lines 1058, 1061 and 1080: revision-2 author agency-plan-agent, fresh checklist 1.1 reviewers to be named, historical identities do not count as the fresh review",
+        "plans/agency-foundation-phase1.plan.md section 15 line 455: policy items remain advisory; the Policy Advisor gives recommendations and settings but does not mark the 8 policy items human-signed/passed",
+        "settings/policy.json lines 165-172: complianceGate.gateSatisfiesEngineeringReadinessEvidence true, gateIsLegalComplianceCertification false (167), legalReviewBeforeGeneralPublicOrCommercialLaunch true (169), counselConfirm true (170); line 19 no signoff recorded",
+        "plans/policy-review-agency-foundation.md lines 7 and 12: advisory recommendations and editable defaults only; 'Not legal advice; no legal risk is cleared'; the note does not change the policy-router returns",
+        "plans/agency-foundation-phase1.manifest.json lines 286-293: planReview revision 2, checklist 1.1, resultPath .review/gate-result-agency-foundation-plan-v2.json, reviewerIdentity 'NOT YET RECORDED'; plan section 11 line 382 and C-14 line 1196: live checklist 1.1 requires a DSH Host restart"
+      ],
+      "reviewer": "human:Jason",
+      "fix": "Owner (human:Jason) records which compliance obligations (privacy notice, SMS/email consent, records/audit evidence) apply and either confirms this gate's evidence satisfies them or names legal counsel to make that determination and records the additional control required; then signs POL-004."
+    },
+    {
+      "id": "POL-005",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "No marketplace or plugin-store submission is in this slice; settings/policy.json leaves publisherIdentity null and requires the owner to set and verify the developer/business name before any future submission, with no package override. The owner must confirm the verified developer/business name, or record that no submission is planned in this slice, and sign the item.",
+      "evidence": [
+        "review_gate_contract checklist 1.1, id POL-005: the verified developer or business name used for marketplace submission must be confirmed by the owner; the package cannot override the verified identity",
+        "plans/agency-foundation-phase1.plan.md section 1 line 19 and section 3 lines 40-51: hosted account service scope only; desktop UI/plugin, agent tools and marketplace submission are not in scope",
+        "plans/agency-foundation-phase1.plan.md section 15 line 453: 'Marketplace: no submission in this slice; publisher identity is owner-set before any future submission'",
+        "settings/policy.json lines 195-202: marketplace.submissionInThisSlice false (196), publisherIdentity null (197), publisherIdentityMustBeSetByOwner true (198), publisherIdentityMustBeVerifiedForTheMarketplace true (199), packageCannotOverridePublisherIdentity true (200); line 19 no signoff recorded",
+        "plans/agency-foundation-phase1.manifest.json lines 7-8 (status in_review, owner Jason) and lines 286-293 (planReview identity not yet recorded; no publisher identity recorded)",
+        "plans/policy-review-agency-foundation.md lines 104-114: POL-005 question and advisory guidance - publisher identity stays unset and owner-only; no submission in this slice"
+      ],
+      "reviewer": "human:Jason",
+      "fix": "Owner (human:Jason) confirms no marketplace submission is planned in this slice and, if any future submission is intended, records the verified developer/business name to be used (matching marketplace verification rules) and confirms the package cannot override it; then signs POL-005."
+    },
+    {
+      "id": "POL-006",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "Invitation email is sent via SendGrid from 'Glaude Gode' <jason@glaudegode.com> and SMS OTP via the Twilio Verify route; consent, opt-out and sender identity are advisory defaults only (counselConfirm true), no real send is authorized and Jeremy's goAheadGiven is false. Owner/legal must confirm the consent basis for email and SMS and give explicit go-ahead before any real send.",
+      "evidence": [
+        "review_gate_contract checklist 1.1, id POL-006: where a change touches outbound messaging, the consent basis (opt-in, verification, unsubscribe and sender identity) must be confirmed against the applicable rules",
+        "plans/agency-foundation-phase1.plan.md REQ-017 line 83 and section 2 line 29: SendGrid invitation delivery from name 'Glaude Gode' and owner-approved sender jason@glaudegode.com via SENDGRID_APPROVED_SENDER; no secret value in repo",
+        "plans/agency-foundation-phase1.plan.md REQ-003 line 63, REQ-005 line 65 and REQ-022 line 88: SMS OTP via the verified signup Worker/Twilio Verify route on request to the bound phone, 3 starts per phone per rolling 15 minutes; no code stored or returned",
+        "plans/agency-foundation-phase1.plan.md section 10 line 374 and section 15 lines 446-449: consent to send SMS/email to customers (e.g. Jeremy) is outstanding owner signoff; transactional only, no marketing, why-you-received line, opt-out ignore/decline, no further email unless explicitly resent, real invitation requires owner go-ahead",
+        "plans/agency-foundation-phase1.plan.md section 24 line 1041 (J-24): real invitation/SMS/email to Jeremy or any customer is 'None - not authorized'; blocked on owner go-ahead (jeremyInvitation.goAheadGiven is false)",
+        "settings/policy.json lines 20-27 (approvedSender), 28-39 (emailPurposeConsent, counselConfirm true at 37, opt-out ignore/decline, no List-Unsubscribe header), 40-48 (smsOtpConsent, counselConfirm true at 46), 59-62 (jeremyInvitation requires owner go-ahead, goAheadGiven false at 61); line 19 no signoff recorded",
+        "plans/policy-review-agency-foundation.md lines 118-133: advisory guidance and counsel-confirm flags for email/SMS consent and opt-out basis before sending at scale"
+      ],
+      "reviewer": "human:Jason",
+      "fix": "Owner/legal reviewer (human:Jason) confirms the consent basis for transactional invitation email and OTP SMS (opt-in/request, opt-out handling, sender identity 'Glaude Gode' <jason@glaudegode.com>, whether unsubscribe or sender postal address is required), records the decision against settings/policy.json emailPurposeConsent and smsOtpConsent, gives explicit go-ahead before any real send including Jeremy's, and signs POL-006."
+    },
+    {
+      "id": "POL-007",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "The hosted acceptance page is specified and implemented as self-contained inline HTML/CSS/JS with a system font stack and no third-party icons/images/fonts/scripts/styles; settings/policy.json records this as an unverified default and no human signoff exists. Owner must confirm no third-party artwork or font is redistributed, or record licence and attribution for any later asset.",
+      "evidence": [
+        "review_gate_contract checklist 1.1, id POL-007: any icon, image or font shipped must be original or licensed for redistribution, with attribution retained where required",
+        "plans/agency-foundation-phase1.plan.md REQ-026 line 95: self-contained mobile-first inline HTML/CSS/JS page with 'No third-party resources' and CSP default-src 'none'",
+        "plans/agency-foundation-phase1.plan.md section 3 line 45 and section 15 line 454: hosted page self-contained with no inline untrusted HTML; assets self-contained, system fonts only, no third-party icons/images/scripts/styles; verify at completion",
+        "settings/policy.json lines 203-215: assets.hostedPageIsSelfContained true, thirdPartyIcons/Images/Fonts/ScriptsOrStyles false (205-208), fontStrategy 'System font stack only (no webfont downloads)', wordmark text only, cspDefaultSrcNone true, verifyAtCompletion true; line 19 no signoff recorded",
+        "services/account-service/src/index.js lines 369-420: INVITE_PAGE_HTML is inline HTML/CSS/JS; system font stack at line 378; footer notice at line 419; no external asset references in the page template; CSP header at line 72",
+        "services/account-service/test/api.test.mjs lines 431-458: page test asserts no https:// URL in the HTML (451), CSP default-src 'none' (441), nosniff/no-store (445-446), textContent not innerHTML (447-448)"
+      ],
+      "reviewer": "human:Jason",
+      "fix": "Owner (human:Jason) confirms the hosted acceptance page ships no third-party icons, images, fonts, scripts or styles and signs POL-007; if a logo, image or webfont is later added, record its source, licence and attribution in settings/policy.json assets and on the page before it ships."
+    },
+    {
+      "id": "POL-008",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "The plan uses cloudflare/cloudflare-os (Apache-2.0, commit f348329, patterns/invariants only, no code copied) and calls Twilio Verify and SendGrid APIs; manifest and licensing settings record no attribution triggered now, but provider doc pins are UNVERIFIED and no human signoff exists. Owner must confirm the third-party terms and record attribution if code is later copied or content embedded.",
+      "evidence": [
+        "review_gate_contract checklist 1.1, id POL-008: a third-party API, dataset or document embedded or redistributed is used within its terms; the owner confirms",
+        "plans/agency-foundation-phase1.manifest.json lines 10-18: openSourceRepos cloudflare/cloudflare-os, commit f348329877d85e98087aa80f5ff984f1d20b2b67, license Apache-2.0, usage 'Patterns and invariants only ... no code copied'",
+        "plans/agency-foundation-phase1.plan.md section 2 lines 28-29 and section 13 line 416: Twilio Verify SMS route and SendGrid email APIs are used; open-source repo location, commit, license and usage recorded; no local checkout path",
+        "plans/agency-foundation-phase1.plan.md section 15 line 454: Cloudflare OS patterns only with no code copied so no attribution triggered now; Twilio Verify and SendGrid used via API under their terms; attribution required if code is later copied",
+        "research/agency-foundation-phase1/02-oss.md lines 3 and 12: Apache-2.0 prior-art patterns only, no code copied, no attribution now, attribution if code copied; research/agency-foundation-phase1/05-qualification.md lines 30-33: licence position and Twilio/SendGrid API terms",
+        "settings/policy.json lines 216-234: licensing.openSource codeCopied false (223), attributionRequiredNow false (224), ifCodeCopied requires Apache-2.0 license text, attribution/NOTICE and change markers; thirdPartyApis twilioVerify/sendgrid; vendorContentEmbedded false (231); counselConfirm false (232); line 19 no signoff recorded",
+        "plans/agency-foundation-phase1.manifest.json lines 124-150: Twilio Verify API and Twilio SendGrid v3 Mail Send docs entries are UNVERIFIED (external docs not fetched); plan section 22 lines 951-952 carries the same UNVERIFIED status"
+      ],
+      "reviewer": "human:Jason",
+      "fix": "Owner (human:Jason) confirms the Apache-2.0 patterns-only use of cloudflare/cloudflare-os (no copied code, no attribution triggered now), confirms Twilio Verify and SendGrid usage is within provider terms, records the attribution/licence review before any code is copied or third-party content embedded, and signs POL-008."
+    },
+    {
+      "id": "REP-002",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No runtime dependency is added: package.json declares no dependency keys, and all new code/tests import only Node built-ins and repository-local modules; both new test suites pass without any install step.",
+      "evidence": [
+        "package.json:46-57 — only scripts (node/node --test/local scripts); no dependencies/devDependencies/optionalDependencies/peerDependencies keys; no services/**/package.json exists",
+        "services/account-service/test/helpers.mjs:4 — import { DatabaseSync } from 'node:sqlite'; test/api.test.mjs and deploy/deploy.mjs import only node:* and ../src/index.js; spec/schemas/agency-foundation-phase1/consistency-check.mjs imports only node:fs/path/url",
+        "npm run account:test -> tests 12; pass 12; fail 0; cancelled 0; skipped 0; exit 0 (node:sqlite built-in)",
+        "node --test services/account-service/deploy/deploy.test.mjs -> tests 19; pass 19; fail 0; exit 0",
+        "plans/agency-foundation-phase1.plan.md:297,327 — tests use node --test + node:sqlite with injected fake verifier/sender; deploy suite runs via the explicit node command, no npm script"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-003",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Contract-first holds: spec/account-service-api.json is the authoritative OpenAPI 3.1.0 v0.1.0 contract (16 paths / 19 operations / 32 schemas / 13 responses, unchanged) and plan Step 1/§20 place the contract before handlers; the route-coverage test passes; the revision adds metadata + x-provenance only.",
+      "evidence": [
+        "spec/account-service-api.json — JSON.parse OK; openapi 3.1.0; info.version 0.1.0; paths 16; operations 19; component schemas 32; shared responses 13; top-level keys include x-provenance, x-research-index",
+        "plans/agency-foundation-phase1.plan.md:242,303,695,699 — contract authoritative; Step 1 'Contract first (no handlers before this)'; revision changes metadata/x-provenance only, no path/operation/schema change",
+        "npm run account:test -> 'contract coverage, manifest and policy settings are aligned' pass (12/12, exit 0)",
+        "node spec/schemas/agency-foundation-phase1/consistency-check.mjs -> ok contract paths 16; ok contract operations 19; ok contract component schemas 32; ok contract status wording — states deployed; security hold/not accepted recorded; CONSISTENCY CHECK PASS"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-005",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No credential, token or key value appears in the reviewed artifacts: token-pattern scans over plans/research/spec/services/scripts/settings/docs/agents/.dsh/.review returned no matches; records hold only non-secret resource ids/statuses; security:gate reports 0 workspace-blocking secret findings.",
+      "evidence": [
+        "Select-String over plans,research,spec,services,scripts,settings,docs,agents,.dsh,.review for SG.*, sk-*, eyJ JWT, '-----BEGIN ... PRIVATE KEY', 'Bearer <20+>', AKIA* -> (no matches)",
+        "40-hex scan -> only upstream commit f348329877d85e98087aa80f5ff984f1d20b2b67; account/subdomain/store/D1 values are non-secret resource identifiers in settings/cloudflare.json",
+        "services/account-service/deployment-result.json and release-record.json — ids, etag, statuses and redacted live bodies only; no token values",
+        "plans/agency-foundation-phase1.plan.md:10,98 — 'No secret value is read or written by this plan'; binding names only (SENDGRID_API_KEY, SENDGRID_APPROVED_SENDER, CLOUDFLARE_API_TOKEN)",
+        "npm run security:gate -> WORKSPACE-BLOCKING FINDINGS: 0; RESULT: PASS; exit 0"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-006",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable and clean: there is no .staging directory or .staging/app-patch tree, the plan/manifest never reference a patch bundle, and the reviewed change targets plans/research/spec/services/scripts/settings/docs/skills directly.",
+      "evidence": [
+        "Test-Path .staging -> False; .staging/app-patch does not exist",
+        "Select-String plans/*,research/*,spec/*,services/account-service/*,scripts/*,settings/*,docs/* for '.staging|app-patch' -> only scripts/verify.mjs:1078 (a watchdog connections store assertion); no plan or manifest reference",
+        "plans/agency-foundation-phase1.manifest.json design.fileStructure — all 61 targets under plans/, research/, spec/, services/account-service/, settings/, scripts/, .dsh/skills/, docs/, package.json",
+        "plans/agency-foundation-phase1.plan.md:274-312 — Step 1 freezes spec/account-service-api.json, Step 2 builds services/account-service/**; no patch bundle treated as application source"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-008",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Claims are separated from delivery: the plan labels the deployed revision and old reviews as recorded history, marks external docs, live checks, rendering and provider sends UNVERIFIED/not re-executed, declares coverage gaps and sources its figures; historical review counts match the .review files (24 pass/8 policy; 28 pass/4 policy).",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:3,5,226,354,1004-1008,1175 — recorded history vs in_review; schema/docs gates MISSING; live checks not re-executed (OQ-07/-08); Mermaid rendering UNVERIFIED; gaps declared",
+        "research/agency-foundation-phase1/04-capabilities.md — CAP-002/003/005/006/007 UNVERIFIED with OQ ids and not relied on as fact; tests inject fake verifier/sender",
+        "node .review count -> gate-result-agency-foundation-phase1.json checks 32: pass 24, needs_policy_legal_verification 8, decision pass; gate-result-agency-foundation-phase1-completed.json checks 32: pass 28, needs_policy_legal_verification 4, decision pass",
+        "plans/agency-foundation-phase1.plan.md:11 — environment versions recorded, not re-checked this session; C-23 UNVERIFIED",
+        "npm run plan:check -> PASS ... [open: documentationGate MISSING; schemaGate MISSING; 11 UNVERIFIED/MISSING provenance entries; 20 open question(s)]; exit 0"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-009",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "The planning workflow keeps its decision rules in the adopted planning-runbook and schema-first skills and its stage, constraints and completed steps in durable records — plan header, manifest status in_review, and board P-27/G-179/T-794/T-803/T-804..T-813 — not in chat.",
+      "evidence": [
+        ".dsh/skills/planning-runbook/SKILL.md:14-35 — Loop 1 PL-1..PL-9, roles/independence and revision rules live in the skill",
+        "plans/agency-foundation-phase1.plan.md:3-9 — durable status/stage, security hold and board ids; manifest status 'in_review'",
+        "pm_board project P-27 -> goal G-179; T-804..T-812 status review and T-813 in progress with the fresh-review dispatch record",
+        "plans/agency-foundation-phase1.plan.md:1047-1080,1084-1141 — roles, skills, task-gate and state records kept in the plan"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-011",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Actual identities are recorded for every role: owner human:Jason; original planner/builder/gate lead/release operator lead with session id; revision-2 author agency-plan-agent; fresh reviewers plan2-mechanics/repository/security/policy-router named on T-813; authored work per role is stated.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:6,387-399,1056-1064 — role table with actual identities and authored/responsible work",
+        "plans/agency-foundation-phase1.manifest.json planReview.reviewerRole/checklist/revision — names historical reviewers and excludes agency-plan-agent/lead/builder for the fresh review",
+        "pm_board P-27 T-813 detail — fresh reviewers plan2-mechanics-reviewer, plan2-repository-reviewer, plan2-security-reviewer, plan2-policy-router (roster ids mechanics/repository/security/policy-router); not author/lead/builder",
+        ".review/returns/ — mechanics-reviewer-plan-rev2.json, repository-reviewer-plan-rev2.json, security-reviewer-plan-rev2.json, policy-router-plan-rev2.json exist as separate reviewer returns"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-012",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "The revision-2 author is agency-plan-agent (lead is integrator/repairer and builder); the independent verdict is returned by separate fresh reviewer agents (repository-reviewer et al., recorded on T-813), none of which is agency-plan-agent or lead, and reviewerRole excludes them.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:6,1058,1061,1080 — revision-2 author agency-plan-agent; fresh reviewers must exclude agency-plan-agent, lead (author/repairer) and builder",
+        "plans/agency-foundation-phase1.manifest.json planReview.reviewerRole — 'independent reviewers who are not the author or repairer ... must exclude agency-plan-agent and lead (author/repairer) and the builder'",
+        "pm_board P-27 T-813 detail — four fresh agents dispatched (plan2-*), distinct from author agency-plan-agent, lead and builder",
+        "this check is returned by reviewer model:repository-reviewer (agent repository-reviewer), not the author/repairer; .review/returns/*-plan-rev2.json are separate reviewer returns"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-013",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Acceptance criteria stay owner-set: the plan forbids builders changing them without owner approval and re-review; the one requirement rewording (REQ-023 accept drift) was made under recorded owner decision D-11, not silently by the builder, and no code changed under the hold.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:384,405-406,857 — builders may not change acceptance criteria; any change requires owner approval + re-review; REQ-023 wording amended per owner D-11",
+        "docs/plan-redefinition/06-approved-decisions.md:21 — D-11 (owner approved 2026-12-29): amend plan text to actual behaviour, record as known risk/follow-up, do NOT change product code",
+        "docs/plan-redefinition/06-approved-decisions.md:3 — 'Status: OWNER APPROVED (2026-12-29 UTC)'",
+        "plans/agency-foundation-phase1.plan.md:89,857,1006 — REQ-023 describes ensureUserForAccept before the batch and the leftover-user risk; no code change"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-015",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No combined duty needing an exception: author/builder/gate-lead/release-operator roles carried by lead are paired with independent reviewer agents, the gate lead authors no verdicts, and release cites the gate result and owner authorization separately; the revision-2 author is a different agent.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:394-399,1057-1064 — role table and separation statement; 'No combined duty requiring an owner-approved exception is proposed (REP-015)'",
+        ".dsh/skills/planning-runbook/SKILL.md:31 — gate lead may be the author but authors no reviewer verdict",
+        "services/account-service/release-record.json — qualityGate (plan/historical completed review) and releaseAuthorization (Jason, owner) recorded separately; sequence requires a passing gate before deployment",
+        "pm_board P-27 T-813 detail — fresh reviewers are separate agents; gate lead lead authors no verdicts"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-016",
+      "source": "repository_engineering_rule",
+      "status": "fail",
+      "severity": "blocker",
+      "summary": "Path structure, parameter source and credential refs are defined and the plan, manifest, research, spec, services, scripts, settings and docs are clean, but the reviewed live skill .dsh/skills/critical-security-audit/SKILL.md:8 embeds the absolute host path C:/Apps/Harness/.secrets.env, and security:gate's 0 workspace-blocking result excludes that file.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:459-493 — approved root '.', layout, parameterSource settings/cloudflare.json, relocation rule; manifest applicationStructure approvedRoots ['.'], layout 7 entries; design.parameterSource == applicationStructure.parameterSource",
+        "grep for a drive-letter absolute path over plans/, research/, spec/, services/, scripts/, settings/, docs/, .dsh/skills/ -> only .dsh/skills/critical-security-audit/SKILL.md:8: '... the deployment read C:/Apps/Harness/.secrets.env with the account admin key ...'",
+        "scripts/security-structure-check.mjs:86-88 — SKIP_PATHS excludes docs/audits, .dsh/skills/critical-security-audit/SKILL.md and the scanner; npm run security:gate prints 'Excluded from scan: docs/audits/, scripts/security-structure-check.mjs, .dsh/skills/critical-security-audit/SKILL.md, ...'",
+        "docs/APPLICATION_STRUCTURE.md:12,40 — 'No artifact (plan, manifest, doc, skill, script, test, config, evidence or record) may embed a drive-letter absolute host path'; line 24 exempts only docs/audits/ (retained evidence)",
+        "docs/audits/security-structure-audit-2026-12-29.md remediation acceptance criterion 4 — 'No absolute host paths in plan/manifest/docs/skills/deploy scripts/evidence'",
+        "services/account-service/deploy/deploy.mjs:6-11,40,232-238 — parameters only from settings/cloudflare.json, credential refs allowlisted; node --test deploy.test.mjs -> 19/19 pass incl. settings/wrangler agreement"
+      ],
+      "reviewer": "model:repository-reviewer",
+      "fix": "Remove the absolute host path literal from .dsh/skills/critical-security-audit/SKILL.md:8: describe the historical failure generically (e.g. 'a host secrets/parameter file') and point to docs/audits/security-structure-audit-2026-12-29.md for the forensic path; keep docs/audits/ as retained evidence. Then re-run npm run security:gate and grep .dsh/skills for drive-letter paths, and re-review REP-016."
+    },
+    {
+      "id": "REP-017",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No relied-on file sits outside the approved tree: deployment tooling, skills, config and evidence are repo-relative under the approved root, no symlinks/junctions exist in the reviewed tree, and the pre-existing profile link:/file: edges are recorded with an owner-approved relocation plan (audit R-4/R-5/R-6, T-800) while the hold remains active.",
+      "evidence": [
+        "Get-ChildItem -Recurse -Force -Attributes ReparsePoint over plans,research,spec,services,scripts,settings,docs,agents,.dsh,.review,vault -> 'No reparse points (symlink/junction) under reviewed deliverable dirs.'",
+        "services/account-service/deploy/deploy.mjs + deploy.test.mjs — deployment tooling relocated under the approved tree, in manifest design.fileStructure/moduleMap; 19/19 tests pass",
+        "plans/agency-foundation-phase1.plan.md:493,615 — tooling at services/account-service/deploy/; former out-of-repo temporary script retired, no symlink/junction substitute; pre-existing profile links are host/platform configuration tracked in the audit",
+        "docs/audits/security-structure-audit-2026-12-29.md §7 R-4/R-5/R-6 + acceptance criterion 5 — owner-approved relocation plan; owner/host action",
+        "npm run security:gate -> 14 owner/host-blocked OUT-OF-TREE-LINK findings reported separately (profile package.json link:/file: deps); 0 workspace-blocking; RESULT: PASS; exit 0"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-018",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "npm run plan:check exits 0 on schemaVersion 2.0 for the in_review candidate (2 plans validated); the implementation manifest declares all required plan-standard blocks, the three T-800 blocks and a single 11-entry apiDocs[] with 3 contracts; the gate is substantive, not bypassed. In_review needs no planReview result yet; documentationGate/schemaGate MISSING are reported open.",
+      "evidence": [
+        "npm run plan:check -> PASS: plan manifest gate — 2 plans validated; agency-foundation-phase1.manifest.json: PASS ... schema 2.0, API docs 11 (external 8, contracts 3), 148 provenance entries, 10 entity schemas, 6 workflows/6 diagrams, 61 files, 13 behaviour specs/24 journey steps, 9 skills, 10 task gates, citation appendix 27 rows (16 verified, 11 unverified, 4 planned); exit 0",
+        "plans/agency-foundation-phase1.manifest.json — schemaVersion '2.0'; status 'in_review'; blocks present: research, schemaRefs, design, behaviourSpecs, journeyMap, skills, taskGates, citationAppendix, relatedBoard, applicationStructure, secretsAndCredentials, deploymentAccess, apiDocs",
+        "npm run check -> plugin checks PASS; plan manifest gate 2 plans validated; Security & structure RESULT: PASS; exit 0",
+        "scripts/plan-gate.mjs — 2282-line dependency-free JSON Schema validator + cross-field, existence, provenance, diagram, citation and task-gate checks; no bypass path used",
+        "plans/agency-foundation-phase1.plan.md:424,1151 — in_review valid without planReview result; .review/gate-result-agency-foundation-plan-v2.json absent as expected; manifest documentationGate/schemaGate decision 'MISSING' with notes (allowed in_review, reported open)"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-019",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Research pointers hold: research.md index, provenance.json (148 entries, 27 sources, 20 OQs) and all 8 declared bundle artifacts exist and are referenced; required kinds are declared; validation found 0 unresolved sources, OQs or downstream artefacts. Open (not passed): 01-landscape MUST content MISSING (OQ-11), Arazzo MISSING (OQ-12), documentationGate MISSING.",
+      "evidence": [
+        "research/agency-foundation-phase1/research.md — headings: artefact list, source register, provenance entries, schema derivation map, capabilities, pinned docs, open questions, hold; 01-landscape.md declares MISSING content + OQ-agency-foundation-phase1-11 with probe",
+        "node validation of provenance.json/open-questions.json -> entries 148 unique 148; statuses {VERIFIED:131, INFERRED:6, UNVERIFIED:8, MISSING:3}; problems: 0; sources paths missing: none; 20 OQs all have probes",
+        "research/agency-foundation-phase1/03-specs/arazzo.yaml — status MISSING, applicable, openQuestion OQ-agency-foundation-phase1-12 + probe; sources/README.md and pinned/README.md present",
+        "manifest research.artifacts[] 8 entries all exist (landscape, oss, openapi, schemas, arazzo, capabilities, qualification, sources); schemaRefs/apiDocs capability ids resolve; all downstream artefact paths exist",
+        "plans/agency-foundation-phase1.manifest.json research.gates.documentationGate = MISSING with note 'Independent documentation gate not yet run; the author ... is not the reviewer' (allowed in_review; open, OQ-13)"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-020",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "10 entity JSON Schemas exist under spec/schemas/agency-foundation-phase1/ (6 mirror OpenAPI components, 4 internal records); consistency-check PASS proves 129 PROV citations resolve against 148 entries and migration/rollback 16 statements leave 8 tables+8 indexes then 0/0 on node:sqlite; engine, engineEvidence and researchEntries resolve; schemaGate MISSING is honest while in_review (open).",
+      "evidence": [
+        "spec/schemas/agency-foundation-phase1/ — 10 *.schema.json + JUSTIFICATION.md + README.md + consistency-check.mjs exist; user.schema.json carries $comment 'PROV: ...' citations (lines 5,20,24,33,43,48)",
+        "node spec/schemas/agency-foundation-phase1/consistency-check.mjs -> ok entity schema file count 10; 6 mirror OpenAPI components identical after $ref normalization; 4 internal record shapes; ok schema PROV citations resolve — 129 citations across 10 schemas against 148 provenance entries; ok migration statements 16; ok rollback statements 16; ok engine forward apply (node:sqlite) 8 tables + 8 indexes; ok engine rollback apply (node:sqlite) 0 tables + 0 indexes; CONSISTENCY CHECK PASS exit 0",
+        "plans/agency-foundation-phase1.manifest.json schemaRefs.migrations[0] — engine 'SQLite (Cloudflare D1 dialect; node:sqlite Node v24.6.0 as the local real-engine proof)', engineEvidence recorded, researchEntries resolve; every entity.tables is CREATE TABLE in the cited migration; every researchEntries id resolves",
+        "npm run account:test -> 12/12 pass against node:sqlite; node --check services/account-service/src/index.js exit 0",
+        "manifest schemaRefs.schemaGate.decision 'MISSING' with note; OQ-agency-foundation-phase1-13/-14 open — allowed while status in_review; independent schema gate not yet recorded (open)"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-021",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Logic and failure paths are modelled: W1–W6 workflows; D-1 context, D-6 dataflow, D-2/D-3 sequences, D-4 invitation state machine, D-5 roles/last-owner flowchart; INV-01..15 and FM-01..12 tied to B-xx tests; error/retry/expiry/timeout summary present; REQ-023 accept drift explicitly admitted rather than smoothed over.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:703-935 — W1–W6 model table, D-1..D-6 Mermaid blocks, transition rules, INV-01..INV-15 and FM-01..FM-12 tables with B-xx evidence and error/retry/expiry/timeout summary (line 935)",
+        "plans/agency-foundation-phase1.manifest.json design.workflows 6 (W1–W6 with steps/invariants/failureModes/diagramIds); design.diagrams 6 (D-1..D-6); node check workflow↔diagram mapping complete W1→D-1, W2→D-2, W3→D-3, W4→D-4, W5→D-5, W6→D-6",
+        "plans/agency-foundation-phase1.plan.md:857,926 — admitted REQ-023 drift: ensureUserForAccept before batch; leftover-user risk recorded (DEC-009, OQ-16); no code change",
+        "npm run account:test -> 12/12 pass including owner invariants, concurrent accept, email failure and provider outage tests (B-06, B-08, B-09, B-12)"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-022",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Six non-empty Mermaid diagrams tagged %% D-1..%% D-6 sit under anchor headings §21.1–§21.6; kinds cover context, dataflow, sequence (x2), state and flowchart; every workflow W1–W6 links to a diagram and the §21 inventory matches manifest design.diagrams; rendering is honestly declared UNVERIFIED (C-25).",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:730-896 — mermaid blocks at 732-750 (%% D-1), 756-773 (%% D-6), 779-811 (%% D-2), 817-853 (%% D-3), 861-876 (%% D-4), 882-896 (%% D-5) under headings 21.1/21.2/21.3/21.4/21.5/21.6",
+        "plans/agency-foundation-phase1.plan.md:719-728 inventory table D-1..D-6 (kind, workflowIds, caption, anchor) matches manifest design.diagrams[] (context/sequence/sequence/state/flowchart/dataflow; W1..W6)",
+        "scripts/plan-gate.mjs hasMermaidBlock passed for each anchored block; plan references D-1..D-6; every workflow covered by a design.diagrams[].workflowIds entry",
+        "plans/agency-foundation-phase1.plan.md:706,1207 — rendering not executed (no renderer); C-25 UNVERIFIED; blocks use standard flowchart/sequenceDiagram/stateDiagram-v2 forms"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-023",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Concrete path contract: manifest design.fileStructure 61 entries (all action modify, every path exists, inside approved root '.') mirror plan §16.2 61/61; moduleMap 10 mirrors §16.1; parameterSource settings/cloudflare.json matches applicationStructure and credentialRefs match secretsAndCredentials; deploy tooling reads the parameter source and allowlisted credential refs; no reparse points.",
+      "evidence": [
+        "node mirror check -> plan 16.2 rows 61, manifest entries 61, in manifest not plan [], in plan not manifest []; moduleMap plan 10 / manifest 10 mismatch []; all 61 paths Test-Path true, all action modify",
+        "plans/agency-foundation-phase1.manifest.json design.parameterSource 'settings/cloudflare.json' == applicationStructure.parameterSource; design.credentialRefs ['CLOUDFLARE_API_TOKEN','CLOUDFLARE_ACCOUNT_ID'] == secretsAndCredentials.credentialRefs; applicationStructure.approvedRoots ['.']",
+        "services/account-service/deploy/deploy.mjs:6-11,40,232-238 — parameters only from settings/cloudflare.json; credential refs fixed to CLOUDFLARE_API_TOKEN/CLOUDFLARE_ACCOUNT_ID; node --test deploy.test.mjs -> 19/19 pass incl. 'real settings/cloudflare.json and wrangler.jsonc agree and build the dry-run plan'",
+        "settings/cloudflare.json — accountId, workersDevSubdomain, workerName/workerUrl, d1Name/d1Id, secretsStoreId, verifyBaseUrl, publicOrigin, credentialRefs, vault.schemaPath, observability; no secret values",
+        "Get-ChildItem -Recurse -Force -Attributes ReparsePoint over deliverable dirs -> none; npm run security:gate -> 0 workspace-blocking findings"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-024",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Pinned apiDocs holds: 11 entries in one top-level list (3 contracts, 8 external); contract files exist and parse; capabilityIds resolve to provenance entries; the five vendor docs are UNVERIFIED stubs under research/agency-foundation-phase1/pinned/ with OQ probes (no VERIFIED entry has a url); docs/ONBOARDING.md lines 109–125 are read/VERIFIED; the contract-first coverage test passes.",
+      "evidence": [
+        "plans/agency-foundation-phase1.manifest.json apiDocs — 11 entries: 3 kind contract (spec/account-service-api.json VERIFIED, spec/desktop-shell-api.json VERIFIED, spec/desktop-app-manifest.schema.json UNVERIFIED) + 8 external; all have version/versionPin; node check capabilityIds missing: 0",
+        "node contract check -> PARSE OK spec/account-service-api.json (openapi 3.1.0, info.version 0.1.0, paths 16, operations 19, schemas 32, responses 13); spec/desktop-shell-api.json; spec/desktop-app-manifest.schema.json",
+        "research/agency-foundation-phase1/pinned/{cloudflare-workers,cloudflare-d1,cloudflare-api-d1,twilio-verify,sendgrid-mail-send}.md exist as UNVERIFIED stubs with OQ ids; no apiDocs entry with status VERIFIED has a url",
+        "plans/agency-foundation-phase1.plan.md:941-959 — §22 table + capability summary; docs/ONBOARDING.md:109-125 verified OTP route; 04-capabilities.md CAP-002/003/005/006/007 UNVERIFIED",
+        "npm run account:test -> B-01 contract coverage test pass (12/12, exit 0)"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-025",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Behaviour specs map to runnable tests: B-01..B-13 state inputs/outputs/errors/boundaries, testRef and exact command; all 32 REQ tokens are covered and every B-xx by at least one taskGate; the 12 quoted test names match api.test.mjs; commands are declared and re-run green (12/12, 19/19, consistency-check PASS); gaps declared in §23.3.",
+      "evidence": [
+        "plans/agency-foundation-phase1.manifest.json behaviourSpecs 13 (B-01..B-13) with requirementIds/unit/inputs/outputs/errors/boundaries/testRef/command; node coverage check -> REQ tokens in plan 32, not covered: [], specs not covered by taskGates: []",
+        "node test-name check -> plan quoted test names 12, actual tests 12; all MATCH; actual tests not quoted: []",
+        "npm run account:test -> tests 12; pass 12; fail 0; exit 0 (B-01..B-12); node --test services/account-service/deploy/deploy.test.mjs -> 19/19 pass; node spec/schemas/agency-foundation-phase1/consistency-check.mjs -> CONSISTENCY CHECK PASS exit 0",
+        "manifest validationMethod.commands/completionValidation.commands include npm run account:test, node --test services/account-service/deploy/deploy.test.mjs, node spec/schemas/agency-foundation-phase1/consistency-check.mjs, node --check services/account-service/src/index.js, npm run plan:check, npm run check, npm run security:gate",
+        "plans/agency-foundation-phase1.plan.md:1004-1008,1175 — declared gaps (no leftover-user negative test, no DB fault injection, no live provider call, no E2E browser automation, no Mermaid render)"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-026",
+      "source": "repository_engineering_rule",
+      "status": "fail",
+      "severity": "blocker",
+      "summary": "Journey coverage is incomplete and the plan's claim is false: contract operation GET /api/me is served by no journey step, so one of 19 operations is an orphan without a recorded reason, while §24 states 'every one of the 19 contract operations serves at least one step' and 'No contract route is without a journey step'. The other 18 operations map and all evidence/testRefs resolve.",
+      "evidence": [
+        "node journey check -> contract ops 19; missing from journeyMap servedBy: ['GET /api/me']; journey api/page refs not contract ops: []",
+        "plans/agency-foundation-phase1.plan.md:1012-1043 — §24 table J-01..J-24 (J-01 only otp/start, signup verify, otp/verify; J-03 only GET /api/groups and GET /api/groups/{groupId}); no row cites GET /api/me",
+        "plans/agency-foundation-phase1.plan.md:1014,1043 — 'every one of the 19 contract operations serves at least one step' and 'No contract route is without a journey step' — contradicted by the 18/19 result",
+        "spec/account-service-api.json operationId getMe = GET /api/me (paths '/api/me'); plan §6 line 252 and B-03 cite it; Select-String '/api/me' in manifest matches only validationMethod/behaviourSpecs inputs, not journeyMap",
+        "node journey check -> journey evidence/testRef missing: 0; all 24 steps' servedBy evidence files and testRef paths exist"
+      ],
+      "reviewer": "model:repository-reviewer",
+      "fix": "Add a journey step for GET /api/me — e.g. J-25 'View own profile and active memberships' (actor Owner/admin/customer, surface API, servedBy {kind:'api', ref:'GET /api/me', evidence:'spec/account-service-api.json'}, testRef 'services/account-service/test/api.test.mjs') — to the plan §24 table and manifest journeyMap[], and correct the §24 intro and orphan-check sentence; keep J-01..J-24 unchanged; re-run npm run plan:check."
+    },
+    {
+      "id": "REP-027",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Skills resolve: planning-runbook, schema-first, cloudflare-deploy-access and critical-security-audit SKILL.md files exist with matching frontmatter; plugin @local/dsh-review-gate is installed at 1.3.0 and the live contract serves checklist 1.1/55; manifest skills cover the six required roles; §11.1/§25 and T-813 record actual identities, author (agency-plan-agent) ≠ reviewers.",
+      "evidence": [
+        "node skills check -> repo skills planning-runbook, schema-first, cloudflare-deploy-access, critical-security-audit exist true; frontmatter names match; plugin skills plan-review/completed-work-review declared plugin @local/dsh-review-gate",
+        "dsh-review-gate plugin package.json:3 — version 1.3.0; skills/plan-review/SKILL.md and skills/completed-work-review/SKILL.md exist; review_gate_contract returns checklist schemaVersion '1.1', total 55 (plugin registered and live)",
+        "plans/agency-foundation-phase1.manifest.json skills 9 entries — planner planning-runbook/schema-first, builder schema-first, plan-reviewer plan-review/critical-security-audit, completed-work-reviewer completed-work-review, gate-lead planning-runbook, release-operator cloudflare-deploy-access, schema-reviewer critical-security-audit (six required roles covered)",
+        "plans/agency-foundation-phase1.plan.md:6,387-399,1053-1080 — owner human:Jason; researchers researcher-sharing/workshops/plans; lead session-1ddbc7b2-56a6-446e-9d92-6c1798362ef7; agency-plan-agent; mechanics/repository/security/policy reviewers; gate lead lead; release operator lead; author≠reviewer",
+        "pm_board P-27 T-813 detail — fresh reviewers plan2-mechanics-reviewer, plan2-repository-reviewer, plan2-security-reviewer, plan2-policy-router (roster ids mechanics/repository/security/policy-router), excluding agency-plan-agent/lead/builder; D-11 owner record docs/plan-redefinition/06-approved-decisions.md:21"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-028",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Ten task cards PC-01..PC-10 map to unique board tasks T-804..T-813 under goal G-179, carry unique gate ids GATE-PC-01..GATE-PC-10 with exact Reads/Pass/Fail/Evidence and behaviourSpecIds covering B-01..B-13; boardTaskIds are set-equal to relatedBoard.taskIds and all goalIds equal G-179; live P-27 board holds T-804..T-813 under G-179.",
+      "evidence": [
+        "plans/agency-foundation-phase1.manifest.json taskGates 10 (PC-01..PC-10) — unique cardId/gateId; reads/pass/fail/evidence non-empty for all; boardTaskIds T-804..T-813 unique; goalId G-179; relatedBoard {goalId:'G-179', taskIds:T-804..T-813}; node set-equal: true",
+        "node coverage check -> behaviour specs not covered by taskGates: []; all 13 B-01..B-13 named by at least one gate; taskGates have reads,pass,fail,evidence,behaviourSpecIds fields",
+        "pm_board project P-27 -> goal G-179 'Users, Groups and Agency invitations'; T-804 'PC-01 Research index...'; T-805..T-812 PC-02..PC-09 status review; T-813 'PC-10 Independent re-review...' goalId G-179 in progress",
+        "plans/agency-foundation-phase1.plan.md:1084-1116 — §26 cards/gates table mirrors manifest gate ids, reads/pass/fail/evidence, behaviourSpecIds and board ids"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-029",
+      "source": "repository_engineering_rule",
+      "status": "fail",
+      "severity": "blocker",
+      "summary": "Most rows reproduce (C-01..C-11, C-13, C-15, C-16; C-14's 55-item restart as anticipated), but C-12 does not: re-running npm run security:gate now reports 14 owner/host-blocked findings, not the recorded 15, because vault/watchdog-schema.json was created 2026-12-29T07:05:47Z after the plan text; §17/CON-006/HOLD-1/VALIDATION.md/OQ-20 still say '15' and 'vault schema absent'.",
+      "evidence": [
+        "npm run security:gate -> OWNER/HOST ACTION REQUIRED: 14 (all OUT-OF-TREE-LINK); Summary: 14 findings; workspace-blocking: 0; RESULT: PASS; exit 0 — C-12 records '15 owner/host-blocked findings'",
+        "plans/agency-foundation-phase1.plan.md:1194 (C-12 real output '15 owner/host-blocked'), 668 (CON-006 'vault schema absent; ... 15 owner-host-blocked'), 1124 (HOLD-1 'vault/watchdog-schema.json absent; 15 owner/host-blocked findings remain'), 606 ('It is currently absent')",
+        "vault_status -> ok:true, schemaDigest 2b20d825ccb55622906b03604733cd8dfdeaf836a6fcc10c6812cb3d5bc15b06, roles [coder,planner,researcher,watchdog]; vault/watchdog-schema.json exists (768 B, created 2026-12-29T07:05:47Z); npm run security:gate emits no VAULT-NOT-INITIALIZED finding",
+        "services/account-service/VALIDATION.md:33 — '15 owner/host-blocked findings ... vault not initialized'; research/agency-foundation-phase1/open-questions.json OQ-20 'vault/watchdog-schema.json is absent' — stale",
+        "re-ran C-01,C-02,C-03,C-04,C-05..C-11,C-13,C-15,C-16 -> reproduce (plan:check PASS exit 0; account 12/12; check exit 0; consistency-check PASS with contract sha256 0c250bc292d894507210256f827946a472c71b64e20498e104bb19dfe4ec7b37; git log exit 128; note hashes match); C-14 now returns checklist 1.1/55 after restart as expected"
+      ],
+      "reviewer": "model:repository-reviewer",
+      "fix": "Re-run npm run security:gate and refresh the post-restart facts in C-12's real-output cell and in §17/CON-006/HOLD-1/VALIDATION.md §2/OQ-20: 14 owner/host-blocked findings; vault/watchdog-schema.json now present (schemaDigest 2b20d825..., roles coder/planner/researcher/watchdog) while vaultReady stays false until CLOUDFLARE_ACCOUNT_ID is entered; keep release-record's remediation note as-of or update it consistently; then re-review."
+    },
+    {
+      "id": "SEC-002",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "The slice adds a Worker, D1, docs/skills and dry-run-by-default deploy tooling; it changes no DSH plugin, sandbox or approval policy and forwards no escalation. Deploy --apply is explicit and refuses without vault/credential readiness; skills direct STOP, not policy widening.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:32 — records 'no DSH sandbox/policy escalation'; scope §3 excludes plugin and agent-tool changes",
+        "plans/agency-foundation-phase1.manifest.json:2352-2353 — secretsAndCredentials.fileReadsAllowed=false, ownerEntryOnly=true; deploymentAccess.approval=owner",
+        "services/account-service/deploy/deploy.mjs:52-67,451-493 — dry-run default, explicit --apply, readiness refusal (exit 2) with no fallback to a file or admin key",
+        "services/account-service/deploy/deploy.test.mjs — command: node --test services/account-service/deploy/deploy.test.mjs -> tests 19, pass 19, fail 0 (includes cleared-env dry-run refusal exit 2, no network)",
+        "dsh/skills/cloudflare-deploy-access/SKILL.md:10-17,64-67 — path .dsh/skills/cloudflare-deploy-access/SKILL.md: approved vault route; STOP and report the blocker if vault/refs are not ready; never read a secret file",
+        "cordis.patch.yml — unchanged single plugin entry; no sandbox or approval-policy widening in the reviewed change"
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-003",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "The hosted page renders invitation, group and inviter strings only via textContent (no innerHTML) under a deny-all CSP; XSS-payload test B-10 passes and the Worker executes no fetched or third-party content. Untrusted inputs are validated and treated as data.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:95 — REQ-026: untrusted strings inserted with textContent, never innerHTML; CSP set; no third-party resources",
+        "services/account-service/src/index.js:426 — setText() assigns textContent; :442-494 render preview/accept/decline strings only through setText; :369 static INVITE_PAGE_HTML template",
+        "services/account-service/src/index.js:72 — CSP: default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+        "services/account-service/test/api.test.mjs:431-458 — B-10 creates group name 'Agency <img src=x onerror=alert(1)>' and asserts no innerHTML, no onerror, no token and no https URL in the page; textContent present",
+        "npm run account:test -> tests 12, pass 12, fail 0 (B-10 included)",
+        "services/account-service/src/index.js:212-249 — verifier posts only to the configured VERIFY_BASE_URL routes; :261-269 SendGrid body is text/plain; no fetched content is executed"
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-004",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No credential value appears in the plan, manifest, settings, records or the 13 reviewed artifacts (0 value-pattern hits). The deploy tool keeps the token in an Authorization header, never a query string, has a log/write leak guard, and the audit records no value printed, logged or committed.",
+      "evidence": [
+        "docs/audits/security-structure-audit-2026-12-29.md:31,254 — no secret value was printed, logged, echoed to chat/model content or committed",
+        "plans/agency-foundation-phase1.plan.md:11,604-608,617 — no secret value read/written; evidence records ref names and token id only",
+        "services/account-service/deploy/deploy.mjs:594-602 — leak guard refuses any log line containing the credential value; :803-809 same guard before writing deployment-result.json",
+        "services/account-service/deploy/deploy.mjs:604-605,637 — token travels in the Authorization: Bearer header; the only query string is ?per_page=100 and carries no credential",
+        "services/account-service/src/index.js:251-274 — SendGrid key comes from a Secrets Store binding and is sent in the Authorization header; no console logging in the Worker",
+        "settings/cloudflare.json — only account/resource ids, URLs and credential-ref names; no secret values",
+        "node artifact value-pattern check over 13 reviewed files (cfut_/cfat_/SG./ghp_/sk_/Bearer literal/JSON token field) -> files_checked=13, total_value_hits=0"
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-006",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Plan §22 names the signup-Worker OTP routes, SendGrid Mail Send and Cloudflare API/D1 with purpose and auth; code confirms these are the only outbound hosts and the page loads nothing third-party. README documents the bindings rather than a separate inventory section.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:959 — SEC-006 inventory: (1) signup Worker /api/verify/start|check, no new credential; (2) https://api.sendgrid.com/v3/mail/send via SENDGRID_API_KEY/SENDGRID_APPROVED_SENDER Secrets Store refs; (3) Cloudflare D1 binding and Cloudflare API via CLOUDFLARE_API_TOKEN",
+        "services/account-service/src/index.js:23,217-221,237-247 — signup Worker base and verify routes; :261-269 — SendGrid endpoint, Bearer from Secrets Store binding; :252-259 approved-sender fail-closed",
+        "services/account-service/deploy/deploy.mjs:36 — CLOUDFLARE_API_BASE https://api.cloudflare.com/client/v4; :604-605 — Authorization header",
+        "services/account-service/README.md:31-37 — bindings table for DB, SENDGRID_API_KEY, SENDGRID_APPROVED_SENDER, VERIFY_BASE_URL, PUBLIC_ORIGIN; :11,15 describe the integrations",
+        "services/account-service/test/api.test.mjs:452-453 — hosted page HTML contains no https?:// URL and no third-party resources",
+        "settings/cloudflare.json — verifyBaseUrl, publicOrigin and credentialRefs used at run time"
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-007",
+      "source": "security_review_criterion",
+      "status": "fail",
+      "severity": "blocker",
+      "summary": "Credential readiness is not proven: live metadata shows CLOUDFLARE_ACCOUNT_ID unconfigured, manifest vaultReady=false, and the Watchdog runner/Cloudflare adapter inactive; the delivered deployment used the prohibited host secrets-file admin-key route (AUD-01). Rewritten tooling refuses and the hold is recorded, but the pre-build condition is unmet.",
+      "evidence": [
+        "docs/audits/security-structure-audit-2026-12-29.md:7,82-97,355 — remediation not started; AUD-01 records the delivered deployment reading a host secrets file and using the account admin key, bypassing the vault",
+        "plans/agency-foundation-phase1.manifest.json:2367,295-300 — deploymentAccess.vaultReady=false; securityHold.status=active, remediationComplete=false, accepted=false; credentialRef=CLOUDFLARE_API_TOKEN, ttlMinutes=45, approval=owner",
+        "watchdog_credential_status_get CLOUDFLARE_ACCOUNT_ID -> configured=false, source=null; CLOUDFLARE_API_TOKEN -> configured=true, source=file (metadata only; value not recorded)",
+        "vault_status -> ok:true, roles coder/planner/researcher/watchdog, counts.total=0 (schema initialized after the plan snapshot)",
+        "mcp__watchdog__activation_status -> runner:false, cloudflare:false, missing:['runner.relay','cloudflare','github'] — the Watchdog-admin runner route is inactive",
+        "plans/agency-foundation-phase1.plan.md:601-608 — vault-only route, refs only, no secret-file reads, owner-only entry, preflight STOP, vaultReady:false; :614-618 — route/scopes/TTL/hold and no redeploy",
+        "docs/APPLICATION_STRUCTURE.md:66-81 — secrets contract and outstanding owner actions (vault/refs); plan readiness text still says the vault schema is absent though live vault_status is now ok",
+        "services/account-service/deploy/deploy.mjs:45-50,451-493,832-867 — only two allowlisted refs from host-injected environment; readiness refusal exit 2; no minting, no file read, teardown in finally",
+        "services/account-service/deploy/README.md:139-143 — D1 route pending; --apply fails closed at the D1 probe; offline-only tests, not exercised live",
+        "services/account-service/VALIDATION.md:81-83 — records the obsolete route and readiness: CLOUDFLARE_ACCOUNT_ID not configured, vaultReady false",
+        "npm run security:gate -> workspace-blocking 0, owner/host-blocked 14 (profile out-of-tree links), RESULT: PASS (no VAULT-NOT-INITIALIZED now that the schema exists)"
+      ],
+      "reviewer": "model:security-reviewer",
+      "fix": "Owner enters/confirms CLOUDFLARE_ACCOUNT_ID and a least-privilege deployment-scoped CLOUDFLARE_API_TOKEN (45-min TTL, Workers Scripts + Secrets Store only) in the Host credential seam; re-run vault_status and both metadata checks, record the preflight evidence and update vaultReady plus the stale readiness text; document the sole approved host wrapper/runner as injector; keep --apply blocked and T-792 on hold, with no acceptance or redeploy on the historical route."
+    },
+    {
+      "id": "SEC-008",
+      "source": "security_review_criterion",
+      "status": "fail",
+      "severity": "blocker",
+      "summary": "A token-bearing generated file remains in the repo tree: extensions/aios-companion/config.js embeds the local bridge token (sidecar/bridge.mjs writes it there on start), is not inventoried, and the scanner excludes extensions/, so security:gate passes. Disposal/sweep of AUD-02 is outstanding.",
+      "evidence": [
+        "extensions/aios-companion/config.js — present in the repository tree (229 bytes, 3 lines, mtime 2026-12-28T22:27:26Z); line 2 is a generated AIOS_COMPANION_CONFIG embedding a 48-char bridge token literal (value not reproduced)",
+        "extensions/aios-companion/README.md:26,36,48 — states config.js is generated locally by the bridge (bridge URL + local token), contains the local token and must not be committed",
+        "sidecar/bridge.mjs:25,114-119,465,490 — DEFAULT_CONFIG_PATH is extensions/aios-companion/config.js and writeExtensionConfig writes the token into it on start (token not printed)",
+        ".gitignore:28-34 — acknowledges config.js 'embeds a local token' and ignores it plus sidecar/bridge-token.txt; git check-ignore confirms .gitignore:33 and :34 match; the baseline exists but ignoring does not retire the in-tree copy",
+        "scripts/security-structure-check.mjs:78,82-84,101-102,209-229 — TARGET_DIRS has no extensions/ or sidecar/; IN-REPO-SECRET-FILE matches only secret basenames (.token/-token.txt), so config.js is never scanned",
+        "npm run security:gate -> scanned 80 artifact text files; workspace-blocking 0; owner/host-blocked 14 (profile links); RESULT: PASS — does not detect the in-tree token",
+        "docs/audits/security-structure-audit-2026-12-29.md:99-120,301-307,355 — AUD-02 stray inventory (three .secrets.env copies, token files, .credentials.yaml.bak-* backups, sidecar/bridge-token.txt, temp deploy script); R-4 sweep; acceptance criterion 3 'no token file remains in the repo tree'",
+        "plans/agency-foundation-phase1.plan.md:605-606,618 — sweep rule; 'owner still must ... complete the sweep/disposal'; remediation in progress",
+        "services/account-service/release-record.json:69 — remediation 'in progress — not complete... sweep stray secret/parameter files into the vault and retire them'",
+        "repo search for a disposal/sweep record returned only rule text (plan:605, docs/APPLICATION_STRUCTURE.md:72, .dsh/skills/cloudflare-deploy-access/SKILL.md:28); no disposal manifest exists",
+        "sidecar/ directory listing — only bridge.mjs; bridge-token.txt is absent (partial progress only)"
+      ],
+      "reviewer": "model:security-reviewer",
+      "fix": "Delete extensions/aios-companion/config.js and change sidecar/bridge.mjs so the generated extension config/token is not written inside the repository (write the unpacked-extension config outside the approved root, or inject AIOS_BRIDGE_TOKEN from the Host credential seam at runtime); extend scripts/security-structure-check.mjs to cover extensions/ and sidecar/ and detect token-literal/content in files so the gate fails on any token-bearing file in the tree; add this file to the audit/plan inventory and record a disposal entry (path, ref, disposition, date, no value); owner completes vault entry and retirement of the AUD-02 host files and confirms; keep the T-792 hold active until verified."
+    }
+  ]
+}

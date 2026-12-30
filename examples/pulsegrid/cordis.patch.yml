@@ -1,0 +1,5 @@
+# Pulsegrid — one additive AI OS Desktop app row. Requires @local/dsh-aios-desktop-native.
+- insert:
+    - id: pulsegrid
+      name: '@local/dsh-pulsegrid'
+      config: {}

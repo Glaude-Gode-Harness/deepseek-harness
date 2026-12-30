@@ -1,0 +1,2272 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AI OS Account Service API",
+    "version": "0.1.0",
+    "description": "Contract for the standalone Cloudflare Worker `aios-account-service` (Milestone 1, Phase 1), deployed 2026-12-29 UTC and live-verified on its non-messaging checks. The delivered release is under an active security hold (acceptance task T-792; remediation task T-800, in progress and not complete) and is not accepted; no further deployment or redeploy is authorized while the hold is active. This metadata correction does not change any route, field, auth scope or error code. Identity is verified phone only (SMS OTP via the existing signup Worker route); email is a delivery/contact field only. Invitation email is sent via SendGrid from the owner-approved Glaude Gode sender: from name Glaude Gode, address jason@glaudegode.com. All request and response field names, routes, auth scopes and error codes are fixed by this contract. Error responses use {ok:false, error}. All timestamps are ISO-8601 UTC strings. JSON bodies are required for POST/PATCH and are limited to 8 KB; non-JSON or non-object bodies are 415/400; unsupported methods are 405; unknown routes are 404. No permissive CORS headers are returned in this slice."
+  },
+  "servers": [
+    {
+      "url": "https://aios-account-service.sparkling-sky-bb67.workers.dev",
+      "description": "Production Worker on the existing workers.dev subdomain (deployed 2026-12-29 UTC; release under security hold — not accepted)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "health"
+    },
+    {
+      "name": "auth"
+    },
+    {
+      "name": "me"
+    },
+    {
+      "name": "groups"
+    },
+    {
+      "name": "invitations"
+    },
+    {
+      "name": "public-invite"
+    },
+    {
+      "name": "page"
+    }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "operationId": "health",
+        "summary": "Liveness and database probe",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Service and D1 are reachable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-provenance": [
+          "API-HEALTH"
+        ]
+      }
+    },
+    "/api/auth/otp/start": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "authOtpStart",
+        "summary": "Send a sign-in SMS OTP to a phone (no code is generated, returned or stored by this service)",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OtpStartRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OTP provider accepted the send request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OtpStartResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-provenance": [
+          "API-AUTH-OTP-START",
+          "CAP-001",
+          "DEC-001"
+        ]
+      }
+    },
+    "/api/auth/otp/verify": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "authOtpVerify",
+        "summary": "Verify a sign-in SMS OTP, create/find the phone user and create a session",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OtpVerifyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Verified. Returns a session token and sets the HttpOnly aios_session cookie.",
+            "headers": {
+              "Set-Cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "aios_session=<token>; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthVerifyResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-provenance": [
+          "API-AUTH-OTP-VERIFY",
+          "CAP-001",
+          "DEC-001",
+          "FLD-SESSION-TOKEN-HASH",
+          "FLD-SESSION-EXPIRES-AT"
+        ]
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "authLogout",
+        "summary": "Revoke the caller's session and clear the cookie",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Session revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-provenance": [
+          "API-AUTH-LOGOUT",
+          "FLD-SESSION-REVOKED-AT"
+        ]
+      }
+    },
+    "/api/me": {
+      "get": {
+        "tags": [
+          "me"
+        ],
+        "operationId": "getMe",
+        "summary": "Current user and active memberships",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current user and groups.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-provenance": [
+          "API-GET-ME"
+        ]
+      }
+    },
+    "/api/groups": {
+      "get": {
+        "tags": [
+          "groups"
+        ],
+        "operationId": "listGroups",
+        "summary": "List the caller's active group memberships",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Caller's groups.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupsListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-provenance": [
+          "API-LIST-GROUPS",
+          "CON-GROUP-MEMBERS-USER-INDEX"
+        ]
+      },
+      "post": {
+        "tags": [
+          "groups"
+        ],
+        "operationId": "createGroup",
+        "summary": "Create an Agency group; the caller becomes its first owner",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateGroupRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Group created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateGroupResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-provenance": [
+          "API-CREATE-GROUP",
+          "DEC-004"
+        ]
+      }
+    },
+    "/api/groups/{groupId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/GroupId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "groups"
+        ],
+        "operationId": "getGroup",
+        "summary": "Group detail; members are returned only to owners/admins, customers get their own membership only",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Group detail.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-provenance": [
+          "API-GET-GROUP",
+          "DEC-003",
+          "DEC-010"
+        ]
+      }
+    },
+    "/api/groups/{groupId}/members/{userId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/GroupId"
+        },
+        {
+          "$ref": "#/components/parameters/UserId"
+        }
+      ],
+      "patch": {
+        "tags": [
+          "groups"
+        ],
+        "operationId": "updateMemberRole",
+        "summary": "Change an active member's role (owner-preservation rules enforced)",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMemberRoleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Role updated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-provenance": [
+          "API-UPDATE-MEMBER-ROLE",
+          "DEC-003",
+          "FLD-MEMBER-ROLE"
+        ]
+      },
+      "delete": {
+        "tags": [
+          "groups"
+        ],
+        "operationId": "removeMember",
+        "summary": "Remove a member (owner-preservation rules enforced)",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Member removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemoveMemberResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-provenance": [
+          "API-REMOVE-MEMBER",
+          "DEC-003"
+        ]
+      }
+    },
+    "/api/groups/{groupId}/invitations": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/GroupId"
+        }
+      ],
+      "get": {
+        "tags": [
+          "invitations"
+        ],
+        "operationId": "listInvitations",
+        "summary": "List invitations for an Agency without tokens (owner/admin only)",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Invitations.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationsListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-provenance": [
+          "API-LIST-INVITATIONS",
+          "CON-INVITATIONS-EXPIRES-INDEX"
+        ]
+      },
+      "post": {
+        "tags": [
+          "invitations"
+        ],
+        "operationId": "createInvitation",
+        "summary": "Create a phone-bound, email-delivered invitation",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInvitationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Invitation created (email sent or copy-link fallback returned).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateInvitationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-provenance": [
+          "API-CREATE-INVITATION",
+          "DEC-002",
+          "DEC-007",
+          "CAP-003"
+        ]
+      }
+    },
+    "/api/groups/{groupId}/invitations/{invitationId}/resend": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/GroupId"
+        },
+        {
+          "$ref": "#/components/parameters/InvitationId"
+        }
+      ],
+      "post": {
+        "tags": [
+          "invitations"
+        ],
+        "operationId": "resendInvitation",
+        "summary": "Rotate the token and resend a pending/expired invitation",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Token rotated; resend attempted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResendInvitationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-provenance": [
+          "API-RESEND-INVITATION",
+          "DEC-002",
+          "CAP-003"
+        ]
+      }
+    },
+    "/api/groups/{groupId}/invitations/{invitationId}/revoke": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/GroupId"
+        },
+        {
+          "$ref": "#/components/parameters/InvitationId"
+        }
+      ],
+      "post": {
+        "tags": [
+          "invitations"
+        ],
+        "operationId": "revokeInvitation",
+        "summary": "Revoke a pending/expired invitation",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Invitation revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevokeInvitationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-provenance": [
+          "API-REVOKE-INVITATION",
+          "DEC-002"
+        ]
+      }
+    },
+    "/api/invite/{token}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/InviteToken"
+        }
+      ],
+      "get": {
+        "tags": [
+          "public-invite"
+        ],
+        "operationId": "previewInvitation",
+        "summary": "Public invitation preview (masked contacts only)",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Invitation preview.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationPreview"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-provenance": [
+          "API-PREVIEW-INVITATION",
+          "DEC-002",
+          "FLD-PREVIEW-MASKED-PHONE",
+          "FLD-PREVIEW-MASKED-EMAIL"
+        ]
+      }
+    },
+    "/api/invite/{token}/otp/start": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/InviteToken"
+        }
+      ],
+      "post": {
+        "tags": [
+          "public-invite"
+        ],
+        "operationId": "inviteOtpStart",
+        "summary": "Send the acceptance OTP to the invitation's bound phone only",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OTP provider accepted the send request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteOtpStartResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-provenance": [
+          "API-INVITE-OTP-START",
+          "CAP-001",
+          "CAP-002",
+          "FLD-OTP-START-PURPOSE"
+        ]
+      }
+    },
+    "/api/invite/{token}/accept": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/InviteToken"
+        }
+      ],
+      "post": {
+        "tags": [
+          "public-invite"
+        ],
+        "operationId": "acceptInvitation",
+        "summary": "Verify OTP to the bound phone and atomically accept the invitation",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteAcceptRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Accepted; membership created and a session issued. Sets the HttpOnly aios_session cookie.",
+            "headers": {
+              "Set-Cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "aios_session=<token>; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteAcceptResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "x-provenance": [
+          "API-ACCEPT-INVITATION",
+          "DEC-002",
+          "DEC-009",
+          "CAP-002",
+          "CON-014"
+        ]
+      }
+    },
+    "/api/invite/{token}/decline": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/InviteToken"
+        }
+      ],
+      "post": {
+        "tags": [
+          "public-invite"
+        ],
+        "operationId": "declineInvitation",
+        "summary": "Decline a pending invitation",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Declined.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeclineResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-provenance": [
+          "API-DECLINE-INVITATION",
+          "DEC-002"
+        ]
+      }
+    },
+    "/invite/{token}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/InviteToken"
+        }
+      ],
+      "get": {
+        "tags": [
+          "page"
+        ],
+        "operationId": "invitePage",
+        "summary": "Self-contained HTML acceptance page (calls the /api/invite routes)",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "HTML page.",
+            "headers": {
+              "Content-Security-Policy": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/html; charset=utf-8": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-provenance": [
+          "API-INVITE-PAGE",
+          "CAP-008"
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Session token returned by /api/auth/otp/verify or /api/invite/{token}/accept."
+      },
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "aios_session",
+        "description": "HttpOnly session cookie set by verify/accept."
+      }
+    },
+    "parameters": {
+      "GroupId": {
+        "name": "groupId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "UserId": {
+        "name": "userId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "InvitationId": {
+        "name": "invitationId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "InviteToken": {
+        "name": "token",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43,128}$"
+        },
+        "description": "Random invitation token (256 bits base64url)."
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Invalid input.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Not signed in.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Not allowed for the caller's role.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Unknown or not visible to the caller.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "MethodNotAllowed": {
+        "description": "Method not allowed for this route.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "Conflict (duplicate member/pending invitation, last-owner-protection, invalid state).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Gone": {
+        "description": "Invitation expired, used, revoked or declined.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "PayloadTooLarge": {
+        "description": "Request body exceeds 8 KB.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "UnsupportedMediaType": {
+        "description": "Expected application/json.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "TooManyRequests": {
+        "description": "Rate limited (for example OTP: 3 starts per phone per 15 minutes).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "ServerError": {
+        "description": "Server error (no internal details).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "BadGateway": {
+        "description": "OTP provider error.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "ServiceUnavailable": {
+        "description": "Verification provider or service unavailable.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ok",
+          "error"
+        ],
+        "properties": {
+          "ok": {
+            "const": false
+          },
+          "error": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "x-provenance": [
+          "CON-007",
+          "DEC-013"
+        ]
+      },
+      "OkResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          }
+        },
+        "x-provenance": [
+          "CON-007"
+        ]
+      },
+      "HealthResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ok",
+          "db"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "db": {
+            "const": "ok"
+          }
+        },
+        "x-provenance": [
+          "API-HEALTH"
+        ]
+      },
+      "Phone": {
+        "type": "string",
+        "pattern": "^\\+1[2-9]\\d{9}$",
+        "description": "US E.164 phone (+1 plus 10 digits).",
+        "x-provenance": [
+          "DEC-001",
+          "FLD-USER-PHONE"
+        ]
+      },
+      "OtpStartRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "phone"
+        ],
+        "properties": {
+          "phone": {
+            "$ref": "#/components/schemas/Phone"
+          }
+        },
+        "x-provenance": [
+          "FLD-OTP-START-PHONE",
+          "API-AUTH-OTP-START"
+        ]
+      },
+      "OtpStartResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ok",
+          "expiresIn"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "expiresIn": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3600
+          }
+        },
+        "x-provenance": [
+          "API-AUTH-OTP-START"
+        ]
+      },
+      "OtpVerifyRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "phone",
+          "code"
+        ],
+        "properties": {
+          "phone": {
+            "$ref": "#/components/schemas/Phone"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "x-provenance": [
+          "FLD-USER-PHONE",
+          "FLD-USER-DISPLAY-NAME",
+          "API-AUTH-OTP-VERIFY"
+        ]
+      },
+      "User": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "phone",
+          "displayName",
+          "email",
+          "plan",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "phone": {
+            "$ref": "#/components/schemas/Phone"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "email"
+          },
+          "plan": {
+            "enum": [
+              "free",
+              "paid"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "x-provenance": [
+          "ENT-USER",
+          "FLD-USER-ID",
+          "FLD-USER-PHONE",
+          "FLD-USER-EMAIL",
+          "FLD-USER-DISPLAY-NAME",
+          "FLD-USER-PLAN",
+          "FLD-USER-CREATED-AT",
+          "DEC-001",
+          "DEC-005"
+        ]
+      },
+      "AuthVerifyResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ok",
+          "sessionToken",
+          "expiresAt",
+          "user"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "sessionToken": {
+            "type": "string",
+            "minLength": 43
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "user": {
+            "$ref": "#/components/schemas/User"
+          }
+        },
+        "x-provenance": [
+          "API-AUTH-OTP-VERIFY"
+        ]
+      },
+      "GroupSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "type",
+          "name",
+          "role",
+          "status",
+          "createdAt",
+          "joinedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "const": "agency"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "role": {
+            "enum": [
+              "owner",
+              "admin",
+              "customer"
+            ]
+          },
+          "status": {
+            "enum": [
+              "active",
+              "suspended"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "joinedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "x-provenance": [
+          "ENT-GROUP",
+          "DEC-004",
+          "FLD-GROUP-ID",
+          "FLD-GROUP-TYPE",
+          "FLD-GROUP-NAME",
+          "FLD-GROUP-CREATED-AT",
+          "FLD-MEMBER-ROLE",
+          "FLD-MEMBER-STATUS",
+          "FLD-MEMBER-JOINED-AT"
+        ]
+      },
+      "Member": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "userId",
+          "displayName",
+          "role",
+          "status",
+          "joinedAt",
+          "maskedPhone",
+          "maskedEmail"
+        ],
+        "properties": {
+          "userId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "owner",
+              "admin",
+              "customer"
+            ]
+          },
+          "status": {
+            "enum": [
+              "active",
+              "suspended"
+            ]
+          },
+          "joinedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "maskedPhone": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maskedEmail": {
+            "type": "string"
+          }
+        },
+        "x-provenance": [
+          "ENT-MEMBER",
+          "DEC-003",
+          "DEC-010",
+          "FLD-MEMBER-USER-ID",
+          "FLD-USER-DISPLAY-NAME",
+          "FLD-MEMBER-ROLE",
+          "FLD-MEMBER-STATUS",
+          "FLD-MEMBER-JOINED-AT",
+          "FLD-MEMBER-MASKED-PHONE",
+          "FLD-MEMBER-MASKED-EMAIL"
+        ]
+      },
+      "GroupDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ok",
+          "group",
+          "canManage"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "group": {
+            "$ref": "#/components/schemas/GroupSummary"
+          },
+          "canManage": {
+            "type": "boolean"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Member"
+            }
+          }
+        },
+        "x-provenance": [
+          "API-GET-GROUP",
+          "DEC-003",
+          "DEC-010"
+        ]
+      },
+      "CreateGroupRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "name"
+        ],
+        "properties": {
+          "type": {
+            "const": "agency"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "x-provenance": [
+          "API-CREATE-GROUP",
+          "FLD-GROUP-NAME",
+          "FLD-GROUP-TYPE",
+          "DEC-004"
+        ]
+      },
+      "CreateGroupResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ok",
+          "group"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "group": {
+            "$ref": "#/components/schemas/GroupSummary"
+          }
+        },
+        "x-provenance": [
+          "API-CREATE-GROUP"
+        ]
+      },
+      "GroupsListResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ok",
+          "groups"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GroupSummary"
+            }
+          }
+        },
+        "x-provenance": [
+          "API-LIST-GROUPS"
+        ]
+      },
+      "UpdateMemberRoleRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role"
+        ],
+        "properties": {
+          "role": {
+            "enum": [
+              "owner",
+              "admin",
+              "customer"
+            ]
+          }
+        },
+        "x-provenance": [
+          "API-UPDATE-MEMBER-ROLE",
+          "FLD-MEMBER-ROLE",
+          "DEC-003"
+        ]
+      },
+      "MemberResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ok",
+          "member"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "member": {
+            "$ref": "#/components/schemas/Member"
+          }
+        },
+        "x-provenance": [
+          "API-UPDATE-MEMBER-ROLE"
+        ]
+      },
+      "RemoveMemberResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ok",
+          "removedUserId"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "removedUserId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "x-provenance": [
+          "API-REMOVE-MEMBER"
+        ]
+      },
+      "MeResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ok",
+          "user",
+          "groups"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "user": {
+            "$ref": "#/components/schemas/User"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GroupSummary"
+            }
+          }
+        },
+        "x-provenance": [
+          "API-GET-ME"
+        ]
+      },
+      "Invitation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "role",
+          "status",
+          "maskedPhone",
+          "maskedEmail",
+          "expiresAt",
+          "createdAt",
+          "lastSentAt",
+          "sendCount",
+          "acceptedBy",
+          "acceptedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "enum": [
+              "admin",
+              "customer"
+            ]
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "accepted",
+              "declined",
+              "revoked",
+              "expired"
+            ]
+          },
+          "maskedPhone": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maskedEmail": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastSentAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "sendCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "acceptedBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "acceptedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "x-provenance": [
+          "ENT-GROUP-INVITATION",
+          "DEC-002",
+          "DEC-010",
+          "FLD-INVITATION-ID",
+          "FLD-INVITATION-ROLE",
+          "FLD-INVITATION-STATUS",
+          "FLD-INVITATION-TARGET-PHONE",
+          "FLD-INVITATION-TARGET-EMAIL",
+          "FLD-INVITATION-EXPIRES-AT",
+          "FLD-INVITATION-CREATED-AT",
+          "FLD-INVITATION-LAST-SENT-AT",
+          "FLD-INVITATION-SEND-COUNT",
+          "FLD-INVITATION-ACCEPTED-BY",
+          "FLD-INVITATION-ACCEPTED-AT"
+        ]
+      },
+      "CreateInvitationRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "phone",
+          "email"
+        ],
+        "properties": {
+          "phone": {
+            "$ref": "#/components/schemas/Phone"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          "role": {
+            "enum": [
+              "admin",
+              "customer"
+            ],
+            "default": "customer"
+          }
+        },
+        "x-provenance": [
+          "API-CREATE-INVITATION",
+          "FLD-INVITATION-TARGET-PHONE",
+          "FLD-INVITATION-TARGET-EMAIL",
+          "FLD-INVITATION-ROLE",
+          "DEC-002"
+        ]
+      },
+      "DeliveryResult": {
+        "enum": [
+          "sent",
+          "failed"
+        ],
+        "description": "sent = the mail provider accepted the message (202), not a guarantee of inbox delivery; failed = invitation remains pending and inviteUrl is the copy-link fallback.",
+        "x-provenance": [
+          "DEC-007",
+          "API-CREATE-INVITATION"
+        ]
+      },
+      "CreateInvitationResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ok",
+          "invitation",
+          "inviteUrl",
+          "delivery"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "invitation": {
+            "$ref": "#/components/schemas/Invitation"
+          },
+          "inviteUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "delivery": {
+            "$ref": "#/components/schemas/DeliveryResult"
+          }
+        },
+        "x-provenance": [
+          "API-CREATE-INVITATION"
+        ]
+      },
+      "InvitationsListResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ok",
+          "invitations"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "invitations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Invitation"
+            }
+          }
+        },
+        "x-provenance": [
+          "API-LIST-INVITATIONS"
+        ]
+      },
+      "ResendInvitationResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ok",
+          "invitation",
+          "inviteUrl",
+          "delivery"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "invitation": {
+            "$ref": "#/components/schemas/Invitation"
+          },
+          "inviteUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "delivery": {
+            "$ref": "#/components/schemas/DeliveryResult"
+          }
+        },
+        "x-provenance": [
+          "API-RESEND-INVITATION"
+        ]
+      },
+      "RevokeInvitationResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ok",
+          "invitation"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "invitation": {
+            "$ref": "#/components/schemas/Invitation"
+          }
+        },
+        "x-provenance": [
+          "API-REVOKE-INVITATION"
+        ]
+      },
+      "InvitationPreview": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ok",
+          "status",
+          "group",
+          "inviter",
+          "role",
+          "maskedPhone",
+          "maskedEmail",
+          "expiresAt"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "status": {
+            "const": "pending"
+          },
+          "group": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          "inviter": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "displayName"
+            ],
+            "properties": {
+              "displayName": {
+                "type": "string"
+              }
+            }
+          },
+          "role": {
+            "enum": [
+              "admin",
+              "customer"
+            ]
+          },
+          "maskedPhone": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maskedEmail": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "x-provenance": [
+          "ENT-INVITATION-PREVIEW",
+          "DEC-002",
+          "FLD-PREVIEW-MASKED-PHONE",
+          "FLD-PREVIEW-MASKED-EMAIL",
+          "FLD-INVITATION-GROUP-ID",
+          "FLD-INVITATION-INVITER-ID",
+          "FLD-INVITATION-ROLE",
+          "FLD-INVITATION-STATUS",
+          "FLD-INVITATION-EXPIRES-AT"
+        ]
+      },
+      "InviteOtpStartResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ok",
+          "expiresIn"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "expiresIn": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3600
+          }
+        },
+        "x-provenance": [
+          "API-INVITE-OTP-START"
+        ]
+      },
+      "InviteAcceptRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "x-provenance": [
+          "API-ACCEPT-INVITATION",
+          "DEC-009"
+        ]
+      },
+      "Membership": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "groupId",
+          "role",
+          "status",
+          "joinedAt"
+        ],
+        "properties": {
+          "groupId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "enum": [
+              "owner",
+              "admin",
+              "customer"
+            ]
+          },
+          "status": {
+            "enum": [
+              "active",
+              "suspended"
+            ]
+          },
+          "joinedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "x-provenance": [
+          "ENT-GROUP-MEMBER",
+          "FLD-MEMBER-GROUP-ID",
+          "FLD-MEMBER-ROLE",
+          "FLD-MEMBER-STATUS",
+          "FLD-MEMBER-JOINED-AT",
+          "CON-GROUP-MEMBERS-PK"
+        ]
+      },
+      "InviteAcceptResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ok",
+          "sessionToken",
+          "expiresAt",
+          "user",
+          "membership",
+          "group"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "sessionToken": {
+            "type": "string",
+            "minLength": 43
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "user": {
+            "$ref": "#/components/schemas/User"
+          },
+          "membership": {
+            "$ref": "#/components/schemas/Membership"
+          },
+          "group": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "x-provenance": [
+          "API-ACCEPT-INVITATION",
+          "DEC-009"
+        ]
+      },
+      "DeclineResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ok",
+          "status"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "status": {
+            "const": "declined"
+          }
+        },
+        "x-provenance": [
+          "API-DECLINE-INVITATION"
+        ]
+      }
+    }
+  },
+  "x-research-index": "research/agency-foundation-phase1/research.md",
+  "x-provenance": [
+    "CON-007",
+    "DEC-001",
+    "DEC-002",
+    "DEC-003",
+    "DEC-007"
+  ]
+}

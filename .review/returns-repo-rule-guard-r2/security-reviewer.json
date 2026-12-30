@@ -1,0 +1,110 @@
+{
+  "agent": "security-reviewer",
+  "checks": [
+    {
+      "id": "SEC-002",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Revision 2 still only extends the existing tools.guard callback registered via ctx.inject(['tools']) with a monotonic deny-or-undefined repo evaluator; it widens no DSH sandbox or approval policy and forwards no upstream escalation. The host filesystem sandbox stays the final boundary; no OS-level sandbox or policy change is planned.",
+      "evidence": [
+        "plans/repo-rule-guard.plan.md:5,14,18-19 - revision 2; deterministic policy evaluator in the existing tools.guard chain registered through ctx.inject(['tools']); the callback returns evaluateToolAccess(...) and can return only a denial or undefined; DSH evaluates guards after pre-execute policy and approval resolution and a guard can veto monotonically.",
+        "plans/repo-rule-guard.plan.md:37-43 - out of scope: installing FlowGate or adding a runtime dependency, a new HTTP route or UI panel, OS-level sandboxing beyond DSH's existing filesystem sandbox, changing the review-gate checklist or policy/legal authority, and deploying Cloudflare resources.",
+        "plans/repo-rule-guard.plan.md:77 - evaluateRepoExecution(policy, execution, options) returns undefined to allow or a RepoRuleGuard denial object; no allow-widening or approval-policy field is added.",
+        "plans/repo-rule-guard.plan.md:86-118,158,302-303 - W1 either denies with a rule id and unlock or dispatches; the DSH host filesystem sandbox remains the final boundary for shell mutations.",
+        "plans/repo-rule-guard.manifest.json:193-197,218-222 - design.workflows W1 invariant 'REQ-001 / B-01: guards can only deny; later rules cannot relax a denial'; W2 invariants 'read-only against repository files' and 'uses no network and no dependency'.",
+        "index.js:2101-2118 - existing scope.effect registers tools.guard returning evaluateToolAccess(doc, execution) or undefined; the plan's change extends this callback.",
+        "npm run plan:check -> PASS: plan manifest gate — 3 plans validated (EXIT=0) on the revision 2 candidate."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-003",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "The evaluator treats tool arguments, policy JSON and repository files as data only: it parses them and returns a rule-id denial or undefined, with no eval, shell execution or network fetch. FlowGate and the pinned DSH doc are reference inputs, not runtime instructions; denials carry evaluator rule ids and unlock text.",
+      "evidence": [
+        "plans/repo-rule-guard.plan.md:30,76-80 - lib/repo-rules.js is a dependency-free deterministic evaluator; loadRepoPolicy parses settings/repo-rules.json and fails closed; evaluateRepoExecution returns undefined or a denial object.",
+        "plans/repo-rule-guard.plan.md:100-118,158 - synchronous evaluation bounded to repository files; it parses structured targets, JSON/OpenAPI post-images and route text; no HTML/JS eval, script execution or fetched-instruction path exists.",
+        "plans/repo-rule-guard.plan.md:62-64,213-214 - FlowGate is a design reference only at a pinned commit and is not evidenced as loaded in the inspected runtime; the external DSH doc is a pinned runtime contract note.",
+        "plans/repo-rule-guard.plan.md:78,223 - extractTargets parses write/edit/apply_patch arguments and shell mutation shapes as strings; the evaluator does not execute a shell command.",
+        "plans/repo-rule-guard.manifest.json:193-197,218-222 - W1/W2 invariants: guards only deny, malformed policy fails closed, W2 is read-only, uses no network and no dependency.",
+        "plans/repo-rule-guard.manifest.json:10-17,19-53 - FlowGate and apiDocs entries are pinned references/contracts read as data; openSourceRepos usage says 'Design reference only ... no code copied'; the external tools.guard doc is a repo-local snapshot."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-004",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No credential value enters model content, logs or artifacts: the slice acquires and uses no credential and reads no secret file, and denial payloads expose ruleId/reason/unlock only. Revision 2 keeps parameters in settings/cloudflare.json and credential refs as names only; security:gate reports 0 workspace-blocking secret findings.",
+      "evidence": [
+        "plans/repo-rule-guard.plan.md:203-207 - sections 10-11: no credential added, no secret-ref lookup, no network, no deployment; no host credential file is read, copied, printed or embedded; code and tests must not contain secret values or host credential file names.",
+        "plans/repo-rule-guard.plan.md:76-77,223 - the denial shape is {reason, info:{name,code,ruleId,unlock}}; B-01 boundary states 'No secret value is logged.'",
+        "plans/repo-rule-guard.manifest.json:608-614 - secretsAndCredentials: source is the DSH Host credential service / owner-only Vault by reference; fileReadsAllowed=false; ownerEntryOnly=true; no secret value is read, copied, printed or embedded.",
+        "plans/repo-rule-guard.manifest.json:368-369,610 - parameterSource is settings/cloudflare.json; design.credentialRefs and secretsAndCredentials.credentialRefs are ref names only (CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID).",
+        "npm run security:gate -- --json -> result PASS, exitCode 0, workspaceBlocking.total 0, no IN-REPO-SECRET-FILE, SECRET-FILE-REF or CREDENTIAL-FILE-READ findings (15 pre-existing owner-host OUT-OF-TREE-LINK findings only).",
+        "Repo-tree secret-like filename scan (excluding .git and node_modules) -> only template/.env.example (604 B placeholder); sidecar/bridge-token.txt and extensions/aios-companion/config.js are absent."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-006",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Revision 2 adds no new external endpoint, host or integration: the slice is repository-local with no network call, no Cloudflare API call, no Worker or D1 and no new credential. The only external reference is the FlowGate GitHub repository, pinned by commit as a design reference with no runtime integration.",
+      "evidence": [
+        "plans/repo-rule-guard.plan.md:37-43 - out of scope: installing FlowGate or adding a runtime dependency, a new HTTP route or UI panel, and deploying any Cloudflare resource.",
+        "plans/repo-rule-guard.plan.md:203-207 - sections 10-11: no network call, no Cloudflare API call, no Worker, no D1 database, no new credential; settings/cloudflare.json remains the parameter source and is not edited.",
+        "plans/repo-rule-guard.manifest.json:615-624 - deploymentAccess.route is 'No deployment in this slice; repository-local Host guard and CLI check only'; scopes ['none: repository-local policy enforcement']; revocation not applicable.",
+        "plans/repo-rule-guard.manifest.json:10-17 - openSourceRepos ChthollyWn/dsh-flowgate at commit 0ac2d48f3dedbc655e29f9f9ffadc449fcea5384, MIT, usage 'Design reference only ... no code copied'; not a runtime integration.",
+        "plans/repo-rule-guard.manifest.json:180-231 - workflows W1/W2 use only tools.guard, repository files and an in-memory node:sqlite round-trip; no outbound host.",
+        "npm run security:gate -- --json -> PASS, exitCode 0, workspaceBlocking.total 0; only 15 pre-existing owner-host profile OUT-OF-TREE-LINK entries."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-007",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No credential is acquired, read or referenced by value in this slice: no secret-ref lookup, no secret-file read, no network or deployment. Credential refs appear by name only and match the approved two-ref allowlist; revocation is not applicable because none is issued. security:gate finds 0 workspace-blocking credential-file findings.",
+      "evidence": [
+        "plans/repo-rule-guard.plan.md:203-207 - no credential, no secret-ref lookup, no network, no deployment; credentials remain sourced only from the DSH Host credential service / owner-only Vault by reference; no host credential file is read, copied, printed or embedded; revocation is not applicable because no credential is acquired.",
+        "plans/repo-rule-guard.plan.md:207 - settings/cloudflare.json remains the parameter source and is not edited.",
+        "plans/repo-rule-guard.manifest.json:608-614 - secretsAndCredentials: source 'DSH Host credential service / owner-only Vault by reference'; credentialRefs listed by name only; fileReadsAllowed=false; ownerEntryOnly=true.",
+        "plans/repo-rule-guard.manifest.json:615-624 - deploymentAccess: no deployment in this slice, scopes none, ttlMinutes 1, approval owner-routed for any later deploy, revocation 'Not applicable: no credential is acquired'.",
+        "plans/repo-rule-guard.manifest.json:368-369 - design.parameterSource matches applicationStructure.parameterSource (settings/cloudflare.json); credentialRefs are the approved names CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.",
+        "docs/APPLICATION_STRUCTURE.md:44,68-74 - settings/cloudflare.json holds non-secret identifiers and URLs and credential ref names only; credentials come from the DSH Host credential service by name through owner-only entry; no file reads.",
+        "npm run security:gate -- --json -> PASS, exitCode 0, workspaceBlocking.total 0 (no CREDENTIAL-FILE-READ or SECRET-FILE-REF findings)."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-008",
+      "source": "security_review_criterion",
+      "status": "fail",
+      "severity": "blocker",
+      "summary": "Residual host-side token files remain: env copies and vault backups were swept and retired (DISPOSAL-2026-12-29-02), the repo tree is clean with a .gitignore baseline, but 3 MCP token files stay in the DSH home as active config inputs, consumers are not switched to vault refs, the files are not retired and no owner-approved exception is recorded; revision 2 says it is not waived.",
+      "evidence": [
+        "plans/repo-rule-guard.plan.md:298 - revision log: 'Owner/host SEC-008 remains externally blocked and is not waived.' No owner-approved exception or waiver is recorded.",
+        "docs/audits/disposal-record-2026-12-29-vault-sweep.md:6,60-64 - status 'host-side env copies and credential-store backups retired; 3 MCP token files kept in place (active DSH config inputs) — residual note'; section 'Residual (SEC-008 not fully closed)': retiring them requires migrating the config to Vault refs (owner/Host work under the hold).",
+        "docs/audits/disposal-record-2026-12-29-vault-sweep.md:50 - cloudflare-mcp, findings-mcp and board-mcp token files: Save & hold stored each value under its SWEPT_… ref but did not unlink the token file; the three files still exist in the DSH home (127/53/43 bytes) and are the residual host-side items for SEC-008.",
+        "docs/updates/2026-12-29-P-27-03.md:5,17,103 - 'SEC-008 stays open for the 3 MCP token files kept in place'; GATE-SEC008 is OPEN with remaining scope: the 3 MCP token files kept in place (two read at DSH startup by the profile config; one used by board tooling) must be migrated or explicitly decided.",
+        "docs/APPLICATION_STRUCTURE.md:3,82 - remediation in progress until the owner completes remaining host-side steps; 'Remaining: sweep/retire the remaining AUD-02 host-side secret/parameter files into the vault and record disposal without values'.",
+        "docs/audits/disposal-record-2026-12-29-vault-sweep.md:48,56 - 3 project env files now hold only ${VAULT:SWEPT_…} references with 0 literals (34/35/19 refs); 88 bindings; the three credential-store backups were deleted — partial closure verified.",
+        "docs/audits/disposal-record-2026-12-29.md:13-24 - DISPOSAL-2026-12-29-01: in-repo extensions/aios-companion/config.js deleted 2026-12-29 UTC, token retired, 'Secret value recorded: None'.",
+        "Repo-tree secret-like filename scan (excluding .git and node_modules) -> only template/.env.example (604 B placeholder); sidecar/bridge-token.txt and extensions/aios-companion/config.js are absent.",
+        ".gitignore:10-39 - baseline ignores .env/.env.*/*.env, .secrets.env, *.token, *-token.txt, .credentials.yaml/.yml, *.pem/*.key/*.p12/*.pfx, extensions/aios-companion/config.js, sidecar/bridge-token.txt and vault/* except vault/watchdog-schema.json.",
+        "docs/audits/security-structure-audit-2026-12-29.md:355 - acceptance criterion: the stray inventory is either confirmed swept and retired or explicitly owned with a documented exception; no copies remain; no token file remains in the repo tree; .gitignore baseline present.",
+        "grep of docs/audits, docs/updates and docs/APPLICATION_STRUCTURE.md for an owner-approved exception or final decision on the 3 MCP token files -> none recorded; the sweep record and update artifact label them residual and GATE-SEC008 OPEN.",
+        "npm run security:gate -- --json -> PASS, exitCode 0, workspaceBlocking.total 0, scanned artifactFiles 114 / workspaceEntries 261; only 15 pre-existing owner-host OUT-OF-TREE-LINK findings."
+      ],
+      "reviewer": "model:security-reviewer",
+      "fix": "Owner/Host work: migrate the DSH profile config (cloudflare-mcp, findings-mcp) and the board MCP tooling to resolve their tokens by reference from the DSH credential seam (the sweep already stored the values under SWEPT_<16 hex> refs), then delete the 3 token files from the DSH home and write a value-free disposal record (path, ref name, disposition, date); or record an explicit owner-approved documented exception for the residual files. Then update docs/APPLICATION_STRUCTURE.md sections 3 and 6 and the P-27 update artifact to close GATE-SEC008 / SEC-008. Do not read, copy or print the token file values; owner entry only. This plan slice itself adds no credential and needs no plan change for SEC-008; revision 2 changes (new D-5 sequence, citation C-06, apiDoc entry, role identities) introduce no new credential, secret-file or outbound-endpoint path."
+    }
+  ]
+}

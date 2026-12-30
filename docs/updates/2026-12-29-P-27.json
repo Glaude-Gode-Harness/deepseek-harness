@@ -1,0 +1,482 @@
+{
+  "schema": "aios.project-update/1",
+  "id": "UPD-2026-12-29-P27-01",
+  "project": "P-27",
+  "generatedAt": "2026-12-29T11:24:00Z",
+  "author": "lead",
+  "status": "open-decisions",
+  "summary": "Vault sweep is built, live in the Host and has completed live run 1 (115 pending items, 0 decisions applied); the starter-kit foundation plan is written and awaits decisions D1-D10 before implementation. This artifact replaces the earlier numbered-prose update, which is recorded as failed by the communication gate.",
+  "definitionOfDone": {
+    "scope": "P-27 current work: vault sweep (G-186 / T-824), starter-kit foundation (G-188 / T-826-T-828), gate-closed communication (G-189 / T-830)",
+    "acceptedBy": "owner",
+    "doneWhen": [
+      { "id": "DOD-1", "condition": "Vault sweep reversible folder test passes: one folder Save & hold only leaves its env file with ${VAULT:...} references only and records bindings; Restore held in this folder returns the items to pending with the literal values back in the env file; no secret value appears in any response, ledger, report or event", "gate": "GATE-T824-SWEEP", "evidence": "ledger item statuses + secrets.sweep bindings + lead verification + .review/vault-sweep-run-1.md" },
+      { "id": "DOD-2", "condition": "Vault sweep bulk decisions applied for every pending item: recommended deletes removed (invalid keys, live-identical copies, redundant vault backups), all other items held with project or uncategorized tags; env files hold only ${VAULT:...} references (or removed keys); token files kept; zero bulk failures; a re-run shows pending 0", "gate": "GATE-T824-SWEEP", "evidence": "ledger counts (pending 0, held+deleted = 115), secrets.sweep bindings count, run record, bulk.failed empty" },
+      { "id": "DOD-3", "condition": "SEC-008 / AUD-02 host-side disposal recorded value-free (paths, key names, dispositions; never values), plan/manifest/VALIDATION/APPLICATION_STRUCTURE updated, and the round-3 independent Agency plan review recorded pass at .review/gate-result-agency-foundation-plan-v2-round3.json; plan:check and security:gate exit 0", "gate": "GATE-SEC008", "evidence": "value-free disposal record under docs/audits; round-3 gate result with review_gate_check/decision allow:true; npm run plan:check; npm run security:gate" },
+      { "id": "DOD-4", "condition": "Owner records all ten foundation decisions D1-D10 in the update artifact; GATE-D1..GATE-D10 close with pass checks referencing each decision", "gate": "GATE-T826-PLAN", "evidence": "npm run update:check PASS + update-artifact list showing D1-D10 decided by owner and GATE-D1..GATE-D10 pass" },
+      { "id": "DOD-5", "condition": "The starter-kit foundation plan has an independent plan review recorded (four fresh bucket reviewers, 48/48 returns, 0 gate errors, schema-valid) with decision pass, or all blocker findings fixed and a re-review recorded pass; policy items routed to the owner. NOT DONE YET: the owner started round 1 on 2026-12-29 ~11:28 UTC and cancelled it at ~11:32 UTC before any return was written; no result is recorded", "gate": "GATE-T826-PLAN", "evidence": ".review/gate-result-foundation-plan-round1.json + review_gate_check + review_gate_decision allow:true (or a later re-review round)" },
+      { "id": "DOD-6", "condition": "Vault MCP endpoint delivered: dedicated vault server registered with DSH (tools mcp__vault__vault_sweep_request, mcp__vault__vault_project_secret_names, mcp__vault__secrets_dependency_check), names/status/evidence only (never values, masked previews or fingerprints), owner decisions remain owner-only; project secret registry and project-scoped pending owner requests work; secrets_dependency_check derives required names deterministically and notifies the owner of missing ones with evidence", "gate": "GATE-T827-MCP", "evidence": "slice A-B acceptance evidence in U-05: tests, MCP Connected after Host restart, synthetic + P-27 report, value-free outputs" },
+      { "id": "DOD-7", "condition": "Starter-kit gates and checker delivered: STARTER-MANIFEST/SECRETS/DEV/STAGING/SECURITY with offline default and --live/--run-commands/--strict opt-in, exit codes 0/1/2, owner-authored waivers <=90 days; synthetic good project passes and bad fixtures fail on the right gate/check; P-27 self-application is green offline (runtime dsh-plugin, dev_url runtime-resolved, vite_url N/A) and a starter template + docs exist", "gate": "GATE-T828-STARTER", "evidence": "slice C-D acceptance evidence in U-06: test/starter-kit.test.mjs, starter:check --json on a good fixture and bad fixtures, P-27 offline run" },
+      { "id": "DOD-8", "condition": "All repository gates are green after the work: npm run check exit 0 (verify, plan gate, update-artifact check and tests, security:gate 0 workspace-blocking, game tests) and plugin npm test has no new failures beyond the two pre-existing unrelated ones; owner accepts", "gate": "GATE-COMMS", "evidence": "npm run check output; plugin npm test counts; owner acceptance recorded in the artifact gates" }
+    ],
+    "notDoneUntil": [
+      "Owner acceptance: only the owner moves a task to done; none of DOD-1..DOD-8 is accepted yet",
+      "T-792 / T-800 security hold: no redeploy or messaging; the account service stays on hold",
+      "D1-D10 stay open; no vault MCP endpoint or starter-kit gate code exists yet (U-05/U-06 are planned only)",
+      "Out of scope of this DoD: the approved host wrapper/runner, Project Office UI URL sync, a new starter template beyond docs, and services/account-service gating unless D9 puts it in scope"
+    ]
+  },
+  "gates": [
+    {
+      "id": "GATE-COMMS",
+      "title": "Gate-closed communication (update/decision artifact standard)",
+      "status": "pass",
+      "closesWhen": "every update/decision is a validated aios.project-update/1 artifact; delivered claims carry logic + existing deliverables + evidence; planned items are marked notImplemented; prose-only updates fail",
+      "checks": [
+        { "id": "artifact", "status": "pass", "evidence": "docs/updates/2026-12-29-P-27.json validates as aios.project-update/1 (node scripts/update-artifact.mjs check); a non-artifact prose file fails not_an_artifact" },
+        { "id": "landed-vs-planned", "status": "pass", "evidence": "each update has a state; U-05/U-06 are planned with notImplemented:true and carry no delivery evidence; U-00 is recorded as failed" },
+        { "id": "logic-deliverables-evidence", "status": "pass", "evidence": "every delivered update (U-01, U-03, U-04, U-07) carries logic, deliverables whose paths exist, and evidence with command/source + result; enforced by the validator" },
+        { "id": "decisions-structured", "status": "pass", "evidence": "D1-D10 each carry question, >=2 options with effect+deliverables, recommended default, logic, and a gate that closes on the owner decision" },
+        { "id": "prose-fails", "status": "pass", "evidence": "the earlier single-line questions and the prior numbered prose update are non-artifacts: validator returns not_an_artifact; test covers it; the prose update is listed under communicationGate.failedExamples" }
+      ]
+    },
+    {
+      "id": "GATE-T824-SWEEP",
+      "title": "Vault sweep — owner reversible folder test, bulk decisions, disposal, round-3 review",
+      "status": "open",
+      "closesWhen": "owner runs Run sweep (refresh validators) -> Folder scope env-watchdog-admin -> Save & hold only -> lead verifies references-only env file + bindings -> Restore held in this folder -> verify -> bulk apply -> value-free disposal record + SEC-008 doc/manifest updates + round-3 independent review",
+      "ownerAction": "Run the reversible single-folder test in the Vault panel (controls need one refresh/restart to load the new client bundle), then confirm bulk apply"
+    },
+    {
+      "id": "GATE-T826-PLAN",
+      "title": "Starter-kit foundation plan — owner decisions D1-D10",
+      "status": "open",
+      "closesWhen": "D1-D10 are recorded in this artifact (decide CLI), an independent plan review of docs/project-starter-kit-foundation.md is recorded with decision pass (round 1 was cancelled by the owner before any return; no result exists yet), and the owner approves implementation slices A-D",
+      "ownerAction": "Record decisions D1-D10 (defaults recommended) in this artifact; authorise a plan review when ready"
+    },
+    {
+      "id": "GATE-T827-MCP",
+      "title": "Vault MCP endpoint + tools (vault_sweep_request, vault_project_secret_names, secrets_dependency_check) + registry",
+      "status": "open",
+      "closesWhen": "slices A-B implemented: vault MCP server registered with DSH (mcp__vault__*), 3 tools allowlisted, watchdogAdminHost extended, project secret registry + discovery module, tests pass, Host restart shows Connected",
+      "ownerAction": "Blocked on D1-D10; no code exists yet (design only)"
+    },
+    {
+      "id": "GATE-T828-STARTER",
+      "title": "Starter-kit gates + checker (dev_url/vite_url, dev build, staging, secrets, manifest, security)",
+      "status": "open",
+      "closesWhen": "slices B-D implemented: lib/secrets-dependency.js, lib/project-manifest.js, lib/project-secret-registry.js, lib/starter-kit-gates.js, scripts/starter-kit-check.mjs, tests, P-27 self-application; offline starter:check green",
+      "ownerAction": "Blocked on D1-D10; no gateway/checker code exists yet (design only)"
+    },
+    {
+      "id": "GATE-SEC008",
+      "title": "SEC-008 / AUD-02 host-side disposal",
+      "status": "open",
+      "closesWhen": "owner approves Delete/Save per sweep item; env references or deletions applied; redundant vault backups deleted; value-free disposal record written; plan/manifest/VALIDATION/APPLICATION_STRUCTURE updated; round-3 independent plan review recorded",
+      "ownerAction": "Owner decisions in the Vault sweep report (folder test first; then bulk)"
+    },
+    {
+      "id": "GATE-D1",
+      "title": "D1 MCP server architecture",
+      "status": "open",
+      "closesWhen": "owner records D1 (A dedicated vault server recommended; B extend watchdog)",
+      "evidenceRequired": "decision record in this artifact + implementation delivers the chosen server surface and tests"
+    },
+    {
+      "id": "GATE-D2",
+      "title": "D2 declaration site for runtime/URLs",
+      "status": "open",
+      "closesWhen": "owner records D2 (A secrets.sweep manifest entries recommended; B per-repo project.aios.json)",
+      "evidenceRequired": "decision record in this artifact + manifest/validator implementation matching the choice"
+    },
+    {
+      "id": "GATE-D3",
+      "title": "D3 agent sweep authority",
+      "status": "open",
+      "closesWhen": "owner records D3 (A agents may report+run+request recommended; B report+request only)",
+      "evidenceRequired": "decision record in this artifact + tool contract/rate-limit/audit implementation"
+    },
+    {
+      "id": "GATE-D4",
+      "title": "D4 missing-secret owner requests",
+      "status": "open",
+      "closesWhen": "owner records D4 (A register pending requests by default, P-27 first check in report mode recommended; B report only)",
+      "evidenceRequired": "decision record in this artifact + request-kind implementation and Vault panel list"
+    },
+    {
+      "id": "GATE-D5",
+      "title": "D5 live checks / build commands / npm run check inclusion",
+      "status": "open",
+      "closesWhen": "owner records D5 (A offline by default, --live/--run-commands opt-in, offline starter:check joins check only after self-application recommended; B include offline check immediately)",
+      "evidenceRequired": "decision record in this artifact + script wiring/README"
+    },
+    {
+      "id": "GATE-D6",
+      "title": "D6 staging secret naming and external provider secrets",
+      "status": "open",
+      "closesWhen": "owner records D6 (A STAGING_<NAME> + vault:'external' for provider-only secrets recommended; B <PROJECT>_STAGING_<NAME>)",
+      "evidenceRequired": "decision record in this artifact + discovery/gate rules + registry handling"
+    },
+    {
+      "id": "GATE-D7",
+      "title": "D7 waiver policy",
+      "status": "open",
+      "closesWhen": "owner records D7 (A owner-authored only, <=90 days, never plaintext/security recommended; B allow agent-proposed waivers)",
+      "evidenceRequired": "decision record in this artifact + waiver validation in the registry/checker"
+    },
+    {
+      "id": "GATE-D8",
+      "title": "D8 exit-code / warn semantics",
+      "status": "open",
+      "closesWhen": "owner records D8 (A warn non-blocking, --strict for release recommended; B strict by default)",
+      "evidenceRequired": "decision record in this artifact + CLI exit-code tests"
+    },
+    {
+      "id": "GATE-D9",
+      "title": "D9 multi-target P-27 (plugin + account-service worker)",
+      "status": "open",
+      "closesWhen": "owner records D9 (A one runtime per entry + separate worker entry for services/account-service recommended; B combined multi-target entry)",
+      "evidenceRequired": "decision record in this artifact + manifest entries/gates for the chosen scope"
+    },
+    {
+      "id": "GATE-D10",
+      "title": "D10 first P-27 discovery scope and overrides",
+      "status": "open",
+      "closesWhen": "owner records D10 (A excludes examples/template/backups/artifacts/generated client.js, report mode first recommended; B include everything/register immediately)",
+      "evidenceRequired": "decision record in this artifact + first discovery report (names only) reviewed by owner"
+    }
+  ],
+  "updates": [
+    {
+      "id": "U-00",
+      "title": "Prior update — numbered prose questions in chat (2026-12-29)",
+      "state": "failed",
+      "logic": "A numbered list of ten questions was sent in chat as the update and decision surface. It named topics (server, manifest, auto-requests, live checks, staging naming, waivers, exit codes, multi-target, discovery scope) but described planned existence without per-item logic, deliverable paths, acceptance checks or gate status, and produced no machine-checkable artifact or decision record. It is not a project update under the gate-closed communication rule and is replaced by this artifact.",
+      "failure": "Failed the communication gate: prose-only (not an artifact); no logic/deliverable/evidence per item; no gate status; no structured owner-decision record. Validator: a prose/non-artifact file fails not_an_artifact; recorded in communicationGate.failedExamples.",
+      "gate": { "id": "GATE-COMMS", "status": "pass" }
+    },
+    {
+      "id": "U-01",
+      "title": "Vault sweep engine + Vault panel + value-free secrets.sweep map",
+      "state": "delivered",
+      "logic": "The owner-only Vault panel (AI OS Desktop -> Watchdog -> Vault) reads the value-free secrets.sweep map, scans the configured stray sources, copies env/token candidates into the DSH credential seam as SWEPT_<16 hex> refs, validates where a provider or related URL is known, compares with the live Vault (identical/conflicts), and renders a value-free report with per-item Delete/Save & hold recommendations recorded by project or uncategorized. Save & hold on an env key replaces the literal with ${VAULT:<SWEPT_...>} in the project env file and records a binding in secrets.sweep; Delete removes the key line, binding and SWEPT ref (file deleted only when no non-blank non-comment content remains); token Save keeps the token file (the DSH profile reads MCP token files at startup); vault-backup Save keeps the file. Only SWEPT_ refs are ever written/unset; live refs are only described/resolved for comparison. Owner routes: GET/POST /api/watchdog-admin/sweep on the owner-Peer connection bridge (run, decide, assign, apply-recommendations, restore); no value, masked preview or fingerprint is returned to an agent through MCP (MCP surface is planned, U-05).",
+      "deliverables": [
+        { "path": "secrets.sweep", "kind": "manifest (value-free project/source map, bindings, ignore)" },
+        { "path": "client.js", "kind": "Vault sweep panel (folder scope, Save & hold only, Delete recommended only, Apply recommendations, Restore literal / Restore held in folder, two-step confirms, report)" },
+        { "path": "../WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/index.js", "kind": "owner-only /api/watchdog-admin/sweep route + engine wiring" },
+        { "path": "../WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/lib/vault-sweep.js", "kind": "sweep engine (manifest, ledger, decisions, bulk, restore, ignore)" },
+        { "path": "../WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/lib/sweep-providers.js", "kind": "provider probes, masking, fingerprint, URL safety" },
+        { "path": "../WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/lib/vault-env.js", "kind": "env reference parser/resolver for the approved Host wrapper" },
+        { "path": "../WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/test/vault-sweep.test.mjs", "kind": "engine/resolver/manifest tests (synthetic fixtures only)" },
+        { "path": "../WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/test/vault-sweep-route.test.mjs", "kind": "route tests" },
+        { "path": "docs/WATCHDOG.md", "kind": "Vault sweep + route/API/manifest documentation" },
+        { "path": "docs/DEVELOPER_API.md", "kind": "Vault sweep note" },
+        { "path": "../WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/README.md", "kind": "plugin documentation" },
+        { "path": ".review/vault-sweep-review-round1.md", "kind": "independent review record (no blockers; 1 high + 7 medium fixed)" }
+      ],
+      "evidence": [
+        { "gate": "plugin-tests", "command": "npm test (in ../WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin)", "result": "193 tests / 191 pass / 2 fail — only the two pre-existing unrelated failures (host-adapter session_resume, host-seams-live Windows path); sweep files 58/58 pass" },
+        { "gate": "workspace-check", "command": "npm run check (workspace)", "result": "exit 0 — verify PASS, plan gate PASS (2 plans), security:gate PASS 0 workspace-blocking / 14 owner-host-blocked; node --check client.js exit 0" },
+        { "gate": "plugin-reload", "source": "plugin_manager set_bundle @local/dsh-watchdog-admin false then true", "result": "application: applied both times (backend with bulk/restore/ignore/validators live in the running Host)" },
+        { "gate": "independent-review", "source": ".review/vault-sweep-review-round1.md", "result": "verdict no blockers; VS-1 high + VS-2..VS-8 medium + minor items fixed and covered by tests; lead verified 193/191/2 afterwards" }
+      ],
+      "gate": { "id": "GATE-T824-SWEEP", "status": "open" },
+      "next": "Owner reversible folder test + bulk decisions (U-02)."
+    },
+    {
+      "id": "U-02",
+      "title": "Live sweep run 1 — 115 items pending owner decisions (nothing deleted or saved yet)",
+      "state": "in-progress",
+      "logic": "The owner ran the sweep from the live Vault panel (runId swr_20261229T105057278Z_b01a). 9 sources scanned (3 project env files, 3 MCP token sources, 3 vault-backup files); 115 items were ingested as SWEPT refs (3 backup items are metadata-only) and validated where a validator exists. Classification: 22 valid, 5 invalid, 85 untested, 3 mis-probed error. Recommendations: 11 delete (3x DEEPSEEK_API_KEY invalid 401, 2x GITHUB_PAT invalid 401, 3x GLAUDE_LIBRARY_INGEST_TOKEN identical to live Vault, 3 redundant vault backups), 104 hold. Conflicts with the live Vault: OPENAI_API_KEY (valid, differs), GOOGLE_SERVICE_ACCOUNT (differs), plus the invalid DeepSeek/GitHub copies. All 115 are still pending; secrets.sweep bindings = []; no source file has been changed. The ledger is value-free (masked previews/fingerprints only). Follow-up validators (Claude, Gemini, Grok, npm, Supabase access token, GitHub variants, CLOUDFLARE_API_KEY2; tunnel tokens untested) require one more Run sweep to refresh pending items.",
+      "deliverables": [
+        { "path": ".review/vault-sweep-run-1.md", "kind": "value-free live run record (counts, sources, recommended deletes, conflicts, caveats)" },
+        { "path": "secrets.sweep", "kind": "manifest (bindings still empty; ignore block empty)" }
+      ],
+      "evidence": [
+        { "gate": "sweep-live-run", "source": "value-free ledger records sweepitem_* / sweeprun_* and .review/vault-sweep-run-1.md", "result": "run 1: items 115 (pending 115), sources 9, valid 22, invalid 5, untested 85, error 3, duplicateOfLive 3, conflictsWithLive 11; recommendations delete 11 / hold 104; bindings 0" }
+      ],
+      "gate": { "id": "GATE-T824-SWEEP", "status": "open" },
+      "next": "Owner: refresh/restart the DSH window to load the folder-scope + Restore UI; Run sweep again (refresh validators); Folder scope = env-watchdog-admin (P-26); Save & hold only -> lead verifies references-only env file + bindings -> Restore held in this folder -> verify pending/literals -> then bulk apply (Apply recommendations) for the remaining folders."
+    },
+    {
+      "id": "U-03",
+      "title": "Folder-scoped bulk, reversible Restore, ignore rules, token-keep, extended validators, .gitignore hygiene",
+      "state": "delivered",
+      "logic": "apply-recommendations accepts sourceId and mode (all | deletes-only | holds-only); holds-only saves every eligible pending item in one folder with no deletes, giving a reversible single-folder test. restore {itemId|sourceId} undoes Save & hold for held items: for env items it writes the literal value back from the SWEPT ref into the env file, then unsets the SWEPT ref, removes the manifest binding and returns the item to pending; token/backup files were kept so they simply return to pending. Ignore rules (secrets.sweep ignore.sources / ignore.keys globs) skip sources/keys on future scans, mark matching pending items ignored, and exclude them from bulk; manual decisions still work. Token Save & hold keeps the token file (only explicit Delete unlinks it). Validators add Claude, Gemini (x-goog-api-key; 400 API_KEY_INVALID -> invalid), Grok, npm whoami, Supabase management projects, GitHub variants (GITHUB_AIOS/GITHUB_KEY/GITHUB_COPILOT_API_KEY), CLOUDFLARE_API_KEY2/CF_TOKEN/CF_API_TOKEN, Supabase sibling SUPABASE_PROJ_URL; TURNSTILE/TUNNEL excluded (tunnel token -> untested); probes use redirect:'error' and never leak bodies/messages. Workspace, Harness and glaude-gode-v2 .gitignore files now ignore sweep temp files, rewritten env files, token files and credential backups.",
+      "deliverables": [
+        { "path": "../WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/lib/vault-sweep.js", "kind": "bulk modes, restore, ignore matcher, token-keep, held-token re-scan" },
+        { "path": "../WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/lib/sweep-providers.js", "kind": "new provider validators + tunnel exclusion" },
+        { "path": "../WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/index.js", "kind": "route actions apply-recommendations and restore" },
+        { "path": "../WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/test/vault-sweep.test.mjs", "kind": "tests for bulk/restore/ignore/token-keep/validators" },
+        { "path": "../WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/test/vault-sweep-route.test.mjs", "kind": "route tests for apply-recommendations + restore" },
+        { "path": "client.js", "kind": "Folder scope selector, Apply recommendations / Save & hold only / Delete recommended only, Restore literal + Restore held in folder, Ignored tag, two-step confirms" },
+        { "path": "secrets.sweep", "kind": "ignore {sources:[], keys:[]} block + note (empty for now)" },
+        { "path": ".gitignore", "kind": "*.sweep-*.tmp + comment" },
+        { "path": "../Harness/.gitignore", "kind": "sweep temp, rewritten env, token and credential-backup patterns (non-UTF8 file: ASCII appended, existing bytes preserved)" },
+        { "path": "../glaude-gode-v2/.gitignore", "kind": "sweep temp, rewritten env, token and credential-backup patterns" }
+      ],
+      "evidence": [
+        { "gate": "plugin-tests", "command": "npm test (in ../WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin)", "result": "193 tests / 191 pass / 2 fail (same two pre-existing); sweep files 58/58 (engine 54 + route 4)" },
+        { "gate": "workspace-check", "command": "npm run check (workspace)", "result": "exit 0; node --check client.js exit 0; security:gate PASS 0 workspace-blocking" },
+        { "gate": "plugin-reload", "source": "plugin_manager set_bundle @local/dsh-watchdog-admin false then true", "result": "application: applied" }
+      ],
+      "gate": { "id": "GATE-T824-SWEEP", "status": "open" },
+      "next": "Loaded in the running Host backend; the GUI page needs one refresh/restart to load the new client bundle."
+    },
+    {
+      "id": "U-04",
+      "title": "Starter-kit foundation plan document (design only)",
+      "state": "delivered",
+      "logic": "docs/project-starter-kit-foundation.md specifies the foundation in 10 sections: a dedicated vault MCP server (loopback HTTP + bearer, registered with DSH mcpManager like watchdog) exposing vault_sweep_request, vault_project_secret_names and secrets_dependency_check; the watchdogAdminHost extensions and project-scoped pending owner requests (watchdog_secret_request@1); a value-free project secret registry (declarations in secrets.sweep project entries + generated vault/project-secrets.json); a deterministic discovery rules table with classification precedence (explicit > public prefixes > public parameter suffixes > secret keywords > unknown = fail-closed secret) and evidence; the URL convention dev_url/vite_url/staging_url/prod_url per runtime (dsh-plugin, web, worker, service, library); five starter-kit gates (STARTER-MANIFEST, STARTER-SECRETS, STARTER-DEV, STARTER-STAGING, STARTER-SECURITY) with --json/--live/--run-commands/--strict, exit codes and owner-only waivers; slices A-D; security/authority rules; and 10 open decisions with recommended defaults. It states explicitly that none of the MCP tools, registry, scanner, gates or manifest fields is implemented, and answers the workspace URL question: neither dev_url nor vite_url is set today (no such fields; board repo env URLs empty); the workspace runtime is dsh-plugin, dev_url is runtime-resolved from the DSH GUI origin (not stored), vite_url is N/A (no Vite build), staging/prod are N/A for the plugin.",
+      "deliverables": [
+        { "path": "docs/project-starter-kit-foundation.md", "kind": "design proposal (371 lines), value-free; current-state facts pinned by file:line" }
+      ],
+      "evidence": [
+        { "gate": "security", "command": "npm run security:gate", "result": "PASS — 0 workspace-blocking / 14 owner-host-blocked; the new doc added no findings" },
+        { "gate": "verify", "command": "node scripts/verify.mjs", "result": "PASS (manifest, runtime factory, slots, registry lifecycle, in-desktop apps, home shell, data windows, design contract, deliverables contract, watchdog security assessment, browser capture contract, preserved developer spec, watchdog MCP server, watchdog agent permissions)" },
+        { "gate": "workspace-check", "command": "npm run check", "result": "exit 0" }
+      ],
+      "gate": { "id": "GATE-T826-PLAN", "status": "open" },
+      "next": "Owner records D1-D10; then slices A-D are implemented (U-05/U-06 are planned, not delivered)."
+    },
+    {
+      "id": "U-05",
+      "title": "Vault MCP endpoint + 3 tools + project secret registry + deterministic dependency discovery (slices A-B)",
+      "state": "planned",
+      "notImplemented": true,
+      "logic": "Design only in docs/project-starter-kit-foundation.md sections 3-5. No vault MCP server, tool handler, project secret registry or dependency scanner code exists yet. Planned logic: a dedicated vault MCP server (loopback HTTP + bearer, registered with DSH mcpManager, tools mcp__vault__vault_sweep_request / vault_project_secret_names / secrets_dependency_check) calls watchdogAdminHost extensions; names/status/evidence only, never values or masked previews; sweep run is allowed to agents but owner decisions remain owner-only; secrets_dependency_check derives required names by fixed rules from the attached repo (env templates, Wrangler vars/secrets/bindings, settings credentialRefs, package scripts, source env references, manifest requirements), compares with vault metadata through describe only, registers value-free requirements and creates pending project-scoped owner requests (capped 25/check, deduped, 24h TTL) and returns notified count; anti-phishing: names never come from an agent argument.",
+      "deliverables": [
+        { "path": "docs/project-starter-kit-foundation.md", "kind": "design", "note": "sections 3-5 and 8 slice A-B; not code" }
+      ],
+      "acceptance": [
+        "After Host restart the vault MCP server is Connected with exactly 3 allowlisted tools (mcp__vault__*) and unknown tool/argument fails",
+        "vault_sweep_request report projection drops masked/fingerprint/reportText/manifest paths/source paths; run is single-flight + >=60s rate limit; no owner decision callable",
+        "vault_project_secret_names returns names/ref/status/evidence only (no values); ambient-only presence is reported ambient and counts as missing",
+        "secrets_dependency_check on synthetic fixtures yields the expected required/parameter/ignored sets with evidence; never opens non-template env files; register creates pending owner requests with dedupe/TTL/caps and returns notified; report mode changes nothing",
+        "Lead verification: workspace and plugin tests green; no value/masked/fingerprint/host path in any MCP response or artifact"
+      ],
+      "blockedBy": ["D1-D10 decisions (GATE-D1..GATE-D10)", "T-827 implementation slice"],
+      "gate": { "id": "GATE-T827-MCP", "status": "open" }
+    },
+    {
+      "id": "U-06",
+      "title": "Starter-kit gates + deterministic checker, P-27 self-application, docs, starter template (slices C-D)",
+      "state": "planned",
+      "notImplemented": true,
+      "logic": "Design only in docs/project-starter-kit-foundation.md sections 6-8. No starter-kit checker, gate module, manifest URL fields, registry file, waiver records or starter template exist yet. Planned logic: lib/project-manifest.js validates runtime + urls (dev_url, vite_url required iff Vite config/dependency/script and matching vite.config host/port, staging_url/prod_url requirements; P-27 = dsh-plugin, dev_url runtime-resolved, vite_url N/A); lib/starter-kit-gates.js + scripts/starter-kit-check.mjs evaluate STARTER-MANIFEST, STARTER-SECRETS (missing required secrets = fail unless valid owner waiver or external; plaintext env/secret files fail), STARTER-DEV (build/dev server at dev_url/vite_url or DSH origin + plugin-loaded for dsh-plugin; commands only with --run-commands), STARTER-STAGING (applicable only to web/worker/service; staging config/secrets/build/health; no prod secrets in staging; deploy owner-gated), STARTER-SECURITY (existing security:gate + value-free manifest/registry + relative paths); JSON output aios.starter-kit-check/1 with exit 0/1/2; --live opt-in; warn non-blocking unless --strict; waivers owner-authored only <=90 days, never plaintext/security.",
+      "deliverables": [
+        { "path": "docs/project-starter-kit-foundation.md", "kind": "design", "note": "sections 6-8 and 8 slice C-D; not code" }
+      ],
+      "acceptance": [
+        "node scripts/starter-kit-check.mjs --json runs offline for P-27; a synthetic good project passes; each bad fixture fails with the expected gate/check/evidence",
+        "Vite URL rules proven: required iff vite config/dependency/script; port/host match static vite config; dsh-plugin rejects stored dev_url and requires runtime-resolved dev_url",
+        "STARTER-SECRETS fails on any missing required secret without valid owner waiver; plaintext secret file or non-value-free env file always fails; expired waiver = absent",
+        "STARTER-STAGING is applicable:false/pass for dsh-plugin and library; fails for web/worker/service without staging target unless owner waiver; --live probes never run by default and never in npm run check",
+        "P-27 self-application (manifest runtime/urls/owner/acceptance, registry, docs, template) recorded with offline starter:check evidence and no secret values/host paths"
+      ],
+      "blockedBy": ["D1-D10 decisions (GATE-D1..GATE-D10)", "T-828 implementation slice"],
+      "gate": { "id": "GATE-T828-STARTER", "status": "open" }
+    },
+    {
+      "id": "U-07",
+      "title": "Gate-closed communication: project update & decision artifact + validator/renderer/decide CLI",
+      "state": "delivered",
+      "logic": "A project update or decision request is a validated aios.project-update/1 JSON artifact under docs/updates/ plus a rendered Markdown view. scripts/update-artifact.mjs validates (check), renders (render) and records owner decisions (decide: sets decision/decidedBy/decidedAt, closes that decision's gate with a pass check, re-renders, rewrites the artifact only if valid). Validation rules: a non-JSON or non-artifact file fails not_an_artifact (prose cannot pass); delivered updates require logic >=20 chars, deliverable paths that exist and are workspace-relative, and evidence entries with gate + command/source + result; planned updates must set notImplemented:true, carry acceptance[] and must not carry delivery evidence; in-progress needs next; blocked needs blockedBy; failed needs failure; open decisions require decision/decidedBy/decidedAt null and an open gate; decided decisions require a valid option, decider, ISO timestamp and a pass gate whose check evidence references the decision; gates pass only with evidenced checks; the communication gate requires an artifact check and a failedExamples array; the artifact itself must not contain drive-letter host paths. This artifact records the earlier numbered-prose update under communicationGate.failedExamples.",
+      "deliverables": [
+        { "path": "scripts/update-artifact.mjs", "kind": "validator + renderer + decide CLI (Node built-ins only)" },
+        { "path": "test/update-artifact.test.mjs", "kind": "tests: good artifact passes; prose-only fails not_an_artifact; delivered missing logic/deliverable/existing path/evidence fails; planned not marked or carrying evidence fails; decision gate consistency; prose update recorded failed; decide closes the gate" },
+        { "path": "docs/PROJECT_UPDATES.md", "kind": "communication standard: artifact required, states, gate closure, decide workflow, prose-only fails" },
+        { "path": "docs/updates/2026-12-29-P-27.json", "kind": "this artifact (source of truth)" },
+        { "path": "docs/updates/2026-12-29-P-27.md", "kind": "rendered owner view of this artifact" },
+        { "path": "package.json", "kind": "scripts update:check, update:test, update:render, update:decide; update:check + update:test wired into npm run check" }
+      ],
+      "evidence": [
+        { "gate": "update-check", "command": "node scripts/update-artifact.mjs check", "result": "PASS on docs/updates/2026-12-29-P-27.json; a prose/non-artifact file fails not_an_artifact" },
+        { "gate": "update-tests", "command": "node --test test/update-artifact.test.mjs", "result": "all update-artifact tests pass (good artifact, prose failure, delivered/planned/decision/gate negative cases, decide CLI)" },
+        { "gate": "workspace-check", "command": "npm run check", "result": "exit 0 including update:check and update:test" }
+      ],
+      "gate": { "id": "GATE-COMMS", "status": "pass" }
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "title": "Vault MCP server architecture",
+      "question": "Should the three Vault tools live on a dedicated `vault` MCP server or be added to the existing `watchdog` MCP server?",
+      "options": [
+        { "id": "A", "label": "Dedicated `vault` MCP server", "effect": "New lib/vault-mcp.js (loopback HTTP + per-activation bearer, mirroring lib/watchdog-mcp.js) registered with DSH mcpManager; tools exposed as mcp__vault__*; its own frozen allowlist and audit identity; agent permissions can grant/deny Vault separately from Watchdog admin requests.", "deliverables": ["lib/vault-mcp.js", "index.js VAULT_MCP registration + handlers", "test/vault-mcp.test.mjs"] },
+        { "id": "B", "label": "Extend the existing `watchdog` MCP server", "effect": "Add the three tools to WATCHDOG_MCP_TOOL_NAMES; fewer moving parts, but Vault access becomes coupled to administration-request permissions and the same server allowlist.", "deliverables": ["lib/watchdog-mcp.js tool list + handlers", "test/watchdog-mcp tests extended"] }
+      ],
+      "recommended": "A",
+      "logic": "DSH MCP permissions are server-level (mcpServerOfTool); a separate server is the only way to grant or deny Vault name/status access without also granting admin-request tools, and it keeps each allowlist independently reviewed. Cost is one additional loopback server (the pattern already exists for watchdog and identity).",
+      "gate": { "id": "GATE-D1", "closesWhen": "owner records D1 and the chosen server surface is implemented with tests (slice A)", "evidenceRequired": "decision record in this artifact + tool/surface tests + Host restart Connected evidence" },
+      "status": "open",
+      "decision": null,
+      "decidedBy": null,
+      "decidedAt": null
+    },
+    {
+      "id": "D2",
+      "title": "Where runtime and URLs are declared",
+      "question": "Should a project's runtime and dev/vite/staging/prod URLs live in the secrets.sweep project entries or in a per-repo project.aios.json?",
+      "options": [
+        { "id": "A", "label": "secrets.sweep project entries", "effect": "Each project entry gains runtime, urls, owner, acceptance, requirements (all optional for the sweep engine, required by STARTER-MANIFEST for a starter project); one in-repo value-free registry already maps project to root across sibling repos; optional generated per-repo snapshot later.", "deliverables": ["secrets.sweep project entries (P-27 + others on owner declaration)", "lib/project-manifest.js", "registry read/write in vault/project-secrets.json"] },
+        { "id": "B", "label": "Per-repo project.aios.json", "effect": "Each repo is self-describing when detached, but the manifest must still map project to root for sweep and the two records can drift.", "deliverables": ["project.aios.json in each project root", "manifest synchronization + drift validation"] }
+      ],
+      "recommended": "A",
+      "logic": "The manifest is already the owner-controlled, value-free project-to-root registry the Vault/sweep/MCP layers resolve; it covers sibling attached repos without editing other repos, the sweep engine tolerates and preserves extra project fields, and the offline checker can read it without the board state file.",
+      "gate": { "id": "GATE-D2", "closesWhen": "owner records D2 and the declaration/validation for the chosen site is implemented with tests", "evidenceRequired": "decision record in this artifact + manifest/validator tests" },
+      "status": "open",
+      "decision": null,
+      "decidedBy": null,
+      "decidedAt": null
+    },
+    {
+      "id": "D3",
+      "title": "What agents may ask the Vault MCP to do",
+      "question": "Should a non-owner agent be allowed to run a sweep (mode run) and request one (mode request), or only read the report and request an owner sweep?",
+      "options": [
+        { "id": "A", "label": "Allow report + run + request", "effect": "Agents can refresh the value-free report and re-validate pending items; run is non-destructive (source files untouched, only SWEPT_ refs written), single-flight and rate-limited to one run per 60 s per activation; Delete/Save/Assign/Restore remain owner-only in the Vault UI.", "deliverables": ["vault_sweep_request mode run/report/request + rate limit", "watchdogAdminHost.vaultSweepRun", "audit askedBy mcp:vault"] },
+        { "id": "B", "label": "Report + request only (run owner-only)", "effect": "Agents can read names/counts and file an owner sweep request; every scan still needs the owner to click Run sweep in the Vault UI.", "deliverables": ["vault_sweep_request mode report/request only", "watchdogAdminHost.vaultSweepRequest"] }
+      ],
+      "recommended": "A",
+      "logic": "Run is reversible and decides nothing: it only reads configured sources, copies candidates into SWEPT_ refs and validates. Allowing it lets agents keep the report current (for example after new validators) without an owner click; the 60 s limit and single-flight bound the cost, and owner authority over every source change is unchanged.",
+      "gate": { "id": "GATE-D3", "closesWhen": "owner records D3 and the tool contract, rate limit and audit are implemented with tests", "evidenceRequired": "decision record in this artifact + MCP tool tests" },
+      "status": "open",
+      "decision": null,
+      "decidedBy": null,
+      "decidedAt": null
+    },
+    {
+      "id": "D4",
+      "title": "Missing secrets: auto-create owner requests or report first",
+      "question": "When secrets_dependency_check finds required secrets missing, should it create pending owner requests by default (register) or only report them until the owner approves (report)?",
+      "options": [
+        { "id": "A", "label": "Register pending owner requests by default; P-27 first check in report mode", "effect": "Missing names become pending watchdog_secret_request@1 records shown in the Vault panel with evidence (capped 25/check, 200 requirements/project, deduped while pending, 24 h TTL, owner can Decline); the tool returns notified count and request ids; P-27's first run uses mode report so the owner sees the names before any request exists.", "deliverables": ["lib/project-secret-requests.js (create/list/resolve/decline, TTL, caps)", "Vault panel project secret requests list", "registerSecretRequirements host method", "test/project-secret-requests.test.mjs"] },
+        { "id": "B", "label": "Report only by default", "effect": "The check computes and returns missing names; pending requests are created only when the owner explicitly asks for them.", "deliverables": ["secrets_dependency_check report mode only", "explicit owner-triggered register action"] }
+      ],
+      "recommended": "A",
+      "logic": "The owner cited the existing missing-credential notification as the model: a pending request with evidence appears in the Vault panel and resolves when the owner enters the value. Anti-phishing holds because names never come from the agent and every name carries repo evidence; caps, dedupe, TTL and Decline bound the owner's queue. Report-first for P-27 avoids surprising the owner on the first run.",
+      "gate": { "id": "GATE-D4", "closesWhen": "owner records D4 and request registration/resolution/decline is implemented with tests", "evidenceRequired": "decision record in this artifact + request lifecycle tests + P-27 first report reviewed" },
+      "status": "open",
+      "decision": null,
+      "decidedBy": null,
+      "decidedAt": null
+    },
+    {
+      "id": "D5",
+      "title": "Live checks, build commands and npm run check inclusion",
+      "question": "Should starter:check default to offline static checks with --live and --run-commands opt-in, and when does offline starter:check join npm run check?",
+      "options": [
+        { "id": "A", "label": "Offline default; --live/--run-commands opt-in; add offline P-27 check to npm run check only after self-application is green", "effect": "check never depends on the Host, network or builds; --run-commands captures commands to a temp file and avoids recursion because starter:check is not in check yet; starter:test joins check when it exists; --live and --run-commands are never in check.", "deliverables": ["scripts/starter-kit-check.mjs flags", "package.json starter:check / starter:test / check wiring", "docs/PROJECT_UPDATES.md-style usage docs"] },
+        { "id": "B", "label": "Include offline starter:check immediately / make strict default", "effect": "check gains the offline starter gates as soon as slice C lands, even before P-27 self-application passes; warnings fail by default.", "deliverables": ["package.json check wiring at slice C", "strict default flag handling"] }
+      ],
+      "recommended": "A",
+      "logic": "The repository gate must stay deterministic and offline; live probes and build commands are environment-dependent and better used for staging/release/acceptance. Adding the offline P-27 check only after against-spec self-application keeps check green while the gates are introduced, and never adding --live/--run-commands avoids both flakiness and recursion.",
+      "gate": { "id": "GATE-D5", "closesWhen": "owner records D5 and CLI flags/script wiring/tests follow the choice", "evidenceRequired": "decision record in this artifact + exit-code tests + package.json diff" },
+      "status": "open",
+      "decision": null,
+      "decidedBy": null,
+      "decidedAt": null
+    },
+    {
+      "id": "D6",
+      "title": "Staging secret naming and provider-only secrets",
+      "question": "How are staging secrets named in the flat Vault namespace, and are provider-managed secrets (for example SendGrid in the Cloudflare Secrets Store) requested in the DSH Vault?",
+      "options": [
+        { "id": "A", "label": "STAGING_<NAME> prefix; external provider secrets recorded as vault:'external'", "effect": "Staging uses STAGING_<NAME> refs (dev uses <NAME>); names that live in a provider Secrets Store are recorded external with provider evidence and are not requested in the DSH Vault unless the owner wants local-dev copies; gates treat external as satisfied with evidence.", "deliverables": ["classification/gate rules for STAGING_* and external", "registry vault:'external' + provider evidence", "manifest requirements overrides"] },
+        { "id": "B", "label": "<PROJECT>_STAGING_<NAME> prefix; external secrets requested too", "effect": "Names avoid cross-project collisions for staging; provider-only secrets are also requested in the DSH Vault for all environments.", "deliverables": ["project-scoped staging ref derivation", "external secrets treated as local requirements"] }
+      ],
+      "recommended": "A",
+      "logic": "The Vault is a flat ref namespace; STAGING_<NAME> matches the existing naming style and is sufficient unless two projects need different values for the same staging name. Provider-bound secrets already live in the provider store and never need a DSH Vault copy for staging; recording them external keeps the gate honest without duplicating values.",
+      "gate": { "id": "GATE-D6", "closesWhen": "owner records D6 and discovery/gate/registry rules follow the choice", "evidenceRequired": "decision record in this artifact + registry/gate tests with external and STAGING fixtures" },
+      "status": "open",
+      "decision": null,
+      "decidedBy": null,
+      "decidedAt": null
+    },
+    {
+      "id": "D7",
+      "title": "Waiver policy",
+      "question": "Who may record a gate waiver and what can a waiver cover?",
+      "options": [
+        { "id": "A", "label": "Owner-authored only, <=90 days, never plaintext/security", "effect": "Waivers live only in the value-free registry as {gate, reason, owner, expiresAt}; expired = absent; agents cannot create/edit them; a waiver never overrides a plaintext secret file or a workspace-blocking security finding.", "deliverables": ["waiver schema validation in lib/project-secret-registry.js", "gate waiver handling in lib/starter-kit-gates.js", "optional owner-only Waive button later"] },
+        { "id": "B", "label": "Allow agent-proposed waivers for review", "effect": "Agents can propose waiver records that the owner approves; more flexible but adds a second approval surface and a way to normalize exceptions.", "deliverables": ["waiver proposal records + owner approval route", "approval audit"] }
+      ],
+      "recommended": "A",
+      "logic": "Waivers are exceptions to required gates, so only the owner should author them; time-boxing and explicit non-waivable security/plaintext rules prevent a waiver from hiding the problems the gates exist to catch. The tool surface stays read/request-only.",
+      "gate": { "id": "GATE-D7", "closesWhen": "owner records D7 and waiver validation/behaviour is implemented with tests", "evidenceRequired": "decision record in this artifact + waiver tests (valid, expired, non-waivable cases)" },
+      "status": "open",
+      "decision": null,
+      "decidedBy": null,
+      "decidedAt": null
+    },
+    {
+      "id": "D8",
+      "title": "Warn and exit-code semantics",
+      "question": "Should a warn result be non-blocking (exit 0) with --strict for release, or should strict be the default?",
+      "options": [
+        { "id": "A", "label": "warn non-blocking; --strict for release/acceptance", "effect": "exit 0 = no fail (warn visible), exit 1 = fail or any warn under --strict, exit 2 = config/usage error; staging/release/acceptance run --strict so exit 0 means every gate pass/waived.", "deliverables": ["scripts/starter-kit-check.mjs exit-code logic", "test/starter-kit.test.mjs exit-code matrix", "docs usage stating --strict for release"] },
+        { "id": "B", "label": "Strict by default", "effect": "warn fails by default; local development runs need an explicit --allow-warn to avoid blocking on skipped live/command checks.", "deliverables": ["scripts/starter-kit-check.mjs default strict", "--allow-warn flag"] }
+      ],
+      "recommended": "A",
+      "logic": "Offline local runs intentionally skip live probes and build commands, which must surface as visible warn rather than fail or silently pass; strict is the release/acceptance posture where every gate must be pass or validly waived. This keeps local usefulness without weakening the release gate.",
+      "gate": { "id": "GATE-D8", "closesWhen": "owner records D8 and exit-code/flag behaviour is implemented with tests", "evidenceRequired": "decision record in this artifact + exit-code matrix tests" },
+      "status": "open",
+      "decision": null,
+      "decidedBy": null,
+      "decidedAt": null
+    },
+    {
+      "id": "D9",
+      "title": "Multi-target P-27 (DSH plugin + account-service worker)",
+      "question": "Should P-27's starter-kit entry be the DSH plugin only, with services/account-service registered separately as a worker, or should one entry cover multiple targets?",
+      "options": [
+        { "id": "A", "label": "One runtime per entry; separate worker entry for services/account-service", "effect": "P-27 is runtime dsh-plugin (dev_url runtime-resolved, vite_url N/A, staging/prod N/A). services/account-service can be added as its own runtime:worker entry (root services/account-service) so its staging/prod URLs, staging secrets and build are gated independently; targets[] deferred to manifest v2.", "deliverables": ["secrets.sweep P-27 entry runtime dsh-plugin urls {}", "optional secrets.sweep worker entry for services/account-service (owner scope decision)", "one-runtime-per-entry validation"] },
+        { "id": "B", "label": "One multi-target P-27 entry", "effect": "A single entry declares both the plugin and the worker with per-target runtimes and URLs; fewer entries but a new targets[] shape and combined gate semantics.", "deliverables": ["secrets.sweep targets[] schema extension", "multi-target gate handling"] }
+      ],
+      "recommended": "A",
+      "logic": "Gate rules differ by runtime; keeping one runtime per entry keeps validation deterministic and avoids guessing a combined contract. The account-service Worker already has its own wrangler config and URLs, so a separate entry is accurate and lets the owner decide whether it is in scope.",
+      "gate": { "id": "GATE-D9", "closesWhen": "owner records D9 and the P-27/account-service manifest entries and gates reflect the choice", "evidenceRequired": "decision record in this artifact + manifest entries + offline starter:check for each in-scope entry" },
+      "status": "open",
+      "decision": null,
+      "decidedBy": null,
+      "decidedAt": null
+    },
+    {
+      "id": "D10",
+      "title": "First P-27 discovery scope and name overrides",
+      "question": "Which paths and names should the first secrets_dependency_check on P-27 scan and treat as required, external, or parameters?",
+      "options": [
+        { "id": "A", "label": "Exclude examples/template/backups/artifacts/generated client.js; report mode first", "effect": "Discovery scans the workspace root and lib/scripts/services/settings/sidecar/extensions minus the exclusions; the first run uses mode report so the owner reviews the derived names before any request exists; owner then confirms required (for example AIOS_BRIDGE_TOKEN, CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID), external (SENDGRID_* provider-bound), and parameters/ignored (FFMPEG_PATH, PUBLIC_ORIGIN, VERIFY_BASE_URL, DSH_PROFILE_DIR, ALLOWED_ORIGINS).", "deliverables": ["secrets.sweep project discovery.exclude/include fields", "first secrets_dependency_check report (names + evidence only, no requests)", "owner-approved manifest requirements overrides"] },
+        { "id": "B", "label": "Scan everything and register immediately", "effect": "Discovery includes examples/template/vendored/backups and registers pending requests for every missing secret-classified name on the first run.", "deliverables": ["discovery without excludes", "immediate pending requests for all derived names"] }
+      ],
+      "recommended": "A",
+      "logic": "Generated, example, vendored and backup trees contain names that are not required by the project; scanning them would create noisy requests. Report-first lets the owner confirm the classification against real evidence while keeping the anti-phishing rule (names only from the repo/manifest), and the exclusions are manifest data the owner can edit.",
+      "gate": { "id": "GATE-D10", "closesWhen": "owner records D10 and the first P-27 discovery report is reviewed, then register runs with the confirmed classification", "evidenceRequired": "decision record in this artifact + first report (names/evidence only) + owner confirmation before requests are created" },
+      "status": "open",
+      "decision": null,
+      "decidedBy": null,
+      "decidedAt": null
+    }
+  ],
+  "communicationGate": {
+    "id": "GATE-COMMS",
+    "rule": "Every project update or decision request is a validated aios.project-update/1 artifact under docs/updates/ (JSON source of truth + rendered Markdown view). Delivered claims carry logic, deliverables whose paths exist, and evidence; planned items are marked notImplemented:true with acceptance criteria and carry no delivery evidence; failed attempts are recorded as failed; every decision names its question, options with effect + deliverables, recommended default, logic, and the gate that closes when the owner records the decision. Prose-only updates (numbered lists, chat summaries, or planned-existence statements without logic/deliverables/gate status) fail not_an_artifact and are not accepted as updates.",
+    "checks": [
+      { "id": "artifact", "status": "pass", "evidence": "this update is docs/updates/2026-12-29-P-27.json, schema aios.project-update/1; scripts/update-artifact.mjs check validates it and fails non-artifact prose with not_an_artifact" },
+      { "id": "logic-deliverable-evidence", "status": "pass", "evidence": "every delivered update (U-01, U-03, U-04, U-07) has logic, existing deliverable paths and evidence; the validator rejects a delivered claim missing any of them" },
+      { "id": "planned-not-delivered", "status": "pass", "evidence": "U-05 and U-06 are planned with notImplemented:true and acceptance criteria; the validator rejects a planned item that is not marked or that carries delivery evidence" },
+      { "id": "decisions-with-gates", "status": "pass", "evidence": "D1-D10 each carry >=2 options with effect + deliverables, a recommended default, logic, and GATE-D<n> that is open now and becomes pass only through the decide command (evidence references the decision id)" },
+      { "id": "prose-fails-recorded", "status": "pass", "evidence": "the prior numbered-prose update and a single-line prose answer are recorded under failedExamples with the failed checks; test/update-artifact.test.mjs proves a prose/non-artifact file fails not_an_artifact" }
+    ],
+    "failedExamples": [
+      {
+        "ref": "lead chat message 2026-12-29 ~03:18 PT — numbered prose list of ten questions in reply to 'What are the questions'",
+        "result": "fail",
+        "failedChecks": ["artifact", "logic", "deliverable", "gate-status", "decision-record"],
+        "why": "It was numbered prose, not an artifact. It named topics that were planned ('a dedicated vault server', 'register pending requests', 'would be…', 'later') without per-item logic, deliverable paths, acceptance checks or gate status, and it created no machine-checkable owner-decision surface. It is rejected under the gate-closed communication rule and replaced by this artifact."
+      }
+    ]
+  }
+}

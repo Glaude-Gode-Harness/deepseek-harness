@@ -1,0 +1,164 @@
+{
+  "schemaVersion": "2.0",
+  "planId": "users-groups-agency",
+  "title": "Users, Groups & Agency — approved options plan (Option B, staged; phone-only identity)",
+  "planFile": "plans/users-groups-agency-plan.md",
+  "planType": "options",
+  "status": "approved",
+  "owner": "Jason",
+  "createdAt": "2026-12-28T23:49:54.000Z",
+  "openSourceRepos": [
+    {
+      "name": "cloudflare/cloudflare-os",
+      "url": "https://github.com/cloudflare/cloudflare-os",
+      "commit": "f348329877d85e98087aa80f5ff984f1d20b2b67",
+      "license": "Apache-2.0",
+      "usage": "Read-only reference for workspace/gadget/blueprint structure, sharing and role semantics, and plan invariants. Patterns only; no code copied. Referenced by URL and commit; no local checkout path is recorded. Commit recorded from the research-note headers (2026-12-24); not fetched or re-verified in the amendment session — UNVERIFIED (U-01)."
+    }
+  ],
+  "apiDocs": [
+    {
+      "title": "AI OS Account Service API (OpenAPI 3.1, Phase 1 downstream contract)",
+      "kind": "contract",
+      "path": "spec/account-service-api.json",
+      "version": "0.1.0",
+      "versionPin": "OpenAPI 3.1.0, info.version 0.1.0",
+      "status": "VERIFIED",
+      "section": "paths and components.schemas",
+      "operations": 19,
+      "note": "Owned by the Phase 1 slice; this options record defines and fixes no interface. 16 paths / 19 operations / 32 component schemas counted 2026-12-29 UTC (citation appendix C-08)."
+    },
+    {
+      "title": "Cloudflare OS workshops research note",
+      "path": "research/cloudflare-os-workshops.md",
+      "note": "Shared note indexed in place. VERIFIED (file); upstream commit UNVERIFIED in this session."
+    },
+    {
+      "title": "Cloudflare OS people, sharing and invitations research note",
+      "path": "research/cloudflare-os-people-sharing.md",
+      "note": "Shared note indexed in place. VERIFIED (file); upstream commit UNVERIFIED in this session."
+    },
+    {
+      "title": "Cloudflare OS plans research note",
+      "path": "research/cloudflare-os-plans.md",
+      "note": "Shared note indexed in place. VERIFIED (file); the '36 plans' count is UNVERIFIED (not re-counted upstream) and upstream commit is UNVERIFIED in this session."
+    },
+    {
+      "title": "Users, Groups & Agency product direction",
+      "path": "docs/USERS_AND_GROUPS.md",
+      "note": "Approved direction and model; VERIFIED (file)."
+    },
+    {
+      "title": "Onboarding and existing phone-OTP boundary",
+      "path": "docs/ONBOARDING.md",
+      "note": "Existing signup Worker SMS routes + Twilio Verify via the Identity MCP server, relied on by decision 9.5B; VERIFIED (file)."
+    },
+    {
+      "title": "Users, Groups & Agency options research index (reduced bundle)",
+      "path": "research/users-groups-agency-plan/research.md",
+      "note": "Reduced bundle/index for this options record; points at the shared research notes in place and at the companion Phase 1 bundle."
+    },
+    {
+      "title": "Account service release record (recorded Phase 1 delivery state)",
+      "path": "services/account-service/release-record.json",
+      "note": "Recorded delivery state: deployed 2026-12-29T01:40:18Z; active T-800 security hold; remediation in progress; T-792 not accepted. Recorded history, not re-verified live in this session."
+    },
+    {
+      "title": "Cloudflare OS upstream repository (reference, by URL and commit only)",
+      "url": "https://github.com/cloudflare/cloudflare-os",
+      "note": "Commit f348329877d85e98087aa80f5ff984f1d20b2b67 (2026-12-24) as recorded in the research notes; NOT fetched or re-verified in this session — UNVERIFIED (U-01)."
+    },
+    {
+      "title": "Cloudflare OS plans directory at the pinned commit",
+      "url": "https://github.com/cloudflare/cloudflare-os/tree/f348329877d85e98087aa80f5ff984f1d20b2b67/plans",
+      "note": "Commit-pinned tree URL replaces the earlier branch URL. UNVERIFIED in this session (U-01)."
+    },
+    {
+      "title": "Twilio Verify API docs (named by the direction/Phase 1 plan; not pinned for this options record)",
+      "url": "https://www.twilio.com/docs/verify/api",
+      "note": "URL copied from the Phase 1 manifest; not fetched, versioned or pinned for this options record — UNVERIFIED (U-03)."
+    },
+    {
+      "title": "Twilio SendGrid v3 Mail Send API docs (named by the direction/Phase 1 plan; not pinned for this options record)",
+      "url": "https://www.twilio.com/docs/sendgrid/api-reference/mail-send/mail-send",
+      "note": "URL copied from the Phase 1 manifest; not fetched, versioned or pinned for this options record — UNVERIFIED (U-03)."
+    },
+    {
+      "title": "Cloudflare Workers docs (named by the direction/Phase 1 plan; not pinned for this options record)",
+      "url": "https://developers.cloudflare.com/workers/",
+      "note": "URL copied from the Phase 1 manifest; not fetched, versioned or pinned for this options record — UNVERIFIED (U-03)."
+    },
+    {
+      "title": "Cloudflare D1 docs (named by the direction/Phase 1 plan; not pinned for this options record)",
+      "url": "https://developers.cloudflare.com/d1/",
+      "note": "URL copied from the Phase 1 manifest; not fetched, versioned or pinned for this options record — UNVERIFIED (U-03)."
+    },
+    {
+      "title": "Cloudflare API D1 docs (named by the direction/Phase 1 plan; not pinned for this options record)",
+      "url": "https://developers.cloudflare.com/api/resources/d1/",
+      "note": "URL copied from the Phase 1 manifest; not fetched, versioned or pinned for this options record — UNVERIFIED (U-03)."
+    }
+  ],
+  "validationMethod": {
+    "commands": ["npm run plan:check", "npm run check", "npm run account:test", "npm run security:gate"],
+    "checks": [
+      "The options manifest validates against spec/plan-manifest.schema.json (schemaVersion 2.0, reduced options profile) and scripts/plan-gate.mjs passes",
+      "Every relative Markdown link in the plan and in the reduced research index resolves",
+      "Research claims are traceable to the three shared research notes, docs/USERS_AND_GROUPS.md and docs/ONBOARDING.md; the upstream commit and provider docs are UNVERIFIED in this session and not stated as fact",
+      "This options plan authorizes no code; each build slice has its own detailed plan, manifest gate, independent review and completion validation"
+    ],
+    "evidence": [
+      "plans/users-groups-agency-plan.md",
+      "research/users-groups-agency-plan/research.md",
+      "research/users-groups-agency-plan/provenance.json",
+      "research/users-groups-agency-plan/open-questions.json"
+    ]
+  },
+  "completionValidation": {
+    "commands": ["npm run plan:check", "npm run check"],
+    "checks": [
+      "Owner approval is recorded in the plan header and section 9 (2026-12-28)",
+      "Mandatory detailed-plan, plan-review and completion-validation requirements are recorded",
+      "Each implementation slice has its own detailed plan and manifest that passes the plan gate before code",
+      "Phase 1 delivery is recorded as built/deployed under the active T-800 security hold and NOT accepted; milestones 2+ are not built"
+    ],
+    "evidence": [
+      "plans/users-groups-agency-plan.md",
+      "plans/README.md",
+      "scripts/plan-gate.mjs",
+      "services/account-service/release-record.json"
+    ]
+  },
+  "planReview": {
+    "gate": "owner-approval",
+    "reviewerRole": "Owner (Jason) — approved Option B and decisions 9.1–9.4, 9.5B, 9.6–9.12 on 2026-12-28",
+    "resultPath": "plans/users-groups-agency-plan.md#owner-approval-and-mandatory-process-requirements-2026-12-28"
+  },
+  "relatedBoard": {
+    "goalId": "G-179",
+    "taskIds": ["T-791", "T-793"]
+  },
+  "research": {
+    "index": "research/users-groups-agency-plan/research.md",
+    "provenance": "research/users-groups-agency-plan/provenance.json",
+    "openQuestions": "research/users-groups-agency-plan/open-questions.json"
+  },
+  "design": {
+    "diagrams": [
+      {
+        "id": "D-1",
+        "kind": "flowchart",
+        "type": "mermaid",
+        "caption": "Decision logic only: problem, discovery findings, options, criteria, 2026-12-28 owner decision, roadmap and slice plans; the Phase 1 delivery note is separate",
+        "anchor": "1.1 Decision logic"
+      }
+    ]
+  },
+  "citationAppendix": {
+    "heading": "Citation verification appendix",
+    "total": 14,
+    "verified": 11,
+    "unverified": 3,
+    "planned": 0
+  }
+}

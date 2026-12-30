@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.aios/schemas/aios-plugin-distribution/baseline-tree-manifest.schema.json",
+  "title": "AI OS baseline-before content manifest",
+  "description": "Evidence schema for the unborn-repository baseline content pin. Path keys are repository-relative POSIX paths; the manifest excludes itself via selfExclusionRule.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "kind",
+    "repositoryLabel",
+    "capturedAt",
+    "gitBranch",
+    "gitHead",
+    "unbornHead",
+    "baselineBefore",
+    "substituteForCommit",
+    "selfExclusionRule",
+    "pathScope",
+    "sort",
+    "algorithm",
+    "fileCount",
+    "files"
+  ],
+  "properties": {
+    "schema": { "const": 1 },
+    "kind": { "const": "baseline-before-content-manifest" },
+    "repositoryLabel": { "type": "string", "minLength": 1 },
+    "capturedAt": { "type": "string", "format": "date-time" },
+    "gitBranch": { "type": "string", "minLength": 1 },
+    "gitHead": { "type": ["string", "null"] },
+    "unbornHead": { "type": "boolean" },
+    "baselineBefore": { "const": true },
+    "substituteForCommit": { "const": true },
+    "selfExclusionRule": { "type": "string", "minLength": 1 },
+    "pathScope": { "type": "string", "minLength": 1 },
+    "sort": { "const": "ascending repository-relative POSIX path" },
+    "algorithm": { "const": "sha256" },
+    "fileCount": { "type": "integer", "minimum": 0 },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "sha256"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,516 @@
+{
+  "schema_version": "1.0",
+  "review_type": "plan",
+  "target": {
+    "revision": "2026-12-29 rev 2 (contract-first + recorded role identities) / plans/agency-foundation-phase1.plan.md",
+    "plan": "plans/agency-foundation-phase1.plan.md",
+    "base": "owner-approved options plan plans/users-groups-agency-plan.md (2026-12-28)"
+  },
+  "decision": "pass",
+  "reviewer": "lead (gate merge; authors no check verdicts)",
+  "checks": [
+    {
+      "id": "PLG-001",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Plan header records DSH 0.4.0-rc.1, reviewed plugin @local/dsh-aios-desktop-native@0.1.0 and Wrangler 4.173.0; dsh --version confirms the host and package.json confirms the plugin version.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:10",
+        "dsh --version -> 0.4.0-rc.1",
+        "package.json:3 -> \"version\": \"0.1.0\"",
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/package.json:3 -> \"version\": \"1.1.0\""
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-002",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Stable review rules for source boundaries, evidence, severity, allowed outputs and team merge ship in the plan-review and local-review-team SKILL.md files; the plan cites the shipped plan-review skill and review_gate_contract instead of retyping rules.",
+      "evidence": [
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/skills/plan-review/SKILL.md:12-93",
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/skills/local-review-team/SKILL.md:6-64",
+        "plans/agency-foundation-phase1.plan.md:346",
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/contracts/checklist.json:36-165"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-003",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "The plan-review gate is read-only: scripts/plan-gate.mjs only reads files, verify.mjs writes only under os.tmpdir(), and the plan puts all writes after Step 0 approval and gates deployment, real SMS/email and live checks behind explicit owner approval.",
+      "evidence": [
+        "scripts/plan-gate.mjs:7-9 -> header states 'Reads only; never modifies files'",
+        "grep 'writeFile|appendFile|mkdir|rmSync|unlink|rename' scripts/plan-gate.mjs -> no matches",
+        "scripts/verify.mjs:854,940 -> temp workspace under os.tmpdir() is created and removed; reviewed tree not written",
+        "plans/agency-foundation-phase1.plan.md:273,280,321 -> Step 0 approval gate; deployment uses an approved token; real invitation/SMS/email needs explicit owner go-ahead",
+        "node scripts/plan-gate.mjs -> PASS: plan manifest gate — 2 plans validated"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-004",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "The review contract requires an evidence array on every check and a concrete fix on every failed blocker; the plan-review skill repeats the requirement and section 11 fixes the artifact and rule separation.",
+      "evidence": [
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/contracts/gate-result.schema.json:98-113",
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/skills/plan-review/SKILL.md:40-55",
+        "plans/agency-foundation-phase1.plan.md:347-349",
+        "plans/agency-foundation-phase1.plan.md:351-363 -> section 11.1 records actual role identities and authorship"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-005",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Plan section 9 declares known coverage gaps with reasons: no real SMS/SendGrid call, no browser automation, no broader load test, no account recovery, no pen test and no cache; the manifest requires them in the completion report.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:324",
+        "plans/agency-foundation-phase1.manifest.json:92",
+        "plans/agency-foundation-phase1.manifest.json:91-92 -> completed-work review recorded and known coverage gaps stated in the completion report"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-006",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Structured artifacts exist and a gate reads them: the JSON manifest and schema, the authoritative OpenAPI contract spec/account-service-api.json (16 paths, 19 operations), the declared .review/gate-result JSON, and the gate-result schema; node scripts/plan-gate.mjs returned PASS for 2 plans.",
+      "evidence": [
+        "plans/agency-foundation-phase1.manifest.json:1-113",
+        "spec/plan-manifest.schema.json:1-98",
+        "plans/agency-foundation-phase1.manifest.json:103-108",
+        "spec/account-service-api.json:1-675 -> OpenAPI 3.1.0 contract, version 0.1.0",
+        "node contract check -> openapi=3.1.0 version=0.1.0 paths=16 operations=19 schemas=32",
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/contracts/gate-result.schema.json:1-127",
+        "node scripts/plan-gate.mjs -> PASS: plan manifest gate — 2 plans validated"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-007",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: the slice adds a standalone Cloudflare Worker + D1 account service, not a DSH plugin package, and declares no base skill sets or verticals; the plan explicitly notes plugin composition rules do not apply.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:39 -> new standalone Worker aios-account-service plus new D1",
+        "plans/agency-foundation-phase1.plan.md:50 -> desktop UI, agent tools and IdP are out of scope",
+        "plans/agency-foundation-phase1.plan.md:346 -> plugin composition/vertical rules noted as not applicable",
+        "plans/agency-foundation-phase1.plan.md:273-283 -> work breakdown adds contract, Worker source, tests and docs only; no plugin package",
+        "package.json:29-45 -> existing DSH bundle declaration unchanged; no base/vertical composition introduced"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-008",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: no base skill set or vertical overlay is defined by this plan, so there are no skill ids that could overlap; the work breakdown adds only the OpenAPI contract and Worker source, migration, tests and docs.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:273-283 -> breakdown adds only spec/account-service-api.json, services/account-service Worker source, migration, tests and docs",
+        "plans/agency-foundation-phase1.plan.md:346 -> plugin composition/vertical rules not applicable",
+        "package.json:29-45 -> no vertical or skill-set files declared",
+        "plans/agency-foundation-phase1.plan.md:39-50 -> scope is hosted account service only"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-009",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: no vertical overlay is introduced, so no base skill or gate is removed or downgraded; the plan adds only a standalone Worker + D1 service and leaves the existing plugin bundle declaration unchanged.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:346 -> vertical rules not applicable; reviewer records pass with evidence",
+        "plans/agency-foundation-phase1.plan.md:39-50 -> no skills, gates or plugin composition added or removed",
+        "plans/agency-foundation-phase1.plan.md:273-283 -> work breakdown adds contract, Worker source, migration, tests and docs only",
+        "package.json:29-45 -> existing bundle declaration unchanged"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-010",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable to plugin packaging: the plan revises the existing services/account-service migration in place and adds one Worker + D1; the plan's co-owners are Agency group roles (REQ-012), not package or vertical ownership.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:29 -> paused T-792 email-keyed draft migration is superseded and replaced in place after approval",
+        "services/account-service/migrations/0001_init.sql:1-83 -> existing single account-service migration being revised",
+        "plans/agency-foundation-phase1.plan.md:39 -> one new Worker aios-account-service and one new D1, not a second bundle",
+        "plans/agency-foundation-phase1.plan.md:74 -> co-owners are Agency group roles (REQ-012), not plugin-subject ownership",
+        "plans/agency-foundation-phase1.plan.md:346 -> plugin composition rules not applicable"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "POL-001",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "No retention period is set for the new D1's phone numbers, emails, sessions, invitation records or append-only events. The owner, with legal/compliance advice, must confirm retention and deletion before build or release.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md §10 line 338: retention of phone numbers, invitation records and events is owner signoff, not resolved",
+        "plans/agency-foundation-phase1.plan.md §5 lines 112-200: users, sessions, invitation and event tables store PII with no retention schedule",
+        "spec/account-service-api.json lines 441-453 and 550-567: User and Invitation schemas expose phone/email with no retention field",
+        "docs/USERS_AND_GROUPS.md line 87: invitation and membership events are retained with actor identity",
+        "plans/users-groups-agency-plan.md §8 lines 264-274: risks and honest limits",
+        "docs/ONBOARDING.md §What is durable: local profile ledger is not hosted retention"
+      ],
+      "reviewer": "human:Jason",
+      "fix": "Owner (with legal/compliance) records the retention and deletion period for users, otp_starts, sessions, invitations and append-only events in the plan/service documentation and a decision record, then signs the item."
+    },
+    {
+      "id": "POL-002",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "The plan stores verified phone (PII), contact email, display name and roster data, and forwards phone to Twilio and email to SendGrid. An authorized reviewer must approve the regulated/personal-data handling, masking, residency and privacy-notice basis before release.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md §10 line 338: data residency/privacy notices are outstanding owner signoff",
+        "plans/agency-foundation-phase1.plan.md §5 lines 112-200: users and invitations store phone_e164, email and display name",
+        "plans/agency-foundation-phase1.plan.md REQ-029 line 97: phone numbers are PII; masked in previews/rosters",
+        "plans/agency-foundation-phase1.plan.md REQ-017 line 82 and REQ-003/022 lines 62, 87: SendGrid email and Twilio SMS processing",
+        "spec/account-service-api.json line 6 (phone-only identity, email delivery/contact only), lines 418 and 441-453 (Phone, User), lines 479-492 and 550-567 (masked Member/Invitation), lines 568-577 (CreateInvitationRequest phone/email)",
+        "docs/USERS_AND_GROUPS.md lines 78-87: privacy and security invariants"
+      ],
+      "reviewer": "human:Jason",
+      "fix": "Owner/legal reviewer approves personal-data handling (phone, email, display name, roster), masking, residency and privacy-notice basis in a recorded decision before release."
+    },
+    {
+      "id": "POL-003",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "This slice adds a standalone Worker and D1 (contract spec/account-service-api.json) rather than installing a plugin in a managed workspace. The workspace administrator/owner must confirm whether the account service or the later desktop Groups plugin is permitted under workspace policy and record the decision.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md §3 lines 39-50: new standalone Worker aios-account-service and new D1; desktop UI is out of scope",
+        "plans/agency-foundation-phase1.plan.md §1 line 18: hosted authority only; no desktop UI or agent tools in this slice",
+        "plans/agency-foundation-phase1.plan.md §6 line 213 and §8 line 274: spec/account-service-api.json is the authoritative contract; Step 1 is contract-first",
+        "plans/agency-foundation-phase1.plan.md §12 line 370: contract is fixed and not delegated; no new blocking owner decision requested",
+        "plans/users-groups-agency-plan.md Stage A line 190: external prerequisites and target repo need owner go-ahead",
+        "docs/USERS_AND_GROUPS.md lines 188-196: delivery stages and external prerequisites"
+      ],
+      "reviewer": "human:Jason",
+      "fix": "Workspace administrator/owner records whether the Worker and any desktop Groups plugin are permitted under managed-workspace policy; if managed, records the admin allow/deny decision."
+    },
+    {
+      "id": "POL-004",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "Whether this plan-review and validation gate satisfies any applicable compliance obligation (privacy notice, SMS/email consent, audit evidence) is a legal determination. The owner must confirm the obligations or name counsel to confirm this gate is sufficient.",
+      "evidence": [
+        "review_gate_contract checklist 1.0, id POL-004: gate sufficiency is a legal determination confirmed by an authorized reviewer",
+        "plans/agency-foundation-phase1.plan.md §11 lines 346-349: plan review gate and policy/legal items recorded for owner signoff",
+        "plans/agency-foundation-phase1.plan.md §11.1 lines 351-363: actual role identities and separation; reviewer returns are not a legal determination",
+        "plans/agency-foundation-phase1.plan.md §9 lines 313-324: completion validation and evidence",
+        "plans/agency-foundation-phase1.plan.md §10 line 338: privacy and consent obligations still outstanding",
+        "plans/agency-foundation-phase1.manifest.json lines 103-108: planReview gate, named reviewers and checklist reference"
+      ],
+      "reviewer": "human:Jason",
+      "fix": "Owner or named legal counsel records which compliance obligations apply and whether this gate's evidence satisfies them; if not, names the additional control required."
+    },
+    {
+      "id": "POL-005",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "No marketplace submission is in this slice's scope. The owner must confirm the verified developer or business name that would apply to any later marketplace distribution of the account service or desktop package, and that the package cannot override it.",
+      "evidence": [
+        "review_gate_contract checklist 1.0, id POL-005: verified developer/business name confirmed by owner",
+        "plans/agency-foundation-phase1.plan.md §3 lines 39-50: standalone Worker/D1 scope; no marketplace submission",
+        "plans/agency-foundation-phase1.plan.md §1 line 18: hosted authority only",
+        "plans/agency-foundation-phase1.plan.md §11.1 lines 351-363 and manifest line 8: owner Jason; reviewer agents named; no marketplace publisher identity recorded",
+        "plans/agency-foundation-phase1.manifest.json lines 103-108: planReview gate and named reviewer agents",
+        "plans/agency-foundation-phase1.plan.md §6 line 213: authoritative contract spec/account-service-api.json (16 paths / 19 operations)"
+      ],
+      "reviewer": "human:Jason",
+      "fix": "Owner records the verified developer/business name (or confirms no marketplace submission is planned in this slice) in the plan/manifest."
+    },
+    {
+      "id": "POL-006",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "The plan sends email invitations via SendGrid and SMS OTP to invited customers such as Jeremy. The owner/legal reviewer must confirm the consent basis (opt-in, verification, unsubscribe, sender identity 'AI OS') before any real send; Jeremy's invitation remains an open decision.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md §10 line 338: consent to send SMS/email to customers is outstanding owner signoff",
+        "plans/agency-foundation-phase1.plan.md REQ-017 line 82: SendGrid invite delivery, from name 'AI OS'",
+        "plans/agency-foundation-phase1.plan.md REQ-022 line 87: SMS OTP to the invitation's bound phone",
+        "plans/agency-foundation-phase1.plan.md §9 line 321: no real invitation/SMS/email without owner go-ahead",
+        "spec/account-service-api.json lines 38-57 and 287-305: SMS OTP start operations; lines 209-231 and 568-578: email-delivered invitation and DeliveryResult, with no consent or unsubscribe field",
+        "plans/users-groups-agency-plan.md §1 line 35 and docs/USERS_AND_GROUPS.md lines 11, 206: Jeremy's invitation is an open decision",
+        "docs/ONBOARDING.md line 125: real SMS delivery with owner consent has not been performed"
+      ],
+      "reviewer": "human:Jason",
+      "fix": "Owner/legal reviewer records the consent basis (opt-in/verification), unsubscribe mechanism and sender identity for email and SMS before live sends, and confirms consent for Jeremy's invitation."
+    },
+    {
+      "id": "POL-007",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "The revised plan and contract specify a self-contained HTML/CSS/JS acceptance page with no third-party resources, so no icon, image or font is identified. The owner must confirm no third-party artwork or fonts ship or record the redistribution licence and attribution for any added asset.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md REQ-026 line 94: self-contained HTML page, no third-party resources, CSP default-src 'none'",
+        "spec/account-service-api.json lines 351-371: /invite/{token} self-contained HTML acceptance page, text/html response and headers",
+        "plans/agency-foundation-phase1.plan.md §3 line 44: self-contained HTML/CSS/JS",
+        "plans/agency-foundation-phase1.plan.md §8 line 279: hosted acceptance page tests for safe DOM and CSP",
+        "plans/agency-foundation-phase1.plan.md §10 line 338: license/attribution outstanding if code is copied",
+        "plans/agency-foundation-phase1.plan.md §2 line 30: no Cloudflare OS code copied"
+      ],
+      "reviewer": "human:Jason",
+      "fix": "Owner confirms the page ships no third-party icons/images/fonts or records the licence and attribution for each shipped asset."
+    },
+    {
+      "id": "POL-008",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "The revised plan still uses cloudflare/cloudflare-os patterns only (Apache-2.0, commit f348329, no code copied) and calls third-party Twilio Verify and SendGrid APIs. The owner must confirm those terms are respected and record attribution if code is later copied or third-party content embedded.",
+      "evidence": [
+        "plans/agency-foundation-phase1.manifest.json lines 10-19: cloudflare/cloudflare-os, Apache-2.0, patterns/invariants only, no code copied",
+        "plans/agency-foundation-phase1.plan.md §13 lines 378-380: manifest records open-source repo, commit, license and usage; authoritative contract spec/account-service-api.json",
+        "plans/agency-foundation-phase1.plan.md §10 line 338: terms for open-source patterns outstanding; none planned to be copied",
+        "plans/users-groups-agency-plan.md line 318: Apache-2.0 license note and attribution requirement if code reused",
+        "plans/agency-foundation-phase1.manifest.json lines 37-44: Twilio Verify and SendGrid API documentation entries",
+        "plans/agency-foundation-phase1.plan.md §2 line 27 and REQ-017 line 82: Twilio Verify and SendGrid APIs used; §6 line 213: authoritative contract spec/account-service-api.json"
+      ],
+      "reviewer": "human:Jason",
+      "fix": "Owner confirms Apache-2.0 patterns-only use and Twilio/SendGrid terms; records attribution if any Cloudflare OS code is copied or third-party content embedded."
+    },
+    {
+      "id": "REP-002",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No runtime dependency is added: package.json declares no dependency keys, tests use Node built-ins (node --test, node:sqlite) with injected fakes, and the new API contract is a static JSON artifact; Wrangler remains host tooling only.",
+      "evidence": [
+        "package.json:46-52 — scripts invoke only node and local scripts; node -e check of dependencies/devDependencies/optionalDependencies/peerDependencies -> false false false false",
+        "plans/agency-foundation-phase1.plan.md:297 — tests use the Node built-in test runner (node --test) and node:sqlite with fake OTP verifier and fake email sender",
+        "Get-ChildItem services -Recurse -File -Filter package.json -> no files; package.json is the only package manifest and adds no dependency",
+        "spec/account-service-api.json — static JSON contract parsed successfully (openapi 3.1.0); no runtime package or import added by the plan"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-003",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Fixed: spec/account-service-api.json is an authoritative OpenAPI 3.1 contract (16 paths, 19 operations, all responses and request schemas) matched by the plan route table; Step 1 is contract-first and §6/§12 no longer delegate field names or error codes.",
+      "evidence": [
+        "spec/account-service-api.json — JSON.parse OK; openapi 3.1.0, info.version 0.1.0, 16 paths / 19 operations; every operation has responses and every POST/PATCH JSON request body has a schema",
+        "plans/agency-foundation-phase1.plan.md:213 — contract is authoritative; any change to routes, fields, scopes or error codes requires the contract spec to be updated first (Step 1) and 'the contract is not delegated to implementation'",
+        "plans/agency-foundation-phase1.plan.md:274 — Step 1 'Contract first (no handlers before this)'; Step 2 handlers implement only the frozen contract",
+        "plans/agency-foundation-phase1.plan.md:253,370 — field names, routes, scopes and error codes fixed by spec/account-service-api.json; only error copy, masked-contact formatting and table/index names remain implementation choices",
+        "plans/agency-foundation-phase1.manifest.json:33-36 — apiDocs lists 'Account-service API contract (OpenAPI 3.1, authoritative)' at spec/account-service-api.json",
+        "node route-table comparison -> contractOps=19 planTableOps=19; contract not in plan table: []; plan table not in contract: []"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-005",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No credential, token or key appears in the revised plan, manifest, contract or draft migration; only binding names and non-secret resource/session identifiers are recorded, and token-pattern scans are clean.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:10 — only binding names SENDGRID_API_KEY/SENDGRID_APPROVED_SENDER and resource identifiers; states 'No secret value is read or written by this plan'",
+        "grep of plans/, services/ and spec/account-service-api.json for sk- keys, SG. keys, AC/SK plus 32 hex, Bearer tokens, -----BEGIN, Basic auth, eyJ JWTs and 40+ hex strings -> no matches",
+        "spec/account-service-api.json:457-461,657-661 — sessionToken fields are schema patterns (string, minLength 43), not token values; no example carries a secret",
+        "plans/agency-foundation-phase1.plan.md:5 — session-1ddbc7b2-56a6-446e-9d92-6c1798362ef7 is an agent session identifier, not a credential"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-006",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: there is no .staging directory or .staging/app-patch tree, the plan never references a patch bundle, and the change targets plans/ and services/account-service/ plus spec/account-service-api.json only.",
+      "evidence": [
+        "Test-Path .staging -> False; Test-Path .staging/app-patch -> False",
+        "grep 'staging|app-patch' plans/agency-foundation-phase1.plan.md -> no matches",
+        "plans/agency-foundation-phase1.plan.md:274-275 — Step 1 contract spec and Step 2 services/account-service/ are the change targets, not .staging/app-patch",
+        "Get-ChildItem services -Recurse -> only services/account-service/migrations/0001_init.sql; no patch bundle or application source in .staging"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-008",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "The plan remains DRAFT/not built and labels the new contract 'Not yet implemented'; its counts (OpenAPI 3.1, v0.1.0, 16 paths, 19 operations) match the verified file, future artifacts are marked 'to be created', and current-boundary claims are dated and sourced.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:3 — 'Status: DRAFT — pending independent plan review; not approved to build'",
+        "spec/account-service-api.json:6 — info.description states the Worker is 'Not yet implemented'",
+        "plans/agency-foundation-phase1.plan.md:213,394 — cites OpenAPI 3.1, version 0.1.0, 16 paths / 19 operations; node inspection confirmed openapi 3.1.0, info.version 0.1.0, 16 paths, 19 operations with responses",
+        "plans/agency-foundation-phase1.plan.md:29-30 — draft migration declared superseded; 'No hosted users/groups/memberships/invitations/accept page exists today'; services/ contains only the superseded draft migration",
+        "plans/agency-foundation-phase1.manifest.json:71,73 — test output and services/account-service/README.md marked 'to be created'",
+        "docs/USERS_AND_GROUPS.md:3 — 'Design direction — not implemented'",
+        "plans/agency-foundation-phase1.plan.md:4,387-395 — dated 2026-12-28 (2026-12-29 UTC) with evidence map; docs/ONBOARDING.md:107-125 route findings dated 2026-12-28"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-009",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "The multi-step plan keeps its stage and constraints in durable records (plan header, manifest status in_review, board P-27/G-179/T-794) and its decision and review rules in the approved options plan and plan-review skill, not chat.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:3-8 — durable stage (DRAFT, pending plan review) and board IDs P-27, G-179, T-794, T-792, T-793 recorded in the plan",
+        "plans/agency-foundation-phase1.manifest.json:7-9 — status 'in_review' and createdAt 2026-12-29T00:10:00.000Z recorded in the durable manifest",
+        "plans/agency-foundation-phase1.plan.md:271-285,344-363 — work breakdown, constraints and role separation recorded durably, including §11.1 role identities",
+        "plans/users-groups-agency-plan.md:278-294 — approved decision rules recorded in the durable options plan; review rules live in the plan-review skill referenced at plan.md:346"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-011",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Fixed: §11.1 and the manifest record actual identities and authored work for every role — owner Jason (human), planner/builder/gate lead/release operator lead with session id, and four named independent reviewer agents.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:5 — owner Jason (human); author/planner lead (root agent, DSH session session-1ddbc7b2-56a6-446e-9d92-6c1798362ef7); plan reviewers named as separate agents",
+        "plans/agency-foundation-phase1.plan.md:351-361 — §11.1 table records actual identity and authored/responsible work for owner, planner/author, builder, independent plan reviewers, independent completion verifiers, quality gate lead and release operator",
+        "plans/agency-foundation-phase1.plan.md:363 — if the build is delegated, the builder agent id is recorded on the board task before code; reviewer separation stated",
+        "plans/agency-foundation-phase1.manifest.json:105 — planReview.reviewerRole names mechanics-reviewer, repository-reviewer, security-reviewer, policy-router (independent subagents; not the plan author)"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-012",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "The plan author/builder is lead, while the independent verdicts are returned by four separate reviewer agents (this check is by repository-reviewer); §11.1 and the manifest show the author and verdict identities differ.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:5,356-358 — author/planner and builder are lead; independent reviewers are mechanics-reviewer, repository-reviewer, security-reviewer, policy-router (not the author)",
+        "plans/agency-foundation-phase1.plan.md:359-360 — independent completion verifiers are the same named reviewers, re-dispatched and none is the builder; quality gate lead authors no reviewer verdicts",
+        "plans/agency-foundation-phase1.manifest.json:105 — planReview.reviewerRole names the four reviewer agents, not the plan author",
+        "This review is returned by reviewer agent repository-reviewer (reviewer 'model:repository-reviewer'); the plan author is lead (plan.md:5) — the two identities differ"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-013",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Acceptance criteria are owner-set in the approved options plan, and the revised plan forbids builders from changing them or the frozen contract: any change requires owner approval and re-review; no builder revision is recorded.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:348 — 'Builders may not change acceptance criteria in this plan; any change requires owner approval and re-review'",
+        "plans/agency-foundation-phase1.plan.md:357,363 — builder must not alter acceptance criteria or the frozen contract; REP-013 named",
+        "plans/agency-foundation-phase1.plan.md:370 — any change that would change a 9.x decision requires the owner's explicit approval first",
+        "plans/users-groups-agency-plan.md:278-294 — decisions 9.1-9.12 and acceptance rules recorded as owner-approved 2026-12-28; no builder-authored revision or narrowing recorded"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-015",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No combined duty requiring an exception is present: although author, builder, gate lead and release operator are lead, independent verdicts come only from four separate reviewer agents and release requires the owner's go-ahead, so no silent self-approval occurs.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:351-363 — §11.1 assigns author/planner, builder, quality gate lead and release operator to lead, but independent plan/completion verification to four separate named reviewer agents and owner approval of release to Jason",
+        "plans/agency-foundation-phase1.plan.md:360 — quality gate lead merges reviewer returns and records/checks the gate result but 'authors no reviewer verdicts'",
+        "plans/agency-foundation-phase1.plan.md:361 — release operator deploys only after the owner go-ahead and a passing plan review; 'The owner approves release'",
+        "plans/agency-foundation-phase1.plan.md:363 — plan states no combined duty requiring an owner-approved exception is proposed (REP-015), and builder is not a reviewer"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "SEC-002",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "The plan adds a standalone Worker and D1 with Secrets Store bindings by reference; it changes no plugin manifest, sandbox rule or approval policy and adds no agent tools. No escalation exists to forward; verified against the revised plan, contract and plugin patch.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:31 — records 'no DSH sandbox/policy escalation'; T-790 gateway/key work is explicitly separate",
+        "plans/agency-foundation-phase1.plan.md:48-50 — agent tools/prompts, desktop UI and arbitrary-origin CORS are out of scope for this slice",
+        "plans/agency-foundation-phase1.plan.md:101 — only a new Worker/D1 and Secrets Store bindings by reference; signup Worker and its D1 unchanged",
+        "plans/agency-foundation-phase1.plan.md:280 — Step 7 deployment via Cloudflare API or wrangler with an approved token; no token in repo",
+        "plans/agency-foundation-phase1.plan.md:271-283 — work breakdown touches spec/account-service-api.json, services/account-service, scripts/package, docs and manifest only; no lib/watchdog-policy.js or DSH approval/sandbox settings",
+        "spec/account-service-api.json:6 — authoritative contract fixes routes/auth scopes and states no permissive CORS headers are returned in this slice",
+        "cordis.patch.yml:1-5 — plugin patch remains the existing additive sidebar entry/panel registration with empty config {}"
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-003",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No agent or LLM path is in scope. The only untrusted-content rendering surface is the hosted invite page, which the plan requires to insert all untrusted strings with textContent (never innerHTML), enforce CSP with no third-party resources, and test XSS and token reflection.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:39-46 — in-scope surface is Worker JSON APIs, D1 and one hosted HTML page; no page fetching, tool-result processing or user-file ingestion",
+        "plans/agency-foundation-phase1.plan.md:50 — agent tools/prompts and arbitrary web origins are explicitly out of scope this slice",
+        "plans/agency-foundation-phase1.plan.md:94 — REQ-026: untrusted strings inserted with textContent, never innerHTML; CSP default-src 'none' and no third-party resources",
+        "plans/agency-foundation-phase1.plan.md:44 — hosted page is self-contained HTML/CSS/JS with no inline untrusted HTML",
+        "plans/agency-foundation-phase1.plan.md:309 — test matrix requires page XSS/CSP coverage, preview via textContent, and no token reflected into HTML",
+        "spec/account-service-api.json:613-627 — InvitationPreview carries user-controlled group.name and inviter.displayName strings, the rendering surface REQ-026 constrains",
+        "plans/agency-foundation-phase1.plan.md:324 — known coverage gaps declared (no browser automation; source/DOM-level tests only), so the limitation is not hidden"
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-004",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "This slice exposes no agent or MCP tool surface. Secrets stay server-side in Secrets Store bindings; no OTP is generated or returned; tokens, hashes and secrets are excluded from events, logs, errors, responses and evidence; hash-only storage and log hygiene are in the test matrix.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:10 — states no secret value is read or written by the plan",
+        "plans/agency-foundation-phase1.plan.md:27-28 — Twilio credentials stay in the signup Worker's Secrets Store; SendGrid key/sender are bound by reference, not copied",
+        "plans/agency-foundation-phase1.plan.md:77 — REQ-015: audit events contain no token, hash, OTP or secret",
+        "plans/agency-foundation-phase1.plan.md:90 — REQ-025: tokens/hashes never logged or placed in events; returned only as the one-time invite URL to the inviter",
+        "plans/agency-foundation-phase1.plan.md:95 — REQ-027: errors contain no stack traces, SQL, tokens, codes or PII",
+        "plans/agency-foundation-phase1.plan.md:97 — REQ-029: no secret values in repo, config, tests, plan, responses or logs",
+        "plans/agency-foundation-phase1.plan.md:310 — security test row requires no secret values in repo/config/logs/test output and hash-only storage verified in SQLite rows",
+        "plans/agency-foundation-phase1.plan.md:50 — no agent tools or prompts in this slice, so no model-content/tool-result path carries credentials",
+        "spec/account-service-api.json:23-372 — contract defines only the 16 HTTP paths under /api/... and /invite/...; no MCP or agent-tool endpoint",
+        "lib/verification.js:1-10 — existing verification client holds no Twilio credentials and never sees or stores a code",
+        "lib/identity-mcp.js:77 — existing identity tool returns verified state only, never credentials; code goes only to the server-side Worker"
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-006",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Both new outbound integrations are named with purpose and auth: the existing glaude-harness-signup Worker routes for SMS OTP (Twilio secrets stay in that Worker) and SendGrid Mail Send for invitation email (SENDGRID_API_KEY binding). Both are listed in the manifest apiDocs inventory, which the revised Step 1 and REQ-032 say is updated.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:27 — names glaude-harness-signup Worker routes POST /api/verify/start and /api/verify/check for SMS OTP; Twilio credentials live in that Worker's Secrets Store binding",
+        "plans/agency-foundation-phase1.plan.md:28 — names SENDGRID_API_KEY and SENDGRID_APPROVED_SENDER Secrets Store bindings bound by reference to the new Worker",
+        "plans/agency-foundation-phase1.plan.md:82 — REQ-017: SendGrid mail-send purpose (invitation link delivery), auth via SENDGRID_API_KEY, 202-only sent and failure fallback",
+        "plans/agency-foundation-phase1.plan.md:101 — REQ-030: VERIFY_BASE_URL defaults to the verified signup Worker URL; PUBLIC_ORIGIN and bindings enumerated",
+        "plans/agency-foundation-phase1.plan.md:215 — names the new service base https://aios-account-service.sparkling-sky-bb67.workers.dev/",
+        "plans/agency-foundation-phase1.plan.md:274 — Step 1 contract first and update manifest apiDocs",
+        "plans/agency-foundation-phase1.plan.md:103 — REQ-032: manifest is updated with API docs and validation commands",
+        "plans/agency-foundation-phase1.manifest.json:34-44 — apiDocs inventory lists the contract, Twilio Verify API and Twilio SendGrid v3 Mail Send API",
+        "spec/account-service-api.json:8-12 — contract servers entry names the planned service host; command result: paths=16 operations=19 openapi=3.1.0 version=0.1.0",
+        "docs/ONBOARDING.md:109-124 — project doc records the existing Twilio Verify route, Worker host and Secrets Store binding names",
+        "spec/desktop-shell-api.json:822-829 — project API spec already inventories the Twilio Verify route, provider and credential names"
+      ],
+      "reviewer": "model:security-reviewer"
+    }
+  ]
+}

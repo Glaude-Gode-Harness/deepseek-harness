@@ -1,0 +1,88 @@
+{
+  "schemaVersion": "1.0",
+  "slice": "users-groups-agency",
+  "planId": "users-groups-agency",
+  "planType": "options",
+  "generatedAt": "2026-12-29",
+  "note": "Open questions / UNVERIFIED items for the Users, Groups & Agency options record (reduced bundle). Mirrors research.md section 7 and provenance.json openQuestions. None of these are stated as fact in the plan; each has a probe that answers it.",
+  "openQuestions": [
+    {
+      "id": "OQ-OPT-01",
+      "unknownId": "U-01",
+      "question": "Is cloudflare/cloudflare-os commit f348329877d85e98087aa80f5ff984f1d20b2b67 (2026-12-24) the exact revision the three notes describe, and does the earlier 23385a19a025e05826f20e38e958a1ccd71633bb remain superseded?",
+      "whyItMatters": "The decision's external evidence is recorded from the research notes at that commit; upstream was not re-verified in this session.",
+      "probe": "Fetch or open the approved-root checkout, run git rev-parse HEAD and git log -1, compare with the note headers, sample the cited file:line locations; record the output in the research index.",
+      "owner": "researcher",
+      "blocking": false,
+      "status": "open",
+      "resolves": [
+        "CON-005"
+      ]
+    },
+    {
+      "id": "OQ-OPT-02",
+      "unknownId": "U-03",
+      "question": "Do the named provider docs (Twilio Verify, SendGrid v3 Mail Send, Cloudflare Workers/D1/API) support the capabilities the direction and Phase 1 plan rely on, at a pinned version?",
+      "whyItMatters": "This options record makes no pinned capability claim; the implementation slice must pin and verify them in its own research bundle.",
+      "probe": "Read each vendor doc at a recorded version and read date; record URL, section, version/readAt and capability status in research/agency-foundation-phase1/04-capabilities.md and its provenance register.",
+      "owner": "researcher",
+      "blocking": false,
+      "status": "open",
+      "resolves": [
+        "CAP-002"
+      ]
+    },
+    {
+      "id": "OQ-OPT-03",
+      "unknownId": "U-02",
+      "question": "Is the '36 plans' count in research/cloudflare-os-plans.md still accurate at the pinned commit?",
+      "whyItMatters": "The record cites '36 Cloudflare OS plans' from the research note; it was not re-counted upstream in this session.",
+      "probe": "List plans/*.md at commit f348329877d85e98087aa80f5ff984f1d20b2b67 and count; record the command and output.",
+      "owner": "researcher",
+      "blocking": false,
+      "status": "open",
+      "resolves": [
+        "CON-006"
+      ]
+    },
+    {
+      "id": "OQ-OPT-04",
+      "unknownId": "U-04",
+      "question": "What are the per-file read dates/versions for the external sources beyond the notes' 2026-12-28 document date?",
+      "whyItMatters": "The provenance rule prefers a read date per external source; only the note-level date is recorded.",
+      "probe": "Record read timestamps/versions when the notes are refreshed and when upstream verification (OQ-OPT-01) is performed.",
+      "owner": "researcher",
+      "blocking": false,
+      "status": "open",
+      "resolves": [
+        "CON-007"
+      ]
+    },
+    {
+      "id": "OQ-OPT-05",
+      "unknownId": "U-05",
+      "question": "Does the live deployment still match the recorded Phase 1 delivery state (deployed, active security hold, not accepted)?",
+      "whyItMatters": "The plan header delivery note relies on the recorded release record; no live call was made in this session and the hold remains active.",
+      "probe": "Read services/account-service/release-record.json (recorded state) and, only when authorized and the hold permits, a non-messaging live health check; do not redeploy or lift the hold.",
+      "owner": "owner",
+      "blocking": false,
+      "status": "open",
+      "resolves": [
+        "CON-008"
+      ]
+    },
+    {
+      "id": "OQ-OPT-06",
+      "unknownId": "U-06",
+      "question": "Are the companion Phase 1 bundle artefacts (research/agency-foundation-phase1/research.md, provenance, open questions, pinned docs) on disk with stable digests?",
+      "whyItMatters": "This reduced index points at the companion implementation bundle rather than duplicating it; the pointer must not claim files that do not exist.",
+      "probe": "Check for research/agency-foundation-phase1/research.md and its bundle files before relying on the pointer; mirror the status in the research index section 7 (U-06).",
+      "owner": "lead",
+      "blocking": false,
+      "status": "resolved",
+      "resolves": [],
+      "resolvedAt": "2026-12-29",
+      "resolution": "research/agency-foundation-phase1/research.md, provenance.json and open-questions.json are on disk (checked 2026-12-29 UTC); the bundle is authored by the Phase 1 amendment and records its own MISSING/UNVERIFIED items."
+    }
+  ]
+}

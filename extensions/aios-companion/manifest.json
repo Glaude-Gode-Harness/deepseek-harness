@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "AI OS Companion",
+  "version": "0.1.0",
+  "description": "Local sidecar for coordinating with the Cloudflare Ask AI chat. It attaches to the existing dashboard tab and requires an owner OTP to unlock.",
+  "permissions": ["sidePanel", "tabs", "scripting", "storage"],
+  "host_permissions": [
+    "https://dash.cloudflare.com/*",
+    "http://127.0.0.1:47821/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "action": {
+    "default_title": "Open AI OS Companion"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://dash.cloudflare.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

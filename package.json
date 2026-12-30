@@ -1,0 +1,64 @@
+{
+  "name": "@local/dsh-aios-desktop-native",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AI OS Desktop as a native DeepSeek Harness panel: desktop environment, in-desktop apps, DeepSeek voice control, Watchdog device security with an owner secret vault, staged MCP connections, Host-enforced per-agent permissions, provider/MCP connections and administration bridge, and developer API specifications.",
+  "license": "MIT",
+  "icon": "./icon.svg",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "spec",
+    "examples",
+    "icon.svg",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-session",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-workspace"
+      ]
+    }
+  },
+  "scripts": {
+    "check": "node --check client.js && node --check index.js && node scripts/verify.mjs && node scripts/plan-gate.mjs && node scripts/update-artifact.mjs check && node --test test/update-artifact.test.mjs test/decision-prompts.test.mjs test/platform-accounts.test.mjs && node scripts/security-structure-check.mjs --gate && npm run game:test",
+    "test": "node scripts/verify.mjs",
+    "update:check": "node scripts/update-artifact.mjs check",
+    "update:test": "node --test test/update-artifact.test.mjs",
+    "decisions:test": "node --test test/decision-prompts.test.mjs",
+    "accounts:test": "node --test test/platform-accounts.test.mjs",
+    "update:render": "node scripts/update-artifact.mjs render docs/updates/2026-12-29-P-27.json",
+    "update:decide": "node scripts/update-artifact.mjs decide",
+    "plan:check": "node scripts/plan-gate.mjs",
+    "account:test": "node --test services/account-service/test/api.test.mjs",
+    "game:test": "node --disable-warning=ExperimentalWarning --test --test-isolation=none examples/pulsegrid/test/game-core.test.mjs examples/pulsegrid/test/plugin.test.mjs services/pulsegrid-service/test/worker.test.mjs examples/will-run/test/game-core.test.mjs examples/will-run/test/plugin.test.mjs",
+    "security:check": "node scripts/security-structure-check.mjs",
+    "security:gate": "node scripts/security-structure-check.mjs --gate",
+    "security:test": "node --test scripts/security-structure-check.test.mjs",
+    "sidecar:check": "node scripts/sidecar-check.mjs",
+    "sidecar:bridge": "node sidecar/bridge.mjs"
+  }
+}

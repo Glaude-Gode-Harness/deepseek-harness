@@ -1,0 +1,37 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "aios-account-service",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-29",
+  // Observability/invocation logging stays off: invitation tokens are carried in request URL
+  // paths (/invite/<token>, /api/invite/<token>/...), so logged request URLs would capture live
+  // tokens. The deployed Worker reports observability: null; keep invocation logging off on any
+  // future redeploy (e.g. logs.invocation_logs=false) while tokens remain in URL paths.
+  "observability": { "enabled": false },
+  // New D1 database `aios-account-service` (not the signup D1). database_id is the created
+  // database; the account is fe3f4dc811744c3285d4bcf2f7e5b753.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "aios-account-service",
+      "database_id": "05fe7d28-4b05-4912-9084-609da347e014"
+    }
+  ],
+  // Bindings by reference to the existing Secrets Store; no values live in this file.
+  // SENDGRID_APPROVED_SENDER must resolve to the owner-approved sender jason@glaudegode.com.
+  "secrets_store_secrets": [
+    {
+      "binding": "SENDGRID_API_KEY",
+      "store_id": "f0b62e98acb644849608c9e214d42bb9",
+      "secret_name": "SENDGRID_API_KEY"
+    },
+    {
+      "binding": "SENDGRID_APPROVED_SENDER",
+      "store_id": "f0b62e98acb644849608c9e214d42bb9",
+      "secret_name": "SENDGRID_APPROVED_SENDER"
+    }
+  ],
+  "vars": {
+    "VERIFY_BASE_URL": "https://glaude-harness-signup.sparkling-sky-bb67.workers.dev"
+  }
+}

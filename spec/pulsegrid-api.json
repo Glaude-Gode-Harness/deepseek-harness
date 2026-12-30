@@ -1,0 +1,257 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Pulsegrid leaderboard API",
+    "version": "0.1.0",
+    "description": "Reference Cloudflare Worker + D1 backend for the Pulsegrid AI OS Desktop game plugin. Public, unauthenticated leaderboard. Scores are client-authoritative: the Worker validates types, ranges, plausibility, duplicate run ids, body size and a per-callsign rate limit, but this is not anti-cheat. No IP, account, email or device identifier is stored. CORS requires an exact origin in ALLOWED_ORIGINS."
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Check the Worker and its D1 binding",
+        "responses": {
+          "200": {
+            "description": "Healthy",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HealthResponse" }
+              }
+            }
+          },
+          "503": {
+            "description": "Database not configured or unreachable",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/leaderboard": {
+      "get": {
+        "operationId": "getLeaderboard",
+        "summary": "Top scores, highest first; earlier entry wins ties",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "1–20; default 10",
+            "schema": { "type": "integer", "minimum": 1, "maximum": 20, "default": 10 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ordered scores",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LeaderboardResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid limit",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "503": {
+            "description": "Database not configured or unreachable",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scores": {
+      "post": {
+        "operationId": "submitScore",
+        "summary": "Submit one completed run; idempotent on clientRunId",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ScoreSubmission" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Stored",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SubmitResponse" }
+              }
+            }
+          },
+          "200": {
+            "description": "Exact retry of an already stored run (duplicate: true)",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SubmitResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON or field (error is one of invalid_body, invalid_callsign, invalid_score, invalid_collected, invalid_duration, invalid_run_id, implausible_score)",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "409": {
+            "description": "clientRunId reused with a different payload",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "413": {
+            "description": "Body larger than 2048 bytes",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type is not application/json",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "429": {
+            "description": "More than 5 stored runs for this callsign in 60 seconds; Retry-After: 60",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "503": {
+            "description": "Database not configured or unreachable",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ScoreSubmission": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["callsign", "score", "collected", "durationMs", "clientRunId"],
+        "properties": {
+          "callsign": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 16,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9 _-]{1,14}[A-Za-z0-9]$",
+            "description": "Public display name; trimmed and internal whitespace collapsed. Not a real-name field."
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000,
+            "description": "Final score; must be <= collected * 500, and 0 when collected is 0."
+          },
+          "collected": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 300,
+            "description": "Signals collected in the run."
+          },
+          "durationMs": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 65000,
+            "description": "Elapsed run time reported by the game."
+          },
+          "clientRunId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{7,63}$",
+            "description": "Random per-run id generated at start; makes network retries idempotent."
+          }
+        }
+      },
+      "ScoreEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "callsign", "score", "collected", "durationMs", "createdAt"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^sc_[a-f0-9]{32}$" },
+          "callsign": { "type": "string", "minLength": 3, "maxLength": 16 },
+          "score": { "type": "integer", "minimum": 0, "maximum": 100000 },
+          "collected": { "type": "integer", "minimum": 0, "maximum": 300 },
+          "durationMs": { "type": "integer", "minimum": 1000, "maximum": 65000 },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "HealthResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ok", "service", "version", "database", "time"],
+        "properties": {
+          "ok": { "const": true },
+          "service": { "const": "pulsegrid-service" },
+          "version": { "type": "string" },
+          "database": { "const": "ok" },
+          "time": { "type": "string", "format": "date-time" }
+        }
+      },
+      "LeaderboardResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ok", "scores"],
+        "properties": {
+          "ok": { "const": true },
+          "scores": {
+            "type": "array",
+            "maxItems": 20,
+            "items": { "$ref": "#/components/schemas/ScoreEntry" }
+          }
+        }
+      },
+      "SubmitResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ok", "duplicate", "entry", "rank"],
+        "properties": {
+          "ok": { "const": true },
+          "duplicate": { "type": "boolean" },
+          "entry": { "$ref": "#/components/schemas/ScoreEntry" },
+          "rank": { "type": "integer", "minimum": 1 }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ok", "error", "message"],
+        "properties": {
+          "ok": { "const": false },
+          "error": { "type": "string" },
+          "message": { "type": "string" }
+        }
+      }
+    }
+  }
+}

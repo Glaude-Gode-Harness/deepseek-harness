@@ -1,0 +1,275 @@
+[
+  {
+    "id": "aios.shell.admin-menu",
+    "version": "1.0.0",
+    "title": "Admin Control Drawer",
+    "summary": "Left-side administrative overlay launched from the bottom-left Settings gear icon for style sheet controls, governance pricing, and system configuration.",
+    "uiClass": "Menus",
+    "mode": "Desktop",
+    "subClass": "admin_left_drawer",
+    "target": "Left Side",
+    "action": "Left Click",
+    "requiredTier": "base_intelligence",
+    "styleSheetControls": {
+      "styleSheet": "aios-opaque-glass",
+      "verbosity": 6,
+      "whiteSpace": 6,
+      "maxActionsPerScreen": 12
+    },
+    "resources": {
+      "storageScope": "workspace_local",
+      "storageNamespace": "aios.admin.shell",
+      "publishingChannel": "team_internal",
+      "requiresDeveloperEnrollment": false
+    },
+    "screens": {
+      "hosts": [
+        "Desktop",
+        "Developer Chat"
+      ],
+      "artifactType": "drawer_menu",
+      "structuredDataSchema": "{ styleSheetControls: UIStyleSheetControls, mode: UIViewportMode }"
+    },
+    "data": {
+      "sources": [
+        "governance_snapshot",
+        "shell_style_controls"
+      ],
+      "structuredInputs": {
+        "panel": "string",
+        "styleControls": "UIStyleSheetControls"
+      },
+      "structuredOutputs": {
+        "appliedControls": "UIStyleSheetControls",
+        "auditId": "string"
+      }
+    },
+    "runbooks": {
+      "skills": [
+        "shell.style.configure",
+        "governance.owner.manage"
+      ],
+      "steps": [
+        "Open Left Side Admin overlay from Settings gear",
+        "Adjust Style Sheet, Verbosity, White Space, or Max Actions",
+        "Apply constraints immediately across active Desktop and Canvas surfaces"
+      ],
+      "gates": [
+        "available_resources",
+        "active_gates"
+      ],
+      "actions": [
+        "menu.open.left_admin",
+        "style.apply_controls"
+      ],
+      "rewards": [
+        "Consistent density & low-noise desktop ergonomics"
+      ]
+    }
+  },
+  {
+    "id": "aios.shell.user-menu",
+    "version": "1.0.0",
+    "title": "User Experience Drawer",
+    "summary": "Right-side user overlay menu launched from the bottom-right Hamburger icon for Voice, DISC profile, Apps, and Marketplace access.",
+    "uiClass": "Menus",
+    "mode": "Desktop",
+    "subClass": "user_right_drawer",
+    "target": "Right Side",
+    "action": "Left Click",
+    "requiredTier": "base_intelligence",
+    "styleSheetControls": {
+      "styleSheet": "aios-opaque-glass",
+      "verbosity": 5,
+      "whiteSpace": 6,
+      "maxActionsPerScreen": 10
+    },
+    "resources": {
+      "storageScope": "workspace_local",
+      "storageNamespace": "aios.user.menu",
+      "publishingChannel": "marketplace_public",
+      "requiresDeveloperEnrollment": false
+    },
+    "screens": {
+      "hosts": [
+        "Desktop"
+      ],
+      "artifactType": "drawer_menu",
+      "structuredDataSchema": "{ userName: string, currentProduct: string, actions: UIAction[] }"
+    },
+    "data": {
+      "sources": [
+        "user_profile",
+        "entitlements_service"
+      ],
+      "structuredInputs": {
+        "userId": "string"
+      },
+      "structuredOutputs": {
+        "selectedSurface": "string"
+      }
+    },
+    "runbooks": {
+      "skills": [
+        "voice.personalize",
+        "workspace.launch"
+      ],
+      "steps": [
+        "Trigger Hamburger button on bottom right",
+        "Render right-anchored opaque glass User Menu",
+        "Dispatch selected App or preference into Canvas"
+      ],
+      "gates": [
+        "available_resources"
+      ],
+      "actions": [
+        "menu.open.right_user"
+      ],
+      "rewards": [
+        "Fast single-click navigation without obscuring active canvas context"
+      ]
+    }
+  },
+  {
+    "id": "aios.notify.boost-consent",
+    "version": "1.0.0",
+    "title": "24-Hour Boost Consent Gate",
+    "summary": "Compact notification canvas for explicit single-action user approval before activating a 24-hour Boost with automatic no-charge expiration.",
+    "uiClass": "Notifications",
+    "mode": "Desktop",
+    "subClass": "single_action",
+    "target": "Center",
+    "action": "Left Click",
+    "requiredTier": "base_intelligence",
+    "severity": "emerald",
+    "primaryActionLabel": "Approve & Activate 24h Boost",
+    "styleSheetControls": {
+      "styleSheet": "aios-opaque-glass",
+      "verbosity": 4,
+      "whiteSpace": 7,
+      "maxActionsPerScreen": 2
+    },
+    "resources": {
+      "storageScope": "governed_records",
+      "storageNamespace": "aios.governance.trials",
+      "publishingChannel": "marketplace_public",
+      "requiresDeveloperEnrollment": false
+    },
+    "screens": {
+      "hosts": [
+        "Desktop",
+        "Browser Chat",
+        "Developer Chat"
+      ],
+      "artifactType": "notification_card",
+      "structuredDataSchema": "{ trialId: string, expiresAt: string, proposedPriceUsd: number, approved: boolean }"
+    },
+    "data": {
+      "sources": [
+        "entitlements_service",
+        "audit_ledger"
+      ],
+      "structuredInputs": {
+        "productId": "ConsumerTierId",
+        "goalContext": "string"
+      },
+      "structuredOutputs": {
+        "consentRecorded": "boolean",
+        "expiresAt": "ISO8601"
+      }
+    },
+    "runbooks": {
+      "skills": [
+        "governance.trial.consent"
+      ],
+      "steps": [
+        "Display exact 24-hour expiration timestamp and optional monthly price",
+        "Confirm no automatic billing occurs",
+        "Capture explicit single-action user decision and log to audit ledger"
+      ],
+      "gates": [
+        "required_approvals",
+        "active_gates"
+      ],
+      "actions": [
+        "trial.consent.approve",
+        "trial.consent.decline"
+      ],
+      "rewards": [
+        "Temporary capability & ceiling Boost with preserved work records"
+      ]
+    }
+  },
+  {
+    "id": "aios.app.revenue-readiness",
+    "version": "1.0.0",
+    "title": "Revenue Readiness & Gate Console",
+    "summary": "Full-screen Canvas application created on the fly to inspect readiness concerns, run structured data contracts, and advance project execution stages.",
+    "uiClass": "App",
+    "mode": "Desktop",
+    "subClass": "marketplace_plugin",
+    "target": "Center",
+    "action": "Left Click",
+    "requiredTier": "small_business_advisor",
+    "styleSheetControls": {
+      "styleSheet": "aios-opaque-glass",
+      "verbosity": 7,
+      "whiteSpace": 6,
+      "maxActionsPerScreen": 16
+    },
+    "resources": {
+      "storageScope": "governed_records",
+      "storageNamespace": "aios.plugins.revenue-readiness",
+      "publishingChannel": "marketplace_review",
+      "requiresDeveloperEnrollment": true
+    },
+    "screens": {
+      "hosts": [
+        "Desktop",
+        "Browser Chat",
+        "Developer Chat"
+      ],
+      "artifactType": "canvas_app",
+      "structuredDataSchema": "{ projectId: string, readinessPct: number, deliverables: string[], gatesPassed: number }"
+    },
+    "data": {
+      "sources": [
+        "knowledge_graph",
+        "workspace_records"
+      ],
+      "structuredInputs": {
+        "goal": "string",
+        "targetSegment": "string",
+        "frictionPoints": "string[]"
+      },
+      "structuredOutputs": {
+        "executionPlan": "string[]",
+        "readinessDeltaPct": "number"
+      }
+    },
+    "runbooks": {
+      "skills": [
+        "advisor.validate_concept",
+        "advisor.create_plan"
+      ],
+      "steps": [
+        "Load unresolved database concerns from Personal Advisor",
+        "Validate founder answers on value added, timing, friction, acquisition, and feedback",
+        "Emit structured plan deliverable and reevaluate earned Velocity"
+      ],
+      "gates": [
+        "goal_clarity",
+        "dependency_readiness",
+        "resolved_concerns",
+        "validated_handoffs"
+      ],
+      "actions": [
+        "app.launch.fullscreen_canvas",
+        "workflow.execute_contract"
+      ],
+      "rewards": [
+        "Higher earned execution stage and parallel agent eligibility"
+      ]
+    }
+  }
+]

@@ -1,0 +1,625 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "plan-manifest.schema.json",
+  "title": "AI OS Desktop plan manifest",
+  "description": "Plan manifest contract, plan standard 2.0. schemaVersion is the single accepted const \"2.0\"; legacy 1.0 manifests fail closed. Implementation plans must declare the T-800 blocks (applicationStructure, secretsAndCredentials, deploymentAccess) plus the plan-standard blocks (research, schemaRefs, design, behaviourSpecs, journeyMap, skills, taskGates, citationAppendix, relatedBoard) and pinned apiDocs (kind external|contract, at least one contract); the top-level if/then rule enforces this. Options plans keep a reduced profile: research (index + provenance) and citationAppendix are required; legacy loose apiDocs stay valid; other blocks are optional. Instruction plans are lightest. scripts/plan-gate.mjs loads this file and validates every manifest against it with a dependency-free subset validator, then adds cross-field, existence, provenance, diagram and citation checks; the schema is authoritative for shape.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "planId",
+    "title",
+    "planFile",
+    "planType",
+    "status",
+    "owner",
+    "createdAt",
+    "openSourceRepos",
+    "apiDocs",
+    "validationMethod",
+    "completionValidation",
+    "planReview"
+  ],
+  "if": {
+    "properties": { "planType": { "const": "implementation" } },
+    "required": ["planType"]
+  },
+  "then": {
+    "required": [
+      "applicationStructure",
+      "secretsAndCredentials",
+      "deploymentAccess",
+      "research",
+      "schemaRefs",
+      "design",
+      "behaviourSpecs",
+      "journeyMap",
+      "skills",
+      "taskGates",
+      "citationAppendix",
+      "relatedBoard"
+    ],
+    "properties": {
+      "apiDocs": {
+        "type": "array",
+        "minItems": 1,
+        "items": { "$ref": "#/$defs/pinnedApiDocEntry" }
+      },
+      "relatedBoard": {
+        "type": "object",
+        "required": ["goalId", "taskIds"],
+        "properties": {
+          "goalId": { "type": "string", "pattern": "^G-[0-9]+$" },
+          "taskIds": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "pattern": "^T-[0-9]+$" }
+          }
+        }
+      },
+      "research": {
+        "type": "object",
+        "required": ["gates"],
+        "properties": {
+          "gates": {
+            "type": "object",
+            "required": ["documentationGate"],
+            "properties": {
+              "documentationGate": { "$ref": "#/$defs/gateRecord" }
+            }
+          }
+        }
+      },
+      "design": {
+        "type": "object",
+        "required": ["workflows", "diagrams", "fileStructure", "moduleMap", "parameterSource", "credentialRefs"],
+        "properties": {
+          "diagrams": {
+            "type": "array",
+            "minItems": 4,
+            "items": { "required": ["workflowIds"] }
+          }
+        }
+      },
+      "skills": {
+        "type": "array",
+        "minItems": 6
+      }
+    }
+  },
+  "else": {
+    "if": {
+      "properties": { "planType": { "const": "options" } },
+      "required": ["planType"]
+    },
+    "then": {
+      "required": ["research", "citationAppendix"]
+    }
+  },
+  "properties": {
+    "schemaVersion": { "const": "2.0" },
+    "planId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{2,63}$" },
+    "title": { "type": "string", "minLength": 1 },
+    "planFile": { "$ref": "#/$defs/repoRelativePath" },
+    "planType": { "enum": ["options", "implementation", "instruction"] },
+    "status": { "enum": ["draft", "in_review", "approved", "superseded"] },
+    "owner": { "type": "string", "minLength": 1 },
+    "createdAt": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?Z$" },
+    "openSourceRepos": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "url", "commit", "license", "usage"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "url": { "type": "string", "pattern": "^https://" },
+          "localPath": { "$ref": "#/$defs/repoRelativePath" },
+          "commit": { "type": "string", "minLength": 7 },
+          "license": { "type": "string", "minLength": 1 },
+          "usage": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "apiDocs": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/apiDocEntry" }
+    },
+    "validationMethod": { "$ref": "#/$defs/validation" },
+    "completionValidation": { "$ref": "#/$defs/validation" },
+    "planReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gate", "resultPath"],
+      "properties": {
+        "gate": { "type": "string", "minLength": 1 },
+        "reviewerRole": { "type": "string" },
+        "resultPath": { "$ref": "#/$defs/repoRelativePath" },
+        "checklist": { "type": "string" },
+        "checklistVersion": { "type": "string", "minLength": 1 },
+        "revision": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "reviewerIdentity": { "type": "string", "minLength": 1 }
+      }
+    },
+    "relatedBoard": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "goalId": { "type": "string", "minLength": 1 },
+        "taskIds": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "securityHold": {
+      "type": "object",
+      "description": "Optional approved block making an active security hold visible in the manifest (T-792/T-800). Closed shape; status is the only required field.",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "type": "string", "minLength": 1 },
+        "acceptanceTask": { "type": "string", "minLength": 1 },
+        "remediationTask": { "type": "string", "minLength": 1 },
+        "remediationComplete": { "type": "boolean" },
+        "accepted": { "type": "boolean" },
+        "audit": { "type": "string", "minLength": 1 },
+        "releaseRecord": { "type": "string", "minLength": 1 }
+      }
+    },
+    "research": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["index", "provenance"],
+      "properties": {
+        "index": { "$ref": "#/$defs/repoRelativePath" },
+        "provenance": { "$ref": "#/$defs/repoRelativePath" },
+        "openQuestions": { "$ref": "#/$defs/repoRelativePath" },
+        "artifacts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "path"],
+            "properties": {
+              "kind": {
+                "enum": ["landscape", "oss", "openapi", "schemas", "arazzo", "capabilities", "qualification", "sources", "external-dependencies"]
+              },
+              "path": { "$ref": "#/$defs/repoRelativePath" },
+              "note": { "type": "string" }
+            }
+          }
+        },
+        "gates": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["documentationGate"],
+          "properties": {
+            "documentationGate": { "$ref": "#/$defs/gateRecord" }
+          }
+        }
+      }
+    },
+    "schemaRefs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entities", "migrations", "schemaGate"],
+      "properties": {
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "jsonSchema", "tables", "researchEntries"],
+            "properties": {
+              "name": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]{1,63}$" },
+              "jsonSchema": { "$ref": "#/$defs/repoRelativePath" },
+              "openapi": { "$ref": "#/$defs/repoRelativePath" },
+              "openapiPointer": { "type": "string", "pattern": "^#/" },
+              "tables": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" }
+              },
+              "researchEntries": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "$ref": "#/$defs/provenanceId" }
+              }
+            }
+          }
+        },
+        "migrations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "rollbackPath", "engine", "engineEvidence", "researchEntries"],
+            "properties": {
+              "path": { "$ref": "#/$defs/repoRelativePath" },
+              "rollbackPath": { "$ref": "#/$defs/repoRelativePath" },
+              "engine": { "type": "string", "minLength": 1 },
+              "engineEvidence": { "type": "string", "minLength": 1 },
+              "researchEntries": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "$ref": "#/$defs/provenanceId" }
+              }
+            }
+          }
+        },
+        "schemaGate": { "$ref": "#/$defs/gateRecord" }
+      }
+    },
+    "design": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["diagrams"],
+      "properties": {
+        "workflows": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "entrypoint", "steps", "invariants", "failureModes", "diagramIds"],
+            "properties": {
+              "id": { "$ref": "#/$defs/workflowId" },
+              "name": { "type": "string", "minLength": 1 },
+              "entrypoint": { "type": "string", "minLength": 1 },
+              "steps": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+              "invariants": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+              "failureModes": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+              "diagramIds": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/diagramId" } }
+            }
+          }
+        },
+        "diagrams": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "kind", "type", "caption"],
+            "properties": {
+              "id": { "$ref": "#/$defs/diagramId" },
+              "kind": { "enum": ["context", "dataflow", "sequence", "state", "flowchart", "er"] },
+              "type": { "const": "mermaid" },
+              "caption": { "type": "string", "minLength": 1 },
+              "workflowIds": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/workflowId" } },
+              "anchor": { "type": "string", "minLength": 1 },
+              "path": { "$ref": "#/$defs/repoRelativePath" }
+            },
+            "anyOf": [{ "required": ["anchor"] }, { "required": ["path"] }]
+          }
+        },
+        "fileStructure": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "action", "responsibility", "requirements"],
+            "properties": {
+              "path": { "$ref": "#/$defs/repoRelativePath" },
+              "action": { "enum": ["create", "modify", "delete"] },
+              "responsibility": { "type": "string", "minLength": 1 },
+              "requirements": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/requirementRef" } }
+            }
+          }
+        },
+        "moduleMap": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["module", "responsibility", "requirements"],
+            "properties": {
+              "module": { "$ref": "#/$defs/repoRelativePath" },
+              "responsibility": { "type": "string", "minLength": 1 },
+              "requirements": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/requirementRef" } },
+              "dependsOn": { "type": "array", "items": { "$ref": "#/$defs/repoRelativePath" } }
+            }
+          }
+        },
+        "parameterSource": { "$ref": "#/$defs/repoRelativePath" },
+        "credentialRefs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/credentialRef" } }
+      }
+    },
+    "behaviourSpecs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "requirementIds", "unit", "inputs", "outputs", "errors", "boundaries", "testRef", "command"],
+        "properties": {
+          "id": { "$ref": "#/$defs/behaviourId" },
+          "requirementIds": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/requirementId" } },
+          "unit": { "type": "string", "minLength": 1 },
+          "inputs": { "type": "string", "minLength": 1 },
+          "outputs": { "type": "string", "minLength": 1 },
+          "errors": { "type": "string", "minLength": 1 },
+          "boundaries": { "type": "string", "minLength": 1 },
+          "testRef": { "$ref": "#/$defs/repoRelativePath" },
+          "command": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "journeyMap": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["stepId", "actor", "step", "surface", "servedBy"],
+        "properties": {
+          "stepId": { "$ref": "#/$defs/stepId" },
+          "actor": { "type": "string", "minLength": 1 },
+          "step": { "type": "string", "minLength": 1 },
+          "surface": { "type": "string", "minLength": 1 },
+          "servedBy": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "ref", "evidence"],
+              "properties": {
+                "kind": { "enum": ["page", "component", "api", "job"] },
+                "ref": { "type": "string", "minLength": 1 },
+                "evidence": { "$ref": "#/$defs/repoRelativePath" }
+              }
+            }
+          },
+          "testRef": { "$ref": "#/$defs/repoRelativePath" }
+        }
+      }
+    },
+    "skills": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["role", "name", "source", "versionPin", "verifiedAt"],
+        "properties": {
+          "role": {
+            "enum": ["planner", "builder", "plan-reviewer", "completed-work-reviewer", "gate-lead", "release-operator", "researcher", "schema-reviewer"]
+          },
+          "name": { "type": "string", "minLength": 1 },
+          "source": { "enum": ["repo", "plugin"] },
+          "path": { "$ref": "#/$defs/repoRelativePath" },
+          "plugin": { "type": "string", "minLength": 1 },
+          "versionPin": { "type": "string", "minLength": 1 },
+          "verifiedAt": { "$ref": "#/$defs/dateStamp" },
+          "usedFor": { "type": "string", "minLength": 1 }
+        },
+        "if": {
+          "properties": { "source": { "const": "repo" } },
+          "required": ["source"]
+        },
+        "then": { "required": ["path"] },
+        "else": { "required": ["plugin"] }
+      }
+    },
+    "taskGates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["cardId", "boardTaskId", "gateId", "reads", "pass", "fail", "evidence", "behaviourSpecIds"],
+        "properties": {
+          "cardId": { "$ref": "#/$defs/cardId" },
+          "boardTaskId": { "type": "string", "pattern": "^T-[0-9]+$" },
+          "goalId": { "type": "string", "pattern": "^G-[0-9]+$" },
+          "gateId": { "$ref": "#/$defs/gateId" },
+          "reads": { "type": "string", "minLength": 1 },
+          "pass": { "type": "string", "minLength": 1 },
+          "fail": { "type": "string", "minLength": 1 },
+          "evidence": { "type": "string", "minLength": 1 },
+          "behaviourSpecIds": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/behaviourId" } }
+        }
+      }
+    },
+    "citationAppendix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["heading", "total", "verified", "unverified", "planned"],
+      "properties": {
+        "heading": { "type": "string", "minLength": 1 },
+        "total": { "type": "integer", "minimum": 1 },
+        "verified": { "type": "integer", "minimum": 1 },
+        "unverified": { "type": "integer", "minimum": 0 },
+        "planned": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "applicationStructure": {
+      "type": "object",
+      "description": "Approved application path structure and parameter source. Every path is repository-relative or resolved from parameterSource; out-of-path files are relocated, never symlinked.",
+      "additionalProperties": false,
+      "required": ["structureDoc", "approvedRoots", "layout", "parameterSource", "pathResolution"],
+      "properties": {
+        "structureDoc": { "$ref": "#/$defs/repoRelativePath" },
+        "approvedRoots": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/repoRelativePath" }
+        },
+        "layout": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "purpose"],
+            "properties": {
+              "path": { "$ref": "#/$defs/repoRelativePath" },
+              "purpose": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "parameterSource": { "$ref": "#/$defs/repoRelativePath" },
+        "pathResolution": { "type": "string", "minLength": 1 }
+      }
+    },
+    "secretsAndCredentials": {
+      "type": "object",
+      "description": "Credential source contract: credentials come from the owner-only vault / DSH Host credential service by reference. Direct secret or parameter file reads are not allowed.",
+      "additionalProperties": false,
+      "required": ["source", "credentialRefs", "fileReadsAllowed", "ownerEntryOnly", "sweepRule"],
+      "properties": {
+        "source": { "type": "string", "minLength": 1 },
+        "credentialRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/credentialRef" }
+        },
+        "fileReadsAllowed": { "const": false },
+        "ownerEntryOnly": { "const": true },
+        "sweepRule": { "type": "string", "minLength": 1 }
+      }
+    },
+    "deploymentAccess": {
+      "type": "object",
+      "description": "Deployment access contract: route, least-privilege scopes, credential reference, short TTL, owner approval, revocation and in-repo tooling.",
+      "additionalProperties": false,
+      "required": ["route", "scopes", "credentialRef", "ttlMinutes", "approval", "revocation", "tooling", "vaultReady"],
+      "properties": {
+        "route": { "type": "string", "minLength": 1 },
+        "scopes": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "credentialRef": { "$ref": "#/$defs/credentialRef" },
+        "ttlMinutes": { "type": "number", "exclusiveMinimum": 0 },
+        "approval": { "type": "string", "minLength": 1 },
+        "revocation": { "type": "string", "minLength": 1 },
+        "tooling": { "$ref": "#/$defs/repoRelativePath" },
+        "vaultReady": { "type": "boolean" }
+      }
+    }
+  },
+  "$defs": {
+    "repoRelativePath": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Repository-relative path only: no drive letter, no leading slash or backslash, no parent-directory segments.",
+      "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!\\.\\.(?:[/\\\\]|$))(?!.*[/\\\\]\\.\\.(?:[/\\\\]|$)).+$"
+    },
+    "credentialRef": {
+      "type": "string",
+      "description": "Credential reference name (POSIX environment-variable style); never a secret value or a file path.",
+      "pattern": "^[A-Z][A-Z0-9_]{1,63}$"
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commands", "checks", "evidence"],
+      "properties": {
+        "commands": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "checks": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "evidence": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "dateStamp": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "gateRecord": {
+      "type": "object",
+      "description": "Research documentation-gate / schema-gate record. decision \"pass\" requires reviewer, checkedAt and an existing resultPath whose recorded decision is passing; \"MISSING\" is an honest open gate permitted only while the manifest status is draft or in_review (approved plans require pass).",
+      "additionalProperties": false,
+      "required": ["decision"],
+      "properties": {
+        "decision": { "enum": ["pass", "fail", "MISSING"] },
+        "reviewer": { "type": "string", "minLength": 1 },
+        "checkedAt": { "$ref": "#/$defs/dateStamp" },
+        "resultPath": { "$ref": "#/$defs/repoRelativePath" },
+        "note": { "type": "string" }
+      }
+    },
+    "provenanceId": { "type": "string", "pattern": "^(CAP|CON|ENT|FLD|API|DEC|REJ)-[A-Z0-9-]+$" },
+    "requirementId": { "type": "string", "pattern": "^REQ-[0-9]{2,4}$" },
+    "requirementRef": { "type": "string", "pattern": "^(?:REQ-[0-9]{2,4}|TOOLING|EVIDENCE)$" },
+    "workflowId": { "type": "string", "pattern": "^W[0-9]{1,2}$" },
+    "diagramId": { "type": "string", "pattern": "^D-[0-9]{1,3}$" },
+    "behaviourId": { "type": "string", "pattern": "^B-[0-9]{2,3}$" },
+    "stepId": { "type": "string", "pattern": "^J-[0-9]{2,3}$" },
+    "gateId": { "type": "string", "pattern": "^GATE-[A-Z0-9][A-Z0-9-]{0,39}$" },
+    "cardId": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9-]{2,63}$" },
+    "legacyDoc": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "pattern": "^https://" },
+        "path": { "$ref": "#/$defs/repoRelativePath" },
+        "note": { "type": "string" }
+      },
+      "anyOf": [{ "required": ["url"] }, { "required": ["path"] }]
+    },
+    "externalDoc": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "kind", "status", "capabilityIds"],
+      "anyOf": [
+        { "required": ["url", "versionPin"] },
+        { "required": ["url", "version"] },
+        { "required": ["path", "versionPin"] },
+        { "required": ["path", "version"] }
+      ],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "kind": { "const": "external" },
+        "url": { "type": "string", "pattern": "^https://" },
+        "path": { "$ref": "#/$defs/repoRelativePath" },
+        "version": { "type": "string", "minLength": 1 },
+        "versionPin": { "type": "string", "minLength": 1 },
+        "commit": { "type": "string", "pattern": "^[0-9a-fA-F]{7,40}$" },
+        "localPath": { "$ref": "#/$defs/repoRelativePath" },
+        "retrievedAt": { "$ref": "#/$defs/dateStamp" },
+        "section": { "type": "string", "minLength": 1 },
+        "capabilityIds": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/provenanceId" } },
+        "status": { "enum": ["VERIFIED", "UNVERIFIED"] },
+        "note": { "type": "string" }
+      }
+    },
+    "contractDoc": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "kind", "path"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "kind": { "const": "contract" },
+        "path": { "$ref": "#/$defs/repoRelativePath" },
+        "version": { "type": "string", "minLength": 1 },
+        "versionPin": { "type": "string", "minLength": 1 },
+        "commit": { "type": "string", "pattern": "^[0-9a-fA-F]{7,40}$" },
+        "localPath": { "$ref": "#/$defs/repoRelativePath" },
+        "retrievedAt": { "$ref": "#/$defs/dateStamp" },
+        "section": { "type": "string", "minLength": 1 },
+        "capabilityIds": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/provenanceId" } },
+        "status": { "enum": ["VERIFIED", "UNVERIFIED"] },
+        "operations": { "type": "integer", "minimum": 0 },
+        "note": { "type": "string" }
+      }
+    },
+    "apiDocEntry": {
+      "anyOf": [
+        { "$ref": "#/$defs/externalDoc" },
+        { "$ref": "#/$defs/contractDoc" },
+        { "$ref": "#/$defs/legacyDoc" }
+      ]
+    },
+    "pinnedApiDocEntry": {
+      "anyOf": [
+        { "$ref": "#/$defs/externalDoc" },
+        { "$ref": "#/$defs/contractDoc" }
+      ]
+    }
+  }
+}

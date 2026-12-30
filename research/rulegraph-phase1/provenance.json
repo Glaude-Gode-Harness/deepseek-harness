@@ -1,0 +1,390 @@
+{
+  "schemaVersion": "1.0",
+  "slice": "rulegraph-phase1",
+  "planId": "rulegraph-phase1",
+  "generatedAt": "2026-12-29T18:10:00.000Z",
+  "sources": [
+    {
+      "id": "LOCAL-TELEMETRY",
+      "type": "runtime-inspection",
+      "title": "DSH 0.4.0-rc.1 telemetry, session and goal contracts",
+      "path": "research/rulegraph-phase1/pinned/dsh-telemetry-contract.md",
+      "version": "DSH 0.4.0-rc.1 installed runtime inspection",
+      "readAt": "2026-12-29"
+    },
+    {
+      "id": "LOCAL-DEPLOY",
+      "type": "local-doc",
+      "title": "Cloudflare deployment route and structure contract",
+      "path": "research/rulegraph-phase1/pinned/cloudflare-deploy-route.md",
+      "version": "derived from docs/APPLICATION_STRUCTURE.md and settings/cloudflare.json 2026-12-29",
+      "readAt": "2026-12-29"
+    },
+    {
+      "id": "LOCAL-STRUCTURE",
+      "type": "local-doc",
+      "title": "Application structure, parameter source and credential contract",
+      "path": "docs/APPLICATION_STRUCTURE.md",
+      "version": "owner-approved T-800 structure 2026-12-29",
+      "readAt": "2026-12-29"
+    },
+    {
+      "id": "SRC-FLOWGATE",
+      "type": "source-repo",
+      "title": "FlowGate S0-S6 and rule reference",
+      "url": "https://github.com/ChthollyWn/dsh-flowgate",
+      "commit": "0ac2d48f3dedbc655e29f9f9ffadc449fcea5384",
+      "version": "v0.1.0 main",
+      "readAt": "2026-12-29"
+    },
+    {
+      "id": "LOCAL-PEER",
+      "type": "local-doc",
+      "title": "Peer-proposal review recorded for this slice",
+      "path": "research/rulegraph-phase1/01-landscape.md",
+      "version": "recorded 2026-12-29",
+      "readAt": "2026-12-29"
+    },
+    {
+      "id": "LOCAL-OD-RG-001",
+      "type": "local-doc",
+      "title": "Owner decision OD-RG-001 — RuleGraph continuous metadata seam",
+      "path": "research/rulegraph-phase1/owner-decision-od-rg-001.md",
+      "version": "owner-approved 2026-12-29",
+      "readAt": "2026-12-29"
+    },
+    {
+      "id": "LOCAL-PEER-PARITY",
+      "type": "local-doc",
+      "title": "System-of-Record and Parity peer review; proposed ownership contract",
+      "path": "spec/parity/ownership.v1.json",
+      "version": "ownershipVersion 1; proposed_for_owner_review",
+      "readAt": "2026-12-29"
+    },
+    {
+      "id": "LOCAL-OD-RG-002",
+      "type": "local-doc",
+      "title": "Owner decision OD-RG-002 — parity gate as hard precondition",
+      "path": "research/rulegraph-phase1/owner-decision-od-rg-002.md",
+      "version": "owner-accepted 2026-12-29",
+      "readAt": "2026-12-29"
+    }
+  ],
+  "entries": [
+    {
+      "id": "CAP-EVENTS",
+      "kind": "capability",
+      "claim": "The canonical session log is an append-only typed event stream with ordered seq/time/type/data; Host listeners can observe session/created, session/event, session/disposed and agent/error events.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-TELEMETRY",
+      "locator": "Canonical Session events; SessionTelemetryCoordinator live listeners",
+      "evidenceRef": "research/rulegraph-phase1/pinned/dsh-telemetry-contract.md",
+      "registerIds": [
+        "EXT-DSH"
+      ]
+    },
+    {
+      "id": "CAP-GOAL",
+      "kind": "capability",
+      "claim": "Goals persist in the session log through goal/change events; goal/changed fires after commit; one current goal per session has phase, revision, roundsStarted/maxGoalRounds and blockedReason.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-TELEMETRY",
+      "locator": "Goals; dsh-goal README and src/domain.ts",
+      "evidenceRef": "research/rulegraph-phase1/pinned/dsh-telemetry-contract.md",
+      "registerIds": [
+        "EXT-DSH"
+      ]
+    },
+    {
+      "id": "CAP-OTEL",
+      "kind": "capability",
+      "claim": "ctx.otel is a channel/reporter factory and execution-environment snapshot service; mounting it does not collect session records or create transport by itself.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-TELEMETRY",
+      "locator": "ctx.otel section",
+      "evidenceRef": "research/rulegraph-phase1/pinned/dsh-telemetry-contract.md",
+      "registerIds": [
+        "EXT-DSH"
+      ]
+    },
+    {
+      "id": "CAP-TELEMETRY",
+      "kind": "capability",
+      "claim": "ctx.sessionTelemetry is a single backend service; shipped OTel backend supports only FEEDBACK_ONLY/DISABLED, captures on-demand after explicit feedback, drops ops records lacking sourceEvent, and direct emit is a no-op.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-TELEMETRY",
+      "locator": "ctx.sessionTelemetry and shipped backend sections",
+      "evidenceRef": "research/rulegraph-phase1/pinned/dsh-telemetry-contract.md",
+      "registerIds": [
+        "EXT-DSH"
+      ]
+    },
+    {
+      "id": "CON-CONSENT",
+      "kind": "constraint",
+      "claim": "Owner decision OD-RG-001 explicitly approves continuous metadata-only RuleGraph export from HostCanonicalEventSeam under RuleGraphMetadataBoundaryV1 at normalizer.preOutbox; existing feedback consent was not assumed and no full export is used.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-OD-RG-001",
+      "locator": "Owner decision OD-RG-001",
+      "evidenceRef": "research/rulegraph-phase1/owner-decision-od-rg-001.md",
+      "registerIds": [
+        "EXT-DSH"
+      ]
+    },
+    {
+      "id": "CON-PRIVACY",
+      "kind": "constraint",
+      "claim": "Session telemetry ships no built-in redaction rules and canonical events can contain sensitive content; Phase 1 must export allowlisted metadata only, never raw prompts, reasoning text, tool arguments/results or command strings.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-PEER",
+      "locator": "Landscape corrections 2 and 3",
+      "evidenceRef": "research/rulegraph-phase1/01-landscape.md"
+    },
+    {
+      "id": "CON-OUTBOX",
+      "kind": "constraint",
+      "claim": "Session telemetry handoff is best-effort and no durable outbox exists; receivers must dedupe ledger records on session.id, format version and event seq, while ops events tolerate duplicates.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-TELEMETRY",
+      "locator": "Telemetry handoff and dedupe semantics",
+      "evidenceRef": "research/rulegraph-phase1/pinned/dsh-telemetry-contract.md",
+      "registerIds": [
+        "EXT-DSH"
+      ]
+    },
+    {
+      "id": "CON-CONFORMANCE",
+      "kind": "constraint",
+      "claim": "Process, reasoning metadata, failures and goal closure must remain separate graph concepts; session end must not be treated as goal completion.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-TELEMETRY",
+      "locator": "Canonical Session events and Goals",
+      "evidenceRef": "research/rulegraph-phase1/pinned/dsh-telemetry-contract.md"
+    },
+    {
+      "id": "CON-DEPLOY",
+      "kind": "constraint",
+      "claim": "Cloudflare deployment is owner-routed via Watchdog with credential references and in-repo dry-run tooling; the T-792/T-800 security hold is active and new RuleGraph credentials are not provisioned.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-DEPLOY",
+      "locator": "Deployment route contract",
+      "evidenceRef": "research/rulegraph-phase1/pinned/cloudflare-deploy-route.md",
+      "registerIds": [
+        "EXT-CF-DEPLOY",
+        "EXT-CF-WORKERS",
+        "EXT-CF-D1",
+        "EXT-CF-API-D1"
+      ]
+    },
+    {
+      "id": "CON-INTEGRITY",
+      "kind": "constraint",
+      "claim": "Missing evidence must produce insufficient_evidence or not_applicable, never an invented pass/fail or closure score.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-PEER",
+      "locator": "Landscape and qualification boundaries",
+      "evidenceRef": "research/rulegraph-phase1/01-landscape.md"
+    },
+    {
+      "id": "CAP-WATCHDOG",
+      "kind": "capability",
+      "claim": "The peer-named external watchdog artifact layout is not present in the inspected workspace/profile and is not verified.",
+      "status": "UNVERIFIED",
+      "sourceRef": "LOCAL-PEER",
+      "locator": "Peer-named prior art",
+      "evidenceRef": "research/rulegraph-phase1/02-oss.md",
+      "openQuestion": "OQ-rulegraph-phase1-01",
+      "registerIds": [
+        "EXT-WATCHDOG"
+      ]
+    },
+    {
+      "id": "CAP-FLOWGATE",
+      "kind": "capability",
+      "claim": "FlowGate S0-S6 stage and G0-G6 gate reference is available under MIT at commit 0ac2d48f3dedbc655e29f9f9ffadc449fcea5384; used as design reference only and not installed.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-FLOWGATE",
+      "locator": "S0-S6 stages and G0-G6 gates",
+      "evidenceRef": "research/rulegraph-phase1/02-oss.md",
+      "registerIds": [
+        "EXT-FLOWGATE"
+      ]
+    },
+    {
+      "id": "ENT-NODE",
+      "kind": "entity",
+      "claim": "GraphNode is a typed metadata node for Session, Turn, Step, ToolCall, ReasoningStep, Error, WatchdogEvent, CodeRule, LogicPattern, RuleViolation, GoalRound, ConformanceRun or ExecutionEnvironment.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-PEER",
+      "locator": "Graph entity boundary and privacy correction",
+      "evidenceRef": "research/rulegraph-phase1/01-landscape.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/rulegraph-phase1/graph-node.schema.json",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "spec/schemas/rulegraph-phase1/migrations/0001_rulegraph.sql",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "ENT-EDGE",
+      "kind": "entity",
+      "claim": "GraphEdge is a typed relation between two graph nodes with provenance event key and session scope, enabling conformance path queries.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-PEER",
+      "locator": "Relationship layer and conformance queries",
+      "evidenceRef": "research/rulegraph-phase1/01-landscape.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/rulegraph-phase1/graph-edge.schema.json",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "spec/schemas/rulegraph-phase1/migrations/0001_rulegraph.sql",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "ENT-BATCH",
+      "kind": "entity",
+      "claim": "IngestRun records one idempotent batch receipt with payload digest, counts and accepted/partial/rejected status; graph delta payload carries an event key for dedupe.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-TELEMETRY",
+      "locator": "Best-effort handoff and dedupe semantics",
+      "evidenceRef": "research/rulegraph-phase1/pinned/dsh-telemetry-contract.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/rulegraph-phase1/ingest-run.schema.json",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "spec/schemas/rulegraph-phase1/migrations/0001_rulegraph.sql",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "ENT-CONFORMANCE",
+      "kind": "entity",
+      "claim": "ConformanceRun stores a pattern/session observation with decision match, deviation, insufficient_evidence or not_applicable and node/event evidence.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-PEER",
+      "locator": "Conformance queries",
+      "evidenceRef": "research/rulegraph-phase1/01-landscape.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/rulegraph-phase1/conformance-run.schema.json",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "spec/schemas/rulegraph-phase1/migrations/0001_rulegraph.sql",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "ENT-STATE",
+      "kind": "entity",
+      "claim": "IngestState stores installation identity/consent/policy metadata and per-session contiguous seq watermarks with optional gap bounds.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-TELEMETRY",
+      "locator": "Ledger identity and dedupe semantics",
+      "evidenceRef": "research/rulegraph-phase1/pinned/dsh-telemetry-contract.md",
+      "downstream": [
+        {
+          "artifact": "spec/schemas/rulegraph-phase1/ingest-state.schema.json",
+          "relationship": "justifies"
+        },
+        {
+          "artifact": "spec/schemas/rulegraph-phase1/migrations/0001_rulegraph.sql",
+          "relationship": "justifies"
+        }
+      ]
+    },
+    {
+      "id": "DEC-GRAPH",
+      "kind": "decision",
+      "claim": "Use Cloudflare Workers and D1 relational graph tables with indexed joins/recursive CTEs; reject Neo4j, R2 raw archive and Queues for Phase 1 because they add infrastructure/data-retention risk without measured need.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-DEPLOY",
+      "locator": "Cloudflare primitive selection",
+      "evidenceRef": "research/rulegraph-phase1/pinned/cloudflare-deploy-route.md"
+    },
+    {
+      "id": "DEC-METADATA",
+      "kind": "decision",
+      "claim": "Phase 1 graphs carry metadata, counts, hashes, tool/command classes and outcomes only; content-bearing modes are excluded to a separately approved phase.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-PEER",
+      "locator": "Corrections 2 and 4",
+      "evidenceRef": "research/rulegraph-phase1/01-landscape.md"
+    },
+    {
+      "id": "DEC-NO-FEEDBACK",
+      "kind": "decision",
+      "claim": "Graph observations do not feed Watchdog, routing, permissions, container grounding or prompts in Phase 1; those are separately reviewed later phases.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-PEER",
+      "locator": "Later phases boundary",
+      "evidenceRef": "research/rulegraph-phase1/05-qualification.md"
+    },
+    {
+      "id": "CON-PARITY",
+      "kind": "constraint",
+      "claim": "For each entity one canonical owner; every other subsystem derives or replicates and names a deterministic fail-closed parity check that reports mismatched fields. Board human workflow status and automated goal phase are separate fields, board transitions follow the state machine with no orphan task without a goal, and a local-vs-live board mismatch is a finding until the owner names the canonical board.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-PEER-PARITY",
+      "locator": "Entity ownership table and aligned definition",
+      "evidenceRef": "spec/parity/ownership.v1.json"
+    },
+    {
+      "id": "CON-RULE-GATE",
+      "kind": "constraint",
+      "claim": "Every rule claim needs parity fixtures across every subsystem that claims it and positive, negative and bypass behavioural tests; guard denials carry ruleId + unlock and each ruleId resolves in board gate definitions and repo rule docs; a rule absent from policy, guard code, board gate, plan/manifest or claimed memory fails activation, and the rule revision is recorded.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-PEER-PARITY",
+      "locator": "Parity checks and test-before-deploy gate",
+      "evidenceRef": "spec/parity/parity-report.schema.json"
+    },
+    {
+      "id": "CON-REPAIR",
+      "kind": "constraint",
+      "claim": "No repair to board, memory or watchdog state occurs before the read-only System-of-Record and Parity Audit report and parity checks; later repairs are separately reviewed changes behind the parity gate.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-PEER-PARITY",
+      "locator": "Recommended sequence",
+      "evidenceRef": "plans/rulegraph-phase1.plan.md"
+    },
+    {
+      "id": "DEC-PARITY-ORDER",
+      "kind": "decision",
+      "claim": "Slice 0 is the read-only System-of-Record and Parity Audit. Ownership is declared, parity checks are implemented read-only fail-closed, and the rule activation gate is added before any reviewed repair to board, memory or watchdog.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-PEER-PARITY",
+      "locator": "Recommended sequence and bottom line",
+      "evidenceRef": "spec/parity/ownership.v1.json"
+    },
+    {
+      "id": "CON-PARITY-GATE",
+      "kind": "constraint",
+      "claim": "GATE-RG-PARITY-0 is a hard precondition for the RuleGraph collector. It passes only when the report is complete and all eight explicit criteria are evidenced: read-only report; complete entity ownership; complete authority classification with board-vs-goal boundary; declared consent boundary; rule-claim parity matrix with ruleId resolution; drift findings with exact record IDs/fields/severity; fixed ledger and ops dedup keys; and defined test-before-deploy lifecycle. Drift repair is not required for pass. Read-only parity scripts and provisional research/schema drafts marked dependent on the report are allowed; nothing that writes to board, memory, watchdog, session log or any graph store proceeds until pass.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-OD-RG-002",
+      "locator": "Decision and pass criteria",
+      "evidenceRef": "spec/parity/slice0-gate.v1.json"
+    },
+    {
+      "id": "DEC-COLLECTOR-PROVISIONAL",
+      "kind": "decision",
+      "claim": "Collector contracts remain provisional and dependent on the Slice 0 report until GATE-RG-PARITY-0 passes. The recorded order is parity audit, classification report, gate pass, collector contract finalized against report inputs, collector research and schema contracts, plan/manifest, board planning artifact, implementation. Scoring, supervision feedback and routing stay Phase 2 behind their own review.",
+      "status": "VERIFIED",
+      "sourceRef": "LOCAL-OD-RG-002",
+      "locator": "What the gate does not block and ordering to record",
+      "evidenceRef": "spec/parity/slice0-gate.v1.json"
+    }
+  ]
+}

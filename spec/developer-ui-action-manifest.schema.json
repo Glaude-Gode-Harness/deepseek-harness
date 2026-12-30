@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.aios/schemas/developer-ui-action-manifest.schema.json",
+  "title": "DeveloperUIActionManifest",
+  "description": "JSON Schema derived from the original DeveloperUIActionManifest interface in uiShellSpec.ts. This is the AI OS UI Shell manifest contract preserved from the supplied template; the live DSH-native app descriptor is documented in desktop-app-manifest.schema.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "version",
+    "title",
+    "summary",
+    "uiClass",
+    "mode",
+    "subClass",
+    "target",
+    "action",
+    "requiredTier",
+    "styleSheetControls",
+    "resources",
+    "screens",
+    "data",
+    "runbooks"
+  ],
+  "properties": {
+    "id": { "type": "string" },
+    "version": { "type": "string" },
+    "title": { "type": "string" },
+    "summary": { "type": "string" },
+    "uiClass": { "enum": ["App", "Notifications", "Menus"] },
+    "mode": { "enum": ["Desktop", "Mobile"] },
+    "subClass": {
+      "enum": [
+        "workspace_app",
+        "developer_tool",
+        "marketplace_plugin",
+        "live_preview",
+        "alert",
+        "single_action",
+        "consent_gate",
+        "status_notice",
+        "admin_left_drawer",
+        "user_right_drawer",
+        "context_menu",
+        "hover_inspector"
+      ]
+    },
+    "target": { "enum": ["Center", "Right Side", "Left Side", "Hover"] },
+    "action": { "enum": ["Left Click", "Right Click"] },
+    "requiredTier": {
+      "enum": [
+        "base_intelligence",
+        "small_business_advisor",
+        "enterprise_advisor",
+        "developer_intelligence"
+      ]
+    },
+    "styleSheetControls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["styleSheet", "verbosity", "whiteSpace", "maxActionsPerScreen"],
+      "properties": {
+        "styleSheet": {
+          "enum": ["aios-opaque-glass", "aios-high-contrast", "aios-compact-ops"]
+        },
+        "verbosity": { "type": "integer", "minimum": 0, "maximum": 10 },
+        "whiteSpace": { "type": "integer", "minimum": 0, "maximum": 10 },
+        "maxActionsPerScreen": { "type": "integer", "minimum": 0, "maximum": 100 }
+      }
+    },
+    "resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "storageScope",
+        "storageNamespace",
+        "publishingChannel",
+        "requiresDeveloperEnrollment"
+      ],
+      "properties": {
+        "storageScope": {
+          "enum": ["workspace_local", "governed_records", "ephemeral_session"]
+        },
+        "storageNamespace": { "type": "string" },
+        "publishingChannel": {
+          "enum": [
+            "private_draft",
+            "team_internal",
+            "marketplace_review",
+            "marketplace_public"
+          ]
+        },
+        "requiresDeveloperEnrollment": { "type": "boolean" }
+      }
+    },
+    "screens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hosts", "artifactType", "structuredDataSchema"],
+      "properties": {
+        "hosts": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "enum": ["Desktop", "Browser Chat", "Developer Chat"] }
+        },
+        "artifactType": {
+          "enum": [
+            "canvas_app",
+            "notification_card",
+            "slide_deck",
+            "live_html",
+            "drawer_menu"
+          ]
+        },
+        "structuredDataSchema": { "type": "string" }
+      }
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sources", "structuredInputs", "structuredOutputs"],
+      "properties": {
+        "sources": { "type": "array", "items": { "type": "string" } },
+        "structuredInputs": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "structuredOutputs": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "runbooks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["skills", "steps", "gates", "actions", "rewards"],
+      "properties": {
+        "skills": { "type": "array", "items": { "type": "string" } },
+        "steps": { "type": "array", "items": { "type": "string" } },
+        "gates": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "goal_clarity",
+              "dependency_readiness",
+              "resolved_concerns",
+              "validated_handoffs",
+              "available_resources",
+              "required_approvals",
+              "active_gates"
+            ]
+          }
+        },
+        "actions": { "type": "array", "items": { "type": "string" } },
+        "rewards": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "primaryActionLabel": { "type": "string" },
+    "severity": { "enum": ["info", "emerald", "warning"] },
+    "inlineHtml": { "type": "string" }
+  }
+}

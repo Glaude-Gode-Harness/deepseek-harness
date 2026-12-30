@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "spec/schemas/agency-foundation-phase1/otp-start.schema.json",
+  "title": "OtpStart (stored throttle record)",
+  "$comment": "PROV: ENT-OTP-START, FLD-OTP-START-ID, FLD-OTP-START-PHONE, FLD-OTP-START-PURPOSE, FLD-OTP-START-CREATED-AT, CON-OTP-STARTS-PHONE-INDEX",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "phone",
+    "purpose",
+    "createdAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "$comment": "PROV: FLD-OTP-START-ID"
+    },
+    "phone": {
+      "type": "string",
+      "pattern": "^\\+1[2-9]\\d{9}$",
+      "$comment": "PROV: FLD-OTP-START-PHONE"
+    },
+    "purpose": {
+      "enum": [
+        "signin",
+        "invite"
+      ],
+      "$comment": "PROV: FLD-OTP-START-PURPOSE"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "$comment": "PROV: FLD-OTP-START-CREATED-AT"
+    }
+  }
+}

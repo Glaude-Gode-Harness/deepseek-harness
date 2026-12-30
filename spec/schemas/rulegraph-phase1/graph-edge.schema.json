@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.ai-os/rulegraph-phase1/graph-edge.schema.json",
+  "title": "RuleGraph graph edge",
+  "$comment": "PROV: ENT-EDGE, CON-CONFORMANCE",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["installation_id", "edge_id", "src_id", "dst_id", "relation", "occurred_at"],
+  "properties": {
+    "installation_id": { "type": "string", "minLength": 8, "maxLength": 128 },
+    "edge_id": { "type": "string", "minLength": 4, "maxLength": 256 },
+    "src_id": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "dst_id": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "relation": {
+      "enum": [
+        "CONTAINS", "HAS_TURN", "HAS_STEP", "HAS_TOOL_CALL", "HAS_REASONING_STEP",
+        "HAS_ERROR", "PRODUCES", "DENIED_BY", "UNLOCKS", "OBSERVED",
+        "EVENTS", "VIOLATES", "RUNS", "COVERS"
+      ]
+    },
+    "session_id": { "type": "string", "maxLength": 128 },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "provenance_event_key": { "type": "string", "maxLength": 256 },
+    "attrs": { "type": "object", "additionalProperties": true }
+  }
+}

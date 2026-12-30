@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "spec/schemas/agency-foundation-phase1/group-event.schema.json",
+  "title": "GroupEvent (append-only audit record; internal)",
+  "$comment": "PROV: ENT-GROUP-EVENT, FLD-GROUP-EVENT-ID, FLD-GROUP-EVENT-GROUP-ID, FLD-GROUP-EVENT-ACTOR-ID, FLD-GROUP-EVENT-EVENT, FLD-GROUP-EVENT-TARGET-USER-ID, FLD-GROUP-EVENT-DETAIL, FLD-GROUP-EVENT-AT, CON-GROUP-EVENTS-GROUP-INDEX",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "groupId",
+    "event",
+    "at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "$comment": "PROV: FLD-GROUP-EVENT-ID"
+    },
+    "groupId": {
+      "type": "string",
+      "minLength": 1,
+      "$comment": "PROV: FLD-GROUP-EVENT-GROUP-ID"
+    },
+    "actorUserId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "$comment": "PROV: FLD-GROUP-EVENT-ACTOR-ID"
+    },
+    "event": {
+      "type": "string",
+      "minLength": 1,
+      "$comment": "PROV: FLD-GROUP-EVENT-EVENT"
+    },
+    "targetUserId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "$comment": "PROV: FLD-GROUP-EVENT-TARGET-USER-ID"
+    },
+    "detail": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "$comment": "PROV: FLD-GROUP-EVENT-DETAIL"
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time",
+      "$comment": "PROV: FLD-GROUP-EVENT-AT"
+    }
+  }
+}

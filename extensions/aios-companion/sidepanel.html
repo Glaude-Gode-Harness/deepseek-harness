@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI OS Companion</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0; background: #08111f; color: #e7eefb; font: 13px/1.45 "Segoe UI", system-ui, sans-serif; }
+    header { padding: 14px 14px 10px; border-bottom: 1px solid #1e2d45; }
+    h1 { margin: 0; font-size: 16px; letter-spacing: -0.01em; }
+    .sub { margin-top: 3px; color: #8ea3c0; font-size: 12px; }
+    main { padding: 12px 14px 18px; }
+    section[hidden] { display: none !important; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .status { margin: 8px 0; font-size: 12px; color: #a9bdd9; }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: #6b7c96; }
+    .dot.ok { background: #2fd18b; }
+    .dot.warn { background: #e5ad4a; }
+    .dot.err { background: #ef6b6b; }
+    .card { background: #0e1a2e; border: 1px solid #1d2f4b; border-radius: 10px; padding: 12px; margin: 10px 0; }
+    h2 { margin: 0 0 6px; font-size: 14px; }
+    h3 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: #8ea3c0; }
+    p { margin: 6px 0; color: #b7c7dd; }
+    label { display: block; margin: 8px 0 4px; color: #b7c7dd; font-size: 12px; }
+    input[type="text"], input[type="password"] { width: 100%; padding: 8px 9px; border-radius: 7px; border: 1px solid #2a3e5e; background: #081425; color: #e7eefb; font: inherit; }
+    input[type="checkbox"] { accent-color: #2fd18b; }
+    button { border: 1px solid #2d466c; background: #162a47; color: #e7eefb; border-radius: 7px; padding: 7px 10px; font: inherit; cursor: pointer; }
+    button:hover:not(:disabled) { background: #1d3559; }
+    button.primary { background: #1f7f5f; border-color: #2aa377; }
+    button.primary:hover:not(:disabled) { background: #25936d; }
+    button.danger { background: #4a2028; border-color: #7a3542; }
+    button:disabled { opacity: 0.5; cursor: default; }
+    .message { min-height: 18px; margin-top: 8px; font-size: 12px; }
+    .message.err { color: #f08a8a; }
+    .message.ok { color: #7fe0b8; }
+    .owner-line { color: #cfe0f6; font-weight: 600; }
+    .muted { color: #8ea3c0; font-size: 12px; }
+    pre.transcript { margin: 0; max-height: 340px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: #071221; border: 1px solid #1b2b43; border-radius: 8px; padding: 10px; font: 12px/1.45 Consolas, "Segoe UI", monospace; color: #c7d7ee; }
+    .outbox-item { border: 1px solid #1d2f4b; border-radius: 8px; padding: 9px; margin: 8px 0; background: #0b172a; }
+    .outbox-text { white-space: pre-wrap; overflow-wrap: anywhere; color: #e7eefb; margin-bottom: 7px; }
+    .badge { display: inline-block; padding: 1px 7px; border-radius: 99px; font-size: 11px; border: 1px solid #2d466c; color: #b7c7dd; margin-left: 6px; }
+    .badge.pending { border-color: #7d6426; color: #f0cc7a; }
+    .badge.delivered { border-color: #246c52; color: #7fe0b8; }
+    .badge.failed { border-color: #7a3542; color: #f08a8a; }
+    .actions { margin-top: 8px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .top-gap { margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AI OS Companion</h1>
+    <div class="sub">Cloudflare Ask AI sidecar &middot; local bridge only</div>
+  </header>
+  <main>
+    <div id="bridge-status" class="status"><span id="bridge-dot" class="dot"></span><span id="bridge-text">Checking local bridge&hellip;</span></div>
+
+    <section id="lock-panel">
+      <div class="card">
+        <h2>Owner approval required</h2>
+        <p>Opening this sidecar needs a one-time code from the owner. The code is sent to the active owner profile&rsquo;s verified phone; it is entered here and checked by the owner OTP service. The agent never sees the code.</p>
+        <p id="owner-line" class="owner-line"></p>
+        <p id="owner-error" class="message err"></p>
+        <div class="actions">
+          <button id="otp-start" type="button" class="primary">Send owner OTP</button>
+        </div>
+        <label for="otp-code">Owner OTP</label>
+        <div class="row">
+          <input id="otp-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" style="flex:1">
+          <button id="otp-verify" type="button">Unlock sidecar</button>
+        </div>
+        <div id="lock-message" class="message" role="status"></div>
+      </div>
+    </section>
+
+    <section id="app-panel" hidden>
+      <div class="row-between">
+        <div id="unlock-status" class="muted"></div>
+        <button id="lock-now" type="button" class="danger">Lock now</button>
+      </div>
+      <p class="muted">Unlocked by owner OTP. It locks when this panel closes or the session expires.</p>
+      <div id="tab-status" class="status"></div>
+
+      <div class="card">
+        <div class="row-between">
+          <h3 style="margin:0">Send queued messages</h3>
+          <label class="muted" style="margin:0; display:flex; align-items:center; gap:6px; cursor:pointer">
+            <input id="autosend" type="checkbox"> Auto-send from agent
+          </label>
+        </div>
+        <div id="outbox"></div>
+        <div id="action-message" class="message" role="status"></div>
+      </div>
+
+      <div class="card">
+        <h3>Cloudflare Ask AI &mdash; latest visible panel</h3>
+        <div id="panel-meta" class="muted"></div>
+        <pre id="transcript" class="transcript">No Cloudflare Ask AI observation yet. Open the Ask AI chat on the dashboard tab and keep the panel open.</pre>
+      </div>
+    </section>
+  </main>
+  <script src="config.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

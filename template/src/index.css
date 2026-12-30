@@ -1,0 +1,224 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: var(--aios-font-sans, "DM Sans", ui-sans-serif, system-ui, sans-serif);
+  --font-display: var(--aios-font-display, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --font-mono: var(--aios-font-mono, "JetBrains Mono", ui-monospace, SFMono-Regular, monospace);
+}
+
+/* ==========================================================================
+   AI OS UI SHELL SEMANTIC DESIGN TOKENS (LIGHT DEFAULT + DARK VARIANT)
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+  --aios-canvas-bg: #e9eef5;
+  --aios-canvas-grid: rgba(15, 23, 42, 0.06);
+  --aios-ambient-a: rgba(5, 150, 105, 0.14);
+  --aios-ambient-b: rgba(56, 189, 248, 0.15);
+  --aios-ambient-c: rgba(148, 163, 184, 0.18);
+
+  --aios-surface-shell: rgba(248, 250, 252, 0.88);
+  --aios-surface-elevated: rgba(255, 255, 255, 0.94);
+  --aios-surface-subtle: rgba(15, 23, 42, 0.04);
+  --aios-surface-hover: rgba(15, 23, 42, 0.075);
+  --aios-backdrop-scrim: rgba(15, 23, 42, 0.24);
+
+  --aios-border-subtle: rgba(15, 23, 42, 0.11);
+  --aios-border-strong: rgba(15, 23, 42, 0.2);
+
+  --aios-text-primary: #0f172a;
+  --aios-text-secondary: #334155;
+  --aios-text-muted: #64748b;
+
+  --aios-accent: #059669;
+  --aios-accent-hover: #047857;
+  --aios-accent-fg: #ffffff;
+  --aios-accent-soft: rgba(5, 150, 105, 0.11);
+  --aios-accent-border: rgba(5, 150, 105, 0.34);
+
+  --aios-status-nominal: #15803d;
+  --aios-status-warning: #b45309;
+  --aios-status-danger: #b91c1c;
+
+  --aios-glass-blur: 24px;
+  --aios-glass-opacity: 0.88;
+  --aios-shadow-surface: 0 16px 38px -12px rgba(15, 23, 42, 0.14);
+
+  --aios-shell-footer-height: 96px;
+  --aios-shell-drawer-width: 400px;
+  --aios-shell-notif-max-width: 460px;
+  --aios-shell-radius-sm: 8px;
+  --aios-shell-radius-md: 12px;
+  --aios-shell-radius-lg: 16px;
+  --aios-shell-radius-xl: 22px;
+  --aios-shell-pad-container: 22px;
+  --aios-shell-gap-stack: 14px;
+  --aios-shell-verbosity: 6;
+  --aios-shell-max-actions: 12;
+  --aios-shell-motion-ms: 160ms;
+
+  --aios-font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --aios-font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --aios-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --aios-font-scale: 1;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --aios-canvas-bg: #080e1a;
+  --aios-canvas-grid: rgba(148, 163, 184, 0.075);
+  --aios-ambient-a: rgba(29, 78, 128, 0.32);
+  --aios-ambient-b: rgba(16, 185, 129, 0.17);
+  --aios-ambient-c: rgba(56, 189, 248, 0.12);
+
+  --aios-surface-shell: rgba(11, 19, 34, 0.88);
+  --aios-surface-elevated: rgba(15, 26, 45, 0.92);
+  --aios-surface-subtle: rgba(255, 255, 255, 0.045);
+  --aios-surface-hover: rgba(255, 255, 255, 0.09);
+  --aios-backdrop-scrim: rgba(0, 0, 0, 0.48);
+
+  --aios-border-subtle: rgba(255, 255, 255, 0.11);
+  --aios-border-strong: rgba(255, 255, 255, 0.2);
+
+  --aios-text-primary: #f1f5f9;
+  --aios-text-secondary: #cbd5e1;
+  --aios-text-muted: #94a3b8;
+
+  --aios-accent: #10b981;
+  --aios-accent-hover: #34d399;
+  --aios-accent-fg: #09111f;
+  --aios-accent-soft: rgba(16, 185, 129, 0.15);
+  --aios-accent-border: rgba(16, 185, 129, 0.38);
+
+  --aios-status-nominal: #34d399;
+  --aios-status-warning: #fbbf24;
+  --aios-status-danger: #fb7185;
+
+  --aios-shadow-surface: 0 18px 42px -12px rgba(0, 0, 0, 0.62);
+}
+
+html {
+  font-family: var(--aios-font-sans);
+  font-size: calc(16px * var(--aios-font-scale, 1));
+  background-color: var(--aios-canvas-bg);
+  color: var(--aios-text-primary);
+}
+
+body {
+  background-color: var(--aios-canvas-bg);
+  color: var(--aios-text-primary);
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+/* Reusable semantic token surfaces */
+.aios-shell-surface {
+  background-color: var(--aios-surface-shell);
+  backdrop-filter: blur(var(--aios-glass-blur));
+  -webkit-backdrop-filter: blur(var(--aios-glass-blur));
+  border-color: var(--aios-border-subtle);
+  color: var(--aios-text-primary);
+}
+
+.aios-elevated-surface {
+  background-color: var(--aios-surface-elevated);
+  backdrop-filter: blur(var(--aios-glass-blur));
+  -webkit-backdrop-filter: blur(var(--aios-glass-blur));
+  border-color: var(--aios-border-subtle);
+  color: var(--aios-text-primary);
+  box-shadow: var(--aios-shadow-surface);
+}
+
+.aios-subtle-surface {
+  background-color: var(--aios-surface-subtle);
+  border-color: var(--aios-border-subtle);
+}
+
+.aios-accent-button {
+  background-color: var(--aios-accent);
+  color: var(--aios-accent-fg);
+}
+
+.aios-accent-button:hover {
+  background-color: var(--aios-accent-hover);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes ambientDriftA {
+  0%, 100% {
+    transform: translate3d(-4%, -3%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(6%, 5%, 0) scale(1.08);
+  }
+}
+
+@keyframes ambientDriftB {
+  0%, 100% {
+    transform: translate3d(5%, 4%, 0) scale(1.04);
+  }
+  50% {
+    transform: translate3d(-6%, -5%, 0) scale(0.96);
+  }
+}
+
+@keyframes ambientDriftC {
+  0%, 100% {
+    transform: translate3d(0%, 2%, 0) scale(1);
+    opacity: 0.24;
+  }
+  50% {
+    transform: translate3d(-4%, -4%, 0) scale(1.1);
+    opacity: 0.36;
+  }
+}
+
+.ambient-drift-a {
+  animation: ambientDriftA 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+.ambient-drift-b {
+  animation: ambientDriftB 28s ease-in-out infinite;
+  will-change: transform;
+}
+
+.ambient-drift-c {
+  animation: ambientDriftC 18s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+:root[data-ambient-motion="false"] .ambient-drift-a,
+:root[data-ambient-motion="false"] .ambient-drift-b,
+:root[data-ambient-motion="false"] .ambient-drift-c {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-drift-a,
+  .ambient-drift-b,
+  .ambient-drift-c {
+    animation: none;
+  }
+}
+
+/* Subtle dual-theme scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.3);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.48);
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "spec/schemas/agency-foundation-phase1/membership.schema.json",
+  "title": "Membership",
+  "$comment": "PROV: ENT-GROUP-MEMBER, CON-GROUP-MEMBERS-PK, FLD-MEMBER-USER-ID, FLD-MEMBER-INVITED-BY, FLD-MEMBER-UPDATED-AT; mirrors #/components/schemas/Membership; storage table group_members",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "groupId",
+    "role",
+    "status",
+    "joinedAt"
+  ],
+  "properties": {
+    "groupId": {
+      "type": "string",
+      "minLength": 1,
+      "$comment": "PROV: FLD-MEMBER-GROUP-ID"
+    },
+    "role": {
+      "enum": [
+        "owner",
+        "admin",
+        "customer"
+      ],
+      "$comment": "PROV: FLD-MEMBER-ROLE"
+    },
+    "status": {
+      "enum": [
+        "active",
+        "suspended"
+      ],
+      "$comment": "PROV: FLD-MEMBER-STATUS"
+    },
+    "joinedAt": {
+      "type": "string",
+      "format": "date-time",
+      "$comment": "PROV: FLD-MEMBER-JOINED-AT"
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "1.0",
+  "ownershipVersion": 1,
+  "status": "proposed_for_owner_review",
+  "principle": "One canonical owner per entity; every other subsystem derives or replicates and names a deterministic parity check. Mismatch is fail-closed and names the fields.",
+  "entities": [
+    {
+      "entity": "session_event_stream",
+      "canonicalOwner": "DSH Session log (append-only canonical session/event stream)",
+      "derivedReplicas": ["RuleGraph Session/Turn/Step/ToolCall nodes", "telemetry exporters", "memory extractors"],
+      "parityCheck": "(session.id, event.seq) set equality with contiguous-seq/gap report and replay digest; missing/extra events are findings",
+      "status": "proposed"
+    },
+    {
+      "entity": "goal_phase_revision_rounds",
+      "canonicalOwner": "DSH Session log via canonical goal/change events",
+      "derivedReplicas": ["dsh-goal projection (ctx.goals)", "RuleGraph GoalRound nodes", "watchdog resume inputs", "board/report display"],
+      "parityCheck": "goal id/revision/phase/roundsStarted/maxGoalRounds equality; watchdog CAS revision matches latest canonical goal; armed flag is process-local and not persisted or authoritative",
+      "status": "proposed"
+    },
+    {
+      "entity": "task_gate_definition",
+      "canonicalOwner": "Approved plan and manifest (GATE-*, REQ-*, B-* ids and required fields)",
+      "derivedReplicas": ["board task detail/acceptance", "RuleGraph LogicPattern/CodeRule nodes", "reports"],
+      "parityCheck": "GATE/REQ/B id set equality and required field equality; absent or conflicting rule claim is a failing finding",
+      "status": "proposed"
+    },
+    {
+      "entity": "task_workflow_status",
+      "canonicalOwner": "Live project board for human workflow status; DSH goal service/session log for automated goal phase (separate fields)",
+      "derivedReplicas": ["dashboards", "workspace mirror", "RuleGraph observations"],
+      "parityCheck": "Board transition state machine; no orphan task without a goal; goal phase parity against canonical goal/change; never require human workflow status to equal automated goal phase; local pm_* board versus live board MCP mismatch is a finding until owner names the canonical board",
+      "status": "proposed"
+    },
+    {
+      "entity": "memory_node_provenance",
+      "canonicalOwner": "DSH Session log event plus extraction provenance (session.id + event.seq)",
+      "derivedReplicas": ["memory and knowledge-graph stores", "RuleGraph memory references"],
+      "parityCheck": "Every authoritative memory node resolves to session.id+seq and replay digest; unprovenanced nodes are advisory and fail rule activation when claimed authoritative",
+      "status": "proposed"
+    },
+    {
+      "entity": "watchdog_resume_decision",
+      "canonicalOwner": "Latest goal revision in canonical session log; watchdog registry is runtime execution state",
+      "derivedReplicas": ["watchdog registry and wake list", "RuleGraph WatchdogEvent nodes"],
+      "parityCheck": "Resume allowed only when canonical goal phase is active/paused/blocked, not armed, rounds < max, and CAS revision matches; stale revision, complete or budget-exhausted goal is a finding",
+      "status": "proposed"
+    },
+    {
+      "entity": "rule_definition",
+      "canonicalOwner": "Repository policy/spec with one ruleId, scope, unlock and version (for RuleGraph: spec/rulegraph/code-rules.v1.json plus repo rule policy)",
+      "derivedReplicas": ["guard code reference", "board gate/task detail", "plan/manifest", "memory schema where claimed"],
+      "parityCheck": "Rule existence and outcome parity across policy/spec, guard code, board gate, plan/manifest and memory where claimed; guard denials carry ruleId + unlock and each ruleId resolves in board gate definitions and repo rule docs; any missing/conflicting subsystem fails rule activation",
+      "status": "proposed"
+    }
+  ],
+  "reportSections": [
+    "Subsystem inventory",
+    "Entity ownership table",
+    "Authority classification",
+    "Drift findings",
+    "Rule claim parity matrix",
+    "Test-before-deploy gate definition",
+    "Recommended order of repair"
+  ]
+}

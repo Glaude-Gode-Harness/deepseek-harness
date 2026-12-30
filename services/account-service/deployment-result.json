@@ -1,0 +1,46 @@
+{
+  "accountId": "fe3f4dc811744c3285d4bcf2f7e5b753",
+  "workerName": "aios-account-service",
+  "workerUrl": "https://aios-account-service.sparkling-sky-bb67.workers.dev",
+  "d1": {
+    "id": "05fe7d28-4b05-4912-9084-609da347e014",
+    "name": "aios-account-service",
+    "created": false
+  },
+  "migrationStatements": 16,
+  "live": [
+    {
+      "label": "health",
+      "status": 200,
+      "body": {
+        "ok": true,
+        "db": "ok"
+      }
+    },
+    {
+      "label": "me-unauth",
+      "status": 401,
+      "body": {
+        "ok": false,
+        "error": "Sign in to continue."
+      }
+    },
+    {
+      "label": "invalid-invite",
+      "status": 404,
+      "body": {
+        "ok": false,
+        "error": "This invitation link is not valid."
+      }
+    },
+    {
+      "label": "malformed-json",
+      "status": 400,
+      "body": {
+        "ok": false,
+        "error": "Invalid JSON body."
+      }
+    }
+  ],
+  "at": "2026-12-29T01:40:28.596Z"
+}

@@ -1,0 +1,344 @@
+{
+  "agent": "repository-reviewer",
+  "checks": [
+    {
+      "id": "REP-002",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No runtime dependency is added: package.json declares no dependency fields, the plan explicitly excludes FlowGate and new dependencies, and the new/changed files use only Node built-ins and repository-local modules.",
+      "evidence": [
+        "package.json:1-57 — no dependencies/devDependencies/optionalDependencies/peerDependencies; node -e dependency check -> deps null, dev null, optional null, peer null",
+        "plans/repo-rule-guard.plan.md:38-43 — explicitly out of scope: installing FlowGate or adding any runtime dependency",
+        "plans/repo-rule-guard.manifest.json:253-320 — new/changed files are settings/repo-rules.json, lib/repo-rules.js, scripts/repo-rules-check.mjs, test/repo-rules.test.mjs; no package installs or dep additions"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-003",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No HTTP route, request/response field, error code or scope changes. The new policy contract repo-rules.schema.json exists before the plan interfaces and migration; plan section 12 records no new route and the existing desktop contract is unchanged.",
+      "evidence": [
+        "spec/schemas/repo-rule-guard/repo-rules.schema.json:1-87 — valid JSON Schema 2020-12; required version, layout, protectedPaths, jsonRules, routeRule, textRules",
+        "plans/repo-rule-guard.plan.md:66-80 — schema-first contract precedes the machine-readable interfaces; :188-194 records no new HTTP route",
+        "plans/repo-rule-guard.manifest.json:19-40 — apiDocs contracts exist (spec/desktop-shell-api.json, spec/schemas/repo-rule-guard/repo-rules.schema.json); npm run plan:check -> repo-rule-guard.manifest.json PASS, exit 0"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-005",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No credential, token or key value appears in the reviewed artifacts: the security gate reports 0 workspace-blocking findings and 15 owner/host profile-link findings, a credential-pattern scan of plan/manifest/research hits 0, and the plan states no credential use or values.",
+      "evidence": [
+        "node scripts/security-structure-check.mjs --gate --json -> summary.exitCode 0, workspaceBlocking.total 0, ownerHost.total 15; exit 0",
+        "plans/repo-rule-guard.plan.md:180-182 — no credential/secret-ref lookup and no network call; code/tests must not contain secret values or host credential-file names",
+        "plans/repo-rule-guard.manifest.json:587-593 — secretsAndCredentials fileReadsAllowed false, ownerEntryOnly true, no values",
+        "Select-String over plans/repo-rule-guard.plan.md, plans/repo-rule-guard.manifest.json and research/repo-rule-guard/** for cfut_/sk-/Bearer/AKIA/PRIVATE KEY -> 0 hits"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-006",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No .staging/app-patch tree exists and the plan and manifest do not reference a patch bundle; all 11 declared file-structure paths are direct repository paths under the approved root.",
+      "evidence": [
+        "Test-Path .staging -> False; Test-Path .staging/app-patch -> False",
+        "Select-String plans/repo-rule-guard.plan.md and plans/repo-rule-guard.manifest.json for '.staging' or 'app-patch' -> 0 matches",
+        "plans/repo-rule-guard.manifest.json:253-320 — 11 direct fileStructure paths, all under applicationStructure.approvedRoots ['.']"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-008",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Claims stay separated from delivery: the plan is in_review with no code written, the new create paths are absent and labelled planned, FlowGate is stated not loaded, gates are honest MISSING, and figures carry commands and 2026-12-29 dates; C-04 non-reproduction is recorded under REP-029.",
+      "evidence": [
+        "plans/repo-rule-guard.plan.md:5,268-270 — status in_review; no product code before a passing independent review",
+        "Test-Path settings/repo-rules.json -> False; lib/repo-rules.js -> False; scripts/repo-rules-check.mjs -> False; test/repo-rules.test.mjs -> False (all declared create)",
+        "plans/repo-rule-guard.plan.md:64 — FlowGate not evidenced loaded; documentation/schema gates honestly MISSING; :19-23 and :258-266 carry commands and the 2026-12-29 date",
+        "plans/repo-rule-guard.plan.md:258-264 — C-01 'PASS: ... 3 plans validated', C-02 'workspaceBlocking.total 0; ownerHost.total 15', C-03 '9 0 0' reproduce; C-04 does not reproduce (REP-029)"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-009",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Decision rules live in the adopted planning-runbook and schema-first SKILL.md files; current stage, revision, constraints and completed steps live in the plan, manifest and research records, not only in conversation.",
+      "evidence": [
+        ".dsh/skills/planning-runbook/SKILL.md — frontmatter name: planning-runbook; .dsh/skills/schema-first/SKILL.md — name: schema-first",
+        "plans/repo-rule-guard.manifest.json:2,7,83-91 — schemaVersion 2.0, status in_review, planReview revision 1 with pending reviewer",
+        "plans/repo-rule-guard.plan.md:5-8,268-270 — stage, author, revision and review rule recorded durably; research/repo-rule-guard/research.md and provenance.json exist"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-011",
+      "source": "repository_engineering_rule",
+      "status": "fail",
+      "severity": "blocker",
+      "summary": "Plan section 15 records lead/session ids for planner, researcher, builder and gate lead, but the independent reviewers are only labelled 'independent reviewer' and release operator is 'owner-routed'; no authored scope per role is recorded and manifest planReview.reviewerIdentity is a placeholder.",
+      "evidence": [
+        "plans/repo-rule-guard.plan.md:216-225 — schema-reviewer 'independent reviewer (not the author)', plan-reviewer 'independent plan reviewer (not the author or repairer)', completed-work-reviewer 'independent reviewer', release-operator 'owner-routed; no deployment in this slice'; no authored-scope column",
+        "plans/repo-rule-guard.plan.md:6-7 — owner Jason, author/planner lead (session-b6fac82c-6dce-4433-bde1-ae58b046916b); no per-role 'changes authored' record",
+        "plans/repo-rule-guard.manifest.json:83-91 — planReview.reviewerIdentity 'pending independent reviewer; author is lead (...)'",
+        "docs/PLAN_STANDARD.md A9 — roles table requires actual identity (agent id/session or human:<name>) and authored scope"
+      ],
+      "reviewer": "model:repository-reviewer",
+      "fix": "Update plan section 15 to give every role an actual identity and authored/change scope: owner human:Jason; lead (session-b6fac82c-6dce-4433-bde1-ae58b046916b) for planner/researcher/builder/gate-lead; the actual plan-reviewer agent/session id used for this gate; the completed-work reviewer as actually assigned; and release-operator human:Jason or lead with the no-deployment decision. Update manifest planReview.reviewerIdentity with the actual reviewer identity, then re-run plan:check and re-review."
+    },
+    {
+      "id": "REP-012",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "The candidate is authored by lead (session-b6fac82c-6dce-4433-bde1-ae58b046916b) and this independent plan review is returned by a different agent; manifest planReview excludes the author/repairer and plan section 18 requires an identity other than lead.",
+      "evidence": [
+        "plans/repo-rule-guard.plan.md:7,227,268-270 — author/planner lead; reviewer and completed-work reviewer must differ from author/repairer; independent review before code",
+        "plans/repo-rule-guard.manifest.json:83-91 — planReview.reviewerRole 'independent plan reviewer who is not the author or repairer'; reviewerIdentity pending the independent reviewer",
+        ".review/returns-repo-rule-guard/repository-reviewer.json — this return is from reviewer model:repository-reviewer, distinct from lead",
+        "board state query of ~/.dsh/project-office/state.json -> G-190 and T-832 exist with owner lead; no repairer/self-approval recorded"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-013",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Acceptance criteria REQ-001..REQ-006 are fixed before code; no rewrite, narrowing or relaxation is recorded, the builder acts only after plan review passes, and only the owner accepts done.",
+      "evidence": [
+        "plans/repo-rule-guard.plan.md:47-52 — requirements REQ-001..REQ-006; :268-270 no code before passing review; :221 builder is lead after plan review passes",
+        "plans/repo-rule-guard.manifest.json:71-75 — completion checks: owner accepts the work and the card is not moved to done by the builder",
+        "plans/repo-rule-guard.plan.md:280 — owner remains final acceptor; no new owner decision or acceptance-criteria change recorded"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-015",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Lead's author/builder/gate-lead roles are paired with independent plan and completed-work reviewers who author verdicts only; no deployment or release occurs, so no combined duty requiring an owner-approved exception is proposed or silently self-approved.",
+      "evidence": [
+        "plans/repo-rule-guard.plan.md:218-227 — plan-reviewer and completed-work-reviewer are independent of the author/repairer; lead is gate lead",
+        "plans/repo-rule-guard.plan.md:268-270 — independent review required before code; no self-approval",
+        "plans/repo-rule-guard.manifest.json:83-91,594-603 — independent reviewer role; no deployment in this slice and no credential acquired"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-016",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Approved root '.', the 6-entry layout, repository-relative paths and parameter source settings/cloudflare.json are declared in plan section 9 and applicationStructure; design.parameterSource mirrors it and the security gate reports 0 workspace-blocking absolute-path findings.",
+      "evidence": [
+        "plans/repo-rule-guard.plan.md:160-178 — approved root '.', repository-relative path resolution, parameter source settings/cloudflare.json",
+        "plans/repo-rule-guard.manifest.json:555-586 — applicationStructure approvedRoots ['.'], layout lib/test/scripts/settings/spec/docs, parameterSource settings/cloudflare.json and pathResolution; :347 design.parameterSource matches",
+        "settings/cloudflare.json exists; node scripts/security-structure-check.mjs --gate --json -> workspaceBlocking.total 0, exit 0",
+        "docs/APPLICATION_STRUCTURE.md:11,36-40 — approved root and path-resolution rule"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-017",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No relied-on file sits outside the approved tree: the repository has 0 symlinks/junctions and package.json has no link:/file: dependencies. The pre-existing host profile link edges are recorded in the owner-approved structure contract with owner/host relocation and reported as 15 owner/host findings.",
+      "evidence": [
+        "Get-ChildItem -Recurse -Force reparse-point scan -> 0; package.json dependencies absent, so 0 link:/file: entries",
+        "plans/repo-rule-guard.plan.md:160-178 and plans/repo-rule-guard.manifest.json:253-320 — all new/changed paths are repository-relative under '.'",
+        "docs/APPLICATION_STRUCTURE.md:82,90 — remaining host profile plugin-link relocation recorded as owner/host action under the owner-approved T-800 structure contract",
+        "node scripts/security-structure-check.mjs --gate --json -> 15 OUT-OF-TREE-LINK findings, all owner-host in the desktop profile; workspaceBlocking 0; exit 0"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-018",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "npm run plan:check exits 0; the manifest is schemaVersion 2.0, planType implementation, status in_review, declares research/schemaRefs/design/behaviourSpecs/journeyMap/skills/taskGates/citationAppendix/relatedBoard plus applicationStructure/secretsAndCredentials/deploymentAccess and one apiDocs[] with 2 contracts; MISSING gates are reported open.",
+      "evidence": [
+        "npm run plan:check -> PASS: plan manifest gate — 3 plans validated; repo-rule-guard.manifest.json PASS — schema 2.0, API docs 2 (external 0, contracts 2), 5 research artifacts, 1 entity schema, 2 workflows/4 diagrams, 11 files, 5 behaviour specs/3 journey steps, 8 skills, 1 task gate, citation 5 rows (4 verified, 1 unverified, 1 planned) [open: documentationGate MISSING; schemaGate MISSING]; exit 0",
+        "plans/repo-rule-guard.manifest.json:2-7 — schemaVersion 2.0, planType implementation, status in_review",
+        "plans/repo-rule-guard.manifest.json:19-603 — all required blocks present; Test-Path .review/gate-result-repo-rule-guard.json -> False, allowed while in_review"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-019",
+      "source": "repository_engineering_rule",
+      "status": "fail",
+      "severity": "blocker",
+      "summary": "The research index, provenance register and five declared bundle kinds exist, and the 12 recorded entries resolve to pinned sources, locators, evidence and downstream paths. However capability rows CAP-002..CAP-005 in 04-capabilities.md are not provenance entries in provenance.json.",
+      "evidence": [
+        "research/repo-rule-guard/research.md, provenance.json, open-questions.json, 01-landscape.md, 02-oss.md, 03-specs/schemas/README.md, 04-capabilities.md, 05-qualification.md exist; manifest research.artifacts (5 kinds) all exist",
+        "research/repo-rule-guard/04-capabilities.md:5-9 — capability rows CAP-001, CAP-002, CAP-003, CAP-004, CAP-005; table has no status or relies-on columns",
+        "research/repo-rule-guard/provenance.json:75-223 — entries are CAP-001, CON-001..003, API-001, DEC-001..002, REJ-001, ENT-POLICY, FLD-POLICY-VERSION, FLD-POLICY-SHA256, FLD-POLICY-VALIDATED-AT only; CAP-002..CAP-005 absent",
+        "node provenance cross-check over research bundle, plan, manifest and schema -> MISSING CAP-002, CAP-003, CAP-004, CAP-005 in research/repo-rule-guard/04-capabilities.md",
+        "research/repo-rule-guard/research.md:61-62 — evidence index lists CAP-001 only"
+      ],
+      "reviewer": "model:repository-reviewer",
+      "fix": "Add provenance entries CAP-002..CAP-005 (kind capability, status VERIFIED, each with sourceRef, locator, evidenceRef and resolving downstream[]) or delete/relabel the unregistered rows; add status and 'what relies on it' columns to research/04-capabilities.md and update the research index; re-run plan:check and re-review."
+    },
+    {
+      "id": "REP-020",
+      "source": "repository_engineering_rule",
+      "status": "fail",
+      "severity": "blocker",
+      "summary": "The RepoRulePolicy JSON Schema, researchEntries, @prov/$comment pointers, migration and non-empty rollback exist and the table is created by the cited migration. But engineEvidence is only 'planned: ... recorded after implementation'; no real engine command, output or evidence path is recorded.",
+      "evidence": [
+        "spec/schemas/repo-rule-guard/repo-rules.schema.json:1-87 — JSON Schema 2020-12; $comment PROV ENT-POLICY, CON-001, CON-003, FLD-POLICY-VERSION all resolve in provenance.json",
+        "spec/schemas/repo-rule-guard/migrations/0001_repo_rule_policy.sql and 0001_repo_rule_policy.rollback.sql — CREATE TABLE repo_rule_policy with resolving @prov pointers; rollback DROP TABLE; entities[].tables ['repo_rule_policy']",
+        "plans/repo-rule-guard.manifest.json:148-165 — engine node:sqlite; engineEvidence 'planned: npm run repo:test applies the migration forward and rollback ... recorded after implementation'; schemaGate MISSING is allowed while in_review and reported open",
+        "reviewer replay node:sqlite forward+insert+rollback -> rows after forward+insert 1, tables after rollback 0, exit 0; this command/output/evidence path is not recorded in engineEvidence",
+        "plans/repo-rule-guard.plan.md:258-266 — citation appendix has no engine-validation row"
+      ],
+      "reviewer": "model:repository-reviewer",
+      "fix": "Run the forward migration, one insert and the rollback on node:sqlite now and record the exact command, real output/exit code and evidence path in schemaRefs.migrations[0].engineEvidence plus a citation-appendix row; keep schemaGate MISSING reported open until an independent schema reviewer records pass; re-run plan:check and re-review."
+    },
+    {
+      "id": "REP-021",
+      "source": "repository_engineering_rule",
+      "status": "fail",
+      "severity": "blocker",
+      "summary": "W1 has context, dataflow, sequence and error flow, but W2 is covered only by the D-4 flowchart; section 8.3 is the only sequence diagram, so key workflow W2 lacks the required sequence per workflow. Workflow invariants and failure modes also carry no REQ/B test link in the manifest.",
+      "evidence": [
+        "plans/repo-rule-guard.manifest.json:193-217 — W2 diagramIds ['D-4']; :219-252 — D-4 kind flowchart, only D-3 kind sequence and its workflowIds ['W1']",
+        "plans/repo-rule-guard.plan.md:120-138 — section 8.3 sequence is W1 guard evaluation; :140-156 section 8.4 W2 is only a flowchart; no sequence for W2",
+        "plans/repo-rule-guard.plan.md:158 — failure modes listed by rule id, not tied to REQ-nnn or B-nn; manifest W1/W2 invariants/failureModes have no REQ/B references",
+        "docs/PLAN_STANDARD.md A3/REP-021 — required view 3 is a sequence diagram per key workflow; invariants and failure modes are each tied to a requirement or test"
+      ],
+      "reviewer": "model:repository-reviewer",
+      "fix": "Add a Mermaid sequence diagram for W2 (for example D-5) under its anchor heading and add it to manifest design.diagrams with workflowIds ['W2'] and W2 diagramIds; tie each W1/W2 invariant and failure mode to a REQ-nnn or B-nn test id; re-run plan:check and re-review."
+    },
+    {
+      "id": "REP-022",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Four non-empty fenced Mermaid diagrams D-1..D-4 sit under their matching anchor headings; kinds cover context, dataflow, sequence and flowchart. Every workflow W1/W2 is linked to at least one diagram and the manifest inventory matches the plan.",
+      "evidence": [
+        "plans/repo-rule-guard.plan.md:88-98 (D-1 flowchart LR, anchor 8.1), :102-118 (D-2 flowchart TD, 8.2), :122-138 (D-3 sequenceDiagram, 8.3), :142-156 (D-4 flowchart LR, 8.4) — each fenced mermaid block carries %% D-n",
+        "plans/repo-rule-guard.manifest.json:168-252 — W1/W2 diagramIds resolve; diagrams D-1..D-4 kinds context/dataflow/sequence/flowchart with workflowIds W1/W1/W1/W2; every workflow covered",
+        "npm run plan:check -> repo-rule-guard.manifest.json PASS ... 2 workflow(s)/4 diagram(s); exit 0"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-023",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "All 11 fileStructure entries have valid actions (4 create paths absent, 7 modify paths present), responsibility and REQ traces; the 4-module map, approved root '.', parameter source and credential refs mirror the T-800 blocks, and plan section 9 mirrors the manifest.",
+      "evidence": [
+        "node fileStructure check -> 11 entries; OK create absent settings/repo-rules.json, lib/repo-rules.js, scripts/repo-rules-check.mjs, test/repo-rules.test.mjs; OK modify exists index.js, package.json, docs/DEVELOPER_API.md, docs/APPLICATION_STRUCTURE.md, README.md, migrations SQL/rollback; 0 bad actions; every requirements[] non-empty",
+        "plans/repo-rule-guard.manifest.json:321-348 — moduleMap 4 modules; parameterSource settings/cloudflare.json; credentialRefs [CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID]",
+        "plans/repo-rule-guard.manifest.json:555-593 — applicationStructure approvedRoots ['.'], layout lib/test/scripts/settings/spec/docs, parameterSource settings/cloudflare.json; secretsAndCredentials credentialRefs same set; mirror cross-check true/true",
+        "plans/repo-rule-guard.plan.md:164-178 — plan table mirrors all 11 paths/actions; settings/cloudflare.json exists"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-024",
+      "source": "repository_engineering_rule",
+      "status": "fail",
+      "severity": "blocker",
+      "summary": "apiDocs[] contains only two kind:'contract' entries (desktop shell contract, repo-rules schema). The plan relies on the Harness DSH tools.guard API and pins it at research/repo-rule-guard/pinned/dsh-tools-guard.md, but no kind:'external' apiDocs entry with path/versionPin/capabilityIds/status/retrievedAt is declared.",
+      "evidence": [
+        "plans/repo-rule-guard.manifest.json:19-40 — apiDocs[] has 2 entries, both kind 'contract' (spec/desktop-shell-api.json, spec/schemas/repo-rule-guard/repo-rules.schema.json); npm run plan:check prints 'API docs 2 (external 0, contracts 2)'",
+        "plans/repo-rule-guard.plan.md:188-194 — plan relies on ctx.tools.guard and cites research/repo-rule-guard/pinned/dsh-tools-guard.md as the capability source",
+        "research/repo-rule-guard/pinned/dsh-tools-guard.md:1-9 — DSH 0.4.0-rc.1 tools Service guard(guard)/checkGuards contract, read 2026-12-29; file exists and provenance CAP-001 is VERIFIED",
+        "docs/PLAN_STANDARD.md A5/REP-024 — every external or Harness API the plan relies on is pinned in apiDocs[] kind external with capabilityIds and status"
+      ],
+      "reviewer": "model:repository-reviewer",
+      "fix": "Add one top-level apiDocs[] entry kind 'external' for the DSH tools.guard service contract: path 'research/repo-rule-guard/pinned/dsh-tools-guard.md', version/versionPin 'DSH 0.4.0-rc.1', capabilityIds ['CAP-001'] (and any additional capability ids), status 'VERIFIED', retrievedAt '2026-12-29', section 'guard/checkGuards'; reference it in plan section 12; re-run plan:check and re-review."
+    },
+    {
+      "id": "REP-025",
+      "source": "repository_engineering_rule",
+      "status": "fail",
+      "severity": "blocker",
+      "summary": "Every REQ is covered by a behaviour spec and every B-xx by GATE-REPO-01, with inputs/outputs/errors/boundaries and declared commands. But B-04 names scripts/repo-rules-check.mjs, the production gate itself, rather than an acceptance test file; the declared test/repo-rules.test.mjs is where the fixture tests belong.",
+      "evidence": [
+        "plans/repo-rule-guard.manifest.json:384-394 — B-04 testRef 'scripts/repo-rules-check.mjs', command 'npm run repo:check'; :396-405 B-05 testRef scripts/verify.mjs",
+        "plans/repo-rule-guard.plan.md:205 — section 13 B-04 Test cell 'scripts/repo-rules-check.mjs against fixture copies'",
+        "plans/repo-rule-guard.manifest.json:273-276 — test/repo-rules.test.mjs responsibility is positive and negative acceptance tests for the evaluator, route checker and repo gate",
+        "node coverage check -> plan REQ tokens REQ-001..REQ-006 all covered; behaviour specs uncovered by taskGates: none; commands in validationMethod/completionValidation include repo:test, repo:check and check"
+      ],
+      "reviewer": "model:repository-reviewer",
+      "fix": "Change B-04's testRef in manifest behaviourSpecs and the plan section 13 Test cell to test/repo-rules.test.mjs with named fixture-root negative/positive tests and the exact commands ('npm run repo:test', plus 'npm run repo:check' for the whole-tree run); make B-05's acceptance test reference explicit as well; re-run plan:check and re-review."
+    },
+    {
+      "id": "REP-026",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "All three journey steps J-01..J-03 map to servedBy surfaces (index.js guard, lib/repo-rules.js, scripts/repo-rules-check.mjs, docs/DEVELOPER_API.md, the spec contract) with evidence paths that exist or are declared create paths and testRef test/repo-rules.test.mjs; no new component/job surface is orphaned.",
+      "evidence": [
+        "plans/repo-rule-guard.manifest.json:407-460 — journeyMap J-01/J-02/J-03; servedBy evidence index.js, lib/repo-rules.js, scripts/repo-rules-check.mjs, docs/DEVELOPER_API.md, spec/desktop-shell-api.json; testRef test/repo-rules.test.mjs",
+        "plans/repo-rule-guard.manifest.json:253-320 — the create-path evidence items are declared; index.js, docs/DEVELOPER_API.md and spec/desktop-shell-api.json exist",
+        "plans/repo-rule-guard.plan.md:208-212 — section 14 maps J-01..J-03 to the guard, repo check and route rule with D-3/D-4 evidence",
+        "plans/repo-rule-guard.plan.md:37-43 — no new HTTP route or UI panel; no new contract operation to orphan"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-027",
+      "source": "repository_engineering_rule",
+      "status": "fail",
+      "severity": "blocker",
+      "summary": "All eight declared skills are repository SKILL.md paths that exist with matching frontmatter names, and the six required roles are declared. However plan section 15 records only role labels for the independent reviewers and 'owner-routed' for the release operator, not actual agent/session or human:<name> identities; manifest reviewer identity is pending.",
+      "evidence": [
+        "plans/repo-rule-guard.manifest.json:461-534 — 8 skills all source repo; paths .dsh/skills/{planning-runbook,schema-first,critical-security-audit,cloudflare-deploy-access}/SKILL.md exist; frontmatter names match; roles cover planner, builder, plan-reviewer, completed-work-reviewer, gate-lead, release-operator plus researcher/schema-reviewer",
+        "plans/repo-rule-guard.plan.md:216-225 — schema-reviewer 'independent reviewer (not the author)', plan-reviewer 'independent plan reviewer (not the author or repairer)', completed-work-reviewer 'independent reviewer', release-operator 'owner-routed; no deployment in this slice'",
+        "plans/repo-rule-guard.manifest.json:83-91 — planReview.reviewerIdentity 'pending independent reviewer; author is lead (session-b6fac82c-6dce-4433-bde1-ae58b046916b)'",
+        "plans/repo-rule-guard.plan.md:6,227 — owner Jason; policy/legal routed to human:Jason Trindade"
+      ],
+      "reviewer": "model:repository-reviewer",
+      "fix": "In plan section 15 record actual identities (agent id / DSH session id or human:<name>) for owner human:Jason, researcher/planner/builder/gate-lead lead with session id where known, each independent plan/completed-work/schema/documentation reviewer as actually assigned, and the release operator (human:Jason or lead) with the no-deployment decision; update manifest planReview.reviewerIdentity to the actual reviewer; re-run plan:check and re-review."
+    },
+    {
+      "id": "REP-028",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "One card PC-01 maps to board task T-832 under goal G-190 and carries GATE-REPO-01 with exact Reads/Pass/Fail/Evidence; behaviourSpecIds cover B-01..B-05 and every spec is covered, and manifest relatedBoard.taskIds/goalId agree. Live board state holds G-190 and T-832 (project P-22, T-832 goal G-190, in_progress).",
+      "evidence": [
+        "plans/repo-rule-guard.manifest.json:92-95,535-547 — relatedBoard goalId G-190, taskIds ['T-832']; taskGates single PC-01/boardTaskId T-832/goalId G-190/gateId GATE-REPO-01 with reads/pass/fail/evidence and behaviourSpecIds B-01..B-05",
+        "board state query of ~/.dsh/project-office/state.json -> G-190 {projectId:'P-22', title:'Harden repo rule enforcement...', status:'active'} and T-832 {projectId:'P-22', goalId:'G-190', status:'in_progress', detail includes 'Completion gate: ...'}",
+        "plans/repo-rule-guard.plan.md:229-235 — PC-01/T-832/G-190 table and GATE-REPO-01 Reads/Pass/Fail/Evidence mirror the manifest",
+        "node coverage check -> every behaviour spec is covered by a taskGate; npm run plan:check -> PASS, exit 0"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-029",
+      "source": "repository_engineering_rule",
+      "status": "fail",
+      "severity": "blocker",
+      "summary": "plan:check, C-02 and C-03 reproduce and the appendix counts 5/4/1/1 match. C-04 does not: its command prints 'false true' now, not the recorded 'true true', because index.js registers tools.guard via ctx.inject(['tools']) and contains no literal ctx.tools.guard.",
+      "evidence": [
+        "plans/repo-rule-guard.plan.md:258-266 — 5-column appendix C-01..C-05; counts 5 total, 4 verified, 1 unverified, 1 planned; manifest citationAppendix (548-554) matches",
+        "node scripts/plan-gate.mjs -> 'PASS: plan manifest gate — 3 plans validated'; exit 0 (C-01 reproduces)",
+        "node scripts/security-structure-check.mjs --gate --json -> summary.exitCode 0, workspaceBlocking.total 0, ownerHost.total 15; exit 0 (C-02 reproduces)",
+        "C-03 command -> '9 0 0' (reproduces); C-04 command checking h.includes('ctx.tools.guard') and h.includes('evaluateToolAccess') -> 'false true' but plan.md:263 records 'true true' (does not reproduce)",
+        "index.js:2101-2118 — ctx.inject(['tools'], ...) calls tools.guard(...) and evaluateToolAccess; no literal 'ctx.tools.guard' (Select-String -> none); plans/repo-rule-guard.plan.md:18,210 and research/repo-rule-guard/research.md:26,39 repeat the ctx.tools.guard wording"
+      ],
+      "reviewer": "model:repository-reviewer",
+      "fix": "Correct C-04 to test the real code (for example h.includes('tools.guard') and h.includes('evaluateToolAccess') -> 'true true') or record the actual 'false true' output and adjust the row status/claim; update plan section 2/section 14 and the research index wording to tools.guard registered via ctx.inject(['tools']); re-run plan:check and re-review."
+    }
+  ]
+}

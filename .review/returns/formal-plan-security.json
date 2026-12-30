@@ -1,0 +1,111 @@
+{
+  "agent": "security-reviewer",
+  "checks": [
+    {
+      "id": "SEC-002",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "The plan edits packaging metadata, schemas, local gate scripts and tests only; it adds no plugin permission, sandbox rule or approval-policy widening and forwards no upstream escalation. Profile editing, publishing and deployment stay out of scope.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:49-56 - out of scope: creating ai-os-plugins, publishing to npm, deploying a service, installing into a live profile, editing a DSH profile, or changing index.js/client.js.",
+        "plans/aios-plugin-distribution.plan.md:74 - REQ-013: Phase 1 tools MUST NOT write a profile, publish, deploy, read credentials or migrate a bundle; Phase 2 stays blocked behind owner decisions and a separate reviewed plan.",
+        "plans/aios-plugin-distribution.manifest.json:460-677 - design.fileStructure adds or modifies only gate scripts, tests, schemas, migrations, docs, package/locale manifests and verify.mjs; no sandbox, permission or approval-policy setting.",
+        "plans/aios-plugin-distribution.manifest.json:564-567 - package.json change is limited to adding gate/inventory/registry/test scripts and wiring them into check.",
+        "cordis.patch.yml:1-5 - existing additive sidebar entry aios-desktop-native with config {}; not modified by the plan.",
+        "package.json:29-45 - dsh.bundle and dsh.client declarations are unchanged by the plan; no escalation or policy field is added.",
+        "node scripts/plan-gate.mjs -> 'PASS: plan manifest gate - 5 plans validated' on the repaired candidate."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-003",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Third-party repository manifests, locales, detail docs, icons and registry indexes are parsed as read-only data. The only pack step is a no-install, script-disabled npm pack --dry-run --ignore-scripts; no network, install, clone or instruction-execution path exists.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:62 - REQ-001: inventory scans runtime-supplied roots without writing, network access, installs or clones and classifies items into closed enums with an evidence path.",
+        "plans/aios-plugin-distribution.plan.md:74 - REQ-013: no network, installs, clones, publish or deploy; fail closed on malformed input, path escapes and symlink escapes.",
+        "plans/aios-plugin-distribution.plan.md:670 - B-06: no install, no network, no script execution; uses npm pack --dry-run --json --ignore-scripts and fails closed if npm is unavailable.",
+        "plans/aios-plugin-distribution.manifest.json:805-811 - B-06 boundaries: scripts disabled; pack failure, npm unavailable or unparsable output fail closed.",
+        "plans/aios-plugin-distribution.plan.md:65 - REQ-004: detail docs are checked mechanically for links, images, size and path containment; promotional prose is content review, not instruction execution.",
+        "plans/aios-plugin-distribution.manifest.json:19-124 - apiDocs entries are pinned local snapshot files and repository contracts read as reference data only; no remote fetch."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-004",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No credential value enters plan output, logs, evidence or messages: the slice uses and reads no credential, requires secret-shaped-value rejection before evidence writes, uses synthetic test fixtures only, and the security gate reports zero workspace-blocking secret findings.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:11 - 'No secret value is read, written, printed or stored by this plan.'",
+        "plans/aios-plugin-distribution.plan.md:62 - REQ-001: before writing evidence reject host absolute paths, UNC/home paths and secret-shaped values; tests inspect generated audit files explicitly.",
+        "plans/aios-plugin-distribution.plan.md:229 - CLI rejects secret-shaped output; plan:632,634 test matrix covers output path/secret sanitizer and audit inspection.",
+        "plans/aios-plugin-distribution.plan.md:615-616 - no script or test reads a credential file or environment token; tests use synthetic fixture strings and must prove no secret-shaped value is emitted; the host residual files are not read or printed.",
+        "plans/aios-plugin-distribution.manifest.json:1109-1115 - secretsAndCredentials.fileReadsAllowed=false, ownerEntryOnly=true; no secret value read, copied, printed or embedded.",
+        "node scripts/security-structure-check.mjs --gate --json -> result PASS, exitCode 0, workspaceBlocking.total 0; no IN-REPO-SECRET-FILE, SECRET-FILE-REF or CREDENTIAL-FILE-READ findings.",
+        "Repo-wide secret-like filename scan (excluding .git/node_modules) -> 0 .env/.secrets.env/*.token/.credentials*/*.key/*.pem files; vault/ holds only watchdog-schema.json."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-006",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "The slice adds no external endpoint, host or integration; publishing, deployment and network access are out of scope. The only external references are pinned local research notes and repository contracts, and future registry hosting stays an unconfirmed owner decision.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:657 - 'No outbound endpoint or integration is added; no Google/Cloudflare/Twilio-style network integration is introduced by this slice.'",
+        "plans/aios-plugin-distribution.plan.md:52,74 - publishing, deployment, install and any network contact are out of scope and forbidden for Phase 1.",
+        "plans/aios-plugin-distribution.plan.md:148 - OQ-06: registry URL/hosting and publish authority remain unconfirmed owner decisions.",
+        "plans/aios-plugin-distribution.manifest.json:19-124 - apiDocs lists 2 external local pinned notes and 7 local contract paths; no new external host.",
+        "plans/aios-plugin-distribution.manifest.json:1116-1117 - deploymentAccess.route: no deployment, publish, install, repository creation or profile mutation in Phase 1; local gate and CLI only.",
+        "plans/aios-plugin-distribution.plan.md:409,480 - Phase 2 registry publication is blueprint only, requires a separate reviewed plan and an owner-approved URL."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-007",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Credential handling is by reference only: no credential is acquired or read, refs appear by name, readiness is verified, and fallback to files is forbidden. Live vault_status is ok and both refs report configured; the workspace secret gate is clean.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:609-617 - source of truth DSH Host credential service/owner-only vault by reference; refs by name only; no secret-file reads; STOP if not ready with no fallback; no token acquired; future tokens revoked in finally; vault readiness is not SEC-008 closure.",
+        "plans/aios-plugin-distribution.plan.md:620-635 - no deployment or publish; scopes none; TTL 1 minute; CLOUDFLARE_API_TOKEN declared for the existing seam only and not used; revocation not applicable.",
+        "plans/aios-plugin-distribution.manifest.json:1109-1125 - fileReadsAllowed=false, ownerEntryOnly=true, credentialRefs names only; vaultReady=true from metadata check only.",
+        "vault_status -> ok:true, schemaDigest 2b20d825ccb55622906b03604733cd8dfdeaf836a6fcc10c6812cb3d5bc15b06, roles coder/planner/researcher/watchdog, counts.total 0, no issued records.",
+        "watchdog_credential_status_get CLOUDFLARE_API_TOKEN -> configured:true, source:file; CLOUDFLARE_ACCOUNT_ID -> configured:true, source:file (masked metadata only; values not recorded).",
+        "node scripts/security-structure-check.mjs --gate --json -> PASS, exitCode 0, workspaceBlocking.total 0; no CREDENTIAL-FILE-READ or SECRET-FILE-REF findings.",
+        "docs/APPLICATION_STRUCTURE.md:44,68-74 - settings/cloudflare.json holds non-secret identifiers and ref names only; credentials come from the DSH credential service by name through owner-only entry; no file reads."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-008",
+      "source": "security_review_criterion",
+      "status": "fail",
+      "severity": "blocker",
+      "summary": "Disclosure is now accurate (plan sections 10/20 and the manifest record the three host MCP token files, open GATE-SEC008 and the release block), and the repo tree is clean with a .gitignore baseline. SEC-008 is still not met: consumers remain unswitched, the three files are not retired, and no owner-approved exception is recorded.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:616 - new disclosure: a host-side residual remains open; three MCP token files (cloudflare-mcp, findings-mcp, board-mcp) are in the DSH home; 'GATE-SEC008 is not fully closed'; the owner must migrate consumers to Vault refs and retire the files, or record an owner-approved exception; hold and release block remain.",
+        "plans/aios-plugin-distribution.plan.md:617 - readiness is explicitly not SEC-008 closure: 'GATE-SEC008 remains open for the three host residual token files'.",
+        "plans/aios-plugin-distribution.plan.md:635,895 - release status and section 20 security hold record GATE-SEC008 open for the three host-side MCP token files and require owner retirement/exception.",
+        "plans/aios-plugin-distribution.manifest.json:1109-1115 - secretsAndCredentials.sweepRule records the host-side SEC-008 residual and owner remediation or approved exception.",
+        "plans/aios-plugin-distribution.manifest.json:1126-1130 - securityHold.status keeps GATE-SEC008 open; remediationComplete=false, accepted=false.",
+        "docs/audits/disposal-record-2026-12-29-vault-sweep.md:6,50 - the three MCP token files (cloudflare-mcp, findings-mcp, board-mcp) were stored under SWEPT refs but kept in place as file_kept; all three still exist in the DSH home as residual host-side SEC-008 items.",
+        "docs/audits/disposal-record-2026-12-29-vault-sweep.md:60-64 - 'Residual (SEC-008 not fully closed)': the 3 MCP token files remain; retiring them requires migrating the profile config/tooling to Vault refs; direct env-file readers still need the Host/Vault resolver.",
+        "docs/updates/2026-12-29-P-27-03.md:5,17,107 - 'SEC-008 stays open for the 3 MCP token files kept in place'; GATE-SEC008 OPEN with remaining scope: migrate or explicitly decide the 3 token files.",
+        "docs/APPLICATION_STRUCTURE.md:82 - remaining owner action: sweep/retire the remaining AUD-02 host-side secret/parameter files into the vault and record disposal without values.",
+        "docs/audits/disposal-record-2026-12-29-vault-sweep.md:48,55-57 - 3 project env files hold only ${VAULT:SWEPT_...} references (0 literals), 88 bindings, 3 credential-store backups deleted: partial closure only.",
+        "Repo-wide secret-like filename scan (excluding .git/node_modules) -> 0 .env/.secrets.env/*.token/.credentials*/*.key/*.pem files; .gitignore:11-39 ignores .env, .env.*, *.env, .secrets.env, *.token, .credentials.yaml/.yml, extensions/aios-companion/config.js, sidecar/bridge-token.txt and vault/* except vault/watchdog-schema.json.",
+        "node scripts/security-structure-check.mjs --gate --json -> PASS, exitCode 0, workspaceBlocking.total 0 (only 15 owner-host OUT-OF-TREE-LINK); the scan covers the repo tree, not the host DSH home residual."
+      ],
+      "reviewer": "model:security-reviewer",
+      "fix": "The plan-side defect is corrected (residual disclosed, release blocked, owner remediation named). SEC-008 stays open until the Owner/Host actually closes it: migrate the DSH profile config (cloudflare-mcp, findings-mcp) and board MCP tooling to resolve their tokens by reference from the DSH credential seam using the already-stored SWEPT refs, then delete the three token files from the DSH home and write a value-free disposal record (path, ref name, disposition, date); or record an explicit owner-approved documented exception. Then update GATE-SEC008 and the plan sections 10/20 and repository records to closure/exception and keep the hold active until verified. Do not read, copy or print token values; owner entry only. No further plan change is required for this slice's own scope; it adds no credential or secret file, no token file sits in the repository tree, and the .gitignore baseline is present."
+    }
+  ]
+}

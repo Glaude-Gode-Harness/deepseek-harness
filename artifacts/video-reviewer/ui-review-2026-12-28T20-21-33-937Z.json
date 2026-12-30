@@ -1,0 +1,16 @@
+{
+  "id": "ui-review-2026-12-28T20-21-33-937Z",
+  "capture": "title=DeepSeek Harness",
+  "fps": 8,
+  "durationSeconds": 6,
+  "startedAt": "2026-12-28T20:21:33.944Z",
+  "endedAt": "2026-12-28T20:21:43.641Z",
+  "sizeBytes": 19015,
+  "state": "completed",
+  "error": "",
+  "warning": "Recording is almost entirely black. The target window may be covered by another window or not capturable with gdigrab. Keep the target window visible and in front, or record the full desktop (leave Window title empty).",
+  "analysis": {
+    "durationSeconds": 9.38,
+    "blackSeconds": 9.25
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "AI OS 桌面（原生）",
+    "description": "在 DSH 中打开全画布原生桌面，提供全画布应用、AI OS 外壳首页与设计系统、原生对话 + 浏览器、对话 + 画布、项目管理器 + 遥测、记忆、看门狗、开发者 API 规格和 ui-deliverables 合约。聊天使用 DSH 会话，项目与遥测读取本地 project-office 与 token-monitor 路由；按住说话使用 DSH 语音转文本，语音聊天侧栏复用现有 DeepSeek TTS 路由朗读回复。 新增 Open Chat：格式化聊天回复、原生 Trajectory 与 Statistics 标签页、推理分析、暂停与引导工具。"
+  }
+}

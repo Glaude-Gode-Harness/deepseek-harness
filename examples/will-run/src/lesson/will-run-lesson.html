@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 1 — Learn How To Create Your Own Game! — Will Run Academy</title>
+<meta name="description" content="Lesson 1: a kid-friendly, six-phase mission that shows you how to create your own game: idea, research, design, sharing, plan, build, test and publish.">
+<style>
+  :root {
+    --bg: #070b1c;
+    --bg-2: #0c1433;
+    --panel: #111b3d;
+    --line: rgba(255, 255, 255, 0.12);
+    --ink: #f6f8ff;
+    --muted: #aebad8;
+    --gold: #ffd166;
+    --orange: #ffa94d;
+    --green: #6ee7b7;
+    --cyan: #67e8f9;
+    --purple: #b39dff;
+    --pink: #ff8fab;
+    --red: #ff6b81;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: "Segoe UI", "Trebuchet MS", system-ui, -apple-system, sans-serif; overflow: hidden; -webkit-font-smoothing: antialiased; }
+  body {
+    background:
+      radial-gradient(900px 520px at 8% 0%, rgba(179, 157, 255, 0.16), transparent 60%),
+      radial-gradient(760px 500px at 94% 12%, rgba(255, 209, 102, 0.12), transparent 62%),
+      radial-gradient(800px 600px at 62% 112%, rgba(103, 232, 249, 0.10), transparent 64%),
+      linear-gradient(180deg, #080d20 0%, #060a1a 100%);
+  }
+  body::before {
+    content: "";
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1.4px);
+    background-size: 26px 26px;
+    mask-image: linear-gradient(180deg, rgba(0,0,0,.9), transparent 70%);
+  }
+  button { font-family: inherit; }
+  button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+  .emoji { font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; }
+
+  .app { position: relative; z-index: 1; height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* ---------- Top bar: the north star is always visible ---------- */
+  .top {
+    flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 22px; background: rgba(7, 11, 28, 0.86); border-bottom: 1px solid var(--line);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); z-index: 10;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .brand-mark {
+    flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
+    font-size: 26px; background: linear-gradient(160deg, #2a1c56, #15265a);
+    border: 1px solid rgba(255, 209, 102, 0.4);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+  .brand-kicker { font-size: 10px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); }
+  .brand-title { font-size: clamp(16px, 1.7vw, 22px); font-weight: 850; letter-spacing: -0.015em; line-height: 1.15; color: #fff7ea; }
+  .brand-title em { font-style: normal; color: var(--gold); }
+  .top-play {
+    appearance: none; flex: none; display: inline-flex; align-items: center; gap: 7px;
+    height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+    border: 1px solid rgba(255, 209, 102, 0.5); background: rgba(255, 209, 102, 0.12);
+    color: #ffe9b5; font-weight: 800; font-size: 14px; transition: background .15s ease, border-color .15s ease;
+  }
+  .top-play:hover { background: rgba(255, 209, 102, 0.24); border-color: var(--gold); }
+
+  /* ---------- Phase strip ---------- */
+  .phase-strip {
+    flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 18px;
+    overflow-x: auto; overflow-y: hidden; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(9, 14, 36, 0.62); scrollbar-width: none;
+  }
+  .phase-strip::-webkit-scrollbar { display: none; }
+  .app[data-view="cover"] .phase-strip { display: none; }
+  .phase-chip {
+    --accent: var(--gold);
+    appearance: none; flex: none; display: inline-flex; align-items: center; gap: 7px;
+    height: 36px; padding: 0 13px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+    border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); color: var(--muted);
+    font-size: 13px; font-weight: 750; transition: background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .chip-num { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(255, 255, 255, 0.09); color: var(--ink); font-size: 11px; font-weight: 850; }
+  .chip-icon { font-size: 15px; }
+  .phase-chip:hover { color: var(--ink); border-color: rgba(255, 255, 255, 0.3); }
+  .phase-chip.is-done { color: var(--ink); border-color: rgba(110, 231, 183, 0.35); }
+  .phase-chip.is-done .chip-num { background: var(--green); color: #06281c; }
+  .phase-chip.is-current { color: #141006; background: linear-gradient(135deg, var(--gold), var(--orange)); border-color: transparent; box-shadow: 0 6px 18px rgba(255, 180, 80, 0.28); }
+  .phase-chip.is-current .chip-num { background: rgba(20, 16, 6, 0.18); color: #141006; }
+
+  /* ---------- Stage & slides ---------- */
+  .stage { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: clamp(16px, 2.4vw, 34px) clamp(16px, 3vw, 44px) 28px; scroll-behavior: smooth; }
+  .stage::-webkit-scrollbar { width: 10px; }
+  .stage::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+  .slide { display: none; max-width: 1180px; margin: 0 auto; }
+  .slide.active { display: block; animation: rise .26s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---------- Cover ---------- */
+  .cover-hero { display: flex; align-items: center; gap: clamp(18px, 3.2vw, 44px); padding: clamp(4px, 1vw, 14px) 0 clamp(14px, 2vw, 24px); }
+  .hero-art { position: relative; flex: 0 0 auto; width: clamp(200px, 24vw, 290px); aspect-ratio: 1 / 1; display: grid; place-items: center; }
+  .hero-glow { position: absolute; inset: 8%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 209, 102, 0.36), rgba(179, 157, 255, 0.18) 46%, transparent 72%); filter: blur(8px); }
+  .hero-ring { position: absolute; inset: 12%; border-radius: 50%; border: 2px dashed rgba(255, 209, 102, 0.42); animation: spin 30s linear infinite; }
+  .hero-console { position: relative; font-size: clamp(90px, 11.5vw, 140px); line-height: 1; filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.55)); animation: float 5s ease-in-out infinite; z-index: 1; }
+  .orbit { position: absolute; font-size: clamp(30px, 3.8vw, 48px); filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5)); animation: float 4s ease-in-out infinite; }
+  .orbit.o1 { top: 3%; left: 7%; animation-delay: -1s; }
+  .orbit.o2 { top: 7%; right: 3%; animation-delay: -2s; }
+  .orbit.o3 { bottom: 7%; left: 1%; animation-delay: -0.5s; }
+  .orbit.o4 { bottom: 3%; right: 7%; animation-delay: -1.6s; }
+  .orbit.o5 { top: 44%; left: -4%; font-size: 26px; animation-delay: -2.4s; }
+  .orbit.o6 { top: 42%; right: -4%; font-size: 26px; animation-delay: -3s; }
+  .hero-copy { min-width: 0; flex: 1 1 auto; }
+  .hero-kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); }
+  .hero-kicker::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 14px var(--gold); }
+  .hero-copy h1 { margin: 10px 0 0; font-size: clamp(36px, 4.6vw, 62px); line-height: 1.02; letter-spacing: -0.03em; font-weight: 900; color: #fff7ea; }
+  .hero-copy h1 em { display: block; font-style: normal; background: linear-gradient(100deg, #fff3c4 0%, #ffd166 46%, #ff9f4a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 8px 26px rgba(255, 160, 70, 0.25)); }
+  .hero-sub { margin: 12px 0 0; max-width: 46ch; font-size: clamp(15px, 1.5vw, 19px); line-height: 1.5; color: #cfd8f2; }
+  /* The cover has ONE primary action: the footer Start Learning / Next button.
+     The hero keeps only the short facts line; there is no second start button. */
+  .hero-note { margin: 14px 0 0; font-size: 13px; color: var(--muted); font-weight: 600; }
+  .phase-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .phase-card {
+    --accent: var(--gold);
+    appearance: none; text-align: left; display: flex; flex-direction: column; gap: 6px;
+    padding: 14px 16px 12px; border-radius: 20px; cursor: pointer; color: var(--ink);
+    border: 1px solid color-mix(in srgb, var(--accent) 32%, rgba(255, 255, 255, 0.08));
+    background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 12%, #101a3d), #0b1330 72%);
+    transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+  }
+  .phase-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 65%, white); box-shadow: 0 18px 36px rgba(0, 0, 0, 0.35); }
+  .phase-card-top { display: flex; align-items: center; gap: 10px; }
+  .phase-card-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; font-size: 23px; background: color-mix(in srgb, var(--accent) 22%, #0d1634); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+  .phase-card-num { font-size: 10px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
+  .phase-card-name { font-size: 18px; font-weight: 850; letter-spacing: -0.01em; }
+  .phase-card-steps { margin: 2px 0 0; padding: 0; list-style: none; display: grid; gap: 3px; }
+  .phase-card-steps li { display: flex; gap: 7px; align-items: flex-start; font-size: 12.5px; line-height: 1.35; color: #d4dcf3; }
+  .phase-card-steps li::before { content: "✦"; color: var(--accent); font-size: 11px; margin-top: 2px; }
+  .phase-card-go { margin-top: 1px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.04em; color: var(--accent); }
+
+  /* ---------- Step slides ---------- */
+  .step-grid { display: grid; grid-template-columns: minmax(220px, 340px) minmax(0, 1fr); gap: clamp(22px, 4vw, 56px); align-items: center; padding: 4px 0 8px; min-height: 100%; }
+  .sticker {
+    --accent: var(--gold);
+    position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: min(48vh, 360px);
+    display: grid; place-items: center; overflow: hidden; border-radius: 40px;
+    background:
+      radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--accent) 36%, transparent), transparent 56%),
+      linear-gradient(160deg, color-mix(in srgb, var(--accent) 24%, #121a3f), #0a1029 72%);
+    border: 2px solid color-mix(in srgb, var(--accent) 44%, rgba(255, 255, 255, 0.1));
+    box-shadow: 0 26px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+  .sticker::before { content: ""; position: absolute; inset: 14px; border-radius: 28px; border: 1px dashed color-mix(in srgb, var(--accent) 36%, transparent); }
+  .sticker-emoji { position: relative; z-index: 1; font-size: clamp(88px, 11vw, 150px); line-height: 1; filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.45)); animation: float 5s ease-in-out infinite; }
+  .sticker-badge {
+    position: absolute; left: 18px; top: 18px; z-index: 2; display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 10px; border-radius: 999px; background: rgba(7, 11, 28, 0.66);
+    border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+    font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent);
+  }
+  .sticker-spark { position: absolute; font-size: 26px; opacity: 0.9; animation: float 4s ease-in-out infinite; }
+  .sticker-spark.s1 { top: 17%; right: 14%; animation-delay: -1s; }
+  .sticker-spark.s2 { bottom: 15%; left: 14%; font-size: 20px; animation-delay: -2s; }
+  .step-copy { min-width: 0; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 11px; border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+    color: var(--accent); font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+  }
+  .step-title { margin: 14px 0 0; font-size: clamp(32px, 4vw, 54px); line-height: 1.04; letter-spacing: -0.025em; font-weight: 900; color: #fff7ea; text-wrap: balance; }
+  .bullets { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 12px; max-width: 640px; }
+  .bullets li { display: flex; align-items: flex-start; gap: 12px; font-size: clamp(17px, 1.45vw, 21px); line-height: 1.42; color: #e9eefc; }
+  .bullets li::before {
+    content: "✦"; flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin-top: 1px;
+    border-radius: 50%; background: color-mix(in srgb, var(--accent) 18%, transparent);
+    color: var(--accent); font-size: 15px; border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+  }
+  .try {
+    margin-top: 20px; display: inline-flex; align-items: flex-start; gap: 10px; max-width: 620px;
+    padding: 12px 16px; border-radius: 16px; background: rgba(255, 255, 255, 0.055);
+    border: 1px dashed rgba(255, 255, 255, 0.22); font-size: clamp(14px, 1.2vw, 16.5px); line-height: 1.45; color: #dfe6f8;
+  }
+  .try-label { flex: none; font-weight: 900; color: var(--accent); white-space: nowrap; }
+
+  /* ---------- Bottom navigation: Next is the primary action ---------- */
+  .nav {
+    position: relative; flex: none; display: flex; align-items: center; gap: 12px;
+    padding: 15px 22px 16px; background: linear-gradient(180deg, rgba(9, 14, 36, 0.9), rgba(6, 9, 24, 0.99));
+    border-top: 1px solid var(--line); z-index: 10;
+  }
+  .nav-progress { position: absolute; left: 0; right: 0; top: -1px; height: 5px; background: rgba(255, 255, 255, 0.07); }
+  .nav-progress i { display: block; height: 100%; width: 0; border-radius: 0 4px 4px 0; background: linear-gradient(90deg, var(--gold), var(--orange)); transition: width .28s ease; }
+  .nav-back {
+    appearance: none; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 52px; padding: 0 22px; border-radius: 999px; cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.045);
+    color: #dbe4f8; font-size: 16px; font-weight: 750; transition: background .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .nav-back:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.32); color: #fff; }
+  .nav-back:disabled { opacity: 0.28; cursor: default; }
+  .nav-counter { margin: 0 auto; font-size: 13px; font-weight: 650; color: var(--muted); letter-spacing: 0.02em; white-space: nowrap; }
+  .nav-next {
+    appearance: none; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    min-width: 190px; min-height: 60px; padding: 0 34px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+    border: 1px solid #fff0c4; background: linear-gradient(180deg, #ffe9ad 0%, #ffc571 52%, #ff9f4a 100%);
+    color: #2a1305; font-size: 21px; font-weight: 900;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42), 0 8px 24px rgba(255, 160, 70, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .nav-next:hover { transform: translateY(-2px); box-shadow: 0 18px 38px rgba(0, 0, 0, 0.46), 0 10px 30px rgba(255, 160, 70, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.75); }
+  .nav-next:active { transform: translateY(0); }
+  .nav-next.is-play { border-color: #e3fff2; background: linear-gradient(180deg, #c8ffe3 0%, #7cf0bd 55%, #3ed79a 100%); color: #05261a; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42), 0 8px 24px rgba(62, 215, 154, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.6); }
+
+  /* ---------- Responsive: sidecar, tablet and phone ---------- */
+  @media (max-width: 980px) {
+    .cover-hero { flex-direction: column; text-align: center; gap: 8px; }
+    .hero-art { width: min(54vw, 240px); }
+    .hero-kicker { justify-content: center; }
+    .hero-sub { margin-left: auto; margin-right: auto; }
+    .phase-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .step-grid { grid-template-columns: 1fr; gap: 16px; align-content: start; }
+    .sticker { width: min(100%, 250px); height: clamp(150px, 26vh, 210px); aspect-ratio: auto; max-height: none; margin: 0 auto; border-radius: 28px; }
+    .sticker::before { inset: 10px; border-radius: 20px; }
+    .sticker-emoji { font-size: clamp(70px, 14vw, 104px); }
+    .sticker-badge { left: 12px; top: 12px; font-size: 9.5px; padding: 5px 8px; }
+    .sticker-spark { font-size: 20px; }
+    .step-title { font-size: clamp(28px, 5vw, 40px); margin-top: 10px; }
+    .bullets { margin-top: 14px; gap: 9px; }
+    .try { margin-top: 14px; }
+  }
+  @media (max-width: 640px) {
+    .top { padding: 9px 12px; gap: 8px; }
+    .brand { gap: 8px; }
+    .brand-mark { width: 36px; height: 36px; font-size: 22px; border-radius: 11px; }
+    .brand-kicker { display: none; }
+    .brand-title { font-size: 15px; }
+    .top-play { height: 34px; padding: 0 11px; font-size: 12px; }
+    .phase-strip { padding: 8px 10px; gap: 6px; }
+    .phase-chip { height: 32px; padding: 0 10px; font-size: 12px; gap: 5px; }
+    .chip-num { width: 18px; height: 18px; font-size: 10px; }
+    .stage { padding: 14px 14px 18px; }
+    .phase-cards { grid-template-columns: 1fr; gap: 10px; }
+    .phase-card { padding: 14px; border-radius: 18px; }
+    .phase-card-icon { width: 40px; height: 40px; font-size: 22px; border-radius: 12px; }
+    .phase-card-name { font-size: 17px; }
+    .hero-art { width: min(50vw, 180px); }
+    .hero-console { font-size: clamp(80px, 23vw, 118px); }
+    .orbit { font-size: clamp(24px, 7vw, 34px); }
+    .hero-copy h1 { font-size: clamp(32px, 9.6vw, 48px); }
+    .hero-sub { font-size: 15px; margin-top: 10px; }
+    .sticker { height: 148px; border-radius: 24px; width: min(100%, 230px); }
+    .sticker-emoji { font-size: 74px; }
+    .step-title { font-size: clamp(26px, 7.4vw, 34px); }
+    .bullets li { font-size: 16px; gap: 9px; }
+    .bullets li::before { width: 24px; height: 24px; font-size: 13px; }
+    .try { font-size: 13.5px; padding: 10px 12px; }
+    .nav { padding: 11px 10px 12px; gap: 8px; }
+    .nav-back { height: 48px; padding: 0 12px; font-size: 14px; }
+    .nav-counter { display: none; }
+    .nav-next { flex: 1 1 auto; min-width: 0; min-height: 54px; font-size: 18px; padding: 0 12px; }
+  }
+  @media (max-height: 640px) and (min-width: 981px) {
+    .sticker { max-height: 290px; }
+    .step-title { font-size: clamp(30px, 3.4vw, 42px); }
+    .bullets { margin-top: 14px; gap: 9px; }
+    .try { margin-top: 14px; }
+    .cover-hero { padding-top: 2px; padding-bottom: 14px; }
+    .hero-art { width: clamp(200px, 24vw, 270px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app" data-view="cover">
+  <header class="top">
+    <div class="brand">
+      <span class="brand-mark emoji" aria-hidden="true">🎮</span>
+      <div>
+        <div class="brand-kicker">Will Run Academy · Lesson 1</div>
+        <div class="brand-title">Learn How To <em>Create Your Own Game!</em></div>
+      </div>
+    </div>
+    <button type="button" class="top-play emoji" data-play title="Play Will Run">▶ <span>Play Will Run</span></button>
+  </header>
+
+  <nav class="phase-strip" id="phase-strip" aria-label="Jump to a phase"></nav>
+
+  <main class="stage" id="stage" tabindex="-1"></main>
+
+  <footer class="nav" aria-label="Lesson navigation">
+    <div class="nav-progress" aria-hidden="true"><i id="bar"></i></div>
+    <button type="button" class="nav-back" id="prev">← Back</button>
+    <span class="nav-counter" id="counter">6 phases · 20 steps</span>
+    <button type="button" class="nav-next" id="next">🚀 Start Learning</button>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---------------------------------------------------------------------------
+  // The course. Six phases, twenty steps. Kid-friendly wording, short bullets.
+  // Each step gets a big image-like emoji, a bold title and one small "Try it".
+  // ---------------------------------------------------------------------------
+  const COURSE = [
+    {
+      num: 1, name: 'Idea Time', icon: '💡', accent: '#ffd166',
+      steps: [
+        {
+          key: 'idea', title: 'Start with an Idea', icon: '💡',
+          bullets: [
+            'Pick something you love: bikes, space, animals, cooking, dragons — anything!',
+            'Finish this sentence: “My game is about ___.”',
+            'Say your idea in one sentence. That is your big idea.'
+          ],
+          tryIt: 'Say your idea out loud in 10 words or less.'
+        },
+        {
+          key: 'research', title: 'Do Some Research', icon: '🔎',
+          bullets: [
+            'Look at how your favorite games begin.',
+            'Ask: what do players do first? What makes it fun?',
+            'Write down 2 cool ideas you want to borrow — borrow ideas, not copies.'
+          ],
+          tryIt: 'Name one thing you love in a game and tell why.'
+        },
+        {
+          key: 'direct', title: 'Get Ready To Direct The Team', icon: '🎬',
+          bullets: [
+            'You are the Game Director — the big boss of the idea.',
+            'Your team: artists, coders, testers and an AI helper.',
+            'Tell them your idea clearly and let them help you.'
+          ],
+          tryIt: 'Write 3 words that describe your game.'
+        }
+      ]
+    },
+    {
+      num: 2, name: 'Look Around', icon: '🔎', accent: '#67e8f9',
+      steps: [
+        {
+          key: 'similar', title: 'Look Up Similar Games', icon: '🕹️',
+          bullets: [
+            'Search for games that are like your idea.',
+            'What do they do really well? What could be better?',
+            'Write down 2 things you want to try in your game.'
+          ],
+          tryIt: 'Find one similar game and say what makes it fun.'
+        },
+        {
+          key: 'popular', title: 'Look at Popular Games', icon: '🏆',
+          bullets: [
+            'Why do lots of kids play these games?',
+            'Easy to start? Fun to master? Cool rewards?',
+            'Pick one trick that makes your game popular too.'
+          ],
+          tryIt: 'Name a popular game and one reason it is popular.'
+        },
+        {
+          key: 'rewards-research', title: 'Research Game Rewards System', icon: '💰',
+          bullets: [
+            'What do players earn for playing? Coins, stars, points or badges?',
+            'Rewards should feel fair and fun to win.',
+            'Make bigger rewards for harder challenges.'
+          ],
+          tryIt: 'List 3 rewards your game could give.'
+        },
+        {
+          key: 'audience', title: 'Find A Big Audience', icon: '👥',
+          bullets: [
+            'Who would love your game? Kids your age? Families? Schools?',
+            'Where do they hang out and play?',
+            'Think: who will you tell first?'
+          ],
+          tryIt: 'Name 5 people who would want to play your game.'
+        }
+      ]
+    },
+    {
+      num: 3, name: 'Design It', icon: '🎯', accent: '#b39dff',
+      steps: [
+        {
+          key: 'target', title: 'Pick A Target Audience', icon: '🧒',
+          bullets: [
+            'Choose 1 or 2 groups of players to make the game for.',
+            'Ask: what do they like? What is easy for them to understand?',
+            'Make every choice just right for them.'
+          ],
+          tryIt: 'Finish: “My game is made for ___.”'
+        },
+        {
+          key: 'theme', title: 'Pick A Theme', icon: '🎨',
+          bullets: [
+            'Pick a look and feel: colors, world and mood.',
+            'Example: Will Run picked a sunny country club and a purple beanie.',
+            'Keep the theme the same everywhere in your game.'
+          ],
+          tryIt: 'Pick 3 colors for your game.'
+        },
+        {
+          key: 'challenge', title: 'Create A Challenge', icon: '🎮',
+          bullets: [
+            'What is hard to do? Jump far? Bike fast? Solve a puzzle?',
+            'Easy to learn, hard to master — that is the sweet spot.',
+            'Add a goal or a timer to make it exciting.',
+            'A new player should be able to start in seconds.'
+          ],
+          tryIt: 'Describe your challenge in one sentence.'
+        },
+        {
+          key: 'create-rewards', title: 'Create A Rewards System', icon: '🏅',
+          bullets: [
+            'Decide how players earn points, stars or coins.',
+            'Give a big reward for a big challenge.',
+            'Add a bonus when players do it with no mistakes.'
+          ],
+          tryIt: 'Make a points list: small win = 1 star, big win = 3 stars.'
+        }
+      ]
+    },
+    {
+      num: 4, name: 'Share It', icon: '📣', accent: '#ff8fab',
+      steps: [
+        {
+          key: 'competition', title: 'Explain The Competition', icon: '🥇',
+          bullets: [
+            'What could players compete in? High score? Fastest time?',
+            'Make the rules super easy to understand.',
+            'Show who is winning on a leaderboard.'
+          ],
+          tryIt: 'Say how someone wins your game in one sentence.'
+        },
+        {
+          key: 'reason-share', title: 'Create A Reason To Share', icon: '🎁',
+          bullets: [
+            'Why would a player tell a friend about your game?',
+            'Maybe a funny result, a cool record or a gift.',
+            'Make sharing feel like part of the fun.'
+          ],
+          tryIt: 'Think of one reason you would share a game with a friend.'
+        },
+        {
+          key: 'method-share', title: 'Create A Method To Share', icon: '📱',
+          bullets: [
+            'Pick easy ways to share: a share button, a link or a screenshot.',
+            'Try it with a friend or family member.',
+            'Make it one tap or one click.'
+          ],
+          tryIt: 'Ask a grown-up which sharing method is safe to use.'
+        }
+      ]
+    },
+    {
+      num: 5, name: 'Plan It', icon: '📝', accent: '#6ee7b7',
+      steps: [
+        {
+          key: 'plan', title: 'Create A Simple Plan', icon: '🗒️',
+          bullets: [
+            'List what needs to be made: world, player, rules and rewards.',
+            'Pick what to build first.',
+            'Keep the first version small and doable.'
+          ],
+          tryIt: 'Write your plan as 3 short bullet points.'
+        },
+        {
+          key: 'ai-review', title: 'Ask AI to Review Your Plan', icon: '🤖',
+          bullets: [
+            'Show your plan to an AI helper.',
+            'Ask: “What is missing? What is too hard? What should I do first?”',
+            'Make your plan better with the answers.',
+            'Bonus: ask it to explain any hard words.'
+          ],
+          tryIt: 'Ask an AI or a grown-up: “What is one thing I should change?”'
+        },
+        {
+          key: 'approve', title: 'Approve Your Plan', icon: '✅',
+          bullets: [
+            'Check your plan against your big idea.',
+            'Does it have a challenge, rewards and a way to share?',
+            'Say “Approved!” and sign your name. You are ready to build!'
+          ],
+          tryIt: 'Give your plan a big thumbs-up and sign it.'
+        }
+      ]
+    },
+    {
+      num: 6, name: 'Build It', icon: '🚀', accent: '#ffa94d',
+      steps: [
+        {
+          key: 'build', title: 'Build', icon: '🔨',
+          bullets: [
+            'Start with the simplest version: one level, one goal.',
+            'Add one feature at a time. Test after each one.',
+            'Follow your plan — and let the AI explain code you do not know.'
+          ],
+          tryIt: 'Make the smallest version that works, then play it.'
+        },
+        {
+          key: 'test', title: 'Test', icon: '🧪',
+          bullets: [
+            'Play your game like a player, not like the maker.',
+            'Ask a friend or family member to try it.',
+            'Write down what is confusing or too hard. Then fix it.'
+          ],
+          tryIt: 'Watch someone play. Say one thing that worked and one thing to fix.'
+        },
+        {
+          key: 'publish', title: 'Publish', icon: '🎉',
+          bullets: [
+            'Give your game a name and a cover picture.',
+            'Choose where to share it — with a grown-up’s help.',
+            'Tell friends and family to play and give you feedback.',
+            'Celebrate! You made a game!'
+          ],
+          tryIt: 'Tell the world: “My game is ready — come play!”'
+        }
+      ]
+    }
+  ];
+
+  const app = document.getElementById('app');
+  const stage = document.getElementById('stage');
+  const strip = document.getElementById('phase-strip');
+  const prevBtn = document.getElementById('prev');
+  const nextBtn = document.getElementById('next');
+  const bar = document.getElementById('bar');
+  const counter = document.getElementById('counter');
+
+  const lessonHost = (() => {
+    try { return window.parent && window.parent !== window ? window.parent : null; } catch (_error) { return null; }
+  })();
+
+  const slides = [];
+  const phaseStart = {};
+  const chips = [];
+  let cur = 0;
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = text;
+    return node;
+  }
+  function setAccent(node, phase) { node.style.setProperty('--accent', phase.accent); }
+
+  function postPlay() {
+    if (lessonHost) {
+      try { lessonHost.postMessage({ source: 'will-run-lesson', type: 'play' }, '*'); } catch (_error) { /* host unavailable */ }
+      return;
+    }
+    // Standalone lesson: there is no host to switch, so show a friendly nudge.
+    const note = el('span', 'hero-note', '▶ Press Play Will Run at the top to play the game!');
+    note.setAttribute('role', 'status');
+    note.style.cssText = 'display:block;margin-top:10px;color:var(--gold);font-weight:700;';
+    const existing = document.getElementById('standalone-note');
+    if (existing) existing.remove();
+    note.id = 'standalone-note';
+    stage.appendChild(note);
+    window.setTimeout(() => { if (note.isConnected) note.remove(); }, 2600);
+  }
+
+  // ---------------------------- Cover slide ---------------------------------
+  (function buildCover() {
+    const cover = el('section', 'slide slide-cover active');
+    cover.dataset.view = 'cover';
+    cover.dataset.title = 'Learn How To Create Your Own Game!';
+    cover.style.setProperty('--accent', 'var(--gold)');
+
+    const hero = el('div', 'cover-hero');
+    const art = el('div', 'hero-art');
+    art.setAttribute('aria-hidden', 'true');
+    art.appendChild(el('div', 'hero-glow'));
+    art.appendChild(el('div', 'hero-ring'));
+    art.appendChild(el('div', 'hero-console emoji', '🎮'));
+    ['💡', '🔎', '🎯', '📣', '📝', '🚀'].forEach((emoji, index) => art.appendChild(el('span', 'orbit emoji o' + (index + 1), emoji)));
+
+    const copy = el('div', 'hero-copy');
+    copy.appendChild(el('div', 'hero-kicker', 'Lesson 1 · A 6-phase mission for kids'));
+    const heading = el('h1');
+    heading.appendChild(document.createTextNode('Learn How To '));
+    heading.appendChild(el('em', null, 'Create Your Own Game!'));
+    copy.appendChild(heading);
+    copy.appendChild(el('p', 'hero-sub', 'Pick an idea. Design it. Plan it. Build it. Then share it with the world!'));
+    copy.appendChild(el('p', 'hero-note', 'Lesson 1 · 6 phases · 20 easy steps'));
+
+    hero.appendChild(art);
+    hero.appendChild(copy);
+    cover.appendChild(hero);
+
+    const cards = el('div', 'phase-cards');
+    COURSE.forEach((phase) => {
+      const card = el('button', 'phase-card');
+      card.type = 'button';
+      card.dataset.phase = String(phase.num);
+      setAccent(card, phase);
+      const top = el('div', 'phase-card-top');
+      top.appendChild(el('span', 'phase-card-icon emoji', phase.icon));
+      const titles = el('div');
+      titles.appendChild(el('div', 'phase-card-num', 'Phase ' + phase.num));
+      titles.appendChild(el('div', 'phase-card-name', phase.name));
+      top.appendChild(titles);
+      card.appendChild(top);
+      const list = el('ul', 'phase-card-steps');
+      phase.steps.forEach((step) => list.appendChild(el('li', null, step.title)));
+      card.appendChild(list);
+      card.appendChild(el('div', 'phase-card-go', 'Start phase ' + phase.num + ' →'));
+      card.addEventListener('click', () => show(phaseStart[phase.num]));
+      cards.appendChild(card);
+    });
+    cover.appendChild(cards);
+    slides.push(cover);
+  })();
+
+  // ---------------------------- Step slides ---------------------------------
+  COURSE.forEach((phase) => {
+    phaseStart[phase.num] = slides.length;
+    phase.steps.forEach((step, index) => {
+      const slide = el('section', 'slide step-slide');
+      slide.dataset.phase = String(phase.num);
+      slide.dataset.step = String(slides.length);
+      slide.dataset.title = step.title;
+      if (step.key === 'build') slide.dataset.key = 'build';
+      setAccent(slide, phase);
+
+      const grid = el('div', 'step-grid');
+      const sticker = el('div', 'sticker');
+      sticker.setAttribute('aria-hidden', 'true');
+      sticker.appendChild(el('span', 'sticker-badge emoji', 'Phase ' + phase.num + ' · ' + phase.icon));
+      sticker.appendChild(el('span', 'sticker-emoji emoji', step.icon));
+      sticker.appendChild(el('span', 'sticker-spark emoji s1', '✨'));
+      sticker.appendChild(el('span', 'sticker-spark emoji s2', '⭐'));
+
+      const copy = el('div', 'step-copy');
+      copy.appendChild(el('div', 'eyebrow', 'Phase ' + phase.num + ' · Step ' + (index + 1) + ' of ' + phase.steps.length));
+      copy.appendChild(el('h2', 'step-title', step.title));
+      const list = el('ul', 'bullets');
+      step.bullets.forEach((text) => list.appendChild(el('li', null, text)));
+      copy.appendChild(list);
+      const tryBox = el('div', 'try');
+      tryBox.appendChild(el('span', 'try-label emoji', '✏️ Try it:'));
+      tryBox.appendChild(el('span', null, step.tryIt));
+      copy.appendChild(tryBox);
+
+      grid.appendChild(sticker);
+      grid.appendChild(copy);
+      slide.appendChild(grid);
+      slides.push(slide);
+    });
+  });
+
+  slides.forEach((slide) => stage.appendChild(slide));
+
+  // ---------------------------- Phase chips ---------------------------------
+  COURSE.forEach((phase) => {
+    const chip = el('button', 'phase-chip');
+    chip.type = 'button';
+    chip.dataset.phase = String(phase.num);
+    setAccent(chip, phase);
+    chip.appendChild(el('span', 'chip-num', String(phase.num)));
+    chip.appendChild(el('span', 'chip-icon emoji', phase.icon));
+    chip.appendChild(el('span', null, phase.name));
+    chip.addEventListener('click', () => show(phaseStart[phase.num]));
+    strip.appendChild(chip);
+    chips.push(chip);
+  });
+
+  // ---------------------------- Navigation ----------------------------------
+  function show(index) {
+    if (!slides.length) return;
+    cur = Math.max(0, Math.min(slides.length - 1, index));
+    slides.forEach((slide, i) => slide.classList.toggle('active', i === cur));
+    const active = slides[cur];
+    const atCover = cur === 0;
+    const atEnd = cur === slides.length - 1;
+    app.dataset.view = atCover ? 'cover' : 'step';
+    stage.scrollTop = 0;
+
+    const activePhase = atCover ? null : Number(active.dataset.phase);
+    chips.forEach((chip) => {
+      const num = Number(chip.dataset.phase);
+      chip.classList.toggle('is-current', !atCover && num === activePhase);
+      chip.classList.toggle('is-done', !atCover && num < activePhase);
+      if (!atCover && num === activePhase) chip.setAttribute('aria-current', 'step');
+      else chip.removeAttribute('aria-current');
+      // On narrow screens the chip row scrolls sideways: keep the current
+      // phase visible so kids can see where they are.
+      if (!atCover && num === activePhase && strip.scrollWidth > strip.clientWidth) {
+        try { chip.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }) } catch (_error) { /* older browser */ }
+      }
+    });
+
+    bar.style.width = (atCover ? 0 : (cur / (slides.length - 1)) * 100) + '%';
+    counter.textContent = atCover ? '6 phases · 20 steps' : 'Step ' + cur + ' of ' + (slides.length - 1);
+    prevBtn.disabled = cur === 0;
+
+    nextBtn.classList.toggle('is-play', atEnd);
+    if (atCover) nextBtn.textContent = '🚀 Start Learning';
+    else if (atEnd) nextBtn.textContent = '🎮 Play Will Run';
+    else nextBtn.textContent = 'Next →';
+
+    document.title = atCover
+      ? 'Lesson 1 — Learn How To Create Your Own Game! — Will Run Academy'
+      : active.dataset.title + ' — Lesson 1 — Learn How To Create Your Own Game!';
+  }
+
+  function advance() {
+    if (cur === slides.length - 1) { postPlay(); return; }
+    show(cur + 1);
+  }
+
+  nextBtn.addEventListener('click', advance);
+  prevBtn.addEventListener('click', () => show(cur - 1));
+  document.querySelectorAll('[data-play]').forEach((button) => button.addEventListener('click', postPlay));
+
+  window.addEventListener('keydown', (event) => {
+    const tag = ((event.target && event.target.tagName) || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (event.key === 'ArrowRight' || event.key === 'PageDown') {
+      event.preventDefault();
+      if (cur < slides.length - 1) show(cur + 1);
+    } else if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
+      event.preventDefault();
+      show(cur - 1);
+    }
+  });
+
+  // Host (AI OS plugin): goto targets. Learn opens the cover (north star);
+  // Build opens the Phase 6 "Build" step. A numeric slide index still works.
+  window.addEventListener('message', (event) => {
+    const data = event.data;
+    if (!data || data.source !== 'aios-will-run' || data.type !== 'goto') return;
+    let index = -1;
+    if (data.target === 'build') index = slides.findIndex((slide) => slide.dataset.key === 'build');
+    else if (data.target === 'learn' || data.target === 'cover') index = 0;
+    else if (Number.isFinite(Number(data.slide))) index = Number(data.slide);
+    if (index >= 0) show(index);
+  });
+
+  window.show = show;
+  show(0);
+})();
+</script>
+</body>
+</html>

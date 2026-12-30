@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.aios/schemas/desktop-app-manifest.schema.json",
+  "title": "AI OS Desktop app descriptor",
+  "description": "JSON Schema for the serializable fields accepted by ctx.aiosDesktopApps.register(descriptor). Runtime callbacks (launch.run and launch.render) and React icon values are supplied in JavaScript and are documented here but cannot be serialized as JSON.",
+  "$comment": "The live validator is in client.js (normalizeRegisteredApp). This schema is the developer-facing contract for manifests, editors, and code generation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "launch"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$",
+      "description": "Stable app id. Must not be a reserved built-in id: conversation, api, design, deliverables, plugins, actions."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "Desktop icon and window label."
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 320,
+      "description": "Tooltip and registry description."
+    },
+    "tone": {
+      "type": "string",
+      "enum": [
+        "brand",
+        "info",
+        "success",
+        "warn",
+        "neutral"
+      ],
+      "default": "neutral",
+      "description": "Semantic icon tone in the AI OS desktop."
+    },
+    "glyph": {
+      "type": "string",
+      "enum": [
+        "chat",
+        "code",
+        "files",
+        "grid",
+        "sliders",
+        "terminal",
+        "app"
+      ],
+      "default": "app",
+      "description": "Built-in glyph used when icon is absent."
+    },
+    "icon": {
+      "description": "Optional runtime React component receiving { size }, or a React element. Not JSON-serializable."
+    },
+    "launch": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "render"
+          ],
+          "properties": {
+            "kind": {
+              "const": "companion"
+            },
+            "title": {
+              "type": "string",
+              "maxLength": 80,
+              "description": "Optional right-Sidebar tab title. Defaults to the app title."
+            },
+            "render": {
+              "description": "Runtime function (props) => ReactNode. Props: { app, t, design, close, openApp, openPanel }. Not JSON-serializable."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "panelId"
+          ],
+          "properties": {
+            "kind": {
+              "const": "panel"
+            },
+            "panelId": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Registered DSH main-panel key. Selecting the tile calls ctx.layout.selectPanel(panelId)."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "run"
+          ],
+          "properties": {
+            "kind": {
+              "const": "action"
+            },
+            "run": {
+              "description": "Runtime function ({ app }) => void | Promise<void>. Not JSON-serializable."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "render"
+          ],
+          "properties": {
+            "kind": {
+              "const": "window"
+            },
+            "render": {
+              "description": "Runtime function (props) => ReactNode. Props: { app, t, design, close, openApp, openPanel }. Not JSON-serializable."
+            },
+            "defaultSize": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "w": {
+                  "type": "integer",
+                  "minimum": 320,
+                  "maximum": 1400,
+                  "default": 640
+                },
+                "h": {
+                  "type": "integer",
+                  "minimum": 240,
+                  "maximum": 1000,
+                  "default": 480
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

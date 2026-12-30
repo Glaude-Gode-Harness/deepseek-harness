@@ -1,0 +1,150 @@
+{
+  "agent": "policy-router",
+  "checks": [
+    {
+      "id": "POL-001",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "This slice stores no customer or personal dataset: it adds repo-local policy data and a transient in-memory SQLite snapshot (SHA-256 digest + UTC timestamp) that is rolled back inside repo:check; no runtime D1 entity, Worker or network call is added. Owner must still confirm whether any retention obligation applies to the digest/timestamp or repository policy files.",
+      "evidence": [
+        "review_gate_contract checklist 1.1, id POL-001: the retention requirement for the data this change stores or forwards must be confirmed by an authorized reviewer",
+        "plans/repo-rule-guard.plan.md line 70: no database entity is added; the SQLite 0001_repo_rule_policy migration/rollback pair defines an in-memory policy-snapshot audit table used only to prove the schema contract, inserting the current policy digest and UTC timestamp and then rolling back",
+        "plans/repo-rule-guard.plan.md lines 182 and 186: this slice adds no credential, no secret-ref lookup and no network call; no deployment occurs, no Cloudflare API call, no Worker, no D1 database and no new credential",
+        "plans/repo-rule-guard.plan.md lines 164-176: file map adds settings/repo-rules.json, lib/repo-rules.js, scripts/repo-rules-check.mjs, test/repo-rules.test.mjs and docs/SQL edits only",
+        "plans/repo-rule-guard.manifest.json lines 587-603: secretsAndCredentials records no credential use; deploymentAccess.route is 'No deployment in this slice; repository-local Host guard and CLI check only'",
+        "plans/repo-rule-guard.plan.md line 227: policy/legal items are routed to human:Jason Trindade; this slice makes no policy/legal decision",
+        "plans/repo-rule-guard.manifest.json lines 148-160: migration engineEvidence is planned; no retention period is recorded in the plan or manifest"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Owner (human:Jason Trindade) confirms that no personal-data retention obligation arises for the transient in-memory policy digest/timestamp and the repository-local policy files, or records the retention period, then signs POL-001."
+    },
+    {
+      "id": "POL-002",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "No personal, financial or regulated dataset is stored or forwarded: the guard reads repository files and structured write arguments locally, adds no network call or credential use, and denials carry rule id/unlock without secret values. Owner must still approve the data handling (including proposed file content inspected by the guard) before release.",
+      "evidence": [
+        "review_gate_contract checklist 1.1, id POL-002: handling of regulated or personal data (financial, PII) must be approved by an authorized reviewer before release",
+        "plans/repo-rule-guard.plan.md lines 47-52 and 76-80: the guard inspects structured write/edit/apply_patch arguments and repository policy/spec/docs locally; no data store or forwarding is specified",
+        "plans/repo-rule-guard.plan.md line 182: this slice adds no credential, no secret-ref lookup and no network call; policy text rules deny secret-like basenames and absolute host-path references; code and tests must not contain secret values or host credential file names",
+        "plans/repo-rule-guard.plan.md line 202 (B-01): no secret value is logged; outside-repo targets are left to the host sandbox; a denial returns rule id and unlock",
+        "plans/repo-rule-guard.manifest.json lines 180-184 (W1 invariants): guards only deny; malformed policy fails closed; no secret value is read or logged",
+        "plans/repo-rule-guard.manifest.json lines 587-593 (secretsAndCredentials): source is the DSH Host credential service / owner-only Vault by reference; fileReadsAllowed false; no secret value is read, copied, printed or embedded",
+        "plans/repo-rule-guard.plan.md line 227: policy/legal items are routed to human:Jason Trindade"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Owner (human:Jason Trindade), with counsel if any personal data could appear in inspected repository files or guard-denial messages, approves the handling/no-logging rules and confirms no regulated data is stored or forwarded, then signs POL-002."
+    },
+    {
+      "id": "POL-003",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "This is an existing private plugin (@local/dsh-aios-desktop-native) extended in place through its existing ctx.tools.guard callback; no managed-workspace policy, marketplace listing or plugin installation is recorded for this slice. The workspace administrator/owner must confirm the plugin and repository-local guard are permitted in this workspace.",
+      "evidence": [
+        "review_gate_contract checklist 1.1, id POL-003: a managed workspace must confirm the plugin is permitted; a 'Disabled by admin' state is a policy answer, not a defect",
+        "package.json lines 1-4, 8 and 29-45: package '@local/dsh-aios-desktop-native' version 0.1.0, private true, and DSH bundle/client patch entries; no marketplace publisher entry",
+        "plans/repo-rule-guard.plan.md lines 18, 30-31 and 166-174: extends the existing ctx.tools.guard callback in index.js; adds repo-local settings, lib, script, tests and docs",
+        "plans/repo-rule-guard.manifest.json lines 7-8 (status in_review, owner Jason) and lines 10-18 (openSourceRepos: FlowGate design reference only, not installed; the inspected desktop runtime has no loaded dsh-flowgate entry)",
+        "settings/policy.json lines 173-194: workspaceAdministrator 'Jason (owner)', managedWorkspace false; note that file's scope is agency-foundation-phase1, with no workspace-policy entry for repo-rule-guard",
+        "plans/repo-rule-guard.plan.md line 227: policy/legal items are routed to human:Jason Trindade",
+        "plans/repo-rule-guard.plan.md line 42: changing the review-gate checklist or policy/legal authority is out of scope"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Workspace administrator/owner (human:Jason Trindade) confirms whether any managed-workspace admin policy governs this repository and that the existing plugin plus repository-local repo-rule guard are permitted, records the decision, and signs POL-003."
+    },
+    {
+      "id": "POL-004",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "Whether the plan-review gate or the new repo:check/repo:test gates satisfy any compliance obligation is a legal determination. The plan records only repository engineering gates and explicitly makes no policy/legal decision; the owner or named counsel must confirm sufficiency or identify an additional control.",
+      "evidence": [
+        "review_gate_contract checklist 1.1, id POL-004: whether this review gate satisfies a compliance obligation is a legal determination and must be confirmed by an authorized reviewer",
+        "plans/repo-rule-guard.plan.md lines 233-235 and 239-254: GATE-REPO-01 and the validation/completion commands are repository engineering gates (repo:test, repo:check, check, security:gate, plan:check)",
+        "plans/repo-rule-guard.plan.md line 227: 'policy/legal items are routed to human:Jason Trindade; this slice makes no policy/legal decision'",
+        "plans/repo-rule-guard.plan.md line 42: changing the review-gate checklist or policy/legal authority is explicitly out of scope",
+        "plans/repo-rule-guard.plan.md lines 268-270: the plan review is awaiting an independent plan-review; no passing review record exists yet",
+        "settings/policy.json lines 165-172: gateSatisfiesEngineeringReadinessEvidence true, gateIsLegalComplianceCertification false, legalReviewBeforeGeneralPublicOrCommercialLaunch true, counselConfirm true; that file's scope is agency-foundation-phase1",
+        "plans/repo-rule-guard.manifest.json lines 83-91: planReview reviewerIdentity is pending an independent reviewer; the checklist is the plan-review checklist, not a compliance certification"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Owner (human:Jason Trindade) records which compliance obligations, if any, apply to this repository-local guard and either confirms the engineering gates suffice or names legal counsel to make that determination and records any additional control, then signs POL-004."
+    },
+    {
+      "id": "POL-005",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "No marketplace or plugin-store submission is planned: package.json is private (@local/dsh-aios-desktop-native@0.1.0) and the plan/manifest scope repository-local enforcement only with no deployment. The owner must confirm no submission in this slice, or record the verified developer/business name for any future submission; the package cannot override it.",
+      "evidence": [
+        "review_gate_contract checklist 1.1, id POL-005: the verified developer or business name used for marketplace submission must be confirmed by the owner; the package cannot override the verified identity",
+        "package.json lines 1-4 and 7: name '@local/dsh-aios-desktop-native', version 0.1.0, private true, license MIT; no publisher/author identity field",
+        "plans/repo-rule-guard.plan.md lines 37-43: out of scope includes a new HTTP route or UI panel, Cloudflare deployment and changing policy/legal authority; no marketplace submission is listed",
+        "plans/repo-rule-guard.manifest.json lines 594-603 (deploymentAccess): route 'No deployment in this slice; repository-local Host guard and CLI check only'; scopes 'none: repository-local policy enforcement'",
+        "plans/repo-rule-guard.manifest.json lines 7-8: status in_review, owner Jason; no publisher identity recorded in plan or manifest",
+        "settings/policy.json lines 195-202: marketplace.submissionInThisSlice false, publisherIdentity null, publisherIdentityMustBeSetByOwner true, verified for the marketplace true, packageCannotOverridePublisherIdentity true; that file's scope is agency-foundation-phase1 only",
+        "plans/repo-rule-guard.plan.md line 227: policy/legal items are routed to human:Jason Trindade"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Owner (human:Jason Trindade) confirms no marketplace or plugin-store submission is planned in this slice and, if a future submission is intended, records the verified developer/business name that must be used, then signs POL-005."
+    },
+    {
+      "id": "POL-006",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "This slice touches no outbound messaging: it adds no network call, no email/SMS provider, no credential use and no deployment, and its only outputs are a tool denial (rule id plus unlock) and a local CLI report. Owner must confirm no outreach consent obligation applies, or record the consent/opt-out/sender basis if messaging is later added.",
+      "evidence": [
+        "review_gate_contract checklist 1.1, id POL-006: where a change touches outbound messaging, the consent basis (opt-in, verification, unsubscribe and sender identity) must be confirmed against the applicable rules",
+        "plans/repo-rule-guard.plan.md line 182: this slice adds no credential, no secret-ref lookup and no network call",
+        "plans/repo-rule-guard.plan.md line 186: no deployment occurs in this slice: no Cloudflare API call, no Worker, no D1 database and no new credential",
+        "plans/repo-rule-guard.plan.md lines 76-80: the only outputs are a policy read result, a guard denial object with rule id and unlock, a route-contract result and a CLI report/exit code",
+        "plans/repo-rule-guard.manifest.json lines 594-596: deploymentAccess.route 'No deployment in this slice; repository-local Host guard and CLI check only'; scopes ['none: repository-local policy enforcement']",
+        "plans/repo-rule-guard.plan.md lines 164-176 and manifest lines 253-320: file map adds policy, evaluator, check script, tests and docs; no messaging code, template or provider is added",
+        "plans/repo-rule-guard.plan.md line 227: policy/legal items are routed to human:Jason Trindade"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Owner (human:Jason Trindade) confirms no outbound messaging, email or SMS is part of this slice and no outreach consent obligation applies; if messaging is added later, the consent basis (opt-in, verification, unsubscribe, sender identity) must be confirmed and recorded before any real send, and POL-006 signed."
+    },
+    {
+      "id": "POL-007",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "The slice adds no icon, image, font or other artwork: the file map is limited to JSON policy, JS code, tests, Markdown docs and SQL migrations, and no new asset files appear. Owner must confirm no third-party artwork/font ships in this change, and that existing shipped assets remain unchanged and covered by their own licence record.",
+      "evidence": [
+        "review_gate_contract checklist 1.1, id POL-007: any icon, image or font shipped must be original or licensed for redistribution, with attribution retained where required",
+        "plans/repo-rule-guard.plan.md lines 164-176: file/module map lists settings/repo-rules.json, lib/repo-rules.js, scripts/repo-rules-check.mjs, test/repo-rules.test.mjs, index.js, package.json, docs/*.md and SQL migrations; no icon/image/font asset",
+        "plans/repo-rule-guard.manifest.json lines 253-320 (fileStructure): the same eleven files only; no image, font, SVG or stylesheet asset entry",
+        "plans/repo-rule-guard.plan.md lines 188-194: API docs/capabilities are Markdown/JSON references, no artwork",
+        "package.json lines 8 and 15-28: existing icon.svg is declared at the repo root; this slice does not modify the icon/files entries or add assets",
+        "glob of repo assets finds existing icon.svg, examples/*/icon.svg, artifacts/**/*.png and template asset images; none is in the repo-rule-guard file map",
+        "plans/repo-rule-guard.plan.md line 227: policy/legal items are routed to human:Jason Trindade"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Owner (human:Jason Trindade) confirms no new icon, image or font is shipped by this slice and that existing artwork in the bundle (e.g. icon.svg, example icons, template assets) has a recorded source/licence/attribution, then signs POL-007."
+    },
+    {
+      "id": "POL-008",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "The plan uses FlowGate (MIT, commit 0ac2d48) as a design reference only with no source copied, and pins DSH 0.4.0-rc.1 guard-contract notes; no third-party code, dataset or document is embedded or redistributed by the file map. Owner must confirm the terms and record attribution if any code is later copied.",
+      "evidence": [
+        "review_gate_contract checklist 1.1, id POL-008: a third-party API, dataset or document embedded or redistributed is used within its terms; the owner confirms",
+        "plans/repo-rule-guard.manifest.json lines 10-18: openSourceRepos ChthollyWn/dsh-flowgate, commit 0ac2d48f3dedbc655e29f9f9ffadc449fcea5384, license MIT, usage 'Design reference only for monotonic guard denial and unlock explanations; no code copied'",
+        "plans/repo-rule-guard.plan.md line 64: FlowGate is a design reference only (MIT, commit 0ac2d48); not evidenced as loaded in the inspected desktop runtime; its declared host range ends below the running DSH version",
+        "research/repo-rule-guard/02-oss.md lines 6-7 and 16-18: Licence MIT; 'Usage: design reference only; no source copied'; direct installation is not qualified for this slice",
+        "research/repo-rule-guard/05-qualification.md lines 10-13: FlowGate's deny + unlock shape is adapted without adopting its stage machine or host dependency; no source copied",
+        "research/repo-rule-guard/pinned/flowgate-stages.md lines 1-6: pinned stage table with project, MIT licence, URL and commit; research/repo-rule-guard/pinned/dsh-tools-guard.md lines 1-5: runtime inspection note, DSH 0.4.0-rc.1, not an external web page",
+        "plans/repo-rule-guard.plan.md lines 164-176: file map contains only repo-local policy, evaluator, check script, tests, docs and SQL migrations; no third-party code or content imported",
+        "plans/repo-rule-guard.plan.md line 227: policy/legal items are routed to human:Jason Trindade"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Owner (human:Jason Trindade) confirms FlowGate is used within its MIT terms as a design reference with no code copied (and records MIT attribution/NOTICE if code is later copied), confirms the pinned DSH contract notes and any redistributed third-party material are within their terms, then signs POL-008."
+    }
+  ]
+}

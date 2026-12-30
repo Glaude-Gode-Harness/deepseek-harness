@@ -1,0 +1,167 @@
+{
+  "agent": "mechanics-reviewer",
+  "checks": [
+    {
+      "id": "PLG-001",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Host and plugin versions are recorded before reliance: the plan header pins DSH 0.4.0-rc.1, Node v24.6.0, the 0.1.0 root bundle and the dsh-bundles commit; review-gate 1.3.0 and checklist 1.1 are pinned; live checks confirm.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:11 -> records running DSH 0.4.0-rc.1, Node.js v24.6.0, repository @local/dsh-aios-desktop-native@0.1.0, and dsh-bundles commit acac3e77d723a812a0654bac5dc36ae05e5c003d",
+        "plans/aios-plugin-distribution.plan.md:697-706 -> skills resolution table pins plan-review and completed-work-review to @local/dsh-review-gate 1.3.0 checklist 1.1, with repo skill version pins",
+        "plans/aios-plugin-distribution.manifest.json:199,985-991 -> checklistVersion 1.1; plan-review skill plugin @local/dsh-review-gate versionPin 1.3.0 checklist 1.1",
+        "dsh --version -> 0.4.0-rc.1 (exit 0)",
+        "node --version -> v24.6.0",
+        "package.json:2-3 -> name @local/dsh-aios-desktop-native, version 0.1.0",
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/package.json -> version 1.3.0; contracts/checklist.json -> schema_version 1.1, 55 items; live review_gate_contract returned schemaVersion 1.1, total 55"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-002",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Stable review rules ship as skills and a contract, not pasted prompt text: the review-gate ships plan-review, local-review-team and this bucket spec; the repo carries four role skills; the plan cites checklist 1.1 and review_gate_contract.",
+      "evidence": [
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/skills/plan-review/SKILL.md:12,120,134,142 -> Source boundaries, Severity, Allowed outputs, What counts as evidence",
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/skills/local-review-team/SKILL.md:15,63 -> The roster, Allowed outputs",
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/agents/mechanics-reviewer.md:1-70 -> owns confirmed plugin mechanics, evidence rule, statuses and allowed output",
+        "Get-ChildItem .dsh/skills -Recurse -Filter SKILL.md -> four files cloudflare-deploy-access, critical-security-audit, planning-runbook, schema-first; frontmatter name matches each directory",
+        "plans/aios-plugin-distribution.plan.md:697-706,798-806 -> role-to-skill resolution and checklist 1.1 reference; checklist rule text is not retyped in the plan"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-003",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Scans stay read-only: the planned inventory scanner never writes to scanned repositories and emits only declared audit/ledger outputs; writes occur only after plan review passes; the existing gates contain no write calls.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:62 -> REQ-001 scans runtime-supplied roots without writing to them, no network/install/clone; sanitizes output before writing evidence",
+        "plans/aios-plugin-distribution.plan.md:74 -> REQ-013 tools MUST NOT modify scanned repositories, install, clone/fetch, contact the network, publish, deploy, read credentials, write a profile or migrate a bundle",
+        "plans/aios-plugin-distribution.plan.md:245,400 -> W1 invariant no source write; scanner writes only to explicit audit output / derived ledger",
+        "plans/aios-plugin-distribution.manifest.json:303-312 -> W1 step 'Write the derived local ledger when requested' and invariant 'REQ-001 / B-01: no source write, network, install or clone'",
+        "plans/aios-plugin-distribution.plan.md:10 -> security hold: only gate/spec/test code and repository documentation are written, after independent plan review passes",
+        "plans/aios-plugin-distribution.plan.md:169,202 -> ledger is derived and rebuildable, never authority",
+        "scripts/plan-gate.mjs:5 -> 'Reads only; never modifies files'; scripts/security-structure-check.mjs:11 -> 'Read-only'; Select-String for writeFile|appendFile|mkdir|rmSync|unlink|rename -> 0 matches in both",
+        "research/aios-plugin-distribution/engine-proof.mjs -> DatabaseSync(':memory:') only; node research/aios-plugin-distribution/engine-proof.mjs -> {\"forward\":true,\"counts\":{\"inventory_items\":1,\"gate_runs\":1},\"tablesAfterRollback\":0,\"exitCode\":0}; exit 0",
+        "node scripts/plan-gate.mjs -> PASS: plan manifest gate - 5 plans validated; exit 0"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-004",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Findings carry evidence and remediation: the gate-result contract requires an evidence array and a fix for failed blockers; the scanner emits file/line/message/fix; planned gate and inventory findings carry rule ids, paths and digests with remediation mapped per failure.",
+      "evidence": [
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/contracts/gate-result.schema.json -> $defs.check requires evidence array; fix field maxLength 1000 is the concrete fix required for a failed blocker",
+        "node scripts/security-structure-check.mjs --gate --json -> exit 0, summary.pass true, 15 findings each with id, file, line, message, fix (e.g. OUT-OF-TREE-LINK fix: Relocate the package into the approved structure and replace the link with a real path)",
+        "plans/aios-plugin-distribution.plan.md:379-394 -> section 8.7 failure table maps each failure to detection, behaviour and remediation/retry (fix manifest/patch; fix file, rerun; owner chooses identity; complete prerequisites and separate plan)",
+        "plans/aios-plugin-distribution.plan.md:229-232 -> gate CLI failures return non-zero with rule id and JSON path/package path; passes report per-rule checks",
+        "plans/aios-plugin-distribution.plan.md:833-840 -> blocking owner decisions each name the required action (supply clones/approved scope, choose scope/source, registry URL, licence matrix)",
+        "spec/schemas/aios-plugin-distribution/gate-run.schema.json:15-28 -> checks[] id/result/message with manifestDigest and registryDigest evidence binding; inventory-record.schema.json:8-24 -> repo, path, sourceCommit, notes evidence"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-005",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Coverage gaps are declared, not implied away: the plan states the inventory is incomplete, requires unavailable repositories to be reported with a reason and to block completeness, and lists known Phase 1 coverage gaps.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:27 -> several named repositories absent/empty; 'A complete inventory is therefore not claimed'",
+        "plans/aios-plugin-distribution.plan.md:147 -> OQ-aios-plugin-distribution-05: unavailable/empty repositories; complete inventory cannot be claimed [blocking]",
+        "plans/aios-plugin-distribution.plan.md:63 -> REQ-002 reports every repository scanned with commit or unavailable with a reason; missing/empty/unconfirmed yields blocking finding and HOLD",
+        "plans/aios-plugin-distribution.plan.md:155 -> 22 records (13 primary + 9 reference-only Cloudflare pins); unavailable record blocks complete-inventory claim unless the owner explicitly accepts it",
+        "plans/aios-plugin-distribution.plan.md:770 -> Known coverage gaps: Phase 2 target repository, published registry URL, clean-profile install, Open Chat extraction, resource/Container-tab declaration, fleet-wide inventory and licence decisions",
+        "plans/aios-plugin-distribution.manifest.json:179 -> completion check: inventory evidence explicitly reports unavailable repositories and does not claim completion",
+        "research/aios-plugin-distribution/05-qualification.md:29-31 -> Still open: target repo name/owner/plane, package scope, source model, missing repo access, registry URL/hosting, clean-profile authority, licence/ship decisions",
+        "node -e inventory baseline count -> {\"bundleCandidates\":17,\"repos\":13,\"gaps\":6}; exit 0"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-006",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Structured artifacts exist and a gate reads them: the schema-2.0 manifest passes plan:check (exit 0), JSON Schemas exist for bundle, locale, registry, inventory and gate-run, the citation appendix is machine-counted, and the engine proof emits parseable JSON.",
+      "evidence": [
+        "node scripts/plan-gate.mjs -> PASS: plan manifest gate - 5 plans validated; aios-plugin-distribution PASS (schema 2.0, API docs 9, research 31 provenance entries, 2 entity schemas, 4 workflows/6 diagrams, 12 behaviour specs, citation appendix 12 rows: 7 verified/5 unverified/5 planned); exit 0",
+        "plans/aios-plugin-distribution.manifest.json:2,1034-1040 -> schemaVersion 2.0; structured citationAppendix counts total 12, verified 7, unverified 5, planned 5",
+        "spec/schemas/aios-plugin-distribution/bundle-manifest.schema.json, bundle-locale.schema.json, market-index.schema.json, inventory-record.schema.json, gate-run.schema.json -> present JSON Schema 2020-12 contracts",
+        "spec/schemas/aios-plugin-distribution/gate-run.schema.json:15-28 -> machine-readable checks[] with id/result/message; inventory-record.schema.json:8-24 -> structured record fields",
+        "plans/aios-plugin-distribution.plan.md:229-233 -> CLI contracts emit JSON/markdown inventory and per-rule JSON gate checks",
+        "node research/aios-plugin-distribution/engine-proof.mjs -> {\"forward\":true,\"counts\":{\"inventory_items\":1,\"gate_runs\":1},\"tablesAfterRollback\":0,\"exitCode\":0}; exit 0"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-007",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: the slice adds no skill set, vertical overlay or plugin package; it adds gate, schema, test and doc files and edits the existing root and example bundles in place, so no base-plus-vertical composition is declared or required.",
+      "evidence": [
+        "Select-String over plans/aios-plugin-distribution.plan.md, its manifest, research/aios-plugin-distribution/* and spec/schemas/aios-plugin-distribution/* for 'vertical|base skill|skill set|skill-set|owner seat' -> 0 matches",
+        "package.json:1-61 -> keys name, version, private, type, description, license, icon, exports, files, dsh, scripts; no base-skill-set or verticals field",
+        "plans/aios-plugin-distribution.manifest.json:938-1019 -> skills[] are 9 role-to-skill resolutions over 5 existing skill names (planning-runbook, schema-first, critical-security-audit, cloudflare-deploy-access, plan-review), not package composition",
+        "plans/aios-plugin-distribution.manifest.json:444-661 -> design.fileStructure has 17 create and 19 modify entries (scripts, schemas, tests, docs, examples, existing manifests); no SKILL.md or bundles/ package",
+        "plans/aios-plugin-distribution.plan.md:41-47 -> scope is inventory/gate/registry tooling, packaging fixes, schema/test code and a Phase 2 blueprint, not a skill package"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-008",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: no base skill set or vertical overlay is defined, so no skill can be defined twice or overlap; the manifest skills[] entries are role-to-skill resolutions over existing repo and review-gate skills.",
+      "evidence": [
+        "Select-String over the plan, manifest, research and schemas for 'vertical|base skill|skill set|skill-set|owner seat' -> 0 matches",
+        "plans/aios-plugin-distribution.manifest.json:938-1019 -> 9 role entries over 5 distinct skill names; no base/vertical partition",
+        "Get-ChildItem .dsh/skills -Recurse -Filter SKILL.md -> 4 distinct files; frontmatter name matches each directory (cloudflare-deploy-access, critical-security-audit, planning-runbook, schema-first)",
+        "plans/aios-plugin-distribution.manifest.json:444-661 -> no duplicate skill or overlay file is created; only tooling, tests, docs and examples"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-009",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: no vertical overlay is introduced, so no base skill, question or gate is removed or downgraded. The slice explicitly preserves existing checks and bundle behaviour and adds GATE-AIOS-PLUGIN-PH1 plus a B-12 preservation test.",
+      "evidence": [
+        "Select-String over the plan, manifest, research and schemas for 'vertical|base skill|skill set|skill-set|owner seat' -> 0 matches",
+        "plans/aios-plugin-distribution.plan.md:49-56 -> out of scope: changing index.js, client.js or Open Chat behaviour, migrating bundles, or publishing; no base capability removed",
+        "plans/aios-plugin-distribution.plan.md:73 -> REQ-012: npm run check MUST run the new gate, inventory, registry self-test and tests without removing or weakening any existing check",
+        "plans/aios-plugin-distribution.manifest.json:855-864 -> B-12 asserts baseline check commands are preserved; plan line 624 names the acceptance test",
+        "plans/aios-plugin-distribution.manifest.json:444-661 -> fileStructure has 17 create/19 modify and no delete action; task gate GATE-AIOS-PLUGIN-PH1 at lines 1021-1033 replaces nothing"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-010",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable to packaging: no new package for an owned subject is created; the root and example bundles are edited in place and the unified repository is only a gated Phase 2 blueprint with one home, one registry and pending owner assignment.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:51-53 -> out of scope: creating ai-os-plugins, moving or copying bundle directories, creating branches/remotes, or migrating the workspace repository",
+        "plans/aios-plugin-distribution.plan.md:409 -> Phase 2 target repository is not created, installed or published; target name, owner and governance plane remain owner decisions",
+        "plans/aios-plugin-distribution.plan.md:463 -> existing dsh-bundles publisher entries stay with their current publisher unless the owner explicitly merges; publisher-plane conflict must be resolved first",
+        "plans/aios-plugin-distribution.plan.md:832-840 -> owner decisions require one home (repository name, owner, governance plane), published scope/source and registry URL/publish authority",
+        "research/aios-plugin-distribution/pinned/owner-direction-2026-12-29.md:21 -> create one distribution repo with separate bundle directories and one official format-1 registry index",
+        "plans/aios-plugin-distribution.manifest.json:444-661 -> fileStructure modifies the single existing package.json and the three example manifests; no new package.json for an owned subject",
+        "package.json:2-3,29-32 -> single existing bundle @local/dsh-aios-desktop-native@0.1.0 with dsh.bundle.patch ./cordis.patch.yml"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    }
+  ]
+}

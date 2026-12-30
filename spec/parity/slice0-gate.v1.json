@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "1.0",
+  "gateId": "GATE-RG-PARITY-0",
+  "version": 1,
+  "status": "owner_specified",
+  "preconditionFor": "RuleGraph Phase 1 collector implementation",
+  "passRule": "Pass only when the report exists, is schema-valid and read-only, and all eight required criteria and collector contract inputs are corroborated by evidence. Drift findings do not have to be repaired for this baseline gate to pass.",
+  "inputs": [
+    "docs/audits/system-of-record-parity-audit-2026-12-29.md",
+    "spec/parity/ownership.v1.json",
+    "spec/parity/parity-report.schema.json",
+    "spec/rulegraph/consent-boundary.v1.json"
+  ],
+  "passCriteria": [
+    {
+      "id": "G-01",
+      "criterion": "Report exists and is read-only",
+      "evidence": "report artifact is present and schema-valid; the audit run performs no writes to board, memory, watchdog, or session log"
+    },
+    {
+      "id": "G-02",
+      "criterion": "Entity ownership table complete",
+      "evidence": "every state-holding subsystem has a declared canonical owner, derived replicas, and parity check"
+    },
+    {
+      "id": "G-03",
+      "criterion": "Authority classification complete",
+      "evidence": "each subsystem is labeled authoritative, derived/projection, independent workflow store, or advisory; the board-vs-goal boundary is stated explicitly"
+    },
+    {
+      "id": "G-04",
+      "criterion": "Consent boundary declared",
+      "evidence": "seam HostCanonicalEventSeam, redaction point normalizer.preOutbox, and continuous metadata-only shipping recorded as an owner-approved deviation from FEEDBACK_ONLY"
+    },
+    {
+      "id": "G-05",
+      "criterion": "Rule claim parity matrix produced",
+      "evidence": "every rule/claim x subsystem is present, absent, conflicting, or not_applicable, with ruleId resolution status"
+    },
+    {
+      "id": "G-06",
+      "criterion": "Drift findings enumerated",
+      "evidence": "each mismatch carries exact record IDs, fields, subsystems and severity, even when not yet repaired"
+    },
+    {
+      "id": "G-07",
+      "criterion": "Dedup key contract fixed",
+      "evidence": "ledger key is (session.id, event.seq); ops-record key is (session.id, source, op, ruleId, turn, step, errorName, observedAtUtcMinute)"
+    },
+    {
+      "id": "G-08",
+      "criterion": "Test-before-deploy gate defined",
+      "evidence": "rule lifecycle declare_to_parity_fixtures_to_behavioral_tests_to_activate is defined; collector rule nodes must satisfy the same gate"
+    }
+  ],
+  "driftRepairRequiredForPass": false,
+  "notBlockedBeforePass": [
+    "collector research and schema contracts may be drafted in parallel when marked dependent on the report and provisional, not final",
+    "read-only parity check scripts may be written as part of producing the report"
+  ],
+  "writeFreezeUntilPass": [
+    "board",
+    "memory",
+    "watchdog",
+    "session log",
+    "any graph store"
+  ],
+  "ordering": [
+    "parity_audit_read_only",
+    "classification_report",
+    "gate_pass_criteria_above",
+    "collector_contract_finalized_against_report_inputs",
+    "collector_research_and_schema_contracts",
+    "plan_and_manifest",
+    "board_planning_artifact",
+    "implementation"
+  ],
+  "phase2Boundary": "Scoring, supervision feedback, and routing stay Phase 2 behind their own review."
+}

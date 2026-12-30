@@ -1,0 +1,10 @@
+{
+  "name": "pulsegrid-service",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Reference Cloudflare Worker + D1 leaderboard for the Pulsegrid AI OS Desktop game plugin.",
+  "scripts": {
+    "test": "node --test test/worker.test.mjs"
+  }
+}

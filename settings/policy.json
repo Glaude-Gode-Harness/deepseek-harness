@@ -1,0 +1,235 @@
+{
+  "schemaVersion": "1.0",
+  "scope": "P-27 / G-179 / agency-foundation-phase1",
+  "updatedAt": "2026-12-29T00:17:12.704Z",
+  "status": "recommended-defaults",
+  "editable": true,
+  "authority": "Recommended guidance from the Glaude Policy Advisor. The owner (Jason) remains final authority. This is not legal advice and does not clear legal risk.",
+  "notes": "Editable defaults for the Agency Foundation Phase 1 hosted account service. Review items POL-001..POL-008 remain advisory; recording a default does not mark any review item as signed, passed or resolved. No secret values are stored here.",
+  "source": [
+    "agents/glaude-policy-advisor.md",
+    ".review/returns/policy-router-plan-rev2.json (POL-001..POL-008)",
+    "plans/agency-foundation-phase1.plan.md",
+    "plans/agency-foundation-phase1.manifest.json",
+    "spec/account-service-api.json",
+    "plans/users-groups-agency-plan.md and docs/USERS_AND_GROUPS.md",
+    "owner instruction relayed by lead, 2026-12-29 UTC: approved sender jason@glaudegode.com; policy items are non-blockers; preferences and licensing become settings"
+  ],
+  "reviewItems": ["POL-001", "POL-002", "POL-003", "POL-004", "POL-005", "POL-006", "POL-007", "POL-008"],
+  "reviewItemStatus": "advisory recommendations only; no reviewer signoff, pass or resolution is recorded here",
+  "approvedSender": {
+    "provider": "sendgrid",
+    "email": "jason@glaudegode.com",
+    "fromName": "Glaude Gode",
+    "approvedByOwner": true,
+    "approvedOn": "2026-12-29",
+    "note": "Owner-approved sender for Glaude Gode transactional account/invitation email. The plan (REQ-017) currently says from name 'AI OS' and must be aligned to 'Glaude Gode' by the plan owner; this settings file does not edit the plan. The email address is not a secret. Bind credentials through the credential seam only; never store keys or tokens here."
+  },
+  "emailPurposeConsent": {
+    "purpose": "Transactional account and invitation email only",
+    "allowedMessageTypes": ["group invitation with accept link", "invitation resend initiated by an owner/admin", "account or invitation service notice directly tied to an action the recipient or inviter took"],
+    "initiation": "owner/admin-initiated only; no automated bulk or drip campaigns",
+    "marketing": false,
+    "soldOrSharedWithAdvertisers": false,
+    "whyYouReceivedThisLine": true,
+    "whyYouReceivedThisText": "You received this because {inviterName} at {agencyName} invited you to join their agency on Glaude Gode. If you were not expecting it, you can ignore this email or decline the invitation.",
+    "optOut": "Ignore or decline the invitation; no further emails are sent unless an owner/admin explicitly resends. No marketing unsubscribe or List-Unsubscribe header is used for this one-off transactional flow.",
+    "counselConfirm": true,
+    "counselConfirmNote": "Confirm that transactional-invitation treatment and this opt-out approach fit applicable email-consent rules before sending at scale or to recipients outside direct owner-initiated contacts."
+  },
+  "smsOtpConsent": {
+    "purpose": "Transactional verification only: sign-in and invitation-acceptance OTP via Twilio Verify",
+    "initiation": "Sent only after the person enters their own phone for sign-in, or after an owner/admin creates an invitation and the invitee requests a code to the invitation's bound phone",
+    "marketing": false,
+    "messageCadence": "On request only; throttle 3 starts per phone per rolling 15 minutes",
+    "identifyService": "Glaude Gode",
+    "counselConfirm": true,
+    "counselConfirmNote": "Confirm consent and opt-in record-keeping expectations for OTP SMS if the service grows beyond direct owner-initiated use."
+  },
+  "invitationContent": {
+    "includeInviterName": true,
+    "includeAgencyName": true,
+    "includeWhyYouReceivedThis": true,
+    "includeExpiry": true,
+    "includeBoundPhoneHint": true,
+    "includeRoster": false,
+    "includeOtherMembers": false,
+    "note": "Invitation emails must not reveal group membership or account existence; preview shows only inviter, agency, role, masked contacts and expiry."
+  },
+  "jeremyInvitation": {
+    "requiresOwnerGoAhead": true,
+    "goAheadGiven": false,
+    "note": "No real invitation, email or SMS to Jeremy (or any other person) is authorized by this review note. The owner must explicitly say go before a real send; automated tests and validation steps must use fake providers only."
+  },
+  "dataMinimization": {
+    "collect": {
+      "phoneE164": "required, verified via Twilio Verify OTP; the only sign-in and account-creation identity",
+      "email": "required as invitation delivery address and optional account contact; never used to sign in",
+      "displayName": "optional, 1-120 characters when supplied",
+      "groupAndMembershipRecords": "Agency groups, memberships, invitations and audit events as defined by the contract"
+    },
+    "neverCollectOrStore": ["OTP codes", "plaintext invitation tokens", "passwords", "provider API keys or secrets", "advertising or tracking identifiers"],
+    "storeOnly": "Verified phone, delivery/contact email, display name, group/membership/invitation records, hashed tokens, OTP throttle rows, audit events",
+    "noSaleOrAdTech": true,
+    "noExistenceOracle": true,
+    "note": "Server-side rows keep the full E.164 phone/email only where the contract needs them; responses use masked forms."
+  },
+  "masking": {
+    "phone": "Show at most the last 4 digits in previews, rosters and invitation lists (for example '+1 *** *** 1234' or '***-***-1234'); never return the full number except in the explicit authenticated /api/me user object",
+    "email": "Mask the local part in previews, rosters and invitation lists (for example 'j***@glaudegode.com'); never show the full address to a customer or in a preview",
+    "appliesTo": ["InvitationPreview.maskedPhone/maskedEmail", "Member.maskedPhone/maskedEmail", "Invitation.maskedPhone/maskedEmail"],
+    "logs": "No full phone, email, OTP code, token or hash in logs or error messages",
+    "note": "Masking format is an implementation choice within the contract's string fields; this is the recommended default."
+  },
+  "dataRetention": {
+    "users": {
+      "period": "While the account is active; after a verified account-closure request, delete or irreversibly anonymize phone, email and display name within 30 days",
+      "trigger": "verified account-closure request",
+      "postClosureDeletionDays": 30,
+      "counselConfirm": true,
+      "note": "Counsel should confirm the deletion window and whether any record must be kept longer for legal, tax or dispute purposes. Group and invitation events may retain actor ids as anonymized references or be purged under the events schedule."
+    },
+    "otpStarts": {
+      "period": "Delete rows 24 hours after created_at",
+      "retentionHours": 24,
+      "counselConfirm": false,
+      "note": "Only used for the 3-per-phone-per-15-minute rolling throttle; 24 hours keeps ample margin and bounds phone-number retention."
+    },
+    "sessions": {
+      "period": "Active sessions expire after 30 days (contract TTL); delete expired or revoked rows within 7 days after expiry/revocation",
+      "activeTtlDays": 30,
+      "postExpiryDeletionDays": 7,
+      "counselConfirm": false,
+      "note": "Only a SHA-256 token hash and user id are stored; no plaintext token."
+    },
+    "invitations": {
+      "period": "A pending invitation link expires 7 days after creation (or resend); retain the invitation record for 90 days after it reaches a terminal state (accepted, declined, revoked or expired), then delete it or irreversibly anonymize target phone/email",
+      "linkExpiryDays": 7,
+      "postTerminalRetentionDays": 90,
+      "counselConfirm": true,
+      "note": "Invitation rows hold the invitee's phone and email even if they never join. Counsel should confirm 90 days fits dispute and audit needs; audit events are retained separately under the events schedules."
+    },
+    "groupEvents": {
+      "period": "Retain 24 months from the event time, then delete or irreversibly anonymize actor identifiers",
+      "retentionMonths": 24,
+      "appendOnly": true,
+      "counselConfirm": true,
+      "note": "Append-only means no update/delete path in the service API. Retention purge is a separate scheduled maintenance job outside request handlers."
+    },
+    "invitationEvents": {
+      "period": "Retain 24 months from the event time, then delete or irreversibly anonymize actor identifiers",
+      "retentionMonths": 24,
+      "appendOnly": true,
+      "counselConfirm": true,
+      "note": "Same as groupEvents. Events contain no token, hash, OTP or secret."
+    },
+    "enforcement": {
+      "method": "Scheduled purge job (for example a Worker cron trigger) that deletes rows past the period above; no HTTP delete endpoint",
+      "implementedInThisSlice": false,
+      "note": "The frozen contract has no deletion endpoint and the plan does not build a purge job. Until a purge job exists, nothing is deleted automatically; these periods are the target policy for implementation. Backup or log copies, if enabled, must follow the same schedule; confirm at implementation."
+    },
+    "counselConfirmNote": "Flags mark where a legal or records-retention determination is genuinely needed; they do not block build or validation. The owner may adopt these values as-is or direct counsel to confirm or change them."
+  },
+  "privacy": {
+    "hosting": "Cloudflare Worker + Cloudflare D1 (new standalone resources aios-account-service)",
+    "processingSubprocessors": [
+      "Cloudflare (Workers hosting, D1 database)",
+      "Twilio (Verify SMS OTP delivery and verification)",
+      "SendGrid (invitation email delivery)"
+    ],
+    "residency": {
+      "preference": "United States, matching the US-only phone identity; select a US location hint when creating the new D1 if Cloudflare offers it, and record the actual location in the deployment record",
+      "recordActualRegion": true,
+      "counselConfirm": true,
+      "note": "Cloudflare-managed storage and backups may replicate or be processed outside the selected primary location; confirm actual data locations and any cross-border disclosure needs with Cloudflare documentation and counsel before public launch."
+    },
+    "notice": {
+      "placement": [
+        "Hosted invitation acceptance page: short plain-language privacy notice plus a link to the full notice before the invitee sends an OTP or accepts",
+        "Invitation email footer: who sent it, why the recipient received it, and a link to the full notice",
+        "Service README or docs link in this repo for operators"
+      ],
+      "mustState": [
+        "what is collected (phone, email, display name, agency membership and invitation records)",
+        "why (account sign-in and invitation acceptance via phone verification; email for delivery)",
+        "who processes it (Cloudflare, Twilio, SendGrid)",
+        "retention periods and how to request deletion or raise a privacy question",
+        "no sale and no marketing"
+      ],
+      "fullNoticeUrl": null,
+      "ownerMustPublishFinalNotice": true,
+      "counselConfirm": true,
+      "note": "This is a placement and content preference, not legal text. A qualified adviser or counsel should confirm the final notice and whether a specific privacy policy or statutory notice is required before public or commercial launch."
+    }
+  },
+  "complianceGate": {
+    "gateSatisfiesEngineeringReadinessEvidence": true,
+    "gateIsLegalComplianceCertification": false,
+    "policyItemsAreAdvisoryNonBlockers": true,
+    "legalReviewBeforeGeneralPublicOrCommercialLaunch": true,
+    "counselConfirm": true,
+    "note": "The plan-review and completion-validation gates are the project's internal engineering evidence process, not a legal determination. This setting records that policy items do not block the build, while confirming that applicable privacy, consent and records obligations and the sufficiency of this gate are for counsel to determine before broader launch."
+  },
+  "workspacePolicy": {
+    "workspaceAdministrator": "Jason (owner)",
+    "managedWorkspace": false,
+    "standaloneWorker": {
+      "name": "aios-account-service",
+      "authorizedByOwner": true,
+      "note": "Authorized for this project by the owner instruction relayed 2026-12-29 UTC; new standalone Worker only."
+    },
+    "d1Database": {
+      "name": "aios-account-service",
+      "newDatabase": true,
+      "authorizedByOwner": true,
+      "note": "New D1 database only; the live signup Worker and its D1 are untouched."
+    },
+    "existingResourcesUntouched": ["glaude-harness-signup Worker", "its D1 database", "existing Secrets Store entries unless a service-scoped binding is added by the approved deployment route"],
+    "desktopGroupsPlugin": {
+      "inThisSlice": false,
+      "requiresOwnPlanAndPolicyReview": true,
+      "note": "The Phase 2 desktop Groups plugin is a separate slice with its own detailed plan, manifest gate and policy review before code or installation."
+    },
+    "residualRisk": "If this workspace is later brought under a managed/admin policy, the owner or administrator must re-confirm the Worker/D1 allowance; none identified today."
+  },
+  "marketplace": {
+    "submissionInThisSlice": false,
+    "publisherIdentity": null,
+    "publisherIdentityMustBeSetByOwner": true,
+    "publisherIdentityMustBeVerifiedForTheMarketplace": true,
+    "packageCannotOverridePublisherIdentity": true,
+    "note": "No marketplace or plugin-store submission is planned in this slice. Before any future submission the owner sets the verified developer/business name and the marketplace rules are checked again."
+  },
+  "assets": {
+    "hostedPageIsSelfContained": true,
+    "thirdPartyIcons": false,
+    "thirdPartyImages": false,
+    "thirdPartyFonts": false,
+    "thirdPartyScriptsOrStyles": false,
+    "fontStrategy": "System font stack only (no webfont downloads)",
+    "wordmark": "Text only; no image asset required",
+    "cspDefaultSrcNone": true,
+    "verifyAtCompletion": true,
+    "verification": "Inspect the served /invite/:token HTML and headers: no external URLs for icons/images/fonts/scripts/styles; CSP default-src 'none' holds; the page works without network beyond the service origin.",
+    "note": "If the owner later wants a logo, icon or custom font, record its source, license and attribution here and in the page before it ships."
+  },
+  "licensing": {
+    "openSource": {
+      "repo": "cloudflare/cloudflare-os",
+      "url": "https://github.com/cloudflare/cloudflare-os",
+      "commit": "f348329",
+      "license": "Apache-2.0",
+      "usage": "Patterns and invariants only",
+      "codeCopied": false,
+      "attributionRequiredNow": false,
+      "ifCodeCopied": "Include the Apache-2.0 license text, attribution/NOTICE and change markers; review before merge."
+    },
+    "thirdPartyApis": {
+      "twilioVerify": "Used via API for SMS OTP under Twilio's applicable terms; no vendor code or content embedded",
+      "sendgrid": "Used via API for invitation email under Twilio SendGrid's applicable terms; no vendor code or content embedded"
+    },
+    "vendorContentEmbedded": false,
+    "counselConfirm": false,
+    "note": "No Cloudflare OS code is copied, so no attribution is triggered. If code is ever copied, or third-party content embedded, update this setting and record the license/attribution before merge. The account holder remains responsible for complying with provider terms; revisit if terms or usage change."
+  }
+}

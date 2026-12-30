@@ -1,0 +1,75 @@
+{
+  "openQuestions": [
+    {
+      "id": "OQ-aios-plugin-distribution-01",
+      "question": "The unified repository name, owner and governance plane are not confirmed by the owner. The owner-provided three-plane model names System/Governance, User/Personal and Marketplace; the local governance clone does not contain a matching statement.",
+      "probe": "Owner records the repository owner/name and plane: recommended first-party home under the System or Marketplace plane, or Platform-Economics if this remains personal/experimental. Do not split the same bundle across both.",
+      "owner": "human:Jason Trindade",
+      "blocking": true,
+      "resolves": ["DEC-MANIFEST-OWNER"]
+    },
+    {
+      "id": "OQ-aios-plugin-distribution-02",
+      "question": "The published package scope/name and whether shipping bundles use npm, git commit+path, or both are not decided. Current packages use @local names and private:true, which are local installation identities, not a publishable product identity.",
+      "probe": "Owner approves the published npm-valid scope/name, source model and whether the first release is git-installed or npm-published. If npm, the publishable package must not remain private:true; if git, include the exact 40-hex commit and path in the registry.",
+      "owner": "human:Jason Trindade",
+      "blocking": true,
+      "resolves": ["DEC-MANIFEST-OWNER", "CAP-MARKET-INDEX"]
+    },
+    {
+      "id": "OQ-aios-plugin-distribution-03",
+      "question": "For git registry sources, the owner has not confirmed the last-commit-changing-bundle-path policy; the installed DSH validator only checks lowercase 40-hex commit and does not enforce that policy.",
+      "probe": "Owner confirms git-source pin policy and generator behavior: use the last commit that changed the bundle directory, not the registry-update commit, and record the generated pin as evidence. If npm is used, use immutable exact version and record the npm source.",
+      "owner": "human:Jason Trindade",
+      "blocking": true,
+      "resolves": ["CAP-MARKET-INDEX", "CAP-REGISTRY-PATTERN"]
+    },
+    {
+      "id": "OQ-aios-plugin-distribution-05",
+      "question": "Several named repositories are not locally available or are empty (AI-OS-Harness, cloudflare-os-starter-2, app-builders, Design-Skills, dsh-race-team, deepseek-harness, and the named ai-os-merge-docs repo); a complete inventory cannot be claimed until clones/credentials or an owner-approved scope are available.",
+      "probe": "Owner/operator supplies authenticated local clones or a repository allowlist; rerun the deterministic inventory and require every repo/item classified before migration.",
+      "owner": "owner/operator",
+      "blocking": true,
+      "resolves": ["CAP-INVENTORY-BASELINE", "DEC-PHASE2-GATE"]
+    },
+    {
+      "id": "OQ-aios-plugin-distribution-06",
+      "question": "The registry index URL/hosting and publish authority are not decided. The requested raw.githubusercontent or static-host URL must be 2xx with no redirects and strict UTF-8 for DSH Discover.",
+      "probe": "Owner approves the published registry URL and publish/push authority; validate the served index with the official format-1 rules and record the response status, content-type, redirect policy and digest.",
+      "owner": "human:Jason Trindade",
+      "blocking": true,
+      "resolves": ["CAP-MARKET-INDEX"]
+    },
+    {
+      "id": "OQ-aios-plugin-distribution-07",
+      "question": "Clean-profile installation testing has not been authorized or assigned; it requires an owner-run DSH profile and must not be simulated by editing a profile by hand.",
+      "probe": "Owner/operator creates a clean profile, runs the DSH plugin add with the approved registry source or git+commit+path spec, checks bundle selection and activation, and records the command/output. No agent mutates the real profile in this planning slice.",
+      "owner": "owner/operator",
+      "blocking": true,
+      "resolves": ["CAP-BUNDLE-PATCH", "CAP-ENGINES"]
+    },
+    {
+      "id": "OQ-aios-plugin-distribution-08",
+      "question": "The shipping catalog and licensing are unresolved: AI-OS-SHELL is UNLICENSED; race-team-memory is UNLICENSED and has hardcoded absolute paths; mcp-supabase lacks a README/license field; several bundles lack locale/icon; examples may be reference-only; the existing dsh-bundles entries may remain with their current publisher.",
+      "probe": "Owner approves the ship/hold/archive matrix and license/ownership review. Do not migrate a bundle with UNLICENSED/conflicting license or hardcoded host paths; fix metadata or exclude it.",
+      "owner": "human:Jason Trindade",
+      "blocking": true,
+      "resolves": ["CAP-INVENTORY-BASELINE", "DEC-PHASE2-GATE"]
+    },
+    {
+      "id": "OQ-aios-plugin-distribution-09",
+      "question": "The container/resource declaration field for bundles and the Open Chat Container tab display are product design decisions for the target repo and pilot; they are not required for the first manifest-gate implementation slice.",
+      "probe": "Design the resource schema (repo, apiDocs, artifacts, secret scopes, integrations, MCP tools) and Container tab rendering when the Open Chat bundle extraction enters a reviewed implementation plan; do not store secret values.",
+      "owner": "human:Jason Trindade",
+      "blocking": false,
+      "resolves": ["DEC-PHASE2-GATE"]
+    }
+  ],
+  "resolvedOrRemoved": [
+    {
+      "id": "OQ-aios-plugin-distribution-04",
+      "status": "resolved_by_owner_direction",
+      "resolution": "Owner direction fixes the pilot order as Open Chat first, then Will Run, then system plugins. Open Chat requires extraction behind a shared client/kernel contract, not a directory-only move. The ID is retained here for audit continuity and is not renumbered."
+    }
+  ]
+}

@@ -1,0 +1,1040 @@
+{
+  "specVersion": "1.0.0",
+  "title": "AI OS Desktop (Native) — Developer API Contract",
+  "description": "Grounded in the installed DeepSeek Harness runtime and the shipped ui-deliverables package. This is a Cordis Client/Host integration contract, not an OpenAPI document: most extension points are JavaScript services and React slots.",
+  "bundle": {
+    "name": "@local/dsh-aios-desktop-native",
+    "version": "0.1.0",
+    "panelId": "aios-desktop-native",
+    "sidebarOrder": 36,
+    "clientService": "aiosDesktopApps"
+  },
+  "originalDeveloperSpec": {
+    "status": "preserved-verbatim",
+    "source": "ai-os---voice-interface (3).zip",
+    "specification": "docs/reference/ai-os-ui-shell/AI_OS_UI_SHELL_DEVELOPER_SPEC.md",
+    "fullSpecMarkdown": "docs/reference/ai-os-ui-shell/AI_OS_SHELL_SPEC.md",
+    "manifestSource": "spec/developer-ui-action-manifest.schema.json",
+    "sampleManifests": "spec/developer-ui-action-manifests.sample.json",
+    "sourceFiles": [
+      "docs/reference/ai-os-ui-shell/uiShellSpec.ts",
+      "docs/reference/ai-os-ui-shell/uiShellTokens.ts",
+      "docs/reference/ai-os-ui-shell/governanceTypes.ts",
+      "docs/reference/ai-os-ui-shell/DeveloperLabSpecView.tsx",
+      "docs/reference/ai-os-ui-shell/DesignSettingsOverlay.tsx",
+      "docs/reference/ai-os-ui-shell/themeEngine.ts"
+    ],
+    "uiSurface": "Developer API window > Developer Spec tab (Overview, Shell & governance, UI actions, Manifest reference, Sample manifests, Source spec).",
+    "relationToNativeContract": "The original DeveloperUIActionManifest describes the template AI OS UI Shell. The active DSH-native app descriptor is registered through aiosDesktopApps; both contracts are documented side by side and neither replaces the other."
+  },
+  "grounding": {
+    "observedAt": "2026-12-28",
+    "host": {
+      "package": "@deepseek-ai/dsh",
+      "version": "0.4.0-rc.1",
+      "profile": "desktop",
+      "clientSurface": "web"
+    },
+    "packages": {
+      "@deepseek-ai/dsh-client-ui-deliverables": "0.4.0-rc.1",
+      "@deepseek-ai/dsh-client-ui-sidechat": "0.4.0-rc.1"
+    },
+    "sources": [
+      {
+        "kind": "repository",
+        "url": "https://github.com/deepseek-ai/deepseek-harness/tree/master/packages/client/ui-deliverables",
+        "label": "ui-deliverables package"
+      },
+      {
+        "kind": "documentation",
+        "url": "https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/client/ui-deliverables/README.md",
+        "label": "ui-deliverables README"
+      },
+      {
+        "kind": "installed-source",
+        "path": "node_modules/@deepseek-ai/dsh-client-ui-deliverables/src",
+        "label": "Installed package source inside the running DSH installation"
+      },
+      {
+        "kind": "live-inspection",
+        "label": "cordis_inspect Host Runtime/Config and Client Slots/Service/Theme providers"
+      },
+      {
+        "kind": "bundled-reference",
+        "path": "docs/reference/ai-os-ui-shell/AI_OS_UI_SHELL_DEVELOPER_SPEC.md",
+        "label": "Original AI OS UI Shell developer specification, copied verbatim from the supplied template"
+      },
+      {
+        "kind": "bundled-reference",
+        "path": "docs/reference/ai-os-ui-shell/AI_OS_SHELL_SPEC.md",
+        "label": "Original Copy Full Spec markdown from uiShellSpec.ts"
+      },
+      {
+        "kind": "bundled-reference",
+        "path": "docs/reference/ai-os-ui-shell/uiShellTokens.ts",
+        "label": "AI OS color, glass, typography, radius, preset, and W3C/CSS token engine"
+      },
+      {
+        "kind": "bundled-reference",
+        "path": "docs/reference/ai-os-ui-shell/uiShellSpec.ts",
+        "label": "Developer UI action manifest and style sheet controls"
+      },
+      {
+        "kind": "bundled-reference",
+        "path": "docs/reference/ai-os-ui-shell/DesignSettingsOverlay.tsx",
+        "label": "Design settings, token inspector, and export UX"
+      },
+      {
+        "kind": "bundled-reference",
+        "path": "docs/reference/ai-os-ui-shell/DeveloperLabSpecView.tsx",
+        "label": "Developer spec navigation and action builder reference"
+      }
+    ]
+  },
+  "nativeSurfaces": {
+    "slots": [
+      {
+        "name": "sidebar.panellist",
+        "kind": "list",
+        "scope": "root",
+        "purpose": "Global panel icons.",
+        "registration": {
+          "id": "string (required)",
+          "order": "number (optional)",
+          "label": "string | (() => string) (optional)"
+        },
+        "replaceRisk": "none"
+      },
+      {
+        "name": "main",
+        "kind": "keyed",
+        "scope": "root",
+        "purpose": "Central panel selected by sidebar entry id.",
+        "registration": {
+          "key": "string (required)"
+        },
+        "keyDomain": "open: any string the owner dispatches",
+        "replaceRisk": "shadows-shipped-ui"
+      }
+    ],
+    "services": [
+      {
+        "key": "layout",
+        "methods": [
+          {
+            "signature": "selectPanel(panelId: MainPanelId | null): void",
+            "purpose": "Select a global central panel without changing the current Session."
+          }
+        ]
+      },
+      {
+        "key": "uiWorkspace",
+        "methods": [
+          {
+            "signature": "startSession(workspaceId?: WorkspaceId, options?: StartSessionOptions): void",
+            "purpose": "Open the Workspace blank connectWorkspace resolves, so New Session returns to that blank's unsent draft."
+          },
+          {
+            "signature": "pickDirectory(): Promise<string | null>",
+            "purpose": "Open the Host-native directory picker; resolves to the selected directory or null when cancelled."
+          }
+        ]
+      },
+      {
+        "key": "locale",
+        "methods": [
+          {
+            "signature": "register(ns: string, locale: string, dict: LocaleDict): () => void",
+            "purpose": "Register localized UI text."
+          },
+          {
+            "signature": "bind(ns: string): Translate",
+            "purpose": "Bind a translator for one locale namespace."
+          }
+        ]
+      },
+      {
+        "key": "slots",
+        "methods": [
+          {
+            "signature": "inject(key: keyof SlotMap & string, callback: () => SlotInjectionEffect): () => void",
+            "purpose": "Install slot registrations only while the owning declaration exists."
+          },
+          {
+            "signature": "register(options, component): () => void",
+            "purpose": "Register one slot occupant; the returned disposer removes it."
+          }
+        ]
+      }
+    ],
+    "hostThemeTokensObserved": [
+      "--dsw-alias-bg-base",
+      "--dsw-alias-bg-layer-1",
+      "--dsw-alias-bg-layer-2",
+      "--dsw-alias-bg-overlay",
+      "--dsw-alias-border-l1",
+      "--dsw-alias-border-l2",
+      "--dsw-alias-brand-primary",
+      "--dsw-alias-label-primary",
+      "--dsw-alias-label-secondary",
+      "--dsw-alias-state-error-primary",
+      "--dsw-alias-state-idle-primary",
+      "--dsw-alias-state-success-primary",
+      "--dsw-alias-state-warn-primary",
+      "--dsw-specific-sidebar-fill"
+    ],
+    "designSystem": {
+      "owner": "AI OS Desktop canvas, implemented by this bundle",
+      "sourceFiles": [
+        "docs/reference/ai-os-ui-shell/uiShellTokens.ts",
+        "docs/reference/ai-os-ui-shell/uiShellSpec.ts",
+        "docs/reference/ai-os-ui-shell/DesignSettingsOverlay.tsx"
+      ],
+      "scope": {
+        "selector": ".aiosn-root",
+        "mechanism": "Inline CSS custom properties on the desktop root",
+        "cssFamilies": [
+          "--aios-*"
+        ],
+        "documentThemeMutation": false,
+        "statement": "The AI OS tokens are intentionally separate from DSH --dsw-alias-* tokens. DSH keeps its own theme outside this panel; the AI OS desktop keeps its own palette, glass, typography, radius, and dark/light modes inside the panel."
+      },
+      "modes": [
+        "dark",
+        "light"
+      ],
+      "presets": [
+        "midnight-glass",
+        "daylight-porcelain",
+        "arctic-studio",
+        "warm-sandstone",
+        "obsidian-contrast",
+        "deep-cobalt"
+      ],
+      "customization": [
+        "custom accent palette and per-mode accent hex",
+        "glass opacity and blur",
+        "radius scale",
+        "font pairing",
+        "type scale",
+        "ambient motion",
+        "style sheets",
+        "verbosity",
+        "white space",
+        "max actions per screen"
+      ],
+      "styleSheets": [
+        "aios-opaque-glass",
+        "aios-high-contrast",
+        "aios-compact-ops"
+      ],
+      "ergonomics": {
+        "verbosity": {
+          "range": "0-10",
+          "behavior": "0-3 minimal hides secondary descriptions; 4-7 balanced; 8-10 diagnostic reveals live shell state in API specs"
+        },
+        "whiteSpace": {
+          "range": "0-10",
+          "formula": "containerPadPx = round(12 + value * 1.6); stackGapPx = round(6 + value * 1.4)"
+        },
+        "maxActionsPerScreen": {
+          "range": "1-100",
+          "enforcedOn": "Quick-action cards in the Native actions window"
+        }
+      },
+      "tokenCount": 43,
+      "tokenCategories": [
+        "color_canvas",
+        "color_surface",
+        "color_text",
+        "color_accent",
+        "glass_elevation",
+        "shell_geometry",
+        "shell_ergonomics",
+        "typography"
+      ],
+      "exports": [
+        "W3C Design Tokens JSON",
+        "Scoped CSS custom-property block"
+      ],
+      "persistence": {
+        "key": "aios_native_shell_design_v1",
+        "scope": "Local UI preference for this desktop only"
+      }
+    }
+  },
+  "desktopAppRegistry": {
+    "service": "aiosDesktopApps",
+    "providedBy": "@local/dsh-aios-desktop-native",
+    "consumerRequirement": "A DSH Client plugin injects aiosDesktopApps, then calls ctx.aiosDesktopApps.register(descriptor).",
+    "lifecycle": "register returns an idempotent disposer. The desktop subscribes with subscribe() and adds/removes tiles live. Duplicate ids and built-in ids are refused.",
+    "methods": [
+      {
+        "signature": "register(descriptor): () => void",
+        "purpose": "Validate and register one desktop tile; return an idempotent disposer."
+      },
+      {
+        "signature": "list(): AiosDesktopApp[]",
+        "purpose": "Return a copy of the current registered app descriptors."
+      },
+      {
+        "signature": "get(id: string): AiosDesktopApp | undefined",
+        "purpose": "Read one registered descriptor by id."
+      },
+      {
+        "signature": "subscribe(listener: () => void): () => void",
+        "purpose": "Observe register/dispose changes; return an idempotent disposer."
+      }
+    ],
+    "descriptor": {
+      "id": "lowercase string matching ^[a-z0-9][a-z0-9._-]{1,63}$; must not be a built-in id",
+      "title": "non-empty string, at most 80 characters",
+      "description": "optional string, trimmed and capped at 320 characters",
+      "tone": "brand | info | success | warn | neutral (default neutral)",
+      "glyph": "built-in glyph name: chat | code | files | grid | sliders | terminal | app (default app)",
+      "icon": "optional React component receiving { size } or React element",
+      "launch": {
+        "kinds": [
+          {
+            "kind": "panel",
+            "fields": {
+              "panelId": "non-empty string naming a registered DSH main-panel key"
+            },
+            "behavior": "Selecting the tile calls ctx.layout.selectPanel(panelId); the native main column switches to that panel."
+          },
+          {
+            "kind": "action",
+            "fields": {
+              "run": "function ({ app }) => void | Promise<void>"
+            },
+            "behavior": "Selecting the tile invokes run in place. Use for a plugin-owned command, picker, or navigation."
+          },
+          {
+            "kind": "window",
+            "fields": {
+              "render": "function (props) => ReactNode",
+              "defaultSize": {
+                "w": "number 320-1400 (default 640)",
+                "h": "number 240-1000 (default 480)"
+              }
+            },
+            "renderProps": {
+              "app": "{ id, title, description, tone, glyph }",
+              "t": "AI OS desktop translator; custom app strings may use their own plugin locale instead",
+              "design": "Live normalized AI OS design state",
+              "close": "function () => void; closes this app window",
+              "openApp": "function (id: string) => void; opens another desktop app by id",
+              "openPanel": "function (panelId: string) => void; selects a native main panel"
+            },
+            "behavior": "In-desktop launch kind. Selecting the tile opens the registered component full-canvas above the persistent footer, with inherited --aios-* variables. defaultSize is retained for descriptor compatibility but apps are not rendered as partial floating windows. All built-in apps and the Starter app use this kind."
+          },
+          {
+            "kind": "companion",
+            "fields": {
+              "render": "function (props) => ReactNode",
+              "title": "optional right-Sidebar tab title, at most 80 characters"
+            },
+            "renderProps": {
+              "app": "{ id, title, description, tone, glyph }",
+              "t": "AI OS desktop translator",
+              "design": "Live normalized AI OS design state",
+              "close": "function () => void; closes the companion tab",
+              "openApp": "function (id: string) => void; returns to the desktop panel and opens that app",
+              "openPanel": "function (panelId: string) => void; selects a native main panel"
+            },
+            "behavior": "Opens the component in a companion tab in the native right Sidebar beside chat. Use this kind only when leaving the desktop for a native DSH surface is intended. The channel is implemented as the extension tab kind aios-companion with the implementation id @local/dsh-aios-desktop-native/companion."
+          }
+        ]
+      }
+    },
+    "builtInIdsReserved": [
+      "open-chat",
+      "chat-browser",
+      "chat-canvas",
+      "project-manager",
+      "memory",
+      "watchdog",
+      "api",
+      "design",
+      "deliverables",
+      "video-reviewer",
+      "profile"
+    ],
+    "liveStarterApp": {
+      "id": "starter-app",
+      "registration": "Registered by this bundle through the same public registry API with launch.kind window, so the Starter app opens inside the desktop, and removed when the bundle is disposed."
+    },
+    "minimalExample": {
+      "inject": [
+        "aiosDesktopApps"
+      ],
+      "register": {
+        "id": "my-canvas-app",
+        "title": "My canvas app",
+        "description": "My in-desktop app",
+        "tone": "success",
+        "glyph": "files",
+        "launch": {
+          "kind": "window",
+          "defaultSize": {
+            "w": 560,
+            "h": 420
+          },
+          "render": "(props) => <MyCanvasApp />"
+        }
+      }
+    }
+  },
+  "shellExperience": {
+    "canvasMode": {
+      "mainKey": "aios-desktop-native",
+      "behavior": "The desktop renders full-canvas in the native main column. No side-by-side overlay is registered or launched."
+    },
+    "builtInWindows": [
+      "open-chat",
+      "chat-browser",
+      "chat-canvas",
+      "project-manager",
+      "memory",
+      "watchdog",
+      "api",
+      "design",
+      "deliverables",
+      "video-reviewer",
+      "profile"
+    ],
+    "homeApps": [
+      "open-chat",
+      "chat-browser",
+      "chat-canvas",
+      "project-manager",
+      "video-reviewer"
+    ],
+    "optionsMenu": {
+      "trigger": "user menu (Menu button) → Admin controls (administrators only)",
+      "items": [
+        "Design Settings",
+        "API Specs & Developer Guide",
+        "Deliverables",
+        "Starter App",
+        "Memory",
+        "Watchdog",
+        "User Manager"
+      ],
+      "icons": "Each drawer item renders a distinct AI OS glyph in an accent icon tile beside its title and description; right-side Menu items do the same. The Menu (user) drawer contains Profile, the work apps (Open Chat, Browser, Canvas, Project Manager, Video Reviewer) and, for administrators only, an Admin controls entry (sliders glyph) that closes the Menu drawer and opens the Admin/Options drawer. Light/Dark is not repeated there.",
+      "behavior": "All settings and developer tools live in the single Admin/Options drawer instead of individual home icons or footer buttons. The footer has no bottom-left app icons; for administrators, the Menu drawer's Admin controls entry is the single desktop entry point to the Admin drawer, and the Admin drawer keeps Design Settings, API Specs, Deliverables, Starter App, Memory, Watchdog and User Manager. optionsOnly built-ins remain launchable by id for voice commands."
+    },
+    "homeShell": {
+      "orb": true,
+      "footerControls": [
+        "Chat launcher pill (OpenChatIcon + Chat; toggles the full-height Open Chat side overlay, active while open)",
+        "Light/Dark",
+        "Menu",
+        "Jason/Admin"
+      ],
+      "themeToggle": "Light/Dark is controlled once, by the footer toggle next to Menu. The Menu drawer lists Profile, the work apps and (for administrators) Admin controls, and has no duplicate Appearance/theme item.",
+      "drawers": [
+        "admin-left",
+        "menu-right"
+      ],
+      "ptt": "The footer has no Hold-to-Speak button or mic. The hold-to-speak mic is a quiet circle in the Open Chat overlay's ChatComposer: pointer down starts capture, release transcribes, pointer cancel or an unexpected lost capture cancels. Capture uses the browser microphone while held, resamples to 16 kHz mono PCM16 WAV in memory, and transcribes through ctx.remote.speech. Recognized speech runs handleVoiceTranscript: desktop commands execute locally, while ordinary speech opens the docked Voice chat side panel through deliverVoiceChat (voicePrompt + VOICE_MODE_PREFIX + spoken replies). The orb and the overlay composer mic show requesting, listening, transcribing, result, and failure states.",
+      "behavior": "The footer is a slim three-column shell bar again (min-height 76px, padding 10px 22px, grid minmax(0, 1fr) auto minmax(0, 1fr)): empty left spacer (no bottom-left Admin/Chat/Memory/Watchdog icons), ONE centered Chat launcher pill (OpenChatIcon + 'Chat', aria-pressed while the overlay is open; data-testid aios-chat-launcher) that toggles the full-height Open Chat side overlay, and Light/Dark, Menu and the user chip on the right (single-line, ellipsized, never wrapping or overlapping). The footer has no chat input, textarea, session select, attach, mic, Stop or Send. Open Chat is the full-height side overlay docked left or right inside the desktop stage; every chat container keeps its own ChatComposer via ChatSurface: Open Chat overlay, Chat+Browser, Chat+Canvas, every content-split companion pane and the sidecar. Admin controls (with Memory and Watchdog) and Open Chat remain reachable from the Menu/user drawer; Memory and Watchdog remain reachable from that Admin drawer; the Admin drawer keeps Design Settings, API Specs, Deliverables, Starter App, Memory, Watchdog and User Manager.",
+      "contentWindowChatSplit": "Every window app except Browser and Canvas renders as a chat + content split: the reusable ChatSurface split variant (transcript + its own ChatComposer at the bottom of the chat pane) on the left and the app content in an independently scrollable pane on the right. This covers API Specs & Developer Guide, Design Settings, Deliverables, Starter App, Memory, Watchdog, Project Manager, Video Reviewer, Profile/User Manager, registered window apps (e.g. will-run with a pinned game chat, pulsegrid) and the sidecar. Browser and Canvas render their own split (ChatSurface split + companion pane); Open Chat is the side overlay (brand header + five pills + ChatSurface + ChatComposer); the Player chat panel carries its own ChatComposer because Player Mode has no footer.",
+      "voicePromptRouting": "Voice prompts from the hold-to-speak mic (in the Open Chat overlay's ChatComposer) route to the docked Voice chat panel and never to a chat surface's transcript. Plain text in any ChatComposer goes to that surface's own session through submitText — no VOICE_MODE wrapper, no spoken reply and no Voice panel. Voice desktop commands execute locally via handleVoiceTranscript. There is no footer text input any more."
+    },
+    "topChrome": {
+      "brand": "brand mark only, no visible title or badge",
+      "controls": "icon-only app-menu toggle and icon-only Desktop / Desktops / Chat agents buttons with aria labels and tooltips",
+      "virtualDesktops": "numbered tabs 1-4 plus a + button; labels are accessible via aria-label/title, not visible text"
+    },
+    "voiceControl": {
+      "capture": "navigator.mediaDevices.getUserMedia + MediaRecorder called immediately in pointer-down before any await, resampled with Web Audio to 16 kHz mono PCM16 WAV; audio stays in browser memory and is not persisted by this bundle",
+      "provider": "Attached through ctx.inject(['remote:speech'], ...). Uses ctx.remote.speech.catalog() -> ready selected provider, or another ready provider; ctx.remote.speech.transcribe({ audioBase64, providerId, language }, signal)",
+      "deepseek": "The installed dsh-speech-to-text-deepseek provider (default providerId deepseek-asr) calls /v1/tools/asr with the DeepSeek account sign-in or API key. It is ready only when one of those credentials resolves.",
+      "spokenReplies": "Assistant replies triggered by a voice prompt are spoken through the existing AI OS Shell TTS endpoint POST /aios-shell/api/tts with { text, voice: 'Kore' }; @local/dsh-aios-shell-studio routes this to DeepSeek TTS when configured and returns { audio: base64, mimeType }. Playback uses a standard HTML Audio element with the returned mime type; a new hold-to-speak capture interrupts playback; history, typed replies, and local command acknowledgements are not auto-spoken.",
+      "fastVoiceMode": "Voice prompts to the selected DSH session are prefixed with an internal VOICE_MODE instruction requesting one or two short plain-text spoken sentences with no markdown, lists, or tools unless explicitly requested. The wrapper is stripped from the transcript. spokenReplyText normalizes Markdown and limits TTS input to the first two sentences and 600 characters.",
+      "compactPanel": "Voice chat is a compact voice-first panel. Its header has the chat dropdown and icon-only Mute/Unmute, Speak last reply (beside Mute), minimize, and close controls. Titles, status badges, role labels, and the composer are omitted. The body shows the native DSH chat transcript in compact bubbles without role labels, auto-scrolled to newest, with a soft top/bottom mask fade so older bubbles ease out under the header instead of hard-clipping at the top edge; the animated voice visual is the empty state only. Internal system-reminder blocks are filtered from chat text. Minimize collapses the panel to a small restore bubble on the left edge; the hold-to-speak mic in the Open Chat overlay composer or a normal voice transcript restores it.",
+      "chatHeaders": "Browser and Canvas pane headers show only the chat dropdown; the visible Native DSH session title, Session label, and Running/Idle status text are removed.",
+      "sidePanel": "The hold-to-speak mic in the Open Chat overlay's ChatComposer or a normal voice transcript opens a docked Voice chat panel on the left, not a floating overlay. Plain text in any ChatComposer never opens it. It carries the reusable ChatSurface compact variant for the native DSH session: slim voice header (session select aiosn-voice-session, New conversation, Mute/Unmute, Speak last reply, minimize, close), transcript only and no composer. data-aiosn-voice-panel='open' contributes the voice panel inset so home icons, orb, overview and maximized windows shift right; when the Open Chat overlay is also docked left it stacks beside the voice panel.",
+      "commandRouter": "parseDesktopVoiceCommand(text) handles explicit local desktop commands for voice (hold-to-speak mic). Commands execute locally in place and report to the orb (including 'open chat', which opens the Open Chat side overlay). Unrecognized text from voice is queued into the Voice chat side panel's native DSH session through binding.session.prompt([{ type: 'text', text }], 'queue') with the VOICE_MODE wrapper. There is no typed footer chat input any more; plain text typed in a ChatComposer goes straight to that surface's session via submitText.",
+      "commands": [
+        "open <built-in app name>",
+        "hide app menu / show app menu",
+        "open admin / open menu / close drawer",
+        "go to desktop <1-4> / next desktop / previous desktop / add desktop / show desktop",
+        "close window / minimize window / maximize window / restore window",
+        "light mode / dark mode / make it dark",
+        "send <text> / ask <text> / ordinary speech to the Voice chat side panel; plain text in a ChatComposer goes to that surface's own session (Open Chat overlay, Browser, Canvas, content-split pane or Player chat)"
+      ],
+      "limits": "First microphone permission may interrupt the hold; press and hold the footer mic again after allowing. If no speech provider is ready, the orb shows sign-in-required or provider-unavailable guidance instead of recording. Desktop commands are deterministic and do not grant the chat agent arbitrary window-control authority."
+    },
+    "fullCanvasLayout": {
+      "apps": "All built-in and registered window apps render full-canvas above the persistent footer, not as partial floating windows.",
+      "chrome": "While a full-canvas app is visible on the desktop, the desktop topbar and virtual-desktop strip hide and the app title bar supplies minimize and close controls.",
+      "voicePanel": "A docked Voice chat side panel on the left takes 390px; the full-canvas app starts to its right. Closing or minimizing the app returns to the home shell.",
+      "rootAttributes": [
+        "data-aiosn-app",
+        "data-aiosn-voice-panel"
+      ]
+    },
+    "chatPane": {
+      "source": "ctx.sessions",
+      "retain": "ctx.sessions.retain(sessionId, { source: 'gateway', connection: true, facets: { conversation: true } })",
+      "history": "binding.eventSource.getSnapshot().entries; user/message data.content text and assistant/message data.message.content text",
+      "send": "binding.session.prompt(parts, 'queue'), where parts is optional { type: 'image', mediaType, data, name } followed by optional { type: 'text', text }.",
+      "runningBehavior": "Send stays available alongside Stop while the retained session is running; submitting queues a prompt through the queue mode instead of being ignored.",
+      "imageAttachment": "Screen captures are prepared to a bounded JPEG (max 1400x1000), shown above the composer with Remove, and sent as an image content part with the user's question (or the default screenshot question) in one queue submission. The preview chip is rendered by the reusable ChatComposer inside the ChatSurface that owns the composer (Open Chat overlay, Browser/Canvas/content-split pane, or Player chat panel).",
+      "stop": "binding.session.cancel()",
+      "browser": "In DSH Desktop, a native Chromium <webview> guest created with a lease from dshDesktop.browser.acquire('aios-desktop-browser') (name=lease, partition, allowpopups, src=about:blank#<lease>), with navigation/title events, did-fail-load handling, onOpenRequested link routing, and lease release on unmount. Plain web clients without the bridge fall back to one sandboxed iframe with allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox.",
+      "browserScreenshot": {
+        "trigger": "Screenshot button in the Browser bar",
+        "hostRoute": "GET /aios-browser/capture?x=<physical px>&y=<physical px>&width=<physical px>&height=<physical px>",
+        "requiredHeader": "x-aios-capture: browser-pane",
+        "requires": [
+          "DSH Desktop native browser bridge",
+          "Harness window focused",
+          "visible browser pane of at least 16x16 px"
+        ],
+        "limits": "maximum side 6000 px, maximum area 20,000,000 px, |x| and |y| <= 100000",
+        "hostMethod": "Read-only Windows PowerShell System.Drawing.Graphics.CopyFromScreen of the requested screen rectangle; returns PNG base64 dataUrl with width/height.",
+        "attachment": "Client converts to JPEG (max 1400x1000), prepares it with prepareScreenshotAttachment in ChatBrowserApp and stores it as that pane's attachedImage (source 'browser'); the Browser pane's own ChatComposer shows the preview chip (browser.screenshotAttached, Remove = browser.removeScreenshot) and Send sends it as an image content part with the typed question (or the default browser.screenshotPrompt when sent alone) to the Browser pane's selected session via ChatSurface.submitText; the capture stays in pane state until sent or removed. No shell/footer attachment state is involved.",
+        "rejections": "403 without the marker header; 405 for non-GET; 400 for invalid/out-of-bounds regions."
+      },
+      "canvas": "Editable notes and code, plus a read-only text preview of the active buffer.",
+      "formattedText": "Chat bubbles across Open Chat, Browser, Canvas and the content-window splits render a safe Markdown subset as React elements: paragraphs, headings, unordered/ordered lists, inline and fenced code, blockquotes, horizontal rules, tables, bold/italic/strikethrough, images and links. Only http:, https: and mailto: URLs become anchors (target=_blank, rel=noopener noreferrer); other schemes render as inert file text and raw HTML is shown as text.",
+      "openChat": {
+        "appId": "open-chat",
+        "title": "Open Chat",
+        "windowHeader": "Open Chat is the full-height side overlay, not a window: there is no Open Chat desktop window and no .is-open-chat window header. Its brand header (aiosn-chat-overlay-head) is an accent-tinted gradient — the live --aios-accent token mixed over a deep teal-to-indigo gradient with hard hex fallbacks, a soft top highlight and an accent hairline. First row: 24px OpenChatIcon gradient badge + display-font 'Open Chat' title (~15.5px/690), then the dock-side toggle (data-testid aios-chat-overlay-side-toggle, swaps left/right and persists) and the ghost circular close button (data-testid aios-chat-overlay-close). Second row: the five-view pill options menu (Chat, Trajectory, Statistics, Reasoning, Container). There is no second band or in-pane tabbar.",
+        "optionsMenu": "The five Open Chat views (Chat, Trajectory, Statistics, Reasoning, Container) sit in one rounded-pill options menu inside the overlay brand header (container .aiosn-openchat-options marked data-aiosn-openchat-options='pill'; .aiosn-chat-tabs is one rounded-pill container holding five .aiosn-chat-tab buttons that keep role=tablist/role=tab/aria-selected and aria-label 'Open Chat views'). Only Open Chat renders this menu. The active view is lifted to the Desktop shell (openChatView state) and passed through OpenChatOverlay into ChatSurface's view and onViewChange props, so clicking a pill switches the ChatSurface view; Browser, Canvas and the Voice chat panel keep local view state and never render the pills. The active pill uses the accent brand gradient.",
+        "chatInput": "Open Chat's chat input is the reusable ChatComposer at the bottom of the overlay's Chat view (variant 'overlay', data-aiosn-overlay-composer='overlay'): borderless auto-grow textarea, + attach image, session select chip (aiosn-session-open-chat), New conversation chip, hold-to-speak mic, Stop while the selected session is running and Send. Enter sends, Shift+Enter adds a newline; text/image submits plain via ChatSurface.submitText to the overlay's selected session (no VOICE_MODE wrapper, no spoken reply, no Voice panel). The other four views (Trajectory, Statistics, Reasoning, Container) show their panels instead of the transcript/composer. There is no footer composer.",
+        "sessionControls": "Open Chat has no in-window session bar: the overlay ChatComposer's session select (aiosn-session-open-chat) and New conversation drive it. Desktop owns openChatSessionId and passes it as controlled sessionId/onSessionChange to the overlay's ChatSurface; the home tile, footer Chat launcher, Menu → Open Chat, voice command 'open chat', Agents handoff and openApp/openWindow('open-chat') all open the overlay, and Agents handoff selects the agent's session. The select lists the chatScope rows (host main-view session first); New conversation calls startProfileSession() and selects the new session. Browser/Canvas/content-split panes keep their own local sessions and their own selects; pinned game chats are fixed to the pinned session (select disabled, New conversation hidden).",
+        "views": [
+          "chat",
+          "trajectory",
+          "statistics",
+          "reasoning",
+          "container"
+        ],
+        "conversationService": "Optional ctx.inject(['uiConversation']). The client reads conversation.binding(retainedBinding).target('trajectory') and .target('stats'), subscribing to each ObservableSnapshot. When the service is absent the tabs show an unavailable message.",
+        "trajectory": "Native TrajectorySnapshot from @deepseek-ai/dsh-client-ui-trajectory: eventNodes (user, assistant, tool-result, steering, context, turn errors, commands, compactions) rendered as labelled cards with assistant text/reasoning/tool-call blocks and pretty-printed arguments, streaming partial output, and runningCalls. The latest 120 nodes are shown with a count line. groupTrajectoryNodes folds consecutive assistant and tool-result/command events into one collapsed <details> row per turn/step (Step N · Turn N · X events) whose body contains the event cards; user/steering/context messages stay visible as cards.",
+        "statistics": "Native StatsSnapshot from @deepseek-ai/dsh-experimental-client-ui-stats: turns[].steps metrics (output tokens, model/tool/wall/ttft durations, context, cache read/write/hit, retries, tool errors, tools, calls, answer). Totals are summed from the native steps; no value is fabricated. Each step renders as a collapsed <details> row with a compact summary (Step N, output tokens, model time, tool time) that expands to the step metrics, tools, calls and answer.",
+        "reasoning": "The Reasoning tab keeps two separate, flat, text-first sections of the same session, separated by space and one hairline rather than nested cards. Supervision (primary): GET /project-office/agents (polled every 3s) supplies the live agent reasoning text, role, last tool, activity, goal and started time; the flat section is headed \"Supervision\" with the session title and live status, lists the metadata as one muted inline line separated by \"·\", shows the current thinking text under a small uppercase \"Current thinking\" label in plain 14px/1.6 text, and keeps quiet ghost Pause and Steer controls (soft rounded steer field; Pause POSTs {action:\"pause\", sessionId} and Steer POSTs {action:\"steer\", sessionId, text} to /project-office/control). When the session is not a live agent the section says so and lists the other live agents as session links. Thinking steps (secondary, collapsible): the native TrajectorySnapshot of the selected session through ctx.uiConversation and useConversationTarget(getConversation, binding, \"trajectory\") — finalized assistant eventNodes contribute their reasoning blocks (kind \"reasoning\", joined with blank lines, one step per assistant node/step carrying turn, step and time) and an in-flight snapshot.partial with reasoning adds one live last step, preferred over a finalized duplicate for the same turn/step; assistant text, tool calls and other nodes are ignored. One flat step is shown at a time with ghost Previous step / Next step icon buttons, a plain \"N / M\" counter (tabular-nums), a thin 2px progress line and an optional quiet \"Jump to latest\" text link; the latest step is selected by default, auto-follows new steps and streaming text while the reader stays on the latest, keeps the reader's position after navigating back, and resets to latest when the session changes; only a single tall step body scrolls inside itself. Each step's reasoning block has plain-text Summary | Preview | Raw tabs (active tab underlined in the accent color; no segmented box): Summary is a deterministic compact summary (first meaningful paragraph/line with markdown markers stripped, clamped to about two lines / 240 characters; no model call); Preview renders the full step reasoning as markdown via FormattedChatText (~15px, 1.65 line-height, centered ~820px reading column); Raw renders the original whitespace-preserving text as plain monospace text on the pane surface (no bordered code box) after stripping any <signature>…</signature> prefix. The step detail default follows the native Chat work-details preference ui-chat.transcriptView read from the optional configForms client service (ctx.configForms.get(\"ui-chat\")): compact/standard start collapsed with the Summary block mode, detailed/verbose start expanded with Preview, and a missing or unreachable value reads as standard (collapsed + Summary). States: \"Loading…\", \"Nothing to show yet. When the agent thinks, its thinking will appear here.\", \"No session selected.\" and \"Thinking steps are unavailable for this session.\". The step detail makes no network requests of its own. The word \"Reasoning\" appears only as the tab label; the two surfaces are named \"Supervision\", \"Current thinking\" and \"Thinking steps\".",
+        "container": {
+          "tab": "Container",
+          "layout": "No big title, session line or explanatory copy: the Container panel opens directly on its data. A single quiet toolbar row (.aiosn-container-toolbar) holds only the Refresh button aligned right, plus a small inline \"No session selected.\" state when no session is chosen; the loading, error and notice states remain. The Workspace, Repo, DataSource and Publishing sections, the docs pin form, the Connect / manage in Watchdog action and the state lines (no docs repo pinned yet, not a Git checkout, no existing data-source connections reported, no provider or destination recorded, tool counts, errors) follow unchanged.",
+          "sections": [
+            "Workspace",
+            "Repo",
+            "DataSource",
+            "Publishing"
+          ],
+          "hostRoute": "/api/aios-chat/container (owner-only connection.fetch route; GET/HEAD/POST)",
+          "storage": "DSH storage domain aios_chat_container: single document {version, revision, pins}; pin key is workspaceId, normalized cwd, or sessionId; pin stores {docsRepo, updatedAt}.",
+          "workspace": "The selected session summary supplies cwd and workspaceId (readSessionRows preserves both); shown as provider DSH workspace, location cwd.",
+          "repo": "Host readRepositoryAt(cwd) runs git rev-parse --is-inside-work-tree, --show-toplevel, --abbrev-ref HEAD and git remote get-url (origin, else first remote); the remote is normalized to https without user info and the provider is inferred (GitHub/GitLab/host). No repo is invented when the workspace is not a Git checkout.",
+          "docsPin": "normalizeDocsRepo accepts owner/repo shorthand (expands to https://github.com/owner/repo) or an http(s) repository URL without credentials, stripping query/fragment and .git. Saving runs git -c credential.helper= ls-remote -- <repo> HEAD as a bounded read-only reachability check modeled on DSH github-connection.ts. ChatSurface.submitText prepends a <system-reminder> naming the pinned docsRepo as the authoritative source of truth to outgoing user messages; cleanChatText removes it from the visible transcript.",
+          "dataSource": "Reads the existing owner-only /api/aios-watchdog/connections route, which lists ctx.mcpManager.list() servers with state, tool count and any staged endpoint, plus provider status/credential Set/Not-set rows.",
+          "publishing": "Shows GitHub and Cloudflare provider state and credential Set/Not-set status from the existing connection bridge; the GitHub destination is the detected repository remote and the Cloudflare destination is shown only when the Cloudflare MCP connection exists. No provider destination is invented.",
+          "actions": "Pin docs repo / Clear pin call POST /api/aios-chat/container; Connect / manage in Watchdog opens the existing Watchdog app. The container never reads credential values.",
+          "pluginReferenceCompatibility": "The master-branch plugin-reference.ts @[label](dsh-plugin:...) mention expansion is not present in the installed 0.2.2-rc.5 runtime; the container uses its own pin context and is compatible with adding that runtime layer later."
+        }
+      }
+    },
+    "chatArchitecture": {
+      "components": "THREE reusable components in client.js, used at every chat spot and nowhere duplicated: ChatComposer (one big native-style .aiosn-composer-card: attachment chip, borderless auto-grow textarea with chat.placeholder, hidden file input + round + attach, session select chip, New conversation chip, mic, Stop only while running, round accent Send with busy spinner; variants 'overlay' for the Open Chat side overlay, 'split' for Browser/Canvas/content-split panes and 'player' for the Player chat panel; presentational only — state and handlers are props, so it relocates with its surface) , ChatThread (the ONLY transcript renderer: .aiosn-chat-messages, message rows with FormattedChatText, empty/connecting/running/error states, decision cards/strip, compact voice empty state, auto-scroll list ref; no messages.map/chat-row loop exists outside it) and ChatSurface (the ONE chat container: session binding/retain, reading messages, ChatThread, decision polling, docs-pin container fetch, submitText/stop, voicePrompt consumption, composer state + its ChatComposer, controlled view/session where needed, insights panels).",
+      "variants": "ChatSurface variants: 'open-chat' — the Open Chat full-height side overlay's body: transcript (Chat view) plus the Trajectory/Statistics/Reasoning/Container insights panels, with the ChatComposer 'overlay' variant pinned at the bottom of the overlay in the Chat view. 'split' — Browser, Canvas and every content-split companion pane: transcript + its own ChatComposer 'split' variant at the bottom of the chat pane; Browser captures arrive as that pane's pending attachment. 'compact' — the docked Voice chat side panel: slim voice header (session select, New conversation, Mute/Unmute, Speak last reply, minimize, close), transcript only, consumes voicePrompt, NO composer. 'player' — the Player Mode chat panel: pinned to playerChatId, transcript + ChatComposer 'player' variant with DSH dictation mic.",
+      "callSites": "Every chat spot renders the reusable components with its own ChatComposer: 1) OpenChatOverlay (the stage overlay) → ChatSurface open-chat (surfaceKey 'open-chat') with the overlay ChatComposer; 2) ChatBrowserApp → ChatSurface split (surfaceKey 'chat-browser') + its own composer, capture shown as attachedImage; 3) ChatCanvasApp → ChatSurface split (surfaceKey 'chat-canvas') + its own composer; 4) renderWindowBody → ChatSurface split for EVERY window app: project-manager, video-reviewer, profile, platform-accounts, memory, watchdog, api, design, deliverables, starter-app and plugin window apps (e.g. will-run with its pinned game chat, pulsegrid); surfaceKey 'window:<winId>'; pinned game chats via boundChatForApp with their pinned scope; 5) the Player chat panel → ChatSurface player (pinned playerChatId); 6) the Voice chat side panel → ChatSurface compact (no composer). The right-sidebar sidecar mounts the same Desktop component, so the same components, overlay, footer launcher and routing apply there with its own state.",
+      "developerSurfaces": "Every developer-mode chat container has its own ONE ChatComposer rendered by ChatSurface: the Open Chat side overlay, Chat+Browser, Chat+Canvas, every content-split pane and the sidecar. No chat container is transcript-only any more and no composer lives in the footer; no hand-built .aiosn-chat-messages loop, composer form or message row exists outside ChatThread/ChatComposer/ChatSurface. The compact Voice panel is the only ChatSurface without a composer (it keeps its slim voice header). Each container drives its own session binding, docs-pin fetch/reminder, decision cards, send and Stop; there is no footerPrompt/footerStop handoff and no chatSurfaceSessions/active-surface routing.",
+      "activeSurface": "There is no active-surface routing any more: each ChatSurface owns its session and composer. Open Chat is the full-height side overlay (never a desktop window); desktop windows are Browser, Canvas and the content apps. Open Chat's selected session is controlled by Desktop (openChatSessionId) so the home tile, footer Chat launcher, Menu → Open Chat, voice command 'open chat', Agents handoff and openApp/openWindow('open-chat') can open the overlay and select a target session; every other surface keeps its own local session (pinned game chats stay fixed to the pinned session).",
+      "overlay": "Open Chat is the full-height side overlay docked inside the desktop stage above the footer (absolute top 0 bottom 0, z-index 8500, width clamp(360px, 36vw, 480px), min(100%, 380px) on narrow viewports and container-narrowed in the sidecar). It docks left or right as a persisted page preference (localStorage 'aios.chat-overlay.side.v1', default right); the overlay header's dock-side toggle swaps sides at any time and remembers the choice. Brand header: accent-tinted gradient with OpenChatIcon + 'Open Chat' title + dock-side toggle + close on the first row, and the five view pills (Chat, Trajectory, Statistics, Reasoning, Container) in one rounded pill container (data-aiosn-openchat-options='pill') on the second row. The body is ChatSurface open-chat: Chat view = transcript + ChatComposer pinned at the bottom; other views = insights panels. Root data attributes data-aiosn-chat-overlay='left'|'right'|'closed' and data-aiosn-chat-overlay-stacked drive CSS content insets (--aiosn-inset-left/right derived from --aiosn-chat-overlay-w and --aiosn-voice-w): maximized windows, home icons, orb, overview content and the voice restore button shift so the overlay never covers the main content; when the Voice panel is open on the left and the overlay is docked left, the overlay stacks beside it (left: var(--aiosn-voice-inset)) without overlap. The overlay opens from the home tile, the footer Chat launcher pill (which toggles it and shows active state), Menu → Open Chat, voice command 'open chat', Agents handoff (selecting the agent's session), openApp('open-chat') and openWindow('open-chat'); closing resets the view to Chat. Profile/surface resets close the overlay and clear its session.",
+      "footerLauncher": "The footer is a slim three-column bar (min-height 76px, padding 10px 22px, grid minmax(0, 1fr) auto minmax(0, 1fr)): empty left spacer, ONE centered compact Chat launcher pill (OpenChatIcon + 'Chat', aria-label 'Open Chat', aria-pressed active while the overlay is open, data-testid aios-chat-launcher) that toggles the full-height Open Chat side overlay, and Light/Dark, Menu and the user chip on the right (nowrap, ellipsized, never overlapping). The footer has no chat input, textarea, attachment, session select, New conversation, mic, Stop or Send and no footerDraft/footerImage/footerPrompt/footerStop state; typed desktop commands no longer come from the footer. Below 720px the footer drops to two columns (launcher left, right group right).",
+      "browserCapture": "A Browser window screenshot is prepared through prepareScreenshotAttachment in ChatBrowserApp and stored as that pane's attachedImage (tagged source 'browser'), shown by the Browser pane's own ChatComposer as the pending attachment chip (browser.screenshotAttached with Remove = browser.removeScreenshot). Send delivers image + typed text (or the image-only default browser.screenshotPrompt) to the Browser pane's selected session through ChatSurface.submitText as an image content part; the chip clears on send or Remove. This is local to the Browser pane — no shell/footer attachment state and no other surface is involved.",
+      "playerChat": "Player Mode has no footer. Its chat panel renders ChatSurface variant 'player' pinned to playerChatId with the reusable ChatComposer inside the panel (data-aiosn-player-composer='player'): draft textarea (data-aiosn-player-input), attach image, click-to-dictate mic when the speech Remote is available, Stop while running and Send. Send submits plain text/image to the pinned player session via submitText and never opens Open Chat or the overlay; Hide chat, pending/error/retry (ensurePlayerChat) are unchanged.",
+      "voicePanel": "The docked Voice chat side panel renders ChatSurface variant 'compact': slim header (session select #aiosn-voice-session + New conversation + Mute/Speak last reply + minimize/close window controls), transcript only, NO composer. Only the hold-to-speak mic path delivers voicePrompt (VOICE_MODE_PREFIX, spoken reply); plain text in any ChatComposer never reaches it. The Voice panel sits left; when the Open Chat overlay is also open on the left it stacks beside the voice panel, otherwise both sides' insets apply.",
+      "sidecar": "The right-sidebar sidecar mounts the same Desktop component with its own state, so it renders the same ChatSurface/ChatComposer components, the Open Chat overlay, the slim footer Chat launcher, per-pane sessions and routing; container queries narrow the overlay inside the sidecar (min(56%, 380px) at <=900px, min(88%, 360px) at <=560px).",
+      "domIds": "Session select ids are unique per surface and generated from surfaceKey: aiosn-session-open-chat (overlay), aiosn-session-chat-browser, aiosn-session-chat-canvas, aiosn-session-window-<winId> (content-split), and aiosn-voice-session in the compact voice header; the player composer renders no select (pinned). OpenChatIcon instances generate unique SVG defs ids (aios-openchat-icon-<n>-gradient/-sheen/-shade/-clip) so the home tile, overlay header and footer launcher never collide. The composer mic keeps data-testid aios-chat-mic.",
+      "closeReset": "Closing a desktop window unmounts its ChatSurface/composer and local state, so no pending prompt/stop/attachment/session leaks to the next open. Closing the Open Chat overlay resets openChatView to 'chat' and closes the overlay; reopening starts on the Chat view while the selected overlay session persists. Profile identity/surface reset and requireFrontDoor close the overlay, reset the view to 'chat', clear openChatSessionId and the hold-to-speak press flag, along with windows, drawers, the voice panel and display mode; overlay composer draft/image/dictation state lives inside the unmounted ChatSurface, so it is dropped too.",
+      "docsPin": "Every ChatSurface fetches /api/aios-chat/container for its selected session, and ChatSurface.submitText (not a per-pane copy) prepends the docs-pin system-reminder to outgoing user text; all surfaces (open-chat overlay, split panes, player) route through it."
+    },
+    "dataWindows": {
+      "projectManager": {
+        "routes": [
+          "/project-office/state",
+          "/token-monitor/usage?period=7d|30d|all"
+        ],
+        "navigation": "Menu-first, one-to-many. Default state is 'menu': one intent prompt 'What do you want to see?' and three large title-only buttons with icons: Projects, Goals, Telemetry. Selecting one shows only that view with a Back control; the others stay off screen. The header holds the title and Refresh.",
+        "shows": "Projects view: project cards with readiness, open tasks, repo and plugin counts. Goals view: the selected project's goals with progress and task counts. Telemetry view: actual/hypothetical spend, sessions, total tokens, daily spend bars, and range with 7d/30d/all period buttons."
+      },
+      "memory": {
+        "route": "/project-office/state",
+        "shows": "knowledge entries with title, tags, source, date, and excerpt."
+      },
+      "watchdog": {
+        "route": "/aios-watchdog/security",
+        "connectionsRoute": "/api/aios-watchdog/connections",
+        "permissionsRoute": "/api/aios-watchdog/permissions",
+        "governanceRoute": "/project-office/state",
+        "method": "GET",
+        "navigation": "Menu-first, one-to-many. Default state is 'menu': one intent prompt 'What do you want to check?' and eight large title-only buttons with icons: Protections, Activity, Identity, Vault, Connections, Permissions, Agents, Reviews. Selecting a button replaces the menu with a Back control, the section title, and only that section's content. The header holds the title, one compact posture pill, Run checks, and Auto-watch. No section descriptions, posture notes, or scope notes are rendered. Reviews opens the saved Video Reviewer review ledger.",
+        "shows": "Protections section: antivirus and real-time protection, firewall profiles, disk-encryption status, secure screen saver/auto-lock, Windows update recency. Activity section: remote-control apps running, Defender detections over 7 days, failed sign-ins over 24 hours, new services over 7 days, system-named processes outside System32, listening-port count. Identity section: UAC, Remote Desktop, Guest account, built-in Administrator, enabled local-account count. Vault section: Cloudflare, GitHub and Findings credential refs with Set/Not set + masked metadata for built-in refs, a select list with a 'New secret…' option that reveals a secret-name input, a password-masked value entry form, Save, and pending agent credential requests with Decline. Connections section: MCP connection staging/management (Add connection: streamable-http URL or stdio command; optional Vault token ref; Save staged or Save & enable; Stage/Enable/Remove), live connection state/tool count, Watchdog provider connections (Cloudflare, GitHub, Findings, Runner, Approvals) with On/Off and required credential Set/Not-set status, an Open Vault button, and MCP status with server state and tool count. Permissions section: agent selector (live DSH agents, offline agents with stored rules, Default for new agents), allowlist/blocklist rule mode, MCP connection checkboxes, non-MCP tool checkboxes, Save permissions, Reset to allow all. Agents section: pending owner access approvals with Approve/Hold/Deny, live agent roster, and governance mode/enabled/signal/event/recent events. Each section appears only on demand.",
+        "vault": {
+          "routes": [
+            "GET /aios-watchdog/credentials?refs=<csv>",
+            "GET/POST /api/watchdog-admin/credentials"
+          ],
+          "ownerOnly": true,
+          "stores": "Host DSH credential service only. Values are never returned, logged, or kept in desktop state after save. Built-in refs return masked metadata; custom refs return Set/Not set only. The browser keeps only the names of owner-added refs (localStorage aios_native_watchdog_custom_credential_refs_v1).",
+          "builtInRefs": [
+            "CLOUDFLARE_API_TOKEN",
+            "CLOUDFLARE_ACCOUNT_ID",
+            "GITHUB_PUBLISH_TOKEN",
+            "GITHUB_PAT",
+            "HOST_TOKEN",
+            "FINDINGS_TOKEN"
+          ],
+          "agentRequests": "Pending credential requests are listed with Decline; saving a requested ref resolves pending requests on the Host. Agent-created requests stay restricted to the pinned allowlist CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID. The owner may store any valid secret name (POSIX env style: A-Za-z_ then A-Za-z0-9_, up to 64 names requested per read).",
+          "limits": "Owner-entry vault, not a browser password manager: no autofill, import, delete, rotation, or value reveal. No verification button in the UI yet. Custom names are remembered per browser profile."
+        },
+        "agentsAccess": {
+          "routes": [
+            "GET/POST /api/watchdog-admin/approvals",
+            "GET /project-office/agents",
+            "GET /project-office/state"
+          ],
+          "decisions": "approved | hold | denied, bound to requestId + subjectDigest + approvalRequestId + source; Hold hidden when holdSupported is false; expired/non-pending rows are not actionable.",
+          "scope": "Owner-gated approval authority over privileged/admin requests. Live agent roster is read-only. Per-agent tool/connection permissions are edited in the Permissions section and enforced at tool dispatch by the Host."
+        },
+        "connections": {
+          "route": "GET/HEAD/POST /api/aios-watchdog/connections",
+          "auth": "Registered on the DSH connection.fetch bridge; exact routes are owner-only (owner peer), and non-owner requests are refused by the bridge before the handler.",
+          "readOnly": "GET/HEAD returns activation booleans/missing config names, provider rows with required credential refs, credential Set/Not-set booleans, staged connection rows, and MCP server name/state/toolCount/reason/registered/origin. No token values, headers, paths, or payloads.",
+          "staging": {
+            "store": "DSH storage domain aios_watchdog_connections opened through ctx.storageDomain.open: one global document version 1 with revision and a connections map.",
+            "execution": "Enabled connections are registered with ctx.mcpManager.register(name, entry) and restored on Host plugin start. Staged (disabled) connections are stored only and are not registered, so they expose no tools. Removing or disabling disposes the registration.",
+            "transports": [
+              "streamable-http",
+              "stdio"
+            ],
+            "fields": [
+              "name",
+              "transport",
+              "url or command",
+              "args",
+              "cwd",
+              "tokenRef or null",
+              "enabled"
+            ],
+            "tokenHandling": "Only the Vault secret name (tokenRef) is stored. Enabled HTTP connections send the mcpManager header template Authorization: Bearer ${credential:REF}; the manager resolves the Vault value at runtime. No token value is stored in the connection document, returned to the browser, or logged.",
+            "nameRule": "[A-Za-z0-9_-]{1,32}",
+            "actions": "save{name,transport,url|command,args,cwd,tokenRef,mode stage|enable}; enable; disable; remove. POSTs check the connection document revision for conflicts.",
+            "limits": "No edit-existing action in this UI (remove/re-add); no OAuth flow or stdio env fields; connections exist only while this desktop Host plugin is loaded; these servers are hosted through the DSH MCP manager, not DSH Settings > Connectors (the Connectors service is not present in this desktop composition)."
+          },
+          "providers": [
+            "cloudflare",
+            "github",
+            "findings",
+            "runner",
+            "approvals"
+          ],
+          "mcpServer": {
+            "name": "watchdog",
+            "toolPrefix": "mcp__watchdog__",
+            "transport": "Streamable HTTP",
+            "registration": "ctx.mcpManager.register in the Host half of index.js; loopback 127.0.0.1 random port with a per-activation random bearer token; not exposed on the DSH web server.",
+            "tools": [
+              "admin_request_create",
+              "admin_request_get",
+              "admin_requests_list",
+              "activation_status",
+              "resource_copy_request",
+              "resource_copy_receipt",
+              "cloudflare_parity_inventory"
+            ],
+            "authority": "Thin MCP bridge over existing Watchdog Admin tool definitions plus two read-only Native tools. Owner approval and the Host runner remain authoritative. No approval/deny, credential-value, or direct provider-mutation tool is exposed.",
+            "toolListNote": "DSH does not deliver newly registered MCP tools to an existing agent session's cached catalog; use a new chat session to call them. The running Host and Connections view already report the registered server."
+          },
+          "shows": "Staged and live MCP connections with state and tool count, Watchdog provider connections with On/Off + credential readiness, and MCP status.",
+          "liveDesktopState": "watchdog MCP Connected with 7 tools; Runner Off, Cloudflare Off, GitHub Off, Findings On, Approvals On; missing runner.relay, cloudflare, github. CLOUDFLARE_API_TOKEN set, CLOUDFLARE_ACCOUNT_ID not set. The runnable runner is configured on the WSL web Host. The staged connection registry is empty after the test connection was removed.",
+          "inlineSecret": "The connection form for streamable-http with auth=token shows the Vault token ref plus a password-masked Secret value input and Save secret button. Save secret posts {credentialRef: tokenRef, value, provider, reason, scope} to the existing owner-only /api/watchdog-admin/credentials route, remembers no value, clears secretValue after success, and never logs or returns it.",
+          "oauth": "Unsupported by the installed DSH mcp-manager 0.2.2-rc.5: its McpManagedServerEntry/register config has no oauth fields, so the form shows an OAuth-not-available note and offers only no-auth or Vault token auth."
+        },
+        "permissions": {
+          "route": "GET/HEAD/POST /api/aios-watchdog/permissions",
+          "auth": "Registered on the DSH connection.fetch bridge; exact routes are owner-only (owner peer) and non-owner requests are refused by the bridge before the handler.",
+          "store": "DSH storage domain aios_watchdog_policy opened through ctx.storageDomain.open: one global document version 1 with revision, optional defaults rule, and agents map keyed by DSH session id. Only the owner UI mutates it; agents have no permission-editing tool.",
+          "enforcement": "The Host installs ctx.tools.guard(evaluateToolAccess). DSH checks guards after pre-execute policy and approval resolution, immediately before tool dispatch. A denial returns ToolGuardDenial { reason, info: { name: 'WatchdogPermission', code: 'not_permitted' | 'blocked', reason: 'allowlist' | 'blocklist' } } and the tool body does not run.",
+          "semantics": {
+            "noRule": "No rule for the agent and no default rule means allow all (unchanged DSH behavior).",
+            "precedence": "An exact rule for the agent's DSH session id replaces the default rule; otherwise the default rule applies.",
+            "allowlist": "A tool is allowed only when its tool name matches a rule tool pattern or its MCP server (mcp__<server>__<tool>) matches a connection pattern.",
+            "blocklist": "A tool is denied when its name matches a tool pattern or its MCP server matches a connection pattern; every other tool is allowed.",
+            "patterns": "Tool and connection entries are limited to 200 patterns, each 1-128 chars of A-Za-z0-9_.*:/-; * is a glob wildcard. The UI toggles exact tool names and MCP server names."
+          },
+          "ui": "Agent selector (Default for new agents, live agents, offline agents with stored rules), rule mode select, MCP connection checkboxes, non-MCP tool checkboxes, Save permissions, Reset to allow all. Optimistic revision guard (409 on stale revision).",
+          "liveDesktopState": "Permissions section reported enforcement available; live agents and tools/connections rendered from the running Host.",
+          "limits": "The guard blocks execution but does not remove tools from the model's tool catalog or prompt. Rules are session-id based, so a new session needs the default rule or its own rule. UI grants MCP permissions at server granularity, not per MCP tool. Owner approval still runs before the guard, so an approval prompt may appear before a denied tool is refused. If the storage domain or tool guard is unavailable, the UI reports enforcement unavailable and the Host installs no permissive substitute."
+        },
+        "posture": "risk if any risk check exists; else attention if any review item exists; else partial if any check is unverified; else protected.",
+        "autoWatch": "Client-side only: re-fetches every 30 seconds while the Watchdog window is open and Auto-watch is on. No background daemon persists.",
+        "readOnly": "The device probe and GET routes are read-only and non-elevating. Connections and permissions mutations go only through owner-only connection.fetch routes: connections change only the Watchdog staged-connection document and DSH MCP manager registrations; permissions change only the Watchdog policy document and the installed DSH tool guard. No local security setting, process, or provider resource is changed by these routes. No secret values, file contents, event-log messages, command lines, or user names are returned. Administrator-only device checks are reported as unknown/Unverified instead of guessed."
+      }
+    },
+    "rightSidebarOption": {
+      "tabKind": "aios-desktop-option",
+      "implementationId": "@local/dsh-aios-desktop-native/desktop-option",
+      "guideEntry": {
+        "id": "desktop",
+        "order": 35,
+        "title": "AI OS Desktop"
+      },
+      "behavior": "The Start options screen card selects the full-canvas desktop main panel and closes its transient launcher tab."
+    },
+    "appMenuDocking": {
+      "default": "visible",
+      "behavior": "A topbar button toggles the labelled left desktop app menu between visible and hidden. The home shell footer remains available in both states."
+    },
+    "displayModes": [
+      "desktop",
+      "desktops",
+      "agents"
+    ],
+    "virtualDesktops": {
+      "initialCount": 1,
+      "maximum": 4,
+      "behavior": "A Free profile has one desktop, labelled User 1 from account.desktops[0].name. The add-desktop control is disabled on Free and its title says paid accounts can set up to 4 desktops. The account plan sets maxDesktops (Free 1, Paid 4); the desktop labels come from account.desktops. Each desktop keeps its own apps; a desktop with open apps cannot be removed. Switching or adding desktops in the UI is not persisted beyond the account default list in this slice."
+    },
+    "chatAgents": {
+      "source": "ctx.sessions.list",
+      "behavior": "Lists live DSH session summaries with title, running/idle status, origin, and updated-time ordering. Selecting one opens that session in the in-desktop Browser app."
+    },
+    "projectLab": {
+      "desktopAppId": "project-manager",
+      "rightSidebarKind": "project-office-projects",
+      "behavior": "Project Lab remains owned by @local/dsh-project-office. The in-desktop Project Manager app reads the existing /project-office/state and /token-monitor/usage routes instead of opening the native tab."
+    },
+    "sideChat": {
+      "package": "@deepseek-ai/dsh-client-ui-sidechat",
+      "version": "0.4.0-rc.1",
+      "installedInObservedProfile": true,
+      "commands": [
+        "/side",
+        "sidechat.new shortcut"
+      ]
+    },
+    "videoReviewer": {
+      "appId": "video-reviewer",
+      "title": "Video Reviewer",
+      "hostRoute": "/api/aios-video-reviewer (owner-only; GET/HEAD returns status, recordings, reviews, reviewsAvailable, revision; POST actions start, stop, status, list, review, save_review, update_review, delete_review, list_reviews, get_review)",
+      "mediaRoute": "/aios-video-reviewer/media?file=<relative path> (GET/HEAD with byte-range support; serves only files under artifacts/video-reviewer and review PNGs)",
+      "storage": "DSH storage domain aios_video_reviews: single {version, revision, reviews[]}. Each review stores id, recordingId, recordingFile, title, surface (code|browser|desktop), findings (max 20,000 chars), timings (optional array of up to 100 {atSeconds: number >= 0, note: 1..1000 chars}), verdict (pass|changes|blocked), reviewer (owner|desktop-agent), createdAt and updatedAt. Updates are optimistic (expectedRevision; stale -> 409), pin id/recordingId/recordingFile/createdAt, and set updatedAt. Deleting a review removes only the ledger record; the MP4 file on disk is kept.",
+      "recording": "ffmpeg -f gdigrab -framerate <1-30, default 8> -t <1-300, default 20> -i desktop|title=<windowTitle> -c:v libx264 -preset veryfast -pix_fmt yuv420p -movflags +faststart artifacts/video-reviewer/<id>.mp4. Stop sends q to ffmpeg stdin. No recording starts without the owner/agent call. After FFmpeg exits the Host runs blackdetect=d=0.2:pix_th=0.10; a recording that is at least 90% black is kept but flagged with a warning in status.current, list and a sidecar artifacts/video-reviewer/<id>.json. windowTitle must match the window title exactly at start; gdigrab did not resolve a non-ASCII/em-dash title in live testing and a failed start returns the FFmpeg error without adding a recording.",
+      "reviewFrames": "ffprobe reads duration/width/height, then ffmpeg creates contact.png (4x3 tile at 1/ceil(duration/12) fps) and individual 960px-wide frames; the result returns paths and media URLs for visual inspection.",
+      "agentTool": "video_reviewer: start, stop, status, list, review, save_review, update_review, delete_review, list_reviews, get_review. Registered through ctx.tools.register for new agent sessions. save_review also accepts timings[{atSeconds, note}] to tie each finding to a moment in the recording. update_review accepts {id, title?, surface?, findings?, timings?, verdict?, expectedRevision?}; delete_review accepts {id, expectedRevision?}. Reviews saved or updated through the tool are recorded with reviewer desktop-agent; the owner app/API records reviewer owner. A stale expectedRevision returns 409.",
+      "surfaces": [
+        "code (shell/composer)",
+        "browser",
+        "desktop"
+      ],
+      "watchdogLedger": "Watchdog app adds a Reviews menu button that reads GET /api/aios-video-reviewer and shows saved title, verdict, surface, reviewer, recording file and findings, with Open Video Reviewer. Edit review and Delete review (confirmed; the recording file is kept) live in the Video Reviewer app.",
+      "reviewer": {
+        "values": [
+          "owner",
+          "desktop-agent"
+        ],
+        "agentTool": "desktop-agent",
+        "ownerApp": "owner",
+        "note": "Legacy records without a reviewer validate as owner."
+      },
+      "delete": "Removes the review record only; the recording MP4 and its sidecar stay on disk."
+    },
+    "onboarding": {
+      "entry": "A centered overlay over the AI OS Desktop shell shown while the profile store has no active account or the active account has not completed onboarding (onboardedAt is null).",
+      "route": "/api/aios-profile (owner-only ctx.connection.fetch.register route; GET/HEAD returns the profile snapshot; POST actions: send_otp, verify_otp, activate_profile, update_profile, complete, logout, reset)",
+      "storage": "DSH storage domain aios_profiles: single ledger { version: 1, revision, activeAccountId, accounts[] }. Each account stores id, role admin, plan free, E.164 phone, phoneVerifiedAt, local preview apiKey, first/last name, email, profileComplete, desktops[{id,name}], timestamps, and optional workspaceId + workspacePath (the profile's own DSH workspace; workspaceId must be unique across accounts). requestLimit and maxDesktops are derived from plan and never accepted from the client.",
+      "steps": [
+        {
+          "id": "intro",
+          "title": "Welcome to AI OS Desktop",
+          "subtitle": "powered by Glaude Gode",
+          "actions": [
+            "Create Your Free Account",
+            "Login"
+          ]
+        },
+        {
+          "id": "phone",
+          "title": "Enter a U.S. phone number",
+          "submit": "Submit",
+          "validation": "U.S. 10-digit NANP number; accepts common formatting or +1; normalized to +1 E.164.",
+          "body": "We will send a 6-digit verification code by SMS to your U.S. phone number."
+        },
+        {
+          "id": "otp",
+          "title": "Enter your verification code",
+          "body": "Enter the 6-digit code we sent by SMS to {phone}.",
+          "submit": "Submit",
+          "resend": "Send a new code"
+        },
+        {
+          "id": "created",
+          "title": "Congratulations, your account has been created.",
+          "apiKey": "Shows the free API key with Copy and Set Up Your Profile.",
+          "action": "Set Up Your Profile"
+        },
+        {
+          "id": "profile",
+          "title": "You are the \"admin\".",
+          "body": "Please enter your contact information.",
+          "fields": [
+            "First name",
+            "Last name",
+            "Email"
+          ],
+          "action": "Activate Profile And Login"
+        },
+        {
+          "id": "welcome",
+          "title": "Welcome to your desktop.",
+          "body": "You have one desktop right now and that is known as User 1. Paid accounts can set up multiple users with up to 4 desktops.",
+          "action": "CONTINUE"
+        },
+        {
+          "id": "requests",
+          "title": "You have 50 free requests that you can submit to the AI OS.",
+          "actions": [
+            "TRY OPEN CHAT",
+            "AI GUIDED TOUR",
+            "CREATE YOUR FIRST PROJECT"
+          ],
+          "openChatWorks": true,
+          "continueToDesktop": "Continue to desktop",
+          "pending": "AI GUIDED TOUR and CREATE YOUR FIRST PROJECT are intentionally not implemented yet; clicking either shows a pending note that the content is next to be defined, and onboarding can continue to the desktop."
+        }
+      ],
+      "preview": {
+        "sms": true,
+        "gateway": false,
+        "note": "Phone verification is live by SMS through Twilio Verify via the local Identity MCP server. The free API key is still a local aios_preview_ key and the 50-request entitlement is not metered or enforced; Cloudflare AI Gateway is not connected. Phone verification does not make the API key or quota live.",
+        "otp": "No local OTP is generated. The Host keeps in-memory challenge metadata and calls Identity MCP tools for start/check; the Identity MCP server throttles 3 successful starts per phone per 15 minutes. The code is checked only by Twilio Verify through the existing signup Worker.",
+        "smsVia": "Twilio Verify through the existing glaude-harness-signup Worker"
+      },
+      "gateway": {
+        "upstream": "Cloudflare AI Gateway (authenticated default gateway on the GlaudeGode (Governance) account is the intended upstream).",
+        "existingFacts": "Live read-only inspection found two authenticated default AI Gateways in the owner accounts: GlaudeGode (Governance) and Jason@hetibank.com. The Governance default has API authentication on, logging on, 120 requests per 60s, cache TTL 300, postpaid Workers AI billing. These values are informational snapshots and may change.",
+        "boundary": "Cloudflare AI Gateway meters requests and attributes per-request cost with cf-aig-metadata (for example customer_id), and per-customer policies can cap spend. A gateway token is a Cloudflare account/gateway-scoped API token used in Authorization or cf-aig-authorization, not an end-user key. AI Gateway does not issue customer invoices or native end-user keys. A future account and quota backend (for example a Cloudflare Worker + D1) must own customer keys, the 50-request counter and the 429/upgrade gate before this preview key or limit becomes live."
+      },
+      "account": {
+        "role": "admin",
+        "freePlan": {
+          "requestLimit": 50,
+          "maxDesktops": 1,
+          "desktopName": "User 1"
+        },
+        "paidPlan": {
+          "available": false,
+          "maxDesktops": 4
+        }
+      },
+      "pending": "AI Guided Tour and Create Your First Project content is intentionally left for the next design step.",
+      "sms": {
+        "provider": "twilio-verify",
+        "via": "the existing glaude-harness-signup Worker",
+        "route": "https://glaude-harness-signup.sparkling-sky-bb67.workers.dev",
+        "start": "POST /api/verify/start {channel:\"sms\",destination:\"+1...\"} -> {ok:true, channel:\"sms\", expiresIn:600}",
+        "check": "POST /api/verify/check {channel:\"sms\",destination,code} -> {ok:true, channel:\"sms\", verified:true}",
+        "credentials": "The Worker reads TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN and TWILIO_VERIFY_SERVICE_SID from Cloudflare Secrets Store. Their values never reach the desktop.",
+        "note": "The end user does not need a Cloudflare account. The onboarding Host calls the local Identity MCP server over loopback JSON-RPC; the MCP server calls the Worker start/check routes; Twilio Verify sends and checks the code. No local OTP code is generated, returned, or stored.",
+        "mcpServer": "identity",
+        "transport": "identity-mcp",
+        "tools": [
+          "identity_verify_start",
+          "identity_verify_check"
+        ],
+        "mcp": "A local authenticated loopback MCP Streamable HTTP server named identity (ctx.mcpManager.register) exposes the two structured tools. The onboarding Host calls them over JSON-RPC via createIdentityMcpVerifier; DSH agents use the same server as mcp__identity__identity_verify_start / mcp__identity__identity_verify_check. The MCP tools call the existing glaude-harness-signup Worker routes; the Worker holds the Twilio Verify Secrets Store bindings. No code is generated, returned, or stored by the Host or MCP server.",
+        "throttle": "The Identity MCP server allows 3 successful starts per phone per 15 minutes; failed sends do not consume a slot. The Host keeps an in-memory challenge per start (expiresIn from the Worker, default 600s; at most 5 local failed attempts). Twilio Verify checks the code."
+      }
+    },
+    "profileManager": {
+      "appId": "profile",
+      "title": "Profile",
+      "access": "Right-side Menu drawer (Profile) and the footer user chip; opens as a chat + content split window.",
+      "shows": [
+        "full name and avatar initial",
+        "Admin and Free plan pills",
+        "phone and email",
+        "edit contact details (update_profile)",
+        "free API key with Reveal/Hide and Copy key",
+        "plan and 50 free requests entitlement",
+        "desktops (User 1, Active)",
+        "Sign out (logout, returns to intro)",
+        "Reset local onboarding with confirmation (clears local preview accounts and keys only; Cloudflare is unchanged)"
+      ],
+      "boundary": "The local preview key and plan are clearly labelled as not connected to Cloudflare AI Gateway. Resetting does not touch Cloudflare."
+    },
+    "profileStart": {
+      "status": "implemented (local desktop profile)",
+      "loadBehavior": "On client load, if GET /api/aios-profile reports an active local account, the plugin selects the AI OS Desktop panel (ctx.layout.selectPanel(\"aios-desktop-native\")); with no active account the DSH shell is left as-is.",
+      "resetOnIdentity": "Desktop resets windows[], focusedWindowId, chatTargetSessionId, drawers, voice panel/minimize/prompt, appsDockVisible and displayMode to desktop whenever the active account id changes, so sign-in/logout never inherit the previous profile state.",
+      "workspace": "POST /api/aios-profile {action:\"ensure_workspace\"} for the active account creates/uses <DSH_PROFILE_DIR>/aios-profiles/<accountId>, resolves or creates a DSH workspace via ctx.workspaceRegistry, and stores workspaceId + workspacePath on the account. It is idempotent and rejects when no account is active or the DSH workspace service is unavailable.",
+      "conversationScope": "Desktop conversation surfaces (Open Chat, Browser/Canvas split chat, voice panel, Agents list, voice chat check) follow the active host DSH workspace when a host ctx.workspaces.list exists: the active workspace is the one whose workspaces.list item sessionIds contains the main-view Session (the sessions.list row with retainedBy.mainView > 0, the same signal DSH's own workspace views use). DSH SessionSummary has no workspaceId field in this runtime, so workspace membership is the scope, not a per-session property. A ready host list with no resolvable main-view Session fails closed: empty lists and no New conversation. Only when no host workspaces.list exists (standalone local preview) does the scope fall back to the local profile account workspace: the session ids in its workspaces.list item sessionIds, with no auto-selection of the host owner session. New conversation calls ctx.uiWorkspace.connectWorkspace(activeWorkspaceId), creating or reusing a session in the active workspace; the selector updates as the workspace membership arrives.",
+      "emptyState": "Host app: workspace pending \"The active DSH workspace is not ready yet.\"; ready with no sessions \"No conversations in this workspace yet.\"; no resolvable host workspace \"Open a DSH conversation in the workspace you want, then try again.\" with no New conversation. Standalone profile fallback: \"This profile has no conversation workspace yet. It will appear when the profile workspace is ready.\" / \"No conversations in this profile yet.\" plus New conversation.",
+      "nativeSidebar": "When the desktop opens for a profile, the plugin measures the main column; if the native DSH sidebar is expanded (main left >= 120px), it calls ctx.layout.toggleSidebar() to collapse it. DSH Ctrl+B still reopens it. This is a start-state UX guard, not a security boundary.",
+      "isolationBoundary": "Local profiles are records in one owner DSH desktop process. Workspace/session scoping and the collapsed sidebar keep the desktop from presenting the owner workspace conversations, but they do not isolate OS files, tools, credentials, native DSH panels or a reopened sidebar. Reset local onboarding clears local accounts/keys but does not delete DSH workspaces, sessions or files. True separation needs separate DSH profiles/processes or OS accounts.",
+      "webProfiles": {
+        "status": "local preview web surface implemented (shared account, filtered apps); separately hosted DSH web profile remains documented product direction, not implemented",
+        "localPreview": {
+          "implemented": true,
+          "shares": "Same account ID, local preview API key, role, plan, contacts, desktops, and workspace; created from User Manager through the create_web_profile action.",
+          "entry": "Profile > Profiles > Open web profile, or the right-side Menu; Return to desktop profile switches back.",
+          "excludedApps": [
+            "chat-browser",
+            "video-reviewer",
+            "deliverables",
+            "watchdog"
+          ],
+          "boundary": "App-surface filter in the same DSH Web client/process. Does not provision a separate DSH host, sessions, workspaces, storage, hosted auth, or public URL; does not enforce a Paid entitlement."
+        },
+        "requirement": "The separately hosted DSH web profile direction requires a Paid AI OS account. Paid is currently a plan model only: not purchasable, not activatable, and no web-profile entitlement is enforced. The local preview surface above does not enforce Paid.",
+        "model": "The approved direction for a separate hosted web profile is its own DSH web profile/host with its own sessions, workspaces and storage, rather than sharing the local desktop DSH profile. That separate-host model is not implemented; the local preview surface shares the account and filters apps.",
+        "limitations": [
+          "Browser-hosted: no native Electron desktop capabilities (native desktop/CUA app control, OS capture and other Electron-only integrations) that depend on the desktop profile host.",
+          "Only the plugins/services enabled for that web profile are available; feature limits must be listed per provisioned profile.",
+          "Requires hosting, authentication and paid entitlement that do not exist in this slice."
+        ]
+      }
+    }
+  },
+  "uiDeliverables": {
+    "package": "@deepseek-ai/dsh-client-ui-deliverables",
+    "version": "0.4.0-rc.1",
+    "license": "MIT",
+    "enabledInObservedProfile": true,
+    "summary": "Shipped DSH Web UI for changed-files cards, delivery cards, right-Sidebar change review, native file actions, and clickable file mentions.",
+    "modelTool": {
+      "name": "present",
+      "arguments": {
+        "files": [
+          {
+            "path": "string",
+            "description": "string (optional)"
+          }
+        ]
+      },
+      "note": "The Web standard, ptc, and cordis presets expose present for final files accessible through the Session filesystem. Terminal-created files require explicit delivery for delivery cards and inline-code links."
+    },
+    "durableEvents": [
+      {
+        "type": "deliverables/presented",
+        "data": {
+          "turn": "number",
+          "callId": "string",
+          "files": "PresentedFile[]"
+        }
+      },
+      {
+        "type": "workspace/changes",
+        "data": {
+          "turn": "number"
+        }
+      }
+    ],
+    "slots": [
+      {
+        "name": "conversation.chat.turnTail",
+        "kind": "list",
+        "scope": "session",
+        "purpose": "Ordered feature contributions before a completed Turn's action row."
+      },
+      {
+        "name": "deliverables.file.actions",
+        "kind": "list",
+        "scope": "session",
+        "purpose": "Open one file through its authorized Session event coordinates.",
+        "ownerProps": [
+          "actionUrl",
+          "available",
+          "pending",
+          "onAction"
+        ]
+      },
+      {
+        "name": "deliverables.review.file.actions",
+        "kind": "list",
+        "scope": "session",
+        "purpose": "The same file actions owned by a changed-file review tab."
+      }
+    ],
+    "services": [
+      {
+        "key": "chatFileMentions",
+        "purpose": "Resolves matching inline-code mentions in closing prose to produced or delivered files."
+      }
+    ],
+    "review": {
+      "kind": "changes-review",
+      "id": "@deepseek-ai/dsh-client-ui-deliverables",
+      "addressPattern": "dsh-resource://changes-review/**",
+      "addressFormat": "dsh-resource://changes-review/session/<sessionId>/<seq>/<turn>"
+    },
+    "routes": [
+      {
+        "method": "GET",
+        "path": "/api/present.host",
+        "purpose": "Read serving-Host desktop availability and destination metadata.",
+        "responseShape": "{ name: string, available: boolean, fileManager: 'finder' | 'explorer' | 'directory' | null }"
+      },
+      {
+        "method": "POST",
+        "path": "/api/present.open",
+        "query": [
+          "sessionId",
+          "seq",
+          "index",
+          "action?",
+          "application?"
+        ],
+        "purpose": "Open or reveal one declared delivered file through its Session event coordinates."
+      },
+      {
+        "method": "GET",
+        "path": "/api/changes.summary",
+        "query": [
+          "sessionId",
+          "seq"
+        ],
+        "purpose": "Serve one announced workspace/changes summary while its Session lives."
+      },
+      {
+        "method": "GET",
+        "path": "/api/changes.diff",
+        "query": [
+          "sessionId",
+          "seq",
+          "index"
+        ],
+        "purpose": "Serve one listed file's turn-start and turn-end comparison while its Session lives."
+      },
+      {
+        "method": "POST",
+        "path": "/api/changes.open",
+        "query": [
+          "sessionId",
+          "seq",
+          "index",
+          "action?",
+          "application?"
+        ],
+        "purpose": "Open or reveal one changed file on the Host desktop."
+      }
+    ],
+    "authentication": "These document-relative routes are authenticated by the DSH Host connection. They are not a public unauthenticated API.",
+    "limits": [
+      "Changed-file rows open the turn's changes-review tab in the right Sidebar; the comparison is the turn snapshot, not the current file.",
+      "Declarations record paths, not file bytes; reopening or transferring a Session requires the source files to remain accessible.",
+      "Native opening requires a Host desktop. Sidebar preview remains available without one.",
+      "Inline-code mention matching uses exact paths, unique argument aliases, or unique basenames only.",
+      "The review comparison stops drawing after 5,000 lines."
+    ]
+  }
+}

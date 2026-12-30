@@ -1,0 +1,19 @@
+{
+  "accountId": "fe3f4dc811744c3285d4bcf2f7e5b753",
+  "workersDevSubdomain": "sparkling-sky-bb67",
+  "workerName": "aios-account-service",
+  "workerUrl": "https://aios-account-service.sparkling-sky-bb67.workers.dev",
+  "d1Name": "aios-account-service",
+  "d1Id": "05fe7d28-4b05-4912-9084-609da347e014",
+  "secretsStoreId": "f0b62e98acb644849608c9e214d42bb9",
+  "verifyBaseUrl": "https://glaude-harness-signup.sparkling-sky-bb67.workers.dev",
+  "publicOrigin": "https://aios-account-service.sparkling-sky-bb67.workers.dev",
+  "credentialRefs": {
+    "cloudflareApiToken": "CLOUDFLARE_API_TOKEN",
+    "cloudflareAccountId": "CLOUDFLARE_ACCOUNT_ID"
+  },
+  "vault": {
+    "schemaPath": "vault/watchdog-schema.json"
+  },
+  "observability": false
+}

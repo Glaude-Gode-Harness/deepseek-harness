@@ -1,0 +1,81 @@
+{
+  "agent": "security-reviewer",
+  "checks": [
+    {
+      "id": "SEC-002",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "The plan adds a standalone Worker and D1 with Secrets Store bindings by reference; it changes no plugin manifest, sandbox rule or approval policy and adds no agent tools. No escalation exists to forward; verified against the revised plan, contract and plugin patch.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:31 — records 'no DSH sandbox/policy escalation'; T-790 gateway/key work is explicitly separate",
+        "plans/agency-foundation-phase1.plan.md:48-50 — agent tools/prompts, desktop UI and arbitrary-origin CORS are out of scope for this slice",
+        "plans/agency-foundation-phase1.plan.md:101 — only a new Worker/D1 and Secrets Store bindings by reference; signup Worker and its D1 unchanged",
+        "plans/agency-foundation-phase1.plan.md:280 — Step 7 deployment via Cloudflare API or wrangler with an approved token; no token in repo",
+        "plans/agency-foundation-phase1.plan.md:271-283 — work breakdown touches spec/account-service-api.json, services/account-service, scripts/package, docs and manifest only; no lib/watchdog-policy.js or DSH approval/sandbox settings",
+        "spec/account-service-api.json:6 — authoritative contract fixes routes/auth scopes and states no permissive CORS headers are returned in this slice",
+        "cordis.patch.yml:1-5 — plugin patch remains the existing additive sidebar entry/panel registration with empty config {}"
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-003",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No agent or LLM path is in scope. The only untrusted-content rendering surface is the hosted invite page, which the plan requires to insert all untrusted strings with textContent (never innerHTML), enforce CSP with no third-party resources, and test XSS and token reflection.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:39-46 — in-scope surface is Worker JSON APIs, D1 and one hosted HTML page; no page fetching, tool-result processing or user-file ingestion",
+        "plans/agency-foundation-phase1.plan.md:50 — agent tools/prompts and arbitrary web origins are explicitly out of scope this slice",
+        "plans/agency-foundation-phase1.plan.md:94 — REQ-026: untrusted strings inserted with textContent, never innerHTML; CSP default-src 'none' and no third-party resources",
+        "plans/agency-foundation-phase1.plan.md:44 — hosted page is self-contained HTML/CSS/JS with no inline untrusted HTML",
+        "plans/agency-foundation-phase1.plan.md:309 — test matrix requires page XSS/CSP coverage, preview via textContent, and no token reflected into HTML",
+        "spec/account-service-api.json:613-627 — InvitationPreview carries user-controlled group.name and inviter.displayName strings, the rendering surface REQ-026 constrains",
+        "plans/agency-foundation-phase1.plan.md:324 — known coverage gaps declared (no browser automation; source/DOM-level tests only), so the limitation is not hidden"
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-004",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "This slice exposes no agent or MCP tool surface. Secrets stay server-side in Secrets Store bindings; no OTP is generated or returned; tokens, hashes and secrets are excluded from events, logs, errors, responses and evidence; hash-only storage and log hygiene are in the test matrix.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:10 — states no secret value is read or written by the plan",
+        "plans/agency-foundation-phase1.plan.md:27-28 — Twilio credentials stay in the signup Worker's Secrets Store; SendGrid key/sender are bound by reference, not copied",
+        "plans/agency-foundation-phase1.plan.md:77 — REQ-015: audit events contain no token, hash, OTP or secret",
+        "plans/agency-foundation-phase1.plan.md:90 — REQ-025: tokens/hashes never logged or placed in events; returned only as the one-time invite URL to the inviter",
+        "plans/agency-foundation-phase1.plan.md:95 — REQ-027: errors contain no stack traces, SQL, tokens, codes or PII",
+        "plans/agency-foundation-phase1.plan.md:97 — REQ-029: no secret values in repo, config, tests, plan, responses or logs",
+        "plans/agency-foundation-phase1.plan.md:310 — security test row requires no secret values in repo/config/logs/test output and hash-only storage verified in SQLite rows",
+        "plans/agency-foundation-phase1.plan.md:50 — no agent tools or prompts in this slice, so no model-content/tool-result path carries credentials",
+        "spec/account-service-api.json:23-372 — contract defines only the 16 HTTP paths under /api/... and /invite/...; no MCP or agent-tool endpoint",
+        "lib/verification.js:1-10 — existing verification client holds no Twilio credentials and never sees or stores a code",
+        "lib/identity-mcp.js:77 — existing identity tool returns verified state only, never credentials; code goes only to the server-side Worker"
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-006",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Both new outbound integrations are named with purpose and auth: the existing glaude-harness-signup Worker routes for SMS OTP (Twilio secrets stay in that Worker) and SendGrid Mail Send for invitation email (SENDGRID_API_KEY binding). Both are listed in the manifest apiDocs inventory, which the revised Step 1 and REQ-032 say is updated.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:27 — names glaude-harness-signup Worker routes POST /api/verify/start and /api/verify/check for SMS OTP; Twilio credentials live in that Worker's Secrets Store binding",
+        "plans/agency-foundation-phase1.plan.md:28 — names SENDGRID_API_KEY and SENDGRID_APPROVED_SENDER Secrets Store bindings bound by reference to the new Worker",
+        "plans/agency-foundation-phase1.plan.md:82 — REQ-017: SendGrid mail-send purpose (invitation link delivery), auth via SENDGRID_API_KEY, 202-only sent and failure fallback",
+        "plans/agency-foundation-phase1.plan.md:101 — REQ-030: VERIFY_BASE_URL defaults to the verified signup Worker URL; PUBLIC_ORIGIN and bindings enumerated",
+        "plans/agency-foundation-phase1.plan.md:215 — names the new service base https://aios-account-service.sparkling-sky-bb67.workers.dev/",
+        "plans/agency-foundation-phase1.plan.md:274 — Step 1 contract first and update manifest apiDocs",
+        "plans/agency-foundation-phase1.plan.md:103 — REQ-032: manifest is updated with API docs and validation commands",
+        "plans/agency-foundation-phase1.manifest.json:34-44 — apiDocs inventory lists the contract, Twilio Verify API and Twilio SendGrid v3 Mail Send API",
+        "spec/account-service-api.json:8-12 — contract servers entry names the planned service host; command result: paths=16 operations=19 openapi=3.1.0 version=0.1.0",
+        "docs/ONBOARDING.md:109-124 — project doc records the existing Twilio Verify route, Worker host and Secrets Store binding names",
+        "spec/desktop-shell-api.json:822-829 — project API spec already inventories the Twilio Verify route, provider and credential names"
+      ],
+      "reviewer": "model:security-reviewer"
+    }
+  ]
+}

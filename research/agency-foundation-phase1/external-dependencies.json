@@ -1,0 +1,92 @@
+{
+  "schemaVersion": "1.0",
+  "planId": "agency-foundation-phase1",
+  "generatedAt": "2026-12-29",
+  "dependencies": [
+    {
+      "registerId": "EXT-CF-WORKERS",
+      "sourceRef": "https://developers.cloudflare.com/workers/",
+      "localPath": "research/agency-foundation-phase1/pinned/cloudflare-workers.md",
+      "title": "Cloudflare Workers documentation",
+      "versionPin": "UNVERIFIED — external docs not fetched in this session; no version pin recorded",
+      "retrievedAt": "2026-12-29",
+      "capabilityIds": ["CAP-006"],
+      "status": "UNVERIFIED",
+      "aliases": ["Cloudflare Workers", "Cloudflare Worker", "Wrangler", "https://aios-account-service.sparkling-sky-bb67.workers.dev"]
+    },
+    {
+      "registerId": "EXT-CF-D1",
+      "sourceRef": "https://developers.cloudflare.com/d1/",
+      "localPath": "research/agency-foundation-phase1/pinned/cloudflare-d1.md",
+      "title": "Cloudflare D1 documentation",
+      "versionPin": "UNVERIFIED — external docs not fetched in this session; no version pin recorded",
+      "retrievedAt": "2026-12-29",
+      "capabilityIds": ["CAP-005"],
+      "status": "UNVERIFIED",
+      "aliases": ["Cloudflare D1", "D1"]
+    },
+    {
+      "registerId": "EXT-CF-API-D1",
+      "sourceRef": "https://developers.cloudflare.com/api/resources/d1/",
+      "localPath": "research/agency-foundation-phase1/pinned/cloudflare-api-d1.md",
+      "title": "Cloudflare API — D1",
+      "versionPin": "UNVERIFIED — external docs not fetched in this session; no version pin recorded",
+      "retrievedAt": "2026-12-29",
+      "capabilityIds": ["CAP-007"],
+      "status": "UNVERIFIED",
+      "aliases": ["Cloudflare API", "Cloudflare API — D1"]
+    },
+    {
+      "registerId": "EXT-TWILIO-VERIFY",
+      "sourceRef": "https://www.twilio.com/docs/verify/api",
+      "localPath": "research/agency-foundation-phase1/pinned/twilio-verify.md",
+      "title": "Twilio Verify API",
+      "versionPin": "UNVERIFIED — external docs not fetched in this session; no version pin recorded",
+      "retrievedAt": "2026-12-29",
+      "capabilityIds": ["CAP-002"],
+      "status": "UNVERIFIED",
+      "aliases": ["Twilio Verify", "Twilio"]
+    },
+    {
+      "registerId": "EXT-SENDGRID",
+      "sourceRef": "https://www.twilio.com/docs/sendgrid/api-reference/mail-send/mail-send",
+      "localPath": "research/agency-foundation-phase1/pinned/sendgrid-mail-send.md",
+      "title": "Twilio SendGrid v3 Mail Send",
+      "versionPin": "UNVERIFIED — external docs not fetched in this session; no version pin recorded",
+      "retrievedAt": "2026-12-29",
+      "capabilityIds": ["CAP-003"],
+      "status": "UNVERIFIED",
+      "aliases": ["Twilio SendGrid", "SendGrid", "SendGrid Mail Send", "https://api.sendgrid.com/v3/mail/send"]
+    },
+    {
+      "registerId": "EXT-ONBOARDING",
+      "sourceRef": "docs/ONBOARDING.md",
+      "title": "Existing phone-OTP / local-preview onboarding boundary",
+      "versionPin": "existing OTP boundary lines 109-125; no document version field",
+      "retrievedAt": "2026-12-29",
+      "capabilityIds": ["CAP-001", "CON-005"],
+      "status": "VERIFIED",
+      "aliases": ["https://glaude-harness-signup.sparkling-sky-bb67.workers.dev"]
+    },
+    {
+      "registerId": "EXT-DSH-DOCS",
+      "sourceRef": "docs/DEVELOPER_API.md",
+      "title": "Developer API guide (Harness docs)",
+      "versionPin": "no document version; header states grounded in DSH 0.4.0-rc.1 and ui-deliverables 0.4.0-rc.1; not relied on by Phase 1",
+      "retrievedAt": "2026-12-29",
+      "capabilityIds": ["CAP-010"],
+      "status": "UNVERIFIED",
+      "aliases": ["DSH", "DeepSeek Harness", "@deepseek-ai/dsh"]
+    },
+    {
+      "registerId": "EXT-UI-SHELL",
+      "sourceRef": "docs/reference/ai-os-ui-shell/README.md",
+      "title": "Preserved AI OS UI Shell reference",
+      "versionPin": "no source version/commit/date (9 files preserved from a supplied template zip); not relied on by Phase 1",
+      "retrievedAt": "2026-12-29",
+      "capabilityIds": ["CAP-010"],
+      "status": "UNVERIFIED",
+      "aliases": []
+    }
+  ]
+}

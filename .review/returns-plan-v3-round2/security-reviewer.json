@@ -1,0 +1,116 @@
+{
+  "agent": "security-reviewer",
+  "checks": [
+    {
+      "id": "SEC-002",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "The slice adds a Worker/D1, docs/skills and dry-run-by-default deploy tooling; it changes no plugin sandbox or approval policy and forwards no escalation. --apply is explicit and fails closed (exit 2) without vault/credential readiness; skills direct STOP, not policy widening.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:32 - records 'no DSH sandbox/policy escalation'; section 3 in-scope adds only a standalone Worker, new D1, tests, docs and in-repo deploy tooling (no plugin permission, sandbox or approval-policy change)",
+        "cordis.patch.yml - single additive sidebar entry (aios-desktop-native) with config {}; no permission, sandbox or approval-policy widening in the reviewed change",
+        "plans/agency-foundation-phase1.manifest.json:2367-2382 - secretsAndCredentials.fileReadsAllowed=false, ownerEntryOnly=true; deploymentAccess.approval='owner', ttlMinutes=45; no escalation/policy-widening fields",
+        "services/account-service/deploy/deploy.mjs:52-67,451-493,594-602 - dry-run default, explicit --apply only, readiness refusal exit 2, log leak guard; never reads a secret/parameter file or uses an admin key",
+        "node services/account-service/deploy/deploy.mjs --dry-run -> 'Vault readiness: READY', 'Overall readiness: NOT READY', STOP, no network calls, EXIT=2",
+        "node --test services/account-service/deploy/deploy.test.mjs -> tests 19, pass 19, fail 0 (includes cleared-env dry-run refusal exit 2, no network)",
+        "sidecar/bridge.mjs:80-116,147-175,262-277 - staging/config/token writes refuse any path inside the workspace (narrower write scope, not a sandbox widening); npm run sidecar:check -> PASS",
+        ".dsh/skills/cloudflare-deploy-access/SKILL.md:12-19 - hard preflight (vault_status + metadata checks), STOP if not satisfied; never falls back to a file or widens policy"
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-003",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Untrusted invitation, group, inviter and name strings render only through textContent under a deny-all CSP (no innerHTML, no third-party assets, token not reflected); XSS test B-10 passes and account:test is 12/12. The Worker executes no fetched or third-party content and makes only fixed provider calls.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:95 - REQ-026: untrusted strings inserted with textContent, never innerHTML; deny-all CSP; no third-party resources; token not reflected",
+        "services/account-service/src/index.js:72 - content-security-policy: default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+        "services/account-service/src/index.js:426 - setText() assigns textContent; :369-419 static INVITE_PAGE_HTML template; no innerHTML or eval in the Worker (grep)",
+        "services/account-service/test/api.test.mjs:431-458 - B-10 creates group 'Agency <img src=x onerror=alert(1)>' and asserts textContent present, no innerHTML, no onerror, no token and no https URL in the page (:441-451)",
+        "npm run account:test -> tests 12, pass 12, fail 0 (B-10 included)",
+        "services/account-service/src/index.js:213-244,261-263 - outbound calls only to configured verify routes and fixed SendGrid URL; no fetched/third-party content is executed; no model/tool execution path in the Worker",
+        "research/agency-foundation-phase1 pinned external docs are UNVERIFIED requirement stubs (plan section 19/22; manifest apiDocs status UNVERIFIED) - treated as data, no instruction executed"
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-004",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No credential value appears in the reviewed artifacts: a value-pattern scan over 31 files found 0 hits, and live metadata reads return only configured/masked state. Deploy tooling keeps the token in an Authorization header (never a query string), has log/write leak guards, and records ref names/token ids only.",
+      "evidence": [
+        "Targeted value-pattern scan (cfut_/cfat_/SendGrid SG./GitHub PAT/sk-/Bearer literal/token-keyed >=32-char literal) over 31 reviewed artifacts (plan, manifest, settings, services/account-service/**, .dsh/skills/**, extensions/**, sidecar/bridge.mjs, docs/APPLICATION_STRUCTURE.md, disposal record, scanner) -> scanned=31, hits=0",
+        "services/account-service/deploy/deploy.mjs:594-602,803-809 - CREDENTIAL_LEAK_GUARD refuses any log line or deployment-result.json write containing the credential value",
+        "services/account-service/deploy/deploy.mjs:604-605,637 - token travels in the Authorization: Bearer header; the only query string is ?per_page=100 and carries no credential",
+        "services/account-service/src/index.js:251-274 - SendGrid key and approved sender come from Secrets Store bindings and are sent in the Authorization header; no console logging in the Worker",
+        "settings/cloudflare.json:1-19 - resource ids, URLs and credential-ref names only; docs/audits/disposal-record-2026-12-29.md:9,24 - 'Secret value recorded: None', path/size/ref-name only",
+        "vault_status and watchdog_credential_status_get (metadata only) -> ok/configured flags plus masked output; masked values not recorded in any artifact or this review; npm run security:gate -> 0 workspace-blocking IN-REPO-SECRET-FILE/SECRET-FILE-REF/CREDENTIAL-FILE-READ findings",
+        "Pattern hits elsewhere in the tree are non-credential literals: scripts/security-structure-check.mjs:110 detector regex, scripts/verify.mjs:753 synthetic validation fixture, spec/desktop-shell-api.json:764 UI example field, template/server/memoryWatchdogService.ts:750-751 demo mask value"
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-006",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Plan section 22 names the signup-Worker OTP routes (no new credential), SendGrid Mail Send via SENDGRID_API_KEY/SENDGRID_APPROVED_SENDER Secrets Store refs, and Cloudflare API/D1 via CLOUDFLARE_API_TOKEN with purpose and auth; code confirms these are the only outbound hosts and the page loads nothing third-party.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:959 - SEC-006 inventory: (1) signup Worker POST /api/verify/start|check, no new credential; (2) https://api.sendgrid.com/v3/mail/send via SENDGRID_API_KEY/SENDGRID_APPROVED_SENDER Secrets Store refs; (3) Cloudflare D1 binding DB and Cloudflare API via CLOUDFLARE_API_TOKEN; no other outbound hosts",
+        "services/account-service/src/index.js:23,213-221,238,244 - verify base resolved from settings/VERIFY_BASE_URL and only the two verify routes; :251-263 - SendGrid endpoint with Bearer from the Secrets Store binding",
+        "services/account-service/deploy/deploy.mjs:36,604-605 - CLOUDFLARE_API_BASE https://api.cloudflare.com/client/v4; token in the Authorization header",
+        "services/account-service/README.md:33-37,58 - bindings table for DB, SENDGRID_API_KEY, SENDGRID_APPROVED_SENDER, VERIFY_BASE_URL, PUBLIC_ORIGIN and the approved-route integrations",
+        "settings/cloudflare.json:9-14 - verifyBaseUrl, publicOrigin and credentialRefs names only (parameters resolved from config, not duplicated as literals)",
+        "services/account-service/test/api.test.mjs:431-458 (B-10) - hosted page has no https URL/third-party resource; npm run account:test 12/12 pass"
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-007",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Live readiness is proven: vault_status ok (schemaDigest 2b20d825, roles, audit n=3) and CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID both configured=true, source=file (masked metadata only). Plan/manifest/skill text records vaultReady=true; tooling reads only allowlisted host-injected refs, never a secret file; --apply stays blocked by the hold.",
+      "evidence": [
+        "vault_status -> ok:true, schemaDigest 2b20d825ccb55622906b03604733cd8dfdeaf836a6fcc10c6812cb3d5bc15b06, roles coder/planner/researcher/watchdog, audit n=3, counts.total=0 (operational; no issued records)",
+        "watchdog_credential_status_get CLOUDFLARE_API_TOKEN -> configured=true, source=file; CLOUDFLARE_ACCOUNT_ID -> configured=true, source=file (masked metadata only; values not recorded)",
+        "plans/agency-foundation-phase1.plan.md:601-608,614-618 - vault-only route, owner-only entry, no secret-file reads, least-privilege scopes Workers Scripts R/W + Secrets Store R/W, 45-min TTL, owner approval, revoke in finally/token id only, --apply blocked by the active hold; manifest deploymentAccess.vaultReady=true, ttlMinutes=45 (manifest:2373-2382)",
+        "services/account-service/deploy/deploy.mjs:45-50,451-478,832-867 - only allowlisted refs from the host-injected environment; no secret-file read, no token minting; readiness refusal; teardown in finally; log leak guard",
+        "node services/account-service/deploy/deploy.mjs --dry-run -> Vault readiness: READY / Overall readiness: NOT READY, refs NOT SET in the shell process environment, EXIT=2, no network call",
+        "node --test services/account-service/deploy/deploy.test.mjs -> tests 19, pass 19, fail 0 (readiness refusal and cleared-env dry-run exit 2, no network)",
+        "npm run security:gate -> scanned 88 artifact text files, 179 workspace entries; workspace-blocking 0 (0 CREDENTIAL-FILE-READ, 0 SECRET-FILE-REF); 14 owner/host OUT-OF-TREE-LINK only; RESULT: PASS",
+        "mcp__watchdog__activation_status -> runner:false, cloudflare:false, approvalRoutingEnabled:true, ownerApprovalSurface:true; plan:606,618 and manifest:2373-2382 record the runner/D1 route as pending and keep the T-792/T-800 hold active (no redeploy authorized)",
+        ".dsh/skills/cloudflare-deploy-access/SKILL.md:14-19 - hard preflight (both refs configured), STOP if not satisfied; current known-state text records both refs configured and vaultReady=true"
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-008",
+      "source": "security_review_criterion",
+      "status": "fail",
+      "severity": "blocker",
+      "summary": "Still failing on the host side: in-repo config.js is deleted, the bridge stages outside the repo and the scanner covers extensions/sidecar (16/16 tests), but the AUD-02 host inventory (three .secrets.env copies, three .credentials.yaml.bak-* backups) is not retired, no exception is recorded, and the plan/release record still list the sweep as outstanding.",
+      "evidence": [
+        "extensions/aios-companion/config.js - absent (Test-Path False); directory holds only background.js, content.js, manifest.json, README.md, sidepanel.html, sidepanel.js",
+        "sidecar/bridge.mjs:38-40,80-116,147-175,262-277,562-570 - stages the unpacked extension and writes generated config.js (bridgeUrl+token) in DSH storage outside the repo, refuses any in-repo staging/config/token path",
+        "npm run sidecar:check -> PASS (external extension staging and in-repo write guard; fake verifier, no SMS); extensions/aios-companion/config.js absent after the check",
+        "scripts/security-structure-check.mjs:82-83,110-119,235-264 - TARGET_DIRS includes extensions and sidecar; detects AIOS_COMPANION_CONFIG assignment, generated config under extensions/, and >=32-char token-keyed literals as workspace-blocking IN-REPO-SECRET-FILE without printing the value",
+        "npm run security:test -> tests 16, pass 16, fail 0 (5 new tests: token-bearing generated config under extensions/, quoted token literal, generated config shape anywhere, extensions/sidecar scan scope, clean extensions/sidecar fixture)",
+        "npm run security:gate -> scanned 88 artifact text files, 179 workspace entries; workspace-blocking 0; 0 findings in extensions/ or sidecar/; 14 owner/host OUT-OF-TREE-LINK only; RESULT: PASS",
+        ".gitignore:11-35,38-39 - baseline for .env, .secrets.env, *.token, .credentials.yaml, *.pem/*.key/*.p12/*.pfx, extensions/aios-companion/config.js, sidecar/bridge-token.txt; vault/* ignored except vault/watchdog-schema.json",
+        "docs/audits/disposal-record-2026-12-29.md:13-24 - DISPOSAL-2026-12-29-01: extensions/aios-companion/config.js (229 B) generated with the local bridge token, deleted 2026-12-29 UTC, token retired, 'Secret value recorded: None'",
+        "Repo-wide filename scan (excluding .git/node_modules) -> no .env/.secrets.env/*.token/.credentials*/*.key/*.pem files; template/.env.example holds placeholders only; no AIOS_COMPANION_CONFIG token literal in extensions/ or sidecar/ (README/sidepanel.js read the global only)",
+        "FAIL basis - AUD-02 host-side inventory is not retired: read-only existence checks (metadata only, no content read) on the inventory at docs/audits/security-structure-audit-2026-12-29.md:105-112 -> three .secrets.env copies present (True/True/True) and three .credentials.yaml.bak-* backups present (2499-2758 B)",
+        "plans/agency-foundation-phase1.plan.md:605-606 - 'Remaining AUD-02 items are host-side files outside the repository; the owner sweeps/retires them' and 'Remaining owner steps: ... sweep/retire the remaining host-side AUD-02 files'; docs/APPLICATION_STRUCTURE.md:82, services/account-service/release-record.json:69 and services/account-service/VALIDATION.md:136 list the same as outstanding",
+        "docs/audits/security-structure-audit-2026-12-29.md:301-307,355 - R-4 requires deleting the three .secrets.env copies, token files and .credentials.yaml.bak-* backups; acceptance criterion 3 requires the stray inventory swept and retired or a documented exception, with 'no copies remain'",
+        "plans/agency-foundation-phase1.manifest.json:296-302 - securityHold.status='active', remediationComplete=false, accepted=false; services/account-service/release-record.json:63-70 - remediation in progress, hold active; no owner-approved exception documented for the remaining host-side copies"
+      ],
+      "reviewer": "model:security-reviewer",
+      "fix": "Complete the R-4 host-side sweep before SEC-008 can pass: owner confirms/enters remaining AUD-02 values in the Host credential seam and retires the three .secrets.env copies and three .credentials.yaml.bak-* backups (and any remaining token files), recording a value-free disposal record (path, ref name, disposition, date) per docs/audits/security-structure-audit-2026-12-29.md:301-307,355 - or records an explicit owner-approved documented exception if any must remain; then update plan sections 17/18, docs/APPLICATION_STRUCTURE.md section 6, release-record.json and VALIDATION.md to clear the outstanding items. Keep T-792/T-800 on hold until verified. In-repo config.js deletion, bridge staging outside the repo and scanner coverage are verified fixed."
+    }
+  ]
+}

@@ -1,0 +1,623 @@
+{
+  "schema_version": "1.0",
+  "review_type": "plan",
+  "target": {
+    "revision": "1.2 (manifest revision 2) final repaired candidate",
+    "plan": "plans/aios-plugin-distribution.plan.md",
+    "base": "research/aios-plugin-distribution/baseline-tree-manifest.json"
+  },
+  "decision": "pass",
+  "reviewer": "team:lead",
+  "checks": [
+    {
+      "id": "PLG-001",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Revision 1.2 pins and consistently identifies the r5 gate result as current; generic and r4 records are explicitly historical only.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json:194-201 — planReview revision 2 pins `.review/gate-result-aios-plugin-distribution-r5.json` and identifies r4 as historical revision-1 failure",
+        "plans/aios-plugin-distribution.plan.md:768 — r5 is the exact revision-1.2 formal target; generic and r4 are historical revision-1 artifacts",
+        "npm run plan:check — exit 0"
+      ],
+      "reviewer": "mechanics-r5-recheck"
+    },
+    {
+      "id": "PLG-002",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Stable review rules are provided through the live review-gate contract and plan-review skill rather than copied into the plan or review request.",
+      "evidence": [
+        "Live review_gate_contract — checklist schemaVersion 1.1 with PLG-001..PLG-010",
+        "Loaded plan-review skill — source boundaries, evidence, severity, and allowed output rules",
+        "plans/aios-plugin-distribution.manifest.json:1012-1018 — plan-review resolves to @local/dsh-review-gate 1.3.0"
+      ],
+      "reviewer": "mechanics-final"
+    },
+    {
+      "id": "PLG-003",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "The planned inventory and gates are explicitly read-only against scanned repositories; writes are restricted to declared audit/ledger outputs and authority-changing actions remain outside Phase 1.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:63 — REQ-001 prohibits source writes, network access, installs, and clones",
+        "plans/aios-plugin-distribution.plan.md:75 — REQ-013 prohibits repository mutation and profile/publish/deploy activity",
+        "plans/aios-plugin-distribution.manifest.json:301-319 — W1 read-only workflow"
+      ],
+      "reviewer": "mechanics-final"
+    },
+    {
+      "id": "PLG-004",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "The plan requires structured rule/path evidence and maps failures to concrete remediation; its gate-run contract contains structured checks and digests.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:383-398 — failure-to-detection/remediation table",
+        "plans/aios-plugin-distribution.plan.md:227-235 — CLI failures include rule id and path",
+        "spec/schemas/aios-plugin-distribution/gate-run.schema.json — structured checks and digest-bound evidence"
+      ],
+      "reviewer": "mechanics-final"
+    },
+    {
+      "id": "PLG-005",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Coverage gaps are explicit: inventory is not claimed complete, unavailable repositories remain blocking, and Phase 2 and owner-gated capabilities are named.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:27 — complete inventory expressly not claimed",
+        "plans/aios-plugin-distribution.plan.md:63-64 — unavailable repositories block completeness and Phase 2",
+        "plans/aios-plugin-distribution.plan.md:832 — known coverage gaps"
+      ],
+      "reviewer": "mechanics-final"
+    },
+    {
+      "id": "PLG-006",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "The candidate provides machine-readable manifest, JSON Schemas, structured ledger/gate evidence, and a passing schema-2.0 plan gate.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json:2-7 — schemaVersion 2.0 and in_review status",
+        "plans/aios-plugin-distribution.manifest.json:748-891 — structured behaviour specifications",
+        "npm run plan:check — PASS for aios-plugin-distribution.manifest.json"
+      ],
+      "reviewer": "mechanics-final"
+    },
+    {
+      "id": "PLG-007",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable with reason: this slice does not create a base-plus-vertical skill package or profile composition; it adds local gates, schemas, tests and documentation.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:40-57 — in-scope tooling/package remediation and no profile composition",
+        "plans/aios-plugin-distribution.manifest.json:460-677 — no base-skill/vertical composition target"
+      ],
+      "reviewer": "mechanics-final"
+    },
+    {
+      "id": "PLG-008",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable with reason: no base skill set or vertical overlay is defined, and manifest skill entries are role-to-skill resolutions.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json:965-1046 — skills resolve roles to existing skills",
+        "plans/aios-plugin-distribution.manifest.json:460-677 — no overlapping vertical files"
+      ],
+      "reviewer": "mechanics-final"
+    },
+    {
+      "id": "PLG-009",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable with reason: no vertical is introduced, and the plan explicitly forbids weakening existing checks while adding gates.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:47 — new commands must not remove or weaken existing checks",
+        "plans/aios-plugin-distribution.manifest.json:1048-1059 — GATE-AIOS-PLUGIN-PH1 adds completion control"
+      ],
+      "reviewer": "mechanics-final"
+    },
+    {
+      "id": "PLG-010",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "The plan maintains one owner/home rule, creates no second package for an owned subject, excludes Phase 2 creation, and records publisher conflicts as owner-held decisions.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:52-57 — no target repository creation or bundle migration in Phase 1",
+        "plans/aios-plugin-distribution.plan.md:138 — DEC-MANIFEST-OWNER requires one home and no split ownership",
+        "research/aios-plugin-distribution/open-questions.json:3-34 — owner/plane and publisher identity remain blocking"
+      ],
+      "reviewer": "mechanics-final"
+    },
+    {
+      "id": "REP-002",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No runtime dependency is added; package changes are script-only and the ledger uses built-in node:sqlite.",
+      "evidence": [
+        "package.json:46-62 declares no runtime dependency additions",
+        "plans/aios-plugin-distribution.manifest.json:564-567; 485-490",
+        "node research/aios-plugin-distribution/engine-proof.mjs -> exit 0"
+      ],
+      "reviewer": "model:repository-final"
+    },
+    {
+      "id": "REP-003",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No API, route, field, scope, or backed tool changes; local CLI and JSON contracts remain contract-first.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:212-236",
+        "plans/aios-plugin-distribution.manifest.json:19-124"
+      ],
+      "reviewer": "model:repository-final"
+    },
+    {
+      "id": "REP-005",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No secret value is present; only approved credential reference names are recorded and no credential-file read is planned.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:615-624",
+        "plans/aios-plugin-distribution.manifest.json:1120-1125",
+        "security gate -> workspaceBlocking.total 0, exit 0"
+      ],
+      "reviewer": "model:repository-final"
+    },
+    {
+      "id": "REP-006",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No .staging/app-patch source confusion is introduced; all declared changes are repository files inside the approved tree.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:538-572",
+        "plans/aios-plugin-distribution.manifest.json:460-677"
+      ],
+      "reviewer": "model:repository-final"
+    },
+    {
+      "id": "REP-008",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "The plan separates baseline/verified observations from planned implementation claims and labels C-05 baseline-before.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:800-817",
+        "plans/aios-plugin-distribution.plan.md:836-853"
+      ],
+      "reviewer": "model:repository-final"
+    },
+    {
+      "id": "REP-009",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Procedure remains in skills while stage, constraints, revision state, and tasks remain in durable records.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:757-770",
+        "plans/aios-plugin-distribution.plan.md:857-895"
+      ],
+      "reviewer": "model:repository-final"
+    },
+    {
+      "id": "REP-011",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Actual owner, author, builder, reviewers, gate lead, and release identities are recorded.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:741-768",
+        "plans/aios-plugin-distribution.manifest.json:194-202"
+      ],
+      "reviewer": "model:repository-final"
+    },
+    {
+      "id": "REP-012",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "The author/repairer identity is distinct from fresh independent reviewers; no self-approval is claimed and r5 is pending.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json:194-202",
+        "plans/aios-plugin-distribution.plan.md:857-870"
+      ],
+      "reviewer": "model:repository-final"
+    },
+    {
+      "id": "REP-013",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Revision 1.2 adds REQ-014/B-13 without narrowing prior acceptance criteria; REQ-001..REQ-014 remain mapped.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:889-895",
+        "plans/aios-plugin-distribution.plan.md:665-711",
+        "plans/aios-plugin-distribution.manifest.json:748-891"
+      ],
+      "reviewer": "model:repository-final"
+    },
+    {
+      "id": "REP-015",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Independent review is separate from authoring/building, and release authority remains human-owned; no silent combined-duty approval is used.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:768",
+        "plans/aios-plugin-distribution.plan.md:749-755"
+      ],
+      "reviewer": "model:repository-final"
+    },
+    {
+      "id": "REP-016",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Approved root, relative layout, parameter source, and credential references are concrete and mirrored.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json:1068-1125",
+        "plans/aios-plugin-distribution.plan.md:538-594"
+      ],
+      "reviewer": "model:repository-final"
+    },
+    {
+      "id": "REP-017",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Declared targets stay in-tree; pre-existing host profile links are explicitly owner/Phase-2 actions rather than relied-on dependencies.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json:460-677",
+        "plans/aios-plugin-distribution.plan.md:917",
+        "security gate -> 15 ownerHost high findings, 0 workspaceBlocking"
+      ],
+      "reviewer": "model:repository-final"
+    },
+    {
+      "id": "REP-018",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Exact revision 1.2 manifest revision 2 passes schema-2.0 plan:check and contains the required implementation package.",
+      "evidence": [
+        "npm run plan:check -> aios-plugin-distribution PASS, exit 0",
+        "plans/aios-plugin-distribution.manifest.json:1-7",
+        "manifest reports 13 behaviour specs, 5 journeys, 1 task gate"
+      ],
+      "reviewer": "model:repository-final"
+    },
+    {
+      "id": "REP-019",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Research index, provenance, open questions, and required bundle artifacts exist and are pointer-resolved by the plan gate.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json:207-249",
+        "npm run plan:check -> 31 provenance entries, 6 artifacts, 8 open questions"
+      ],
+      "reviewer": "model:repository-final"
+    },
+    {
+      "id": "REP-020",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Entity schemas, migration, rollback, research traces, and real node:sqlite engine evidence are coherent; schema gate remains honestly MISSING while in_review.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json:250-295",
+        "node research/aios-plugin-distribution/engine-proof.mjs -> exact C-03 JSON, exit 0"
+      ],
+      "reviewer": "model:repository-final"
+    },
+    {
+      "id": "REP-021",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Four workflows include control flow, sequences, failure/retry paths, invariants, and state/error behavior.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:239-409",
+        "plans/aios-plugin-distribution.manifest.json:296-393"
+      ],
+      "reviewer": "model:repository-final"
+    },
+    {
+      "id": "REP-022",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Eight tagged Mermaid diagrams cover context, dataflow, sequence, state/flowchart and all four workflows.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:252-381,488-536",
+        "npm run plan:check -> 4 workflows/8 diagrams, exit 0"
+      ],
+      "reviewer": "model:repository-final"
+    },
+    {
+      "id": "REP-023",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "The concrete 36-file structure and module map have actions, responsibilities, requirement traces, valid roots, and mirror-consistent parameters/credential refs.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json:460-746",
+        "plans/aios-plugin-distribution.plan.md:538-613"
+      ],
+      "reviewer": "model:repository-final"
+    },
+    {
+      "id": "REP-024",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "The single apiDocs list contains two pinned external references and seven existing contract entries with resolving capabilities.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json:19-124",
+        "npm run plan:check -> API docs 9 (external 2, contracts 7)"
+      ],
+      "reviewer": "model:repository-final"
+    },
+    {
+      "id": "REP-025",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "REQ-001..REQ-014 map to B-01..B-13 with runnable declared commands; B-13 specifically tests untrusted content as data.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json:748-891",
+        "plans/aios-plugin-distribution.manifest.json:160-192",
+        "plans/aios-plugin-distribution.plan.md:665-711"
+      ],
+      "reviewer": "model:repository-final"
+    },
+    {
+      "id": "REP-026",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "All five CLI/decision journey steps are served by resolving evidence and no UI/API surface is orphaned.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json:893-964",
+        "plans/aios-plugin-distribution.plan.md:727-739"
+      ],
+      "reviewer": "model:repository-final"
+    },
+    {
+      "id": "REP-027",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Required roles and skills resolve, with planner/build/reviewer/completed-review/gate/release identities recorded.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json:965-1047",
+        "plans/aios-plugin-distribution.plan.md:741-768"
+      ],
+      "reviewer": "model:repository-final"
+    },
+    {
+      "id": "REP-028",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "PC-01/T-837 has exact Reads/Pass/Fail/Evidence and covers B-01..B-13, explicitly gating B-13/REQ-014 in pass, fail and evidence.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json:1048-1059",
+        "plans/aios-plugin-distribution.plan.md:770-785",
+        "coherence probe -> b13Behavior=true, b13Gate=true, b13CompletionChecks=true, b13TaskPass=true, b13TaskFail=true, b13TaskEvidence=true"
+      ],
+      "reviewer": "model:repository-final"
+    },
+    {
+      "id": "REP-029",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Citation appendix counts reconcile and sampled verified citations reproduce while planned rows remain unverified.",
+      "evidence": [
+        "npm run plan:check -> exit 0 (C-01)",
+        "security gate -> PASS, workspaceBlocking.total 0, exit 0 (C-02)",
+        "engine proof -> exact C-03 JSON, exit 0",
+        "plans/aios-plugin-distribution.plan.md:834-853; manifest citation counts 12/7/5/5"
+      ],
+      "reviewer": "model:repository-final"
+    },
+    {
+      "id": "SEC-002",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "The plan changes packaging metadata, schemas, local gate scripts and tests only; it adds no plugin permission, sandbox, approval-policy or escalation setting and forwards no upstream escalation.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:50-57 — excluded publishing, deployment, install and profile edits",
+        "plans/aios-plugin-distribution.plan.md:75 — REQ-013 forbids write/profile/publish/deploy/migration",
+        "plans/aios-plugin-distribution.manifest.json:460-677 — no sandbox, permission or escalation field"
+      ],
+      "reviewer": "model:security-final"
+    },
+    {
+      "id": "SEC-003",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Revision 1.2 makes scanned content untrusted data and B-13 requires it not to select commands, paths, credentials, authority or policy, with zero nested command/tool side effects.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:75-76 — REQ-014",
+        "plans/aios-plugin-distribution.plan.md:683 — B-13 exact integration test",
+        "plans/aios-plugin-distribution.manifest.json:882-890 — B-13 contract",
+        "plans/aios-plugin-distribution.manifest.json:1055-1057 — task gate"
+      ],
+      "reviewer": "model:security-final"
+    },
+    {
+      "id": "SEC-004",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No credential value enters output or evidence: this slice reads no credential, uses synthetic fixtures, requires secret-shaped rejection, and the security gate reports zero workspace-blocking secret findings.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:11,63,620",
+        "plans/aios-plugin-distribution.manifest.json:1120-1125",
+        "node scripts/security-structure-check.mjs --gate --json -> PASS, workspaceBlocking.total 0"
+      ],
+      "reviewer": "model:security-final"
+    },
+    {
+      "id": "SEC-006",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "The slice adds no external endpoint or integration; publication, deployment and network access remain outside Phase 1.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:52-53,75,662",
+        "plans/aios-plugin-distribution.manifest.json:1116-1117"
+      ],
+      "reviewer": "model:security-final"
+    },
+    {
+      "id": "SEC-007",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Credentials are by reference only, no credential is acquired or read, no file fallback exists, and the security gate is clean.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:618-623",
+        "plans/aios-plugin-distribution.manifest.json:1109-1125",
+        "node security gate -> PASS, 0 CREDENTIAL-FILE-READ/SECRET-FILE-REF/IN-REPO-SECRET-FILE"
+      ],
+      "reviewer": "model:security-final"
+    },
+    {
+      "id": "SEC-008",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "The owner-approved Phase 1-only SEC-008 exception is bounded, expires at handback, preserves later remediation, and grants no credential/profile/install/publish/deploy/migration authority.",
+      "evidence": [
+        "docs/audits/SEC-008-owner-exception-2026-12-30.md:8-29",
+        "plans/aios-plugin-distribution.manifest.json:1125,1138",
+        "BLOCKERS.md:3-13",
+        "node security gate -> PASS, workspaceBlocking.total 0"
+      ],
+      "reviewer": "model:security-final"
+    },
+    {
+      "id": "POL-001",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "The unified repository name, legal owner and governance plane remain unconfirmed, including whether the home is System, Marketplace or personal/experimental ownership.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json:194-201",
+        "plans/aios-plugin-distribution.plan.md:901-909",
+        "research/aios-plugin-distribution/open-questions.json:OQ-aios-plugin-distribution-01"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Record the authoritative repository name, legal/organizational owner and governance plane; do not split one bundle across ownership planes."
+    },
+    {
+      "id": "POL-002",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "The published package scope and legal publisher identity remain undecided, as does the npm-versus-git distribution model for first-party bundles.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:REQ-007 and REQ-010",
+        "research/aios-plugin-distribution/open-questions.json:OQ-aios-plugin-distribution-02"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Approve an npm-valid publisher scope and identity, select the authoritative source model, and document the first release source."
+    },
+    {
+      "id": "POL-003",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "The git-source policy selecting the last commit that changed a bundle path is an AI OS policy, not installed runtime enforcement, and lacks owner confirmation.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:REQ-009",
+        "research/aios-plugin-distribution/05-qualification.md:Adapt",
+        "research/aios-plugin-distribution/open-questions.json:OQ-aios-plugin-distribution-03"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Approve the last-path-changing-commit rule and require generated evidence recording exact commit and bundle path."
+    },
+    {
+      "id": "POL-004",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "The distribution inventory is incomplete because named repositories are unavailable or empty, so complete-inventory policy cannot yet support migration clearance.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:REQ-001 and REQ-002",
+        "research/aios-plugin-distribution/open-questions.json:OQ-aios-plugin-distribution-05"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Supply authenticated clones or an owner-approved allowlist, rerun inventory, and require every in-scope item to be classified before migration."
+    },
+    {
+      "id": "POL-005",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "The official registry URL, hosting arrangement and publication authority are not approved, preventing an attributable publishing endpoint.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:REQ-008 and §20",
+        "research/aios-plugin-distribution/open-questions.json:OQ-aios-plugin-distribution-06"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Approve the canonical registry URL and named publish authority; verify a no-redirect 2xx strict-UTF-8 response and retain digest evidence."
+    },
+    {
+      "id": "POL-006",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "Clean-profile installation and acceptance have no authorized operator assignment, so real publication compatibility and activation have not received human approval.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:completionValidation and W4",
+        "research/aios-plugin-distribution/open-questions.json:OQ-aios-plugin-distribution-07"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Authorize an owner/operator for clean-profile install and verification from an immutable source, retaining command/output evidence."
+    },
+    {
+      "id": "POL-007",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "The ship, hold and archive catalogue remains unresolved for unlicensed bundles, hardcoded paths, incomplete metadata, examples and third-party publisher entries.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:REQ-010 and §19–§20",
+        "research/aios-plugin-distribution/open-questions.json:OQ-aios-plugin-distribution-08"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Approve a per-bundle ship/hold/archive matrix and exclude or remediate unlicensed, conflicting-licence, hardcoded-path and incomplete-metadata items."
+    },
+    {
+      "id": "POL-008",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "Licence and ownership terms for named first/third-party assets are not yet cleared for redistribution.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json:REJ-VENDOR-HARNESS and REJ-IMPORT-CLOUDFLARE",
+        "research/aios-plugin-distribution/05-qualification.md:Hold / reject",
+        "research/aios-plugin-distribution/open-questions.json:OQ-aios-plugin-distribution-08"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Record licence, attribution and redistribution decisions for each included asset; do not migrate uncleared third-party content."
+    }
+  ]
+}

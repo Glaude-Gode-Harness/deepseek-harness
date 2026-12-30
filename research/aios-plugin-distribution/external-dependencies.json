@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "planId": "aios-plugin-distribution",
+  "generatedAt": "2026-12-29",
+  "dependencies": [
+    {
+      "registerId": "EXT-DSH",
+      "sourceRef": "research/aios-plugin-distribution/pinned/dsh-bundle-market-contract.md",
+      "localPath": "research/aios-plugin-distribution/pinned/dsh-bundle-market-contract.md",
+      "title": "DSH 0.4.0-rc.1 bundle, metadata and market contract",
+      "versionPin": "DSH 0.4.0-rc.1 installed runtime; dsh-package-manifest, dsh-app-boot, dsh-plugin-manager, dsh-plugin-detail, dsh-plugin-market and dsh-plugin-market-index source inspection",
+      "retrievedAt": "2026-12-29",
+      "capabilityIds": ["CAP-BUNDLE-PATCH", "CAP-ENGINES", "CAP-META-DETAIL", "CAP-MARKET-INDEX", "CAP-PACKAGING-POLICY"],
+      "status": "VERIFIED",
+      "aliases": ["DSH", "DeepSeek Harness"]
+    },
+    {
+      "registerId": "EXT-DSH-BUNDLES",
+      "sourceRef": "research/aios-plugin-distribution/pinned/dsh-bundles-pattern.md",
+      "localPath": "research/aios-plugin-distribution/pinned/dsh-bundles-pattern.md",
+      "title": "dsh-bundles format-1 index and pin pattern",
+      "versionPin": "commit acac3e77d723a812a0654bac5dc36ae05e5c003d",
+      "retrievedAt": "2026-12-29",
+      "capabilityIds": ["CAP-REGISTRY-PATTERN"],
+      "status": "VERIFIED",
+      "aliases": ["dsh-bundles"]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "boundaryId": "RuleGraphMetadataBoundaryV1",
+  "version": 1,
+  "ownerDecision": "OD-RG-001",
+  "approvedBy": "human:Jason Trindade",
+  "approvedAt": "2026-12-29",
+  "seam": "HostCanonicalEventSeam",
+  "seamEvents": ["session/event"],
+  "redactionPoint": "normalizer.preOutbox",
+  "mode": "metadata_only_continuous",
+  "morePermissiveThan": "FEEDBACK_ONLY",
+  "deviationApproved": true,
+  "secondSessionTelemetryBackend": false,
+  "fullExportAssumed": false,
+  "outboxKey": ["session.id", "event.seq"],
+  "ledgerKey": ["session.id", "event.seq"],
+  "ledgerKeyIncludesFormatVersion": false,
+  "opsRecordKey": ["session.id", "source", "op", "ruleId", "turn", "step", "errorName", "observedAtUtcMinute"],
+  "opsObservedAtBucket": "UTC minute YYYY-MM-DDTHH:mmZ",
+  "opsRecordKeyMissingFieldEncoding": "-",
+  "dedupKeys": {
+    "ledger": {
+      "fields": ["session.id", "event.seq"],
+      "formatVersionInKey": false,
+      "scope": "canonical session ledger events; outbox and Worker idempotency"
+    },
+    "ops": {
+      "fields": ["session.id", "source", "op", "ruleId", "turn", "step", "errorName", "observedAtUtcMinute"],
+      "observedAtBucket": "UTC minute YYYY-MM-DDTHH:mmZ",
+      "missingFieldEncoding": "-",
+      "scope": "operational and watchdog records without a canonical event.seq"
+    }
+  },
+  "allowlistedFields": [
+    "session.id", "session.format_version", "session.parent_id", "session.origin",
+    "session.agent_preset", "session.delegation_depth", "event.type", "event.seq",
+    "time", "turn", "step", "tool name", "callId", "isError", "error name/code",
+    "model", "thinking effort", "token usage numbers", "content/reasoning character counts",
+    "content hash", "command class", "goal phase/revision/round counts", "pattern/rule ids"
+  ],
+  "forbiddenFields": [
+    "user prompt text", "system/developer message text", "assistant message text",
+    "reasoning text", "tool arguments", "tool result content", "full command strings",
+    "secret values", "credential file values"
+  ]
+}

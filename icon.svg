@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" role="img" aria-label="AI OS Desktop, native API shell">
+  <defs>
+    <linearGradient id="aiosn-screen" x1="6" y1="5" x2="30" y2="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#112544"/>
+      <stop offset="1" stop-color="#0a1629"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="5" width="28" height="21" rx="3.4" fill="url(#aiosn-screen)" stroke="#4f8ff7" stroke-width="2"/>
+  <path d="M4.4 9.5h27.2" stroke="#60a5fa" stroke-width="1.15" stroke-opacity="0.9"/>
+  <path d="M9.2 13.1 6.8 15.5l2.4 2.4M26.8 13.1l2.4 2.4-2.4 2.4M19.2 12.3l-2.4 6.4" fill="none" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M13.2 26v3.2M22.8 26v3.2M11.5 30.1h13" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="7.8" cy="7.3" r="0.9" fill="#fbbf24"/>
+</svg>

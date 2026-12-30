@@ -1,0 +1,16 @@
+{
+  "id": "ui-review-2026-12-28T20-29-33-536Z",
+  "capture": "desktop",
+  "fps": 8,
+  "durationSeconds": 30,
+  "startedAt": "2026-12-28T20:29:33.543Z",
+  "endedAt": "2026-12-28T20:30:03.922Z",
+  "sizeBytes": 557936,
+  "state": "completed",
+  "error": "",
+  "warning": "",
+  "analysis": {
+    "durationSeconds": 30,
+    "blackSeconds": 0
+  }
+}

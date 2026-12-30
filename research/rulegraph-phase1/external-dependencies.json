@@ -1,0 +1,81 @@
+{
+  "schemaVersion": "1.0",
+  "planId": "rulegraph-phase1",
+  "generatedAt": "2026-12-29",
+  "dependencies": [
+    {
+      "registerId": "EXT-DSH",
+      "sourceRef": "research/rulegraph-phase1/pinned/dsh-telemetry-contract.md",
+      "localPath": "research/rulegraph-phase1/pinned/dsh-telemetry-contract.md",
+      "title": "DSH 0.4.0-rc.1 session, telemetry, OTel and goal contracts",
+      "versionPin": "Installed Desktop runtime inspection 2026-12-29; session-telemetry, dsh-otel, dsh-goal and session event contracts",
+      "retrievedAt": "2026-12-29",
+      "capabilityIds": ["CAP-EVENTS", "CAP-GOAL", "CAP-OTEL", "CAP-TELEMETRY", "CON-CONSENT", "CON-OUTBOX"],
+      "status": "VERIFIED",
+      "aliases": ["DSH", "DeepSeek Harness", "@deepseek-ai/dsh", "@deepseek-ai/dsh-session", "@deepseek-ai/dsh-goal", "@deepseek-ai/dsh-otel", "@deepseek-ai/dsh-session-telemetry", "@deepseek-ai/dsh-session-telemetry-otel"]
+    },
+    {
+      "registerId": "EXT-CF-DEPLOY",
+      "sourceRef": "research/rulegraph-phase1/pinned/cloudflare-deploy-route.md",
+      "localPath": "research/rulegraph-phase1/pinned/cloudflare-deploy-route.md",
+      "title": "Cloudflare deployment route (pinned contract)",
+      "versionPin": "derived from docs/APPLICATION_STRUCTURE.md and settings/cloudflare.json 2026-12-29",
+      "retrievedAt": "2026-12-29",
+      "capabilityIds": ["CON-DEPLOY"],
+      "status": "VERIFIED",
+      "aliases": ["Cloudflare deployment route"]
+    },
+    {
+      "registerId": "EXT-CF-WORKERS",
+      "sourceRef": "https://developers.cloudflare.com/workers/",
+      "title": "Cloudflare Workers documentation",
+      "versionPin": "UNVERIFIED — not fetched; planning dependency only",
+      "retrievedAt": "2026-12-29",
+      "capabilityIds": ["CON-DEPLOY"],
+      "status": "UNVERIFIED",
+      "aliases": ["Cloudflare Workers", "Cloudflare Worker", "Workers runtime"]
+    },
+    {
+      "registerId": "EXT-CF-D1",
+      "sourceRef": "https://developers.cloudflare.com/d1/",
+      "title": "Cloudflare D1 documentation",
+      "versionPin": "UNVERIFIED — not fetched; planning dependency only",
+      "retrievedAt": "2026-12-29",
+      "capabilityIds": ["CON-DEPLOY"],
+      "status": "UNVERIFIED",
+      "aliases": ["Cloudflare D1", "D1"]
+    },
+    {
+      "registerId": "EXT-CF-API-D1",
+      "sourceRef": "https://developers.cloudflare.com/api/resources/d1/",
+      "title": "Cloudflare API — D1",
+      "versionPin": "UNVERIFIED — not fetched; planning dependency only",
+      "retrievedAt": "2026-12-29",
+      "capabilityIds": ["CON-DEPLOY"],
+      "status": "UNVERIFIED",
+      "aliases": ["Cloudflare API", "Cloudflare API — D1"]
+    },
+    {
+      "registerId": "EXT-FLOWGATE",
+      "sourceRef": "https://github.com/ChthollyWn/dsh-flowgate",
+      "localPath": "research/rulegraph-phase1/pinned/flowgate-reference.md",
+      "title": "FlowGate stage/gate design reference",
+      "versionPin": "commit 0ac2d48f3dedbc655e29f9f9ffadc449fcea5384 (MIT; reference only)",
+      "retrievedAt": "2026-12-29",
+      "capabilityIds": ["CAP-FLOWGATE"],
+      "status": "VERIFIED",
+      "aliases": ["FlowGate", "dsh-flowgate"]
+    },
+    {
+      "registerId": "EXT-WATCHDOG",
+      "sourceRef": "dsh-plugin-watchdog/.dsh-watchdog (absent)",
+      "apiDocRef": "research/rulegraph-phase1/04-capabilities.md",
+      "title": "Watchdog artifact format (not present in inspected workspace/profile)",
+      "versionPin": "workspace/profile inspection 2026-12-29 found no watchdog plugin or .dsh-watchdog artifacts",
+      "retrievedAt": "2026-12-29",
+      "capabilityIds": ["CAP-WATCHDOG"],
+      "status": "UNVERIFIED",
+      "aliases": ["watchdog artifact format", "dsh-plugin-watchdog", "dsh-goal-watchdog", ".dsh-watchdog"]
+    }
+  ]
+}

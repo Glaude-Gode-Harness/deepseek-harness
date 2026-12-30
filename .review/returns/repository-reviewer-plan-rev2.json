@@ -1,0 +1,150 @@
+{
+  "agent": "repository-reviewer",
+  "checks": [
+    {
+      "id": "REP-002",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No runtime dependency is added: package.json declares no dependency keys, tests use Node built-ins (node --test, node:sqlite) with injected fakes, and the new API contract is a static JSON artifact; Wrangler remains host tooling only.",
+      "evidence": [
+        "package.json:46-52 — scripts invoke only node and local scripts; node -e check of dependencies/devDependencies/optionalDependencies/peerDependencies -> false false false false",
+        "plans/agency-foundation-phase1.plan.md:297 — tests use the Node built-in test runner (node --test) and node:sqlite with fake OTP verifier and fake email sender",
+        "Get-ChildItem services -Recurse -File -Filter package.json -> no files; package.json is the only package manifest and adds no dependency",
+        "spec/account-service-api.json — static JSON contract parsed successfully (openapi 3.1.0); no runtime package or import added by the plan"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-003",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Fixed: spec/account-service-api.json is an authoritative OpenAPI 3.1 contract (16 paths, 19 operations, all responses and request schemas) matched by the plan route table; Step 1 is contract-first and §6/§12 no longer delegate field names or error codes.",
+      "evidence": [
+        "spec/account-service-api.json — JSON.parse OK; openapi 3.1.0, info.version 0.1.0, 16 paths / 19 operations; every operation has responses and every POST/PATCH JSON request body has a schema",
+        "plans/agency-foundation-phase1.plan.md:213 — contract is authoritative; any change to routes, fields, scopes or error codes requires the contract spec to be updated first (Step 1) and 'the contract is not delegated to implementation'",
+        "plans/agency-foundation-phase1.plan.md:274 — Step 1 'Contract first (no handlers before this)'; Step 2 handlers implement only the frozen contract",
+        "plans/agency-foundation-phase1.plan.md:253,370 — field names, routes, scopes and error codes fixed by spec/account-service-api.json; only error copy, masked-contact formatting and table/index names remain implementation choices",
+        "plans/agency-foundation-phase1.manifest.json:33-36 — apiDocs lists 'Account-service API contract (OpenAPI 3.1, authoritative)' at spec/account-service-api.json",
+        "node route-table comparison -> contractOps=19 planTableOps=19; contract not in plan table: []; plan table not in contract: []"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-005",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No credential, token or key appears in the revised plan, manifest, contract or draft migration; only binding names and non-secret resource/session identifiers are recorded, and token-pattern scans are clean.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:10 — only binding names SENDGRID_API_KEY/SENDGRID_APPROVED_SENDER and resource identifiers; states 'No secret value is read or written by this plan'",
+        "grep of plans/, services/ and spec/account-service-api.json for sk- keys, SG. keys, AC/SK plus 32 hex, Bearer tokens, -----BEGIN, Basic auth, eyJ JWTs and 40+ hex strings -> no matches",
+        "spec/account-service-api.json:457-461,657-661 — sessionToken fields are schema patterns (string, minLength 43), not token values; no example carries a secret",
+        "plans/agency-foundation-phase1.plan.md:5 — session-1ddbc7b2-56a6-446e-9d92-6c1798362ef7 is an agent session identifier, not a credential"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-006",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: there is no .staging directory or .staging/app-patch tree, the plan never references a patch bundle, and the change targets plans/ and services/account-service/ plus spec/account-service-api.json only.",
+      "evidence": [
+        "Test-Path .staging -> False; Test-Path .staging/app-patch -> False",
+        "grep 'staging|app-patch' plans/agency-foundation-phase1.plan.md -> no matches",
+        "plans/agency-foundation-phase1.plan.md:274-275 — Step 1 contract spec and Step 2 services/account-service/ are the change targets, not .staging/app-patch",
+        "Get-ChildItem services -Recurse -> only services/account-service/migrations/0001_init.sql; no patch bundle or application source in .staging"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-008",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "The plan remains DRAFT/not built and labels the new contract 'Not yet implemented'; its counts (OpenAPI 3.1, v0.1.0, 16 paths, 19 operations) match the verified file, future artifacts are marked 'to be created', and current-boundary claims are dated and sourced.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:3 — 'Status: DRAFT — pending independent plan review; not approved to build'",
+        "spec/account-service-api.json:6 — info.description states the Worker is 'Not yet implemented'",
+        "plans/agency-foundation-phase1.plan.md:213,394 — cites OpenAPI 3.1, version 0.1.0, 16 paths / 19 operations; node inspection confirmed openapi 3.1.0, info.version 0.1.0, 16 paths, 19 operations with responses",
+        "plans/agency-foundation-phase1.plan.md:29-30 — draft migration declared superseded; 'No hosted users/groups/memberships/invitations/accept page exists today'; services/ contains only the superseded draft migration",
+        "plans/agency-foundation-phase1.manifest.json:71,73 — test output and services/account-service/README.md marked 'to be created'",
+        "docs/USERS_AND_GROUPS.md:3 — 'Design direction — not implemented'",
+        "plans/agency-foundation-phase1.plan.md:4,387-395 — dated 2026-12-28 (2026-12-29 UTC) with evidence map; docs/ONBOARDING.md:107-125 route findings dated 2026-12-28"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-009",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "The multi-step plan keeps its stage and constraints in durable records (plan header, manifest status in_review, board P-27/G-179/T-794) and its decision and review rules in the approved options plan and plan-review skill, not chat.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:3-8 — durable stage (DRAFT, pending plan review) and board IDs P-27, G-179, T-794, T-792, T-793 recorded in the plan",
+        "plans/agency-foundation-phase1.manifest.json:7-9 — status 'in_review' and createdAt 2026-12-29T00:10:00.000Z recorded in the durable manifest",
+        "plans/agency-foundation-phase1.plan.md:271-285,344-363 — work breakdown, constraints and role separation recorded durably, including §11.1 role identities",
+        "plans/users-groups-agency-plan.md:278-294 — approved decision rules recorded in the durable options plan; review rules live in the plan-review skill referenced at plan.md:346"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-011",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Fixed: §11.1 and the manifest record actual identities and authored work for every role — owner Jason (human), planner/builder/gate lead/release operator lead with session id, and four named independent reviewer agents.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:5 — owner Jason (human); author/planner lead (root agent, DSH session session-1ddbc7b2-56a6-446e-9d92-6c1798362ef7); plan reviewers named as separate agents",
+        "plans/agency-foundation-phase1.plan.md:351-361 — §11.1 table records actual identity and authored/responsible work for owner, planner/author, builder, independent plan reviewers, independent completion verifiers, quality gate lead and release operator",
+        "plans/agency-foundation-phase1.plan.md:363 — if the build is delegated, the builder agent id is recorded on the board task before code; reviewer separation stated",
+        "plans/agency-foundation-phase1.manifest.json:105 — planReview.reviewerRole names mechanics-reviewer, repository-reviewer, security-reviewer, policy-router (independent subagents; not the plan author)"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-012",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "The plan author/builder is lead, while the independent verdicts are returned by four separate reviewer agents (this check is by repository-reviewer); §11.1 and the manifest show the author and verdict identities differ.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:5,356-358 — author/planner and builder are lead; independent reviewers are mechanics-reviewer, repository-reviewer, security-reviewer, policy-router (not the author)",
+        "plans/agency-foundation-phase1.plan.md:359-360 — independent completion verifiers are the same named reviewers, re-dispatched and none is the builder; quality gate lead authors no reviewer verdicts",
+        "plans/agency-foundation-phase1.manifest.json:105 — planReview.reviewerRole names the four reviewer agents, not the plan author",
+        "This review is returned by reviewer agent repository-reviewer (reviewer 'model:repository-reviewer'); the plan author is lead (plan.md:5) — the two identities differ"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-013",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Acceptance criteria are owner-set in the approved options plan, and the revised plan forbids builders from changing them or the frozen contract: any change requires owner approval and re-review; no builder revision is recorded.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:348 — 'Builders may not change acceptance criteria in this plan; any change requires owner approval and re-review'",
+        "plans/agency-foundation-phase1.plan.md:357,363 — builder must not alter acceptance criteria or the frozen contract; REP-013 named",
+        "plans/agency-foundation-phase1.plan.md:370 — any change that would change a 9.x decision requires the owner's explicit approval first",
+        "plans/users-groups-agency-plan.md:278-294 — decisions 9.1-9.12 and acceptance rules recorded as owner-approved 2026-12-28; no builder-authored revision or narrowing recorded"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-015",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No combined duty requiring an exception is present: although author, builder, gate lead and release operator are lead, independent verdicts come only from four separate reviewer agents and release requires the owner's go-ahead, so no silent self-approval occurs.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:351-363 — §11.1 assigns author/planner, builder, quality gate lead and release operator to lead, but independent plan/completion verification to four separate named reviewer agents and owner approval of release to Jason",
+        "plans/agency-foundation-phase1.plan.md:360 — quality gate lead merges reviewer returns and records/checks the gate result but 'authors no reviewer verdicts'",
+        "plans/agency-foundation-phase1.plan.md:361 — release operator deploys only after the owner go-ahead and a passing plan review; 'The owner approves release'",
+        "plans/agency-foundation-phase1.plan.md:363 — plan states no combined duty requiring an owner-approved exception is proposed (REP-015), and builder is not a reviewer"
+      ],
+      "reviewer": "model:repository-reviewer"
+    }
+  ]
+}

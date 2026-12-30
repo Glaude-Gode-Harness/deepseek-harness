@@ -1,0 +1,5 @@
+# Will Run — one additive AI OS Desktop app row. Requires @local/dsh-aios-desktop-native.
+- insert:
+    - id: will-run
+      name: '@local/dsh-will-run'
+      config: {}

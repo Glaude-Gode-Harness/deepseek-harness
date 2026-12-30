@@ -1,0 +1,149 @@
+{
+  "agent": "mechanics-reviewer",
+  "checks": [
+    {
+      "id": "PLG-001",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Host and plugin versions are recorded before reliance: plan header names DSH 0.4.0-rc.1, plugin @local/dsh-aios-desktop-native@0.1.0 and Wrangler 4.173.0; dsh --version returns 0.4.0-rc.1, package.json confirms plugin 0.1.0, and the review-gate plugin is 1.1.0.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:10",
+        "dsh --version -> 0.4.0-rc.1",
+        "package.json:3 -> \"version\": \"0.1.0\"",
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/package.json:3 -> \"version\": \"1.1.0\""
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-003",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "The gate and review commands are read-only: plan-gate.mjs only reads files, tests use an in-memory node:sqlite database and fake providers, and verify.mjs writes only under os.tmpdir(). Deployment and real sends stayed behind recorded owner authorization and explicit go-ahead.",
+      "evidence": [
+        "scripts/plan-gate.mjs:9 -> 'Reads only; never modifies files'",
+        "grep 'writeFile|appendFile|mkdirSync|rmSync|unlinkSync|renameSync' scripts/plan-gate.mjs services/account-service/src/index.js services/account-service/test/helpers.mjs services/account-service/test/api.test.mjs -> no matches",
+        "services/account-service/test/helpers.mjs:14-15 -> new DatabaseSync(':memory:')",
+        "services/account-service/test/helpers.mjs:63-90 -> injected fake verify/sendEmail and fake VERIFY_BASE_URL; no network",
+        "scripts/verify.mjs:854,940 -> temp workspace under os.tmpdir() is created and removed",
+        "settings/policy.json:176-185 -> standaloneWorker and d1Database authorizedByOwner true",
+        "settings/policy.json:59-62 -> jeremyInvitation.goAheadGiven false; real send requires explicit owner go-ahead",
+        "services/account-service/VALIDATION.md:69,73-77 -> live checks non-messaging only; deployment key used in-process, minted token revoked, no token stored",
+        "npm run check -> PASS (plugin checks + plan gate), exit 0"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-004",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Findings carry evidence: every check in the plan-review gate result has a non-empty evidence array, each policy finding carries a concrete fix, and the gate-result schema requires evidence plus a blocker fix. This completed-work return cites files and command results for every check.",
+      "evidence": [
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/contracts/gate-result.schema.json:98-113 -> evidence array and blocker fix fields",
+        ".review/gate-result-agency-foundation-phase1.json:12-24 -> PLG-001 check with four evidence references",
+        ".review/gate-result-agency-foundation-phase1.json:158-173 -> POL-001 finding with evidence array and concrete fix",
+        ".review/returns-completed/mechanics-reviewer-completed-work.json -> one evidence array per assigned check"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-005",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Known coverage gaps are declared, not implied away: VALIDATION.md section 7 and README 'Known gaps / limits' state no live SMS/SendGrid call, no full browser automation, no broad load test, no account recovery, no pen test, no purge job and no email tracking, matching the plan and manifest.",
+      "evidence": [
+        "services/account-service/VALIDATION.md:86-92 -> 'Known coverage gaps (declared in the plan)' with each gap and reason",
+        "services/account-service/README.md:79-83 -> Known gaps / limits",
+        "plans/agency-foundation-phase1.plan.md:324 -> declared known coverage gaps",
+        "plans/agency-foundation-phase1.manifest.json:97 -> completion check requires known coverage gaps in the completion report",
+        "services/account-service/deployment-result.json:11-43 -> only four non-messaging live checks recorded",
+        "services/account-service/test/helpers.mjs:63-90 -> fake OTP verifier and fake email sender; no real provider exercised"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-006",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Structured artifacts exist for automation: the JSON review result, the approved plan manifest read by npm run plan:check, deployment-result.json, settings/policy.json, the OpenAPI contract and the completed return; the plan gate passes and account:test reports 12/12 pass.",
+      "evidence": [
+        ".review/gate-result-agency-foundation-phase1.json:1-11 -> schema_version 1.0, review_type plan, decision pass",
+        "plans/agency-foundation-phase1.manifest.json:7,108-113 -> status approved; planReview gate, resultPath and checklist",
+        "services/account-service/deployment-result.json:1-46 -> structured Worker/D1/live-check result",
+        "settings/policy.json:1-8 -> schemaVersion 1.0, scope and status",
+        "spec/account-service-api.json:1-6 -> OpenAPI 3.1.0 contract, 16 paths / 19 operations",
+        "node contract check -> openapi=3.1.0 version=0.1.0 paths=16 operations=19 schemas=32",
+        "npm run plan:check -> PASS: plan manifest gate — 2 plans validated, exit 0",
+        "npm run account:test -> 12 tests, 12 pass, 0 fail, exit 0",
+        ".review/returns-completed/mechanics-reviewer-completed-work.json"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-007",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: this slice delivers a standalone Cloudflare Worker + D1 service, not a DSH plugin package with base skill sets or verticals; the only workspace skill added (cloudflare-deploy-access) is standalone and package.json's bundle declaration is unchanged.",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:39 -> new standalone Worker aios-account-service plus new D1",
+        "plans/agency-foundation-phase1.plan.md:346 -> plugin composition/vertical rules declared not applicable for this standalone Worker + D1 service",
+        "docs/AGENCY_INSTRUCTIONS.md:16 -> hosted authority is a standalone Cloudflare Worker + D1",
+        "package.json:29-45 -> existing dsh.bundle/client declaration unchanged; no base/vertical fields",
+        "Get-ChildItem .dsh/skills -Recurse -> only .dsh/skills/cloudflare-deploy-access/SKILL.md; no base/vertical composition manifest"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-008",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: no base skill set or vertical overlay is introduced, so no skill id is defined twice; the one added workspace skill cloudflare-deploy-access is standalone, and no package or vertical overlay exists to overlap.",
+      "evidence": [
+        "Get-ChildItem .dsh/skills -Recurse -> only cloudflare-deploy-access/SKILL.md; no base/vertical sets",
+        "Get-ChildItem services/account-service -Recurse -> source, migration, tests, README, wrangler, VALIDATION and deployment-result only; no skill or vertical files",
+        "package.json:29-45 -> no base/vertical composition declared",
+        "plans/agency-foundation-phase1.plan.md:346 -> plugin composition/vertical rules not applicable",
+        "plans/agency-foundation-phase1.plan.md:273-283 -> work breakdown adds contract, Worker source, migration, tests and docs only"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-009",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: no vertical overlay is introduced, so no base skill, question or gate is removed or downgraded; the existing plugin checks and plan gate still pass (npm run check exit 0) and account:test adds coverage (12/12 pass).",
+      "evidence": [
+        "plans/agency-foundation-phase1.plan.md:346 -> vertical rules not applicable; reviewer records pass with evidence",
+        "plans/agency-foundation-phase1.plan.md:273-283 -> work breakdown adds contract, Worker source, migration, tests and docs only",
+        "package.json:46-53 -> existing check and plan:check scripts unchanged; account:test added",
+        "npm run check -> PASS: manifest, runtime factory, slots, registry lifecycle, in-desktop apps, home shell, data windows, design contract, deliverables contract, watchdog security assessment, browser capture contract, preserved developer spec, watchdog MCP server, watchdog agent permissions; PASS: plan manifest gate — 2 plans validated; exit 0",
+        "npm run account:test -> 12 tests, 12 pass, 0 fail; exit 0",
+        "Get-ChildItem .dsh/skills -Recurse -> only standalone cloudflare-deploy-access/SKILL.md; no vertical overlay"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-010",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable to plugin packaging: this completes the existing services/account-service in place (one Worker aios-account-service plus one new D1) rather than forking a second bundle; no new package.json or vertical is added, and Agency co-owners are REQ-012 group roles.",
+      "evidence": [
+        "services/account-service/src/index.js:25-45 -> one ROUTE_MANIFEST with 19 operations for the single account-service Worker",
+        "Get-ChildItem services -Recurse -Filter package.json -> none; only the root package.json exists",
+        "plans/agency-foundation-phase1.plan.md:39 -> one new standalone Worker aios-account-service plus one new D1; existing signup Worker/D1 untouched",
+        "plans/agency-foundation-phase1.plan.md:74 -> co-owners are Agency group roles (REQ-012), not package ownership",
+        "services/account-service/migrations/0001_init.sql:1-3 -> phone-keyed schema applies only to the new D1",
+        "plans/agency-foundation-phase1.plan.md:346 -> plugin composition rules not applicable"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    }
+  ]
+}

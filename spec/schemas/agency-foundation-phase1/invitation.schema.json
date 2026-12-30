@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "spec/schemas/agency-foundation-phase1/invitation.schema.json",
+  "title": "Invitation",
+  "$comment": "PROV: ENT-GROUP-INVITATION, DEC-002, FLD-INVITATION-GROUP-ID, FLD-INVITATION-INVITER-ID, FLD-INVITATION-CHANNEL, FLD-INVITATION-TOKEN-HASH; mirrors #/components/schemas/Invitation; storage table group_invitations",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "role",
+    "status",
+    "maskedPhone",
+    "maskedEmail",
+    "expiresAt",
+    "createdAt",
+    "lastSentAt",
+    "sendCount",
+    "acceptedBy",
+    "acceptedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "$comment": "PROV: FLD-INVITATION-ID"
+    },
+    "role": {
+      "enum": [
+        "admin",
+        "customer"
+      ],
+      "$comment": "PROV: FLD-INVITATION-ROLE"
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "accepted",
+        "declined",
+        "revoked",
+        "expired"
+      ],
+      "$comment": "PROV: FLD-INVITATION-STATUS"
+    },
+    "maskedPhone": {
+      "type": "string",
+      "minLength": 1,
+      "$comment": "PROV: FLD-INVITATION-TARGET-PHONE, DEC-010"
+    },
+    "maskedEmail": {
+      "type": "string",
+      "$comment": "PROV: FLD-INVITATION-TARGET-EMAIL, DEC-010"
+    },
+    "expiresAt": {
+      "type": "string",
+      "format": "date-time",
+      "$comment": "PROV: FLD-INVITATION-EXPIRES-AT"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "$comment": "PROV: FLD-INVITATION-CREATED-AT"
+    },
+    "lastSentAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "$comment": "PROV: FLD-INVITATION-LAST-SENT-AT"
+    },
+    "sendCount": {
+      "type": "integer",
+      "minimum": 0,
+      "$comment": "PROV: FLD-INVITATION-SEND-COUNT"
+    },
+    "acceptedBy": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "$comment": "PROV: FLD-INVITATION-ACCEPTED-BY"
+    },
+    "acceptedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "$comment": "PROV: FLD-INVITATION-ACCEPTED-AT"
+    }
+  }
+}

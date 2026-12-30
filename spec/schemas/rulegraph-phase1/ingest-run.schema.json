@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.ai-os/rulegraph-phase1/ingest-run.schema.json",
+  "title": "RuleGraph ingest run summary",
+  "$comment": "PROV: ENT-BATCH, CON-OUTBOX",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "installation_id", "batch_id", "schema_version", "received_at", "payload_digest",
+    "event_count", "accepted_count", "duplicate_count", "rejected_count", "status"
+  ],
+  "properties": {
+    "installation_id": { "type": "string", "minLength": 8, "maxLength": 128 },
+    "batch_id": { "type": "string", "minLength": 8, "maxLength": 128 },
+    "schema_version": { "const": 1 },
+    "received_at": { "type": "string", "format": "date-time" },
+    "payload_digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "event_count": { "type": "integer", "minimum": 0, "maximum": 500 },
+    "accepted_count": { "type": "integer", "minimum": 0 },
+    "duplicate_count": { "type": "integer", "minimum": 0 },
+    "rejected_count": { "type": "integer", "minimum": 0 },
+    "status": { "enum": ["accepted", "partial", "rejected"] },
+    "error_code": { "type": "string", "maxLength": 128 }
+  }
+}

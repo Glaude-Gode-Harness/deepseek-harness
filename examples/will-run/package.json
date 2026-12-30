@@ -1,0 +1,44 @@
+{
+  "name": "@local/dsh-will-run",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Will Run — Country Club Cash Run: a 3D wheelie and paper-throw arcade registered as an AI OS Desktop window plugin beside the native Chat Assistant.",
+  "license": "MIT",
+  "icon": "./icon.svg",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "game",
+    "shop",
+    "docs",
+    "README.md",
+    "GAME.md",
+    "src",
+    "scripts",
+    "test"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
+    }
+  }
+}

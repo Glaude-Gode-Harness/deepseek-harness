@@ -1,0 +1,209 @@
+{
+  "schemaVersion": "1.0",
+  "slice": "agency-foundation-phase1",
+  "planId": "agency-foundation-phase1",
+  "generatedAt": "2026-12-29",
+  "openQuestions": [
+    {
+      "id": "OQ-agency-foundation-phase1-01",
+      "question": "Upstream cloudflare/cloudflare-os at commit f348329877d85e98087aa80f5ff984f1d20b2b67 was not re-opened in an approved-root checkout in this session; the prior-art claims rest on the three sanitized research notes (2026-12-28).",
+      "probe": "Open https://github.com/cloudflare/cloudflare-os at commit f348329877d85e98087aa80f5ff984f1d20b2b67, confirm git log -1, and re-check the cited plans/ and packages/ paths; then set the upstream-recheck flag for CON-001..CON-004.",
+      "owner": "researcher",
+      "blocking": false,
+      "resolves": [
+        "CON-001",
+        "CON-002",
+        "CON-003",
+        "CON-004"
+      ]
+    },
+    {
+      "id": "OQ-agency-foundation-phase1-02",
+      "question": "Cloudflare Workers documentation is not pinned (no version/commit, section or read date); the runtime/binding capabilities rely on the delivered configuration and recorded deployment evidence.",
+      "probe": "Fetch https://developers.cloudflare.com/workers/ at a recorded version/date, quote the runtime/fetch-handler and binding sections, set versionPin/retrievedAt/section and a snapshot under research/agency-foundation-phase1/sources/.",
+      "owner": "researcher",
+      "blocking": false,
+      "resolves": [
+        "CAP-006",
+        "CAP-009"
+      ]
+    },
+    {
+      "id": "OQ-agency-foundation-phase1-03",
+      "question": "Cloudflare D1 documentation is not pinned; SQLite dialect parity between node:sqlite and production D1 (CHECK, partial unique index, TEXT timestamps, FK non-enforcement) is not documented in this bundle.",
+      "probe": "Fetch https://developers.cloudflare.com/d1/ (SQL/limits), record version/date/section; optionally run a read-only schema check through an approved D1 route (requires vault readiness).",
+      "owner": "researcher",
+      "blocking": false,
+      "resolves": [
+        "CAP-004",
+        "CAP-005"
+      ]
+    },
+    {
+      "id": "OQ-agency-foundation-phase1-04",
+      "question": "Cloudflare API D1 REST endpoints used by the deployment tooling are not pinned (no version/section/read date); the D1 API-token 401/10000 quirk is recorded only in the skill and VALIDATION.md.",
+      "probe": "Fetch https://developers.cloudflare.com/api/resources/d1/ at a recorded version/date, record the endpoints/quirk section; no token is read.",
+      "owner": "researcher",
+      "blocking": false,
+      "resolves": [
+        "CAP-007"
+      ]
+    },
+    {
+      "id": "OQ-agency-foundation-phase1-05",
+      "question": "Twilio Verify API is not pinned; the provider field contract behind the existing signup Worker route (channel sms, destination, code, verified true/false) is assumed from docs/ONBOARDING.md and the delivered adapter, and no live provider call was exercised.",
+      "probe": "Fetch https://www.twilio.com/docs/verify/api, record version/date/section and the send/check request-response fields; live call requires owner go-ahead (jeremyInvitation.goAheadGiven is false) and is out of scope for this session.",
+      "owner": "researcher",
+      "blocking": false,
+      "resolves": [
+        "CAP-002"
+      ]
+    },
+    {
+      "id": "OQ-agency-foundation-phase1-06",
+      "question": "SendGrid v3 Mail Send is not pinned; the 202-accepted semantics and from-name/address fields are assumed from the delivered adapter and VALIDATION.md, and no live send was exercised.",
+      "probe": "Fetch https://www.twilio.com/docs/sendgrid/api-reference/mail-send/mail-send, record version/date/section and the 202 response; live send requires owner go-ahead and is out of scope for this session.",
+      "owner": "researcher",
+      "blocking": false,
+      "resolves": [
+        "CAP-003"
+      ]
+    },
+    {
+      "id": "OQ-agency-foundation-phase1-07",
+      "question": "Live D1 schema state (8 tables + 8 indexes, 16 statements) and the deployed Worker revision were not re-queried in this session.",
+      "probe": "Run a read-only D1 inspection through the approved credential route or deployment tooling once vaultReady is true; compare with services/account-service/VALIDATION.md section 3 and deployment-result.json.",
+      "owner": "release-operator",
+      "blocking": false,
+      "resolves": [
+        "CAP-005"
+      ]
+    },
+    {
+      "id": "OQ-agency-foundation-phase1-08",
+      "question": "The recorded live Worker checks (health 200, /api/me 401, unknown invite 404, malformed JSON 400) were not re-executed in this session.",
+      "probe": "Re-run the non-messaging live checks with curl against the Worker URL from settings/cloudflare.json and record status/body without secrets.",
+      "owner": "release-operator",
+      "blocking": false,
+      "resolves": []
+    },
+    {
+      "id": "OQ-agency-foundation-phase1-09",
+      "question": "Environment versions DSH 0.4.0-rc.1 and Wrangler 4.173.0 recorded in the plan header were not re-checked in this session.",
+      "probe": "Run the DSH version check (cordis_inspect / host version) and wrangler --version; update the header only if the values differ.",
+      "owner": "planner",
+      "blocking": false,
+      "resolves": []
+    },
+    {
+      "id": "OQ-agency-foundation-phase1-10",
+      "question": "docs/reference/ai-os-ui-shell/* (9 files) has no source version/commit/date (preserved from a supplied template zip); not relied on by Phase 1.",
+      "probe": "Owner supplies the supplied-package name and a date/sha256 for the zip or files, or confirms the files stay UNVERIFIED and out of scope for Phase 1.",
+      "owner": "owner",
+      "blocking": false,
+      "resolves": []
+    },
+    {
+      "id": "OQ-agency-foundation-phase1-11",
+      "question": "The RS-1 market landscape artefact (at least five leading products/operators with URL and capture date) is MISSING: no external landscape research was performed for this slice.",
+      "probe": "Perform market research with web_search/web_fetch, capture URL + date per product, and write research/agency-foundation-phase1/01-landscape.md; or record an owner-approved reduced-scope waiver for this slice.",
+      "owner": "researcher",
+      "blocking": false,
+      "resolves": [
+        "CON-011"
+      ]
+    },
+    {
+      "id": "OQ-agency-foundation-phase1-12",
+      "question": "The Arazzo 1.0.1 workflow spec and drift-check generator are MISSING; no generator or Arazzo validator exists in the repo and no dependency may be added.",
+      "probe": "Author research/agency-foundation-phase1/03-specs/workflows.declaration.yaml + a dependency-free generator + drift check and commit the generated arazzo.yaml, or record an owner-approved not-applicable decision for this slice.",
+      "owner": "planner",
+      "blocking": false,
+      "resolves": [
+        "CON-012"
+      ]
+    },
+    {
+      "id": "OQ-agency-foundation-phase1-13",
+      "question": "Documentation-gate and schema-gate results are MISSING: no independent reviewer (not the author) has yet checked the research bundle or the schema/rollback against the register.",
+      "probe": "An independent reviewer runs the documentation gate on research.md/provenance.json/bundle and the schema gate on spec/schemas/agency-foundation-phase1/* + rollback, then records decisions at .review/research-gate-agency-foundation-phase1.json and .review/schema-gate-agency-foundation-phase1.json.",
+      "owner": "plan-reviewer",
+      "blocking": true,
+      "resolves": [
+        "CON-013"
+      ]
+    },
+    {
+      "id": "OQ-agency-foundation-phase1-14",
+      "question": "Full JSON Schema 2020-12 semantic validation was not executed: no ajv/JSON-Schema validator is installed and the repo forbids new runtime dependencies; the performed check is a structural consistency check against the OpenAPI components plus the node:sqlite engine test.",
+      "probe": "Run a one-off dev-only validator recorded with command/version/output (no runtime dependency added), or record an owner-approved acceptance of the structural consistency check + node:sqlite engine evidence.",
+      "owner": "owner",
+      "blocking": false,
+      "resolves": [
+        "CON-008"
+      ]
+    },
+    {
+      "id": "OQ-agency-foundation-phase1-15",
+      "question": "No real SMS, email or invitation was sent or exercised live; provider correctness beyond the injected fake verifier/sender is not proven.",
+      "probe": "Owner go-ahead for a controlled live send (jeremyInvitation.goAheadGiven is false) then run the live check and record redacted evidence; never send without explicit owner approval.",
+      "owner": "owner",
+      "blocking": true,
+      "resolves": [
+        "CAP-002",
+        "CAP-003",
+        "CAP-008"
+      ]
+    },
+    {
+      "id": "OQ-agency-foundation-phase1-16",
+      "question": "The accept-drift leftover-user case has no negative test: ensureUserForAccept creates/matches the user before the accept batch, so a failed or losing concurrent accept can leave a users row with no membership/session (no access granted; nothing is granted).",
+      "probe": "Add an explicit assertion for the leftover-user case and/or move user creation into the accept batch; either is a product code change requiring a fresh plan review + completed-work review after the T-792 hold lifts. No code change in this amendment (owner D-11).",
+      "owner": "planner",
+      "blocking": false,
+      "resolves": [
+        "CON-014"
+      ]
+    },
+    {
+      "id": "OQ-agency-foundation-phase1-17",
+      "question": "Review-gate checklist state: at the start of the amendment the installed plugin cached checklist 1.0 (43 items); after the DSH Host restart (2026-12-29 UTC) the live review_gate_contract serves checklist 1.1 (55 items; plan-applicable 48 with 35 blockers; completed-work-applicable 45 with 39 blockers). The 43-item state is historical; round 1 was reviewed under the live 55-item checklist and returned decision fail with 5 blockers (REP-016, REP-026, REP-029, SEC-007, SEC-008).",
+      "probe": "Confirm during the round-2 review that review_gate_contract returns schemaVersion 1.1 and total 55 items (plan-applicable 48, 35 blockers); no restart action remains unless the Host reloads an older plugin.",
+      "owner": "owner",
+      "blocking": false,
+      "resolves": [
+        "CON-009"
+      ]
+    },
+    {
+      "id": "OQ-agency-foundation-phase1-18",
+      "question": "No local git commit exists in this repository (git rev-parse HEAD fails); commit pins for repository files are unavailable and SHA-256 content pins are used instead.",
+      "probe": "Establish a repository commit (owner/lead) or keep accepting SHA-256 content pins recorded in the plan citation appendix.",
+      "owner": "lead",
+      "blocking": false,
+      "resolves": [
+        "CON-010"
+      ]
+    },
+    {
+      "id": "OQ-agency-foundation-phase1-19",
+      "question": "The retention purge job (24 h OTP rows, expired sessions, 90-day terminal invitations, events retention) is NOT implemented; settings/policy.json holds targets only and the frozen contract has no delete endpoint.",
+      "probe": "A later slice/plan with the owner policy signoff implements retention purge; until then retention values are targets only (declared gap).",
+      "owner": "owner",
+      "blocking": false,
+      "resolves": [
+        "DEC-010"
+      ]
+    },
+    {
+      "id": "OQ-agency-foundation-phase1-20",
+      "question": "Vault and credential entry are complete (vault initialized: vault/watchdog-schema.json present 768 B, written 2026-12-29 07:05:47 UTC, vault_status ok:true, schemaDigest 2b20d825ccb55622906b03604733cd8dfdeaf836a6fcc10c6812cb3d5bc15b06, roles coder/planner/researcher/watchdog, audit n=3; both CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID configured in the Host credential seam, metadata only, source=file, owner entry/confirmation completed 2026-12-29; deploymentAccess.vaultReady is true), but deployment readiness is not yet exercised: the approved host wrapper/runner has not been run for an apply, the Watchdog admin runner/Cloudflare adapter are inactive and the approved D1 host route is pending, a direct-shell deploy --dry-run reports Vault readiness READY / Overall readiness NOT READY (exit 2) because the refs are injected only by the approved host wrapper for a run, --apply remains blocked by the T-792/T-800 hold, and the remaining AUD-02 host-side sweep/retirement, rotation decision and profile-link relocation are outstanding.",
+      "probe": "The approved host wrapper (with the Watchdog admin runner when active) runs deploy.mjs --apply with both refs injected for one run and the approved D1 route is confirmed; re-run vault_status, the credential metadata checks (names only), deploy dry-run and security:gate; the owner completes the remaining AUD-02 sweep/retirement, rotation decision and profile-link relocation; independent verification and re-review follow, then set remediationComplete/owner acceptance truthfully; keep the T-792 hold until then.",
+      "owner": "owner",
+      "blocking": true,
+      "resolves": [
+        "CON-006"
+      ]
+    }
+  ]
+}

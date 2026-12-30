@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "spec/schemas/agency-foundation-phase1/session.schema.json",
+  "title": "Session (stored session record; never exposed in responses)",
+  "$comment": "PROV: ENT-SESSION, FLD-SESSION-TOKEN-HASH, FLD-SESSION-USER-ID, FLD-SESSION-CREATED-AT, FLD-SESSION-EXPIRES-AT, FLD-SESSION-REVOKED-AT, CON-SESSIONS-USER-INDEX",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tokenHash",
+    "userId",
+    "createdAt",
+    "expiresAt"
+  ],
+  "properties": {
+    "tokenHash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "$comment": "PROV: FLD-SESSION-TOKEN-HASH"
+    },
+    "userId": {
+      "type": "string",
+      "minLength": 1,
+      "$comment": "PROV: FLD-SESSION-USER-ID"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "$comment": "PROV: FLD-SESSION-CREATED-AT"
+    },
+    "expiresAt": {
+      "type": "string",
+      "format": "date-time",
+      "$comment": "PROV: FLD-SESSION-EXPIRES-AT"
+    },
+    "revokedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "$comment": "PROV: FLD-SESSION-REVOKED-AT"
+    }
+  }
+}

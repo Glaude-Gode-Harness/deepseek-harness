@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" role="img" aria-label="Hello desktop app example">
+  <rect x="6" y="6" width="24" height="24" rx="7" fill="#12304a" stroke="#38bdf8" stroke-width="2"/>
+  <path d="M12 18h12M18 12v12" stroke="#7dd3fc" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

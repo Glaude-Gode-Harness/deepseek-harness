@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.aios/schemas/aios-plugin-distribution/inventory-record.schema.json",
+  "title": "AI OS plugin inventory record",
+  "description": "One classified item discovered by the read-only inventory scan. The JSON/Markdown inventory is the review artifact; the SQLite table is a rebuilt local cache and never authoritative.",
+  "$comment": "PROV: ENT-INVENTORY, FLD-INVENTORY-ID, FLD-INVENTORY-KIND, FLD-INVENTORY-TARGET",
+  "type": "object",
+  "required": ["itemId", "runId", "repo", "path", "name", "kind", "targetAction", "classificationStatus", "createdAt"],
+  "properties": {
+    "itemId": { "type": "string", "minLength": 1 },
+    "runId": { "type": "string", "minLength": 1 },
+    "repo": { "type": "string", "minLength": 1 },
+    "path": { "type": "string", "minLength": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "version": { "type": ["string", "null"] },
+    "kind": { "enum": ["bundle", "plain-cordis", "skill", "app", "harness", "governance", "reference", "archive"] },
+    "dshBundlePatch": { "type": ["string", "array", "null"] },
+    "enginesDsh": { "type": ["string", "null"] },
+    "ownerPlane": { "enum": ["system_governance", "user_personal", "marketplace_apps", "reference", "unknown"] },
+    "targetAction": { "enum": ["ship", "extract", "adapt", "hold", "archive", "exclude"] },
+    "sourceCommit": { "type": ["string", "null"] },
+    "notes": { "type": ["string", "null"] },
+    "classificationStatus": { "enum": ["classified", "unclassified", "blocked"] },
+    "createdAt": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": false
+}

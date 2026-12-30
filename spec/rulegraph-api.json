@@ -1,0 +1,126 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "RuleGraph Phase 1 API",
+    "version": "1.0.0",
+    "description": "Read-only telemetry graph ingestion and query API. No runtime enforcement or feedback endpoints."
+  },
+  "servers": [
+    { "url": "https://{worker_host}", "variables": { "worker_host": { "default": "rulegraph.invalid" } } }
+  ],
+  "components": {
+    "securitySchemes": {
+      "ingestBearer": { "type": "http", "scheme": "bearer" },
+      "queryBearer": { "type": "http", "scheme": "bearer" }
+    },
+    "schemas": {
+      "IngestBatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["schema_version", "batch_id", "installation_id", "sent_at", "events"],
+        "properties": {
+          "schema_version": { "const": 1 },
+          "batch_id": { "type": "string", "minLength": 8, "maxLength": 128 },
+          "installation_id": { "type": "string", "minLength": 8, "maxLength": 128 },
+          "sent_at": { "type": "string", "format": "date-time" },
+          "events": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["event_key", "kind", "payload"],
+              "properties": {
+                "event_key": { "type": "string", "maxLength": 256 },
+                "kind": { "enum": ["node", "edge", "watermark"] },
+                "payload": { "type": "object" }
+              }
+            }
+          }
+        }
+      },
+      "IngestResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["batch_id", "status", "accepted", "duplicates", "rejected", "errors"],
+        "properties": {
+          "batch_id": { "type": "string" },
+          "status": { "enum": ["accepted", "partial", "rejected"] },
+          "accepted": { "type": "integer", "minimum": 0 },
+          "duplicates": { "type": "integer", "minimum": 0 },
+          "rejected": { "type": "integer", "minimum": 0 },
+          "errors": { "type": "array", "items": { "type": "string" }, "maxItems": 50 }
+        }
+      },
+      "ConformanceRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["pattern_id"],
+        "properties": { "pattern_id": { "type": "string", "maxLength": 128 } }
+      },
+      "ConformanceResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["run_id", "session_id", "pattern_id", "pattern_version", "decision", "evidence"],
+        "properties": {
+          "run_id": { "type": "string" },
+          "session_id": { "type": "string" },
+          "pattern_id": { "type": "string" },
+          "pattern_version": { "type": "string" },
+          "decision": { "enum": ["match", "deviation", "insufficient_evidence", "not_applicable"] },
+          "evidence": { "type": "array", "items": { "type": "object" }, "maxItems": 100 }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/v1/health": {
+      "get": {
+        "summary": "Minimal authenticated health and schema-version check",
+        "security": [{ "queryBearer": [] }],
+        "responses": { "200": { "description": "healthy", "content": { "application/json": { "schema": { "type": "object", "properties": { "ok": { "type": "boolean" }, "schema_version": { "type": "integer" } } } } } } }
+      }
+    },
+    "/v1/ingest/batches": {
+      "post": {
+        "summary": "Idempotent ingest of metadata-only graph deltas",
+        "security": [{ "ingestBearer": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/IngestBatch" } } } },
+        "responses": {
+          "202": { "description": "accepted or partially accepted", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/IngestResult" } } } },
+          "400": { "description": "schema validation failed" },
+          "401": { "description": "missing or invalid installation token" },
+          "409": { "description": "batch id already used with a different digest" }
+        }
+      }
+    },
+    "/v1/graph/sessions/{sessionId}": {
+      "get": {
+        "summary": "Read a session graph summary and bounded node/edge page",
+        "security": [{ "queryBearer": [] }],
+        "parameters": [
+          { "name": "sessionId", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 500, "default": 100 } }
+        ],
+        "responses": { "200": { "description": "session graph" }, "401": { "description": "unauthorized" }, "404": { "description": "not found" } }
+      }
+    },
+    "/v1/graph/sessions/{sessionId}/conformance": {
+      "post": {
+        "summary": "Compute and store an evidence-linked conformance observation",
+        "security": [{ "queryBearer": [] }],
+        "parameters": [{ "name": "sessionId", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ConformanceRequest" } } } },
+        "responses": { "200": { "description": "result", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ConformanceResult" } } } }, "401": { "description": "unauthorized" } }
+      }
+    },
+    "/v1/rules/patterns": {
+      "get": {
+        "summary": "Read the static logic-pattern and code-rule catalog",
+        "security": [{ "queryBearer": [] }],
+        "responses": { "200": { "description": "pattern catalog" }, "401": { "description": "unauthorized" } }
+      }
+    }
+  }
+}

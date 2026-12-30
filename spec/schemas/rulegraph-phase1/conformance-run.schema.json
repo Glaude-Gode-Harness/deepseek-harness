@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.ai-os/rulegraph-phase1/conformance-run.schema.json",
+  "title": "RuleGraph conformance run",
+  "$comment": "PROV: ENT-CONFORMANCE, CON-CONFORMANCE",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "installation_id", "run_id", "session_id", "pattern_id", "pattern_version",
+    "decision", "evidence", "created_at"
+  ],
+  "properties": {
+    "installation_id": { "type": "string", "minLength": 8, "maxLength": 128 },
+    "run_id": { "type": "string", "minLength": 8, "maxLength": 128 },
+    "session_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "pattern_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "pattern_version": { "type": "string", "minLength": 1, "maxLength": 32 },
+    "decision": {
+      "enum": ["match", "deviation", "insufficient_evidence", "not_applicable"]
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["node_id", "event_key", "observed_at"],
+        "properties": {
+          "node_id": { "type": "string", "maxLength": 256 },
+          "event_key": { "type": "string", "maxLength": 256 },
+          "observed_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "maxItems": 100
+    },
+    "created_at": { "type": "string", "format": "date-time" }
+  }
+}
