@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "kind": "inventory-source-map",
+  "note": "Runtime roots are supplied at run time without committing host paths. Each scope label resolves from the named environment variable, or from an explicit --source label=path argument which takes precedence. Set AIOS_REFERENCE_CACHE for reference-cache verification. The exact command template is recorded in README.md and plan section 17.",
+  "sources": [
+    {
+      "label": "Platform-Economics/Glaude-Gode-Harness",
+      "env": "AIOS_SOURCE_ROOT_GLAUDE_GODE_HARNESS"
+    },
+    {
+      "label": "Platform-Economics/dsh-race-team",
+      "env": "AIOS_SOURCE_ROOT_DSH_RACE_TEAM"
+    },
+    {
+      "label": "Platform-Economics/glaude-gode-v2",
+      "env": "AIOS_SOURCE_ROOT_GLAUDE_GODE_V2"
+    },
+    {
+      "label": "Platform-Economics/dsh-bundles",
+      "env": "AIOS_SOURCE_ROOT_DSH_BUNDLES"
+    },
+    {
+      "label": "Glaude-Gode-Harness/AI-OS-SHELL",
+      "env": "AIOS_SOURCE_ROOT_AI_OS_SHELL"
+    },
+    {
+      "label": "Glaude-Gode-Harness/AI-OS-Harness",
+      "env": "AIOS_SOURCE_ROOT_AI_OS_HARNESS"
+    }
+  ]
+}

@@ -6,12 +6,16 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
 import {
-  syncReferenceCache,
+  refreshReferenceCache,
   verifyReferenceCache,
+  checkReferenceEvidence,
   loadReferenceBaseline,
   referenceCacheDirName,
   DEFAULT_DEPENDENCIES_FILE,
+  repoRoot,
 } from '../scripts/reference-cache.mjs'
+
+const SCRIPT = path.join(repoRoot, 'scripts/reference-cache.mjs')
 
 function tmpRoot(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aios-reference-test-'))
@@ -102,16 +106,33 @@ function cacheDir(cacheRoot, sourceRepo) {
   return path.join(cacheRoot, referenceCacheDirName(sourceRepo))
 }
 
-test('reference cache sync materializes detached shallow pins, writes local index and baseline, and computes verified', (t) => {
-  const f = fixture(t, 2)
-  const result = syncReferenceCache({
+// Tests materialize cache checkouts themselves using local fixtures; the production
+// tool deliberately never materializes, fetches or moves checkouts.
+function materializeCache(f) {
+  fs.mkdirSync(f.cacheRoot, { recursive: true })
+  for (const ref of f.refs) {
+    const dir = cacheDir(f.cacheRoot, ref.sourceRepo)
+    if (fs.existsSync(dir)) continue
+    git(f.dir, ['clone', '--quiet', '--no-checkout', ref.bare, dir])
+    git(dir, ['checkout', '-q', '--detach', ref.commit])
+  }
+}
+
+function prepare(t, count = 1) {
+  const f = fixture(t, count)
+  materializeCache(f)
+  const result = refreshReferenceCache({
     cacheRoot: f.cacheRoot,
     dependenciesFile: f.depsFile,
     baselineFile: f.baselineFile,
     pinBaseline: true,
-    originBase: f.originBase,
     now: '2026-12-30T07:00:00.000Z',
   })
+  return { f, result }
+}
+
+test('reference cache refresh pins already-materialized detached checkouts, writes local index and baseline, and computes verified', (t) => {
+  const { f, result } = prepare(t, 2)
   assert.equal(result.ok, true)
   assert.equal(result.baselineWritten, true)
   assert.equal(result.entries, 2)
@@ -139,17 +160,21 @@ test('reference cache sync materializes detached shallow pins, writes local inde
     assert.equal(gitOutput(dir, ['rev-parse', 'HEAD^{tree}']), ref.tree)
     assert.equal(gitOutput(dir, ['rev-parse', '--abbrev-ref', 'HEAD']), 'HEAD')
     assert.equal(gitOutput(dir, ['status', '--porcelain', '--untracked-files=all']), '')
-    assert.ok(fs.existsSync(path.join(dir, '.git', 'shallow')), 'clone is shallow')
   }
   const baselineText = fs.readFileSync(f.baselineFile, 'utf8')
   assert.ok(!/[A-Za-z]:[\\/]/.test(baselineText), 'baseline contains no host absolute path')
   assert.ok(!baselineText.includes(f.cacheRoot))
+
+  // REQ-013: the Phase 1 tool contains no network clone/fetch/remote operation.
+  const source = fs.readFileSync(SCRIPT, 'utf8')
+  for (const token of ["'fetch'", "'clone'", "'checkout'", "'remote'", "'init'", '--sync']) {
+    assert.ok(!source.includes(token), `reference-cache tool must not contain ${token}`)
+  }
 })
 
 test('reference cache verification fails closed on head mismatch, dirty tree, non-detached checkout, tree mismatch and missing cache', (t) => {
-  const f = fixture(t)
+  const { f } = prepare(t)
   const ref = f.refs[0]
-  syncReferenceCache({ cacheRoot: f.cacheRoot, dependenciesFile: f.depsFile, baselineFile: f.baselineFile, pinBaseline: true, originBase: f.originBase, now: '2026-12-30T07:00:00.000Z' })
   const dir = cacheDir(f.cacheRoot, ref.sourceRepo)
   const verify = () => verifyReferenceCache({
     cacheRoot: f.cacheRoot,
@@ -176,7 +201,7 @@ test('reference cache verification fails closed on head mismatch, dirty tree, no
   git(dir, ['checkout', '-q', '--detach', ref.commit])
   assert.equal(verify().verified, true)
 
-  // HEAD mismatch: fetch the same commit under a different tree is impossible, so point HEAD at an orphan commit
+  // HEAD mismatch: point HEAD at an orphan commit
   git(dir, ['checkout', '-q', '--orphan', 'other-root'])
   writeFile(dir, 'other.txt', 'other\n')
   git(dir, ['add', '-A'])
@@ -204,10 +229,9 @@ test('reference cache verification fails closed on head mismatch, dirty tree, no
   assert.equal(check.references[0].checks.exists, false)
 })
 
-test('reference cache refuses silent drift and re-pins only when explicitly told', (t) => {
-  const f = fixture(t)
+test('reference cache refuses silent drift and re-pins only when explicitly told and already materialized', (t) => {
+  const { f } = prepare(t)
   const ref = f.refs[0]
-  syncReferenceCache({ cacheRoot: f.cacheRoot, dependenciesFile: f.depsFile, baselineFile: f.baselineFile, pinBaseline: true, originBase: f.originBase, now: '2026-12-30T07:00:00.000Z' })
 
   // create and push a second commit to the same origin
   writeFile(ref.work, 'README.md', '# updated fixture\n')
@@ -217,26 +241,29 @@ test('reference cache refuses silent drift and re-pins only when explicitly told
   const secondTree = gitOutput(ref.work, ['rev-parse', 'HEAD^{tree}'])
   git(ref.work, ['push', '--quiet', ref.bare, 'main'])
 
-  // authority changes; without --re-pin sync must not fetch or move the frozen clone
+  // authority changes; without --re-pin refresh must not move the frozen clone
   writeDeps(f.depsFile, [{ sourceRepo: ref.sourceRepo, commitSha: second }])
   assert.throws(
-    () => syncReferenceCache({ cacheRoot: f.cacheRoot, dependenciesFile: f.depsFile, baselineFile: f.baselineFile, originBase: f.originBase, now: '2026-12-30T07:30:00.000Z' }),
+    () => refreshReferenceCache({ cacheRoot: f.cacheRoot, dependenciesFile: f.depsFile, baselineFile: f.baselineFile, now: '2026-12-30T07:30:00.000Z' }),
     (e) => e?.ruleId === 'REFERENCE-CACHE-HEAD-MISMATCH',
   )
   assert.equal(gitOutput(cacheDir(f.cacheRoot, ref.sourceRepo), ['rev-parse', 'HEAD']), ref.commit)
 
-  // deliberate re-pin updates the detached clone, index and baseline with a new tree hash
-  const repinned = syncReferenceCache({
+  // operator materializes the new commit outside the tool
+  const dir = cacheDir(f.cacheRoot, ref.sourceRepo)
+  git(dir, ['fetch', '--quiet', 'origin'])
+  git(dir, ['checkout', '-q', '--detach', second])
+
+  // deliberate re-pin records the observed tree hash and append-only history
+  const repinned = refreshReferenceCache({
     cacheRoot: f.cacheRoot,
     dependenciesFile: f.depsFile,
     baselineFile: f.baselineFile,
     rePin: true,
-    originBase: f.originBase,
     now: '2026-12-30T07:30:00.000Z',
   })
   assert.equal(repinned.ok, true)
   assert.equal(repinned.baselineWritten, true)
-  const dir = cacheDir(f.cacheRoot, ref.sourceRepo)
   assert.equal(gitOutput(dir, ['rev-parse', 'HEAD']), second)
   assert.equal(gitOutput(dir, ['rev-parse', 'HEAD^{tree}']), secondTree)
   assert.equal(gitOutput(dir, ['rev-parse', '--abbrev-ref', 'HEAD']), 'HEAD')
@@ -255,6 +282,53 @@ test('reference cache refuses silent drift and re-pins only when explicitly told
     { action: 'updated', fromCommitSha: ref.commit, fromTreeHash: ref.tree, toCommitSha: second, toTreeHash: secondTree },
   )
   assert.equal(repinned.verification.verified, true)
+})
+
+test('reference cache --verify and --check are non-mutating; --check fails on committed evidence drift', (t) => {
+  const { f } = prepare(t)
+  const reportFile = path.join(f.dir, 'committed-verification.json')
+  const baseArgs = ['--cache-root', f.cacheRoot, '--dependencies', f.depsFile, '--baseline', f.baselineFile]
+  const run = (args) => spawnSync(process.execPath, [SCRIPT, ...args], { encoding: 'utf8', windowsHide: true })
+
+  const written = run(['--verify', ...baseArgs, '--out', reportFile])
+  assert.equal(written.status, 0, written.stderr)
+  assert.equal(JSON.parse(written.stdout).reportWritten, true)
+  assert.equal(fs.existsSync(reportFile), true)
+  const bytes = fs.readFileSync(reportFile)
+  const report = JSON.parse(bytes.toString('utf8'))
+  assert.equal(report.verified, true)
+
+  // --verify without --out leaves the committed report byte-identical.
+  const plain = run(['--verify', ...baseArgs])
+  assert.equal(plain.status, 0, plain.stderr)
+  assert.equal(JSON.parse(plain.stdout).reportWritten, false)
+  assert.deepEqual(fs.readFileSync(reportFile), bytes)
+
+  // --check compares against the committed report without writing.
+  const check = run(['--check', ...baseArgs, '--out', reportFile])
+  assert.equal(check.status, 0, check.stderr)
+  const parsed = JSON.parse(check.stdout)
+  assert.equal(parsed.mode, 'check')
+  assert.equal(parsed.evidence.matches, true)
+  assert.deepEqual(parsed.evidence.differing, [])
+  assert.deepEqual(fs.readFileSync(reportFile), bytes)
+
+  // A stale committed report fails --check and still is not rewritten.
+  const stale = structuredClone(report)
+  stale.summary.verified = 999
+  const staleBytes = Buffer.from(JSON.stringify(stale, null, 2) + '\n', 'utf8')
+  fs.writeFileSync(reportFile, staleBytes)
+  const drift = run(['--check', ...baseArgs, '--out', reportFile])
+  assert.equal(drift.status, 1)
+  const driftOut = JSON.parse(drift.stdout)
+  assert.equal(driftOut.ok, false)
+  assert.equal(driftOut.evidence.matches, false)
+  assert.ok(driftOut.evidence.differing.includes('summary'))
+  assert.deepEqual(fs.readFileSync(reportFile), staleBytes)
+
+  // The removed network sync mode is rejected, not silently accepted.
+  const sync = run(['--sync', ...baseArgs])
+  assert.notEqual(sync.status, 0)
 })
 
 test('reference cache refuses a cache root inside the workspace repository', (t) => {

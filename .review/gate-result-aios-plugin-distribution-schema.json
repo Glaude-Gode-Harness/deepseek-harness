@@ -1,0 +1,263 @@
+{
+  "schema": 1,
+  "gate": "schemaGate",
+  "planId": "aios-plugin-distribution",
+  "checkedAt": "2026-12-30",
+  "reviewer": "schema-gate-reviewer",
+  "independence": "Delegated fresh review session (schema-gate-reviewer); not the author or repairer of the schemas, migrations, ledger adapter, gate scripts, plan-gate extension or evidence. Every result below was re-run or independently recomputed during this review; only this gate evidence file was written in the repository.",
+  "decision": "pass",
+  "target": "AI OS plugin-distribution Phase 1 schemas, migrations and engine evidence (worktree on 8351040 over base 4944dbf)",
+  "baseRevision": "4944dbf829faf2113fd9570e3894f1c0c7c29d97",
+  "worktreeHead": "8351040a384e68aa35c7ef524046d63ace2ab254",
+  "checks": [
+    {
+      "id": "SCH-01",
+      "status": "pass",
+      "summary": "All seven JSON Schema files under spec/schemas/aios-plugin-distribution/ are syntactically valid JSON Schema 2020-12 documents and compile. Each declares $schema=https://json-schema.org/draft/2020-12/schema, a unique $id and a title; Ajv 8.20.0 validates each against the 2020-12 meta-schema and compiles each with strict mode (strictRequired disabled only because market-index.schema.json:27-32 uses the valid required:['en'] + additionalProperties pattern under $defs/localizedText). The five core schemas' PROV $comment ids all resolve in research/aios-plugin-distribution/provenance.json; the two evidence schemas are closed (additionalProperties:false).",
+      "evidence": [
+        "spec/schemas/aios-plugin-distribution/bundle-manifest.schema.json:1-71 — 2020-12; required name/version/dsh/engines/files/exports; dsh.bundle.patch oneOf string|array; engines.dsh non-workspace; additionalProperties:true at root per plan §6 'unknown runtime fields stay allowed'",
+        "spec/schemas/aios-plugin-distribution/bundle-locale.schema.json:1-26 — 2020-12; meta requires title/description/detail; detail pattern .md/.markdown; unknown locale fields stay allowed",
+        "spec/schemas/aios-plugin-distribution/market-index.schema.json:1-157 — 2020-12; closed root/plugin/version/npm-source/git-source shapes; format const 1; plugins minItems 1; no dist-tags/$defs source shape; localizedText/relativePath/rootMetadata/pluginMetadata",
+        "spec/schemas/aios-plugin-distribution/inventory-record.schema.json:1-27 — 2020-12; 9 required fields; closed additionalProperties:false; kind/targetAction/ownerPlane/classificationStatus enums",
+        "spec/schemas/aios-plugin-distribution/gate-run.schema.json:1-32 — 2020-12; runId/bundlePath/manifestDigest/result/checks/createdAt required; SHA-256 pattern; closed checks items (id, result in pass|fail|warn|not_applicable, message)",
+        "spec/schemas/aios-plugin-distribution/baseline-tree-manifest.schema.json:1-65 — 2020-12; additionalProperties:false; required baseline-before fields; files path/sha256; optional historicalUnbornCapture with manifestPath constrained to research/aios-plugin-distribution/*.json",
+        "spec/schemas/aios-plugin-distribution/reference-baseline-manifest.schema.json:1-66 — 2020-12; additionalProperties:false; frozen/planId/cachePathConvention consts; references with 40-hex commitSha/treeHash and cacheDir <org>__<repo>; pinHistory entries",
+        "Independent temp Ajv 8.20.0 validation (C:/Users/jason/AppData/Local/Temp/aios-schema-gate-review/validate.mjs, outside repo): 7/7 meta-schema PASS, 7/7 compile PASS, 0 failures across 136 checks",
+        "PROV $comment ids ENT-BUNDLE-MANIFEST, ENT-BUNDLE-LOCALE, ENT-MARKET-INDEX, ENT-INVENTORY, ENT-GATE, FLD-* all resolve in research/aios-plugin-distribution/provenance.json (31 entries)"
+      ]
+    },
+    {
+      "id": "SCH-02",
+      "status": "pass",
+      "summary": "The inventory_items table in the forward migration matches inventory-record.schema.json field-for-field: 15 columns cover all 15 JSON properties; NOT NULL on the 9 required fields (nullable version/dsh_bundle_patch/engines_dsh/owner_plane/source_commit/notes); PK item_id; CHECK enums for kind (8 values), target_action (6 values) and classification_status (3 values) equal the schema enums exactly. All 63 committed audit items validate against the JSON Schema and round-trip through the adapter unchanged; invalid enum values are rejected by SQLite CHECKs.",
+      "evidence": [
+        "spec/schemas/aios-plugin-distribution/migrations/0001_plugin_gate_ledger.sql:3-21 — inventory_items columns item_id/run_id/repo/path/name/version/kind/dsh_bundle_patch/engines_dsh/owner_plane/target_action/source_commit/notes/classification_status/created_at; CHECK lines 10, 14, 17; indexes lines 20-21",
+        "spec/schemas/aios-plugin-distribution/inventory-record.schema.json:8-24 — required 9 fields; enums line 16 (kind), line 19 (ownerPlane), line 20 (targetAction), line 23 (classificationStatus); additionalProperties:false",
+        "docs/audits/aios-plugin-inventory-2026-12-29.json — 63 items, all validate against inventory-record.schema.json (0 invalid), every item has a non-null enum ownerPlane and classificationStatus=classified",
+        "Independent ledger-check.mjs (temp, outside repo): 63/63 audit items deep-equal after insertInventoryRecord -> readInventory; invalid kind/targetAction/classificationStatus rejected by SQL CHECK (86/86 checks pass)",
+        "plan §6 field trace lines 191-201 maps item_id/run_id, repo/path, kind, target_action, classification_status, created_at, dsh_bundle_patch to ENT-INVENTORY/FLD-* entries; plan §6 does not promise an owner_plane CHECK"
+      ]
+    },
+    {
+      "id": "SCH-03",
+      "status": "pass",
+      "summary": "The gate_runs table in the forward migration matches gate-run.schema.json field-for-field: run_id PK, bundle_path, manifest_digest NOT NULL, registry_digest nullable, result CHECK pass|fail, checks_json NOT NULL, created_at NOT NULL; indexed bundle_path. Every gate-row produced by the real bundle and registry CLIs validates against gate-run.schema.json; an invalid result is rejected by the SQL CHECK.",
+      "evidence": [
+        "spec/schemas/aios-plugin-distribution/migrations/0001_plugin_gate_ledger.sql:24-33 — gate_runs columns and CHECK (result IN ('pass','fail')); index idx_gate_runs_bundle line 33",
+        "spec/schemas/aios-plugin-distribution/gate-run.schema.json:8-30 — required runId/bundlePath/manifestDigest/result/checks/createdAt; registryDigest nullable; manifestDigest/registryDigest ^[a-f0-9]{64}$; checks minItems 1 with closed id/result/message items",
+        "Independent ledger-check.mjs: all rows from bundle-manifest-gate --all --ledger and plugin-registry-check --index --ledger (pass, fail and --bundles cases) validate against gate-run.schema.json; invalid result rejected by SQL CHECK"
+      ]
+    },
+    {
+      "id": "SCH-04",
+      "status": "pass",
+      "summary": "Forward migration and rollback apply cleanly on the real node:sqlite engine (Node v24.6.0). engine-proof.mjs output matches the required C-03 JSON exactly and exits 0: 1 inventory row, 1 gate-run row, 0 application tables after rollback. The migration creates 2 tables and 3 explicit indexes (plus 2 implicit SQLite PK autoindexes); the rollback drops gate_runs then inventory_items.",
+      "evidence": [
+        "node research/aios-plugin-distribution/engine-proof.mjs -> {\"forward\":true,\"counts\":{\"inventory_items\":1,\"gate_runs\":1},\"tablesAfterRollback\":0,\"exitCode\":0} (exit 0) — exact C-03 output, matching plans/aios-plugin-distribution.manifest.json:321 engineEvidence",
+        "spec/schemas/aios-plugin-distribution/migrations/0001_plugin_gate_ledger.rollback.sql:1-4 — DROP TABLE IF EXISTS gate_runs; DROP TABLE IF EXISTS inventory_items",
+        "Independent SQLite inspection: tables = [gate_runs, inventory_items]; explicit indexes = [idx_gate_runs_bundle, idx_inventory_items_kind, idx_inventory_items_run]; implicit autoindexes = [sqlite_autoindex_gate_runs_1, sqlite_autoindex_inventory_items_1]; 0 user tables after rollback",
+        "plan §6 table lines 174-177 and manifest schemaRefs lines 316-332 name the same migration/rollback paths, engine and C-03 evidence"
+      ]
+    },
+    {
+      "id": "SCH-05",
+      "status": "pass",
+      "summary": "The ledger adapter scripts/plugin-gate-ledger.mjs round-trips InventoryRecord and GateRun JSON <-> SQL. dshBundlePatch is stored as canonical JSON text (JSON.stringify) and read with JSON.parse, never a leading-'[' heuristic: a string path, an array, a bracket-prefixed string, a bracket-prefixed array, an empty string and null all round-trip with their original JSON types, and the SQL text is the canonical JSON encoding. Rebuild from JSON and rollback are clean. The repository test passes 2/2.",
+      "evidence": [
+        "scripts/plugin-gate-ledger.mjs:27-48 (insertInventoryRecord JSON.stringify at line 39), 64-82 (inventoryRecordFromRow JSON.parse at line 73), 50-62 (insertGateRun), 84-94 (gateRunFromRow), 104-113 (rebuildLedger), 119-129 (CLI derived/non-authoritative output)",
+        "node --test test/plugin-gate-ledger.test.mjs -> tests 2, pass 2, fail 0, exit 0 (B-11 migration/round-trip/rebuild/rollback for string, array and '[literal-not-array.yml' cases; digest binding for gate and registry evidence)",
+        "Independent ledger-check.mjs (temp, outside repo): full 63-item audit round-trip; edge cases edge-string './cordis.patch.yml', edge-array ['./a.yml','./b.yml'], edge-bracket-string '[literal-not-array.yml', edge-bracket-string-2 '[\"starts-with-bracket\"]', edge-bracket-array ['[x.yml','y.yml'], edge-null, edge-empty-string, edge-quotes all deep-equal after read-back and schema-valid; raw SQL text checked to be JSON string/array bytes; rebuildLedger = 63 inventory + all gate rows and deep-equals source; rollback leaves 0 tables; CLI exit 0 with derived:true/authoritative:false"
+      ]
+    },
+    {
+      "id": "SCH-06",
+      "status": "pass",
+      "summary": "bundle-manifest-gate.mjs --ledger writes one gate_runs row per bundle whose manifestDigest equals the independently computed SHA-256 of the exact package.json bytes for each of the four bundles, and whose runId is recomputable from bundle label + manifestDigest + publish flag + result + full checks array. checks/result/createdAt match the CLI result; registryDigest is null.",
+      "evidence": [
+        "scripts/bundle-manifest-gate.mjs:306 (manifestDigest sha256(manifestText)), 343-368 (writeGateEvidence; runId formula line 352; unreadable fallback line 356), 378 (--ledger wiring)",
+        "Independent ledger-check.mjs: node scripts/bundle-manifest-gate.mjs --all --ledger <temp sqlite> --json -> exit 0, result.ok true, 4 results; 4 gate rows read back; for '.', 'examples/will-run', 'examples/pulsegrid', 'examples/hello-desktop-app': manifestDigest == sha256(readFileSync(package.json)), checks deep-equal CLI checks, result matches ok, runId == 'gate-' + sha256(stable({bundle,manifestDigest,publish:false,result,checks})).slice(0,16); schema-valid",
+        "node scripts/bundle-manifest-gate.mjs --all -> PASS . and all three examples (4 PASS, exit 0; local/private identity WARN only)"
+      ]
+    },
+    {
+      "id": "SCH-07",
+      "status": "pass",
+      "summary": "plugin-registry-check.mjs --ledger binds registryDigest to the exact SHA-256 of the index file bytes (pass and fail cases), stores no host path (bundlePath is repo-relative or basename), recomputes runId from bundlePath + manifestDigest + registryDigest + result + checks, and — when --bundles is supplied — binds manifestDigest to a deterministic digest over the exact package.json SHA-256 values. Without --bundles the documented sentinel digest is used.",
+      "evidence": [
+        "scripts/plugin-registry-check.mjs:300-332 (writeRegistryEvidence; registryDigest line 303, bundles manifestDigest lines 305-312, bundlePath lines 313-318, checks lines 320-322, runId line 323), 347 (--ledger wiring)",
+        "Independent ledger-check.mjs: temp valid index + --ledger -> exit 0, pass row registryDigest == sha256(exact index bytes), bundlePath 'index.json', manifestDigest == sha256(stable({bundles:'not-supplied'})), runId recomputed and equal; temp invalid index (extra root field) -> exit non-zero, fail row registryDigest == sha256(exact bad index bytes), check REGISTRY-UNKNOWN-FIELD/fail; temp index + --bundles fixture -> exit 0, manifestDigest == sha256(stable([{name,version,digest:sha256(package.json bytes)}])) and registryDigest == sha256(exact index bytes); all rows schema-valid",
+        "node scripts/plugin-registry-check.mjs --self-test -> {\"ok\":true,\"valid\":1,\"invalid\":14} exit 0"
+      ]
+    },
+    {
+      "id": "SCH-08",
+      "status": "pass",
+      "summary": "spec/plan-manifest.schema.json was extended only by optional design.baseCommit (pattern ^[0-9a-f]{7,40}$). The schema remains valid JSON Schema 2020-12, compiles, keeps design.additionalProperties:false (closed), and keeps baseCommit out of design.required. The aios manifest validates with baseCommit present and still validates when it is removed; invalid baseCommit and unknown design fields are rejected; the other four plan manifests validate unchanged; only aios declares baseCommit, so other plans take the unchanged pre-existing branch.",
+      "evidence": [
+        "spec/plan-manifest.schema.json:258-266 — design additionalProperties:false, required ['diagrams'] plus optional baseCommit string pattern ^[0-9a-f]{7,40}$ (line 261); git diff shows +5 lines only in this file",
+        "plans/aios-plugin-distribution.manifest.json:1215 — design.baseCommit = 4944dbf829faf2113fd9570e3894f1c0c7c29d97; other four plans/*.manifest.json have no baseCommit",
+        "Independent validate.mjs: plan-manifest meta-schema PASS, compile PASS; aios manifest with baseCommit PASS; without baseCommit PASS; baseCommit='NOT-A-SHA' rejected; design.unknownField rejected; agency-foundation-phase1/repo-rule-guard/rulegraph-phase1/users-groups-agency-plan manifests all PASS",
+        "node scripts/plan-gate.mjs -> PASS: plan manifest gate — 5 plans validated, exit 0 (aios-plugin-distribution PASS, 48 files in structure, 2 entity schemas, 7 open questions, schemaGate MISSING reported open)"
+      ]
+    },
+    {
+      "id": "SCH-09",
+      "status": "pass",
+      "summary": "plan-gate.mjs validates fileStructure actions against the declared base commit when design.baseCommit is present: create = absent at base, modify/delete = present at base, modify also must exist on disk; unresolvable baseCommit fails closed; the baseCommit branch is skipped entirely when the field is absent, preserving the old working-tree rule. On the current worktree all 48 aios entries are truthful against 4944dbf (30 create absent at base, 18 modify present at base and on disk). Negative tests in a temp copy confirm each rule fires; the other four plans still pass.",
+      "evidence": [
+        "scripts/plan-gate.mjs:102-112 (resolvePlanBaseCommit via git rev-parse --verify <value>^{commit}; pathExistsAtCommit via git cat-file -e <commit>:<path>), 1382-1385 (declared baseCommit must resolve), 1399-1412 (base-relative create/modify/delete checks; modify-on-disk check line 1408)",
+        "Independent base check: 48 fileStructure entries; 30 create (0 present at 4944dbf), 18 modify (0 absent at 4944dbf, 0 absent on disk), 0 delete; 0 violations",
+        "Temp-copy negative tests (outside repo): baseline copy exit 0; baseCommit deadbeef... -> exit 1 'does not resolve to a commit in this repository'; reference-baseline-manifest.schema.json create->modify -> exit 1 'does not exist at base 4944dbf...'; baseline-tree-manifest.json modify->create -> exit 1 'already exists at base 4944dbf...'; README.md modify with file removed -> exit 1 'does not exist on disk'; baseCommit removed -> exit 1 with old 'already exists on disk' failures for delivered create files",
+        "node scripts/plan-gate.mjs on worktree -> exit 0, 5 plans PASS (other four plans have no baseCommit and their fileStructure validation is unchanged)"
+      ]
+    },
+    {
+      "id": "SCH-10",
+      "status": "pass",
+      "summary": "The two evidence schemas validate the committed baseline/reference evidence. baseline-tree-manifest.schema.json accepts both the canonical 424-path manifest at 4944dbf (including historicalUnbornCapture linking the 417-path historical capture) and the 417-path unborn manifest; verify-baseline-manifest.mjs re-verifies 424/424 raw blobs against git commit 4944dbf. reference-baseline-manifest.schema.json accepts the committed frozen manifest (16 references, 4 pinHistory entries), and its commitSha/treeHash/cacheDir values agree with external-dependencies.json referencePins and the verification report. reference-cache-verification.json has no dedicated JSON Schema among the seven; it was verified structurally and against the baseline+pins (16/16, 0 errors, all six checks true), and plugin-inventory --check exits 0.",
+      "evidence": [
+        "research/aios-plugin-distribution/baseline-tree-manifest.json -> schema PASS (fileCount 424, files.length 424, unique paths, gitHead 4944dbf resolves to 4944dbf829faf2113fd9570e3894f1c0c7c29d97, historicalUnbornCapture.manifestPath = baseline-tree-manifest-unborn-417.json, fileCount 417)",
+        "research/aios-plugin-distribution/baseline-tree-manifest-unborn-417.json -> schema PASS (fileCount 417, files.length 417, unbornHead true, gitHead null, substituteForCommit true)",
+        "research/aios-plugin-distribution/reference-baseline-manifest.json -> schema PASS (16 references, 4 pinHistory entries added/removed/added/removed coherent; commitSha and treeHash agree with the 16 external-dependencies.json referencePins; cacheDir = <org>__<repo>)",
+        "research/aios-plugin-distribution/reference-cache-verification.json — 8/8 structural+consistency checks: schema 1, kind, verified true, verifiedAt date-time, summary 16/16/16/0/0, globalErrors [], 16 references all verified with 6/6 true checks and no errors, commitSha/treeHash/recordedTreeHash/cacheDir agree with baseline+pins, no host absolute path",
+        "node --test test/baseline-tree-manifest.test.mjs -> tests 4, pass 4, fail 0, exit 0",
+        "node scripts/verify-baseline-manifest.mjs -> ok true, gitHead 4944dbf, fileCount 424, matched 424, mismatchCount 0, historical 417, exit 0",
+        "node scripts/plugin-inventory.mjs --check -> ok true, runId inv-94e7d8fbbd7a723a, status COMPLETE, repositories 22, items 63, 4 coverage gaps, exit 0"
+      ]
+    },
+    {
+      "id": "SCH-11",
+      "status": "pass",
+      "summary": "manifest schemaRefs, plan §6 and the files on disk are mutually consistent for the two persisted entities and the contracts. InventoryRecord -> inventory-record.schema.json -> inventory_items; GateRun -> gate-run.schema.json -> gate_runs; researchEntries and migration researchEntries all resolve in provenance.json; migration and rollback paths exist; engineEvidence embeds the exact C-03 output; all 7 apiDocs contract entries (5 core schemas + 2 migrations) exist; the two evidence schemas are declared in design.fileStructure. The two evidence-schema files are not named in plan §6, the derivation map README, apiDocs or schemaRefs — a non-blocking documentation gap recorded under nonBlockingObservations, not a schema/contract defect.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json:288-336 — schemaRefs entities [InventoryRecord -> inventory_items, GateRun -> gate_runs], migrations [0001_plugin_gate_ledger.sql + rollbackPath, engine node:sqlite, engineEvidence C-03]; matches plan §6 lines 174-177 and plan §7 lines 218-226",
+        "plans/aios-plugin-distribution.manifest.json:553-560 — fileStructure declares .review/gate-result-aios-plugin-distribution-schema.json (create); lines 908-925 declare baseline-tree-manifest.schema.json (modify) and reference-baseline-manifest.schema.json (create); plan §9 lines 600-601 list the same two evidence schemas",
+        "Independent cross-check: 0 unresolved researchEntries/capabilityIds/evidenceRefs; 7/7 apiDocs contract paths exist; schema PROV ids resolve (core five); manifest schemaRefs.schemaGate.decision is still MISSING (line 333-336) and research.gates has only documentationGate (line 282) — lead follow-up recorded",
+        "research/aios-plugin-distribution/03-specs/schemas/README.md:1-17 — derivation map lists 5/7 schema files (the five core contracts); the two evidence schemas are omitted (non-blocking observation)"
+      ]
+    },
+    {
+      "id": "SCH-12",
+      "status": "pass",
+      "summary": "All required checks were executed on the reviewed worktree and passed: engine proof, ledger tests, plan gate, inventory --check, baseline tests, bundle gate, registry self-test, integration test, plus independent temp validation (136 checks) and ledger/digest checks (86 checks). No blocking schema, migration or engine-contract defect was found; decision is pass. Non-blocking documentation/hardening observations and the lead's required manifest/plan status update are listed in notes and nonBlockingObservations.",
+      "evidence": [
+        "node research/aios-plugin-distribution/engine-proof.mjs -> exit 0, exact C-03 output",
+        "node --test test/plugin-gate-ledger.test.mjs -> 2/2 pass, exit 0",
+        "node --test test/baseline-tree-manifest.test.mjs -> 4/4 pass, exit 0",
+        "node --test test/plugin-gate-integration.test.mjs -> 2/2 pass, exit 0",
+        "node scripts/plan-gate.mjs -> 5 plans PASS, exit 0",
+        "node scripts/plugin-inventory.mjs --check -> ok true, exit 0",
+        "node scripts/bundle-manifest-gate.mjs --all -> 4 PASS, exit 0; node scripts/plugin-registry-check.mjs --self-test -> ok true (1 valid, 14 invalid), exit 0",
+        "Independent temp scripts outside the repo: validate.mjs 136/136 checks, ledger-check.mjs 86/86 checks, plan-gate negative tests behaved as specified"
+      ]
+    }
+  ],
+  "findings": [],
+  "nonBlockingObservations": [
+    {
+      "id": "OBS-01",
+      "severity": "advisory",
+      "path": "plans/aios-plugin-distribution.plan.md:225",
+      "note": "Plan §7 says the ledger migration defines '2 tables, 4 indexes'. The delivered migration defines 2 tables and 3 explicit indexes (idx_inventory_items_run, idx_inventory_items_kind at 0001_plugin_gate_ledger.sql:20-21 and idx_gate_runs_bundle at line 33), plus 2 implicit SQLite primary-key autoindexes. Plan §6 (lines 174-177) and manifest schemaRefs already describe the 3 real indexes, and the migration/engine proof is sound.",
+      "recommendedFix": "Change '2 tables, 4 indexes' to '2 tables, 3 indexes' in plan §7 line 225 (or name the indexes) so the plan text matches the delivered SQL."
+    },
+    {
+      "id": "OBS-02",
+      "severity": "advisory",
+      "path": "spec/schemas/aios-plugin-distribution/baseline-tree-manifest.schema.json; spec/schemas/aios-plugin-distribution/reference-baseline-manifest.schema.json",
+      "note": "The two evidence schemas are valid, closed and validate their committed evidence, and are declared in design.fileStructure/plan §9 (manifest lines 908-925; plan lines 600-601). However they are not listed in plan §6, research/aios-plugin-distribution/03-specs/schemas/README.md (only 5/7 schema files), apiDocs (7 contracts = 5 core schemas + 2 migrations) or schemaRefs.entities (exactly the two persisted entities), and they carry no PROV $comment while the five core schemas do.",
+      "recommendedFix": "Add both evidence schemas to research/aios-plugin-distribution/03-specs/schemas/README.md (and optionally plan §6 plus a PROV $comment naming REQ-001/REQ-002) so the derivation map is complete. Not gate-blocking because neither is a persisted entity/DB contract and both are already in the reviewed file structure."
+    },
+    {
+      "id": "OBS-03",
+      "severity": "advisory",
+      "path": "research/aios-plugin-distribution/reference-cache-verification.json",
+      "note": "No JSON Schema among the seven covers reference-cache-verification.json (the baseline schema is for baseline-before content manifests; the reference schema is for reference-baseline-manifest.json). The committed report was verified structurally and cross-checked against the 16 baseline references and authority pins (8/8 checks), and plugin-inventory --check exits 0. The live node scripts/reference-cache.mjs --check comparison needs the runtime cache root outside the repo, which was not available in this session.",
+      "recommendedFix": "Optional: add a reference-cache-verification schema (or document the report as tool-validated only) so future reports are machine-validated against a contract."
+    },
+    {
+      "id": "OBS-04",
+      "severity": "advisory",
+      "path": "scripts/plugin-gate-ledger.mjs:27-48; spec/schemas/aios-plugin-distribution/migrations/0001_plugin_gate_ledger.sql:13",
+      "note": "inventory_items.owner_plane is nullable and has no SQL CHECK, while inventory-record.schema.json:19 restricts ownerPlane to 5 enum values. The adapter would store an out-of-enum ownerPlane supplied by a direct caller. plugin-inventory validates emitted records (ownerPlane enum, required), all 63 committed items are schema-valid, and plan §6 does not promise an owner_plane CHECK, so no delivered evidence is affected.",
+      "recommendedFix": "Optional hardening: add CHECK (owner_plane IS NULL OR owner_plane IN ('system_governance','user_personal','marketplace_apps','reference','unknown')) or validate in insertInventoryRecord."
+    },
+    {
+      "id": "OBS-05",
+      "severity": "advisory",
+      "path": "research/aios-plugin-distribution/baseline-tree-manifest.json; research/aios-plugin-distribution/baseline-tree-manifest-unborn-417.json",
+      "note": "Both manifests declare the same sort const 'ascending repository-relative POSIX path', but the canonical 424-path manifest is ordered with localeCompare while the 417-path unborn manifest is ordered by code-unit comparison. Neither manifest has duplicates; verify-baseline-manifest.mjs and tests use path sets + hashes and do not depend on order; verify-baseline-manifest.mjs re-verifies 424/424 against 4944dbf.",
+      "recommendedFix": "Optional: state a concrete collation in the schema description or normalize both captures to one collation if deterministic ordering is ever consumed."
+    },
+    {
+      "id": "OBS-06",
+      "severity": "advisory",
+      "path": "plans/aios-plugin-distribution.manifest.json:333-336; plans/aios-plugin-distribution.manifest.json:282; plans/aios-plugin-distribution.plan.md:212",
+      "note": "When this review started, schemaRefs.schemaGate.decision was still MISSING, research.gates contained only documentationGate, and plan §6 said the independent schema gate had not yet been recorded. This result file resolves the schemaGate evidence, but the schema-gate reviewer's write scope is limited to .review/gate-result-aios-plugin-distribution-schema.json, so manifest/plan/research status text was not edited.",
+      "recommendedFix": "Lead/author should set schemaRefs.schemaGate.decision to pass with a reference to .review/gate-result-aios-plugin-distribution-schema.json and update plan §6 / any gate summary accordingly. documentationGate remains a separate MISSING item outside this gate."
+    }
+  ],
+  "verifiedCommands": [
+    {
+      "command": "node research/aios-plugin-distribution/engine-proof.mjs",
+      "exitCode": 0,
+      "output": "{\"forward\":true,\"counts\":{\"inventory_items\":1,\"gate_runs\":1},\"tablesAfterRollback\":0,\"exitCode\":0}"
+    },
+    {
+      "command": "node --test test/plugin-gate-ledger.test.mjs",
+      "exitCode": 0,
+      "output": "tests 2, pass 2, fail 0 (B-11 round-trip/rebuild/rollback + digest binding)"
+    },
+    {
+      "command": "node scripts/plan-gate.mjs",
+      "exitCode": 0,
+      "output": "PASS: plan manifest gate — 5 plans validated (aios-plugin-distribution PASS; 48 files in structure; schemaGate MISSING reported open)"
+    },
+    {
+      "command": "node scripts/plugin-inventory.mjs --check",
+      "exitCode": 0,
+      "output": "ok true, runId inv-94e7d8fbbd7a723a, status COMPLETE, complete true, migrationDecision ELIGIBLE_FOR_OWNER_REVIEW, repositories 22, items 63, 4 coverage gaps"
+    },
+    {
+      "command": "node --test test/baseline-tree-manifest.test.mjs",
+      "exitCode": 0,
+      "output": "tests 4, pass 4, fail 0"
+    },
+    {
+      "command": "node --test test/plugin-gate-integration.test.mjs",
+      "exitCode": 0,
+      "output": "tests 2, pass 2, fail 0"
+    },
+    {
+      "command": "node scripts/verify-baseline-manifest.mjs",
+      "exitCode": 0,
+      "output": "ok true, gitHead 4944dbf, fileCount 424, matched 424, mismatchCount 0, historical 417"
+    },
+    {
+      "command": "node scripts/bundle-manifest-gate.mjs --all",
+      "exitCode": 0,
+      "output": "PASS . and examples/will-run, examples/pulsegrid, examples/hello-desktop-app (local/private identity WARN only)"
+    },
+    {
+      "command": "node scripts/plugin-registry-check.mjs --self-test",
+      "exitCode": 0,
+      "output": "{\"ok\":true,\"valid\":1,\"invalid\":14}"
+    },
+    {
+      "command": "Independent temp validation (outside repo): node %TEMP%/aios-schema-gate-review/validate.mjs <repo>",
+      "exitCode": 0,
+      "output": "136/136 checks passed, 0 failures (Ajv 8.20.0 meta-schema + compile, evidence validation, inventory items, bundle/locale fixtures, plan-manifest extension, schemaRefs cross-check)"
+    },
+    {
+      "command": "Independent temp ledger/digest validation (outside repo): node %TEMP%/aios-schema-gate-review/ledger-check.mjs <repo>",
+      "exitCode": 0,
+      "output": "86/86 checks passed, 0 failures (63-item round-trip, dshBundlePatch edge cases, SQL CHECKs, bundle-gate --ledger exact package.json SHA-256 binding, registry --ledger exact index bytes SHA-256 binding for pass/fail/--bundles, rebuild, rollback, CLI)"
+    },
+    {
+      "command": "Temp-copy plan-gate negative tests (outside repo)",
+      "exitCode": 0,
+      "output": "baseline copy exit 0; unresolvable baseCommit exit 1; create-as-modify exit 1 (does not exist at base); modify-as-create exit 1 (already exists at base); missing modify-on-disk exit 1; baseCommit removed exit 1 under old working-tree rule"
+    }
+  ],
+  "notes": "schemaGate decision: PASS. Independently verified with Ajv 8.20.0 meta-schema/strict compilation, real node:sqlite execution, the real bundle/registry CLI --ledger paths, the committed audit/reference evidence, temp-copy negative plan-gate tests and re-run repository commands. No blocking defect in the seven schemas, the 0001 migration/rollback, the ledger adapter, the digest-bound gate/registry evidence writes, the evidence schemas or the optional design.baseCommit plan-gate extension was found. Non-blocking observations (OBS-01..OBS-06) are documentation/maintenance items: plan §7 line 225 says '4 indexes' vs 3 explicit indexes delivered (recommended one-line fix); the two evidence schemas are not listed in plan §6 / the derivation map / apiDocs / schemaRefs; reference-cache-verification.json has no dedicated JSON Schema; owner_plane has no SQL CHECK; the two baseline manifests use different collations under the same sort label; and manifest schemaRefs.schemaGate is still MISSING in the worktree until the lead records this result. These do not make the schema/migration/engine contracts unsound. Only .review/gate-result-aios-plugin-distribution-schema.json was written in the repository; unrelated docs/updates and other concurrent worktree modifications were left untouched."
+}

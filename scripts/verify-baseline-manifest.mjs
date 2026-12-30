@@ -70,6 +70,52 @@ function displayPath(root, abs) {
   return rel && !rel.startsWith('..') && !path.isAbsolute(rel) ? rel.replace(/\\/g, '/') : path.basename(abs)
 }
 
+export function safeManifestPath(value) {
+  if (typeof value !== 'string' || !value || value.includes('\\') || value.includes('\0')) return false
+  if (value.startsWith('/') || /^[A-Za-z]:/.test(value) || value.startsWith('//')) return false
+  const parts = value.split('/')
+  return parts.every((part) => part && part !== '.' && part !== '..')
+}
+
+function containedRepoFile(root, rel) {
+  if (!safeManifestPath(rel)) return null
+  const abs = path.resolve(root, ...rel.split('/'))
+  const relCheck = path.relative(root, abs)
+  if (relCheck === '' || relCheck.startsWith('..') || path.isAbsolute(relCheck)) return null
+  let realRoot
+  try {
+    realRoot = fs.realpathSync(root)
+  } catch {
+    return null
+  }
+  let current = root
+  for (const part of rel.split('/')) {
+    current = path.join(current, part)
+    try {
+      if (fs.lstatSync(current).isSymbolicLink()) return null
+    } catch {
+      // Missing tail: the caller reports it as missing after containment is checked.
+      break
+    }
+  }
+  let existing = current
+  while (!fs.existsSync(existing)) {
+    const parent = path.dirname(existing)
+    if (parent === existing) return null
+    existing = parent
+  }
+  try {
+    const realExisting = fs.realpathSync(existing)
+    const realRel = path.relative(realRoot, realExisting)
+    if (realRel.startsWith('..') || path.isAbsolute(realRel)) return null
+  } catch {
+    return null
+  }
+  return abs
+}
+
+export const resolveContainedRepoFile = containedRepoFile
+
 export function verifyBaselineManifest({
   manifestFile = path.join(repoRoot, DEFAULT_BASELINE_MANIFEST),
   repo = repoRoot,
@@ -94,13 +140,19 @@ export function verifyBaselineManifest({
   }
   const seen = new Set()
   for (const entry of manifest.files) {
-    if (!entry || typeof entry.path !== 'string' || !entry.path || entry.path.startsWith('/') || /^[A-Za-z]:/.test(entry.path) || entry.path.split('/').includes('..')) {
+    if (!entry || !safeManifestPath(entry.path)) {
       fail('BASELINE-MANIFEST-MALFORMED', `${display} has an unsafe or missing path entry`)
     }
     if (seen.has(entry.path)) fail('BASELINE-MANIFEST-MALFORMED', `${display} has duplicate path ${entry.path}`)
     seen.add(entry.path)
     if (typeof entry.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(entry.sha256)) {
       fail('BASELINE-MANIFEST-MALFORMED', `${display} has an invalid sha256 for ${entry.path}`)
+    }
+  }
+  if (manifest.historicalUnbornCapture !== undefined) {
+    const capture = manifest.historicalUnbornCapture
+    if (!capture || typeof capture !== 'object' || !safeManifestPath(capture.manifestPath)) {
+      fail('BASELINE-MANIFEST-MALFORMED', `${display} historicalUnbornCapture.manifestPath must be a safe repository-relative path without backslashes or traversal`)
     }
   }
   const head = runGit(root, ['rev-parse', '--verify', `${manifest.gitHead}^{commit}`])
@@ -171,10 +223,8 @@ export function verifyBaselineManifest({
     let historical = null
     if (manifest.historicalUnbornCapture) {
       const capture = manifest.historicalUnbornCapture
-      if (typeof capture.manifestPath !== 'string' || !capture.manifestPath || path.isAbsolute(capture.manifestPath) || capture.manifestPath.split('/').includes('..')) {
-        fail('BASELINE-HISTORICAL-MISSING', 'historicalUnbornCapture.manifestPath is invalid')
-      }
-      const historicalAbs = path.join(root, ...capture.manifestPath.split('/'))
+      const historicalAbs = containedRepoFile(root, capture.manifestPath)
+      if (!historicalAbs) fail('BASELINE-PATH-ESCAPE', `historicalUnbornCapture.manifestPath escapes the repository root: ${capture.manifestPath}`)
       if (!fs.existsSync(historicalAbs)) {
         fail('BASELINE-HISTORICAL-MISSING', `${capture.manifestPath} is missing`)
       }

@@ -4,13 +4,13 @@ Reference-only repositories are pinned by commit in [`external-dependencies.json
 
 ## Frozen reference set
 
-Clones are frozen at pin time. The cache tooling does not auto-fetch, pull, switch branches, or update an existing checkout. Re-pinning is deliberate: update the authority commit in `external-dependencies.json`, fetch that commit, record its new `treeHash` and `retrievedAt` in the reference-baseline manifest, and re-run verification.
+Clones are frozen at pin time. The Phase 1 reference-cache tool never materializes, fetches, pulls, switches branches, or updates an existing checkout. Re-pinning is deliberate: the operator materializes the new commit in the external cache outside the tool, updates the authority commit in `external-dependencies.json`, runs `--re-pin` to record the observed `treeHash` and `retrievedAt` in the reference-baseline manifest, and re-runs verification.
 
 Materialization reused existing clean pinned checkouts where they existed (moving and detaching them rather than copying), reused the existing full DeepSeek Harness clone through a clean detached worktree at the pinned commit, and created shallow detached fetches at the exact pinned SHA for the remaining references. No upstream repository was modified, installed, or published.
 
 ## Computed verification
 
-Command: `node scripts/reference-cache.mjs --verify --cache-root <root>` (the root was supplied at runtime). Output report: [`reference-cache-verification.json`](../reference-cache-verification.json).
+Command: `node scripts/reference-cache.mjs --check --cache-root <root>` (the root was supplied at runtime); `--check` computes verification and compares it with the committed report without writing. Explicit operator refresh: `node scripts/reference-cache.mjs --verify --out research/aios-plugin-distribution/reference-cache-verification.json`. Output report: [`reference-cache-verification.json`](../reference-cache-verification.json).
 
 For each of the 16 references the script checks, and fails closed unless all are true:
 
@@ -20,7 +20,7 @@ For each of the 16 references the script checks, and fails closed unless all are
 - `git status --porcelain --untracked-files=all` is empty;
 - `git rev-parse HEAD^{tree}` equals the frozen tree hash in the reference-baseline manifest.
 
-Result at `2026-12-30T07:29:11Z`: **16/16 verified, 0 unverified, 0 global errors**. `status: VERIFIED` in the authority register is necessary but not sufficient; the inventory completeness gate consumes the computed cache verification and fails closed when the cache root is absent or a check fails.
+Result at `2026-12-30T08:00:23Z`: **16/16 verified, 0 unverified, 0 global errors**. `status: VERIFIED` in the authority register is necessary but not sufficient; the inventory completeness gate consumes the computed cache verification and fails closed when the cache root is absent or a check fails.
 
 `reference-baseline-manifest.json` also carries an append-only `pinHistory`. A deliberate `--re-pin` records the old and new commit and tree hashes for every added, updated or removed reference. Current history records `Platform-Economics/Assumable-Loan-Marketplace` added at `eabff3d...` / `f4b15d02...`; `cloudflare/templates` added at `9674298a...` / `52f8dcb4...`; and `Glaude-Gode-Harness/app-builders` (old tree `52f8dcb4...`) and `Glaude-Gode-Harness/cloudflare-os-starter-2` (old tree `4c363f5a...`) removed on `2026-12-30T07:29:11Z`.
 
@@ -49,6 +49,6 @@ Result at `2026-12-30T07:29:11Z`: **16/16 verified, 0 unverified, 0 global error
 - **`cloudflare/cloudflare-os-starter`** — canonical upstream at tree `e02db8c7...`. The owner-organization import `Glaude-Gode-Harness/cloudflare-os-starter-2` (root source-import commit `bd872730...`, tree `4c363f5a...`) is collapsed into an alias/import note under this canonical repo by owner decision 2026-12-30; it is no longer a separate reference pin or cache entry. The import tree lacks `.github` and the `cloudflare-os` submodule gitlink.
 - **`Glaude-Gode-Harness/Design-Skills`** — commit `209b204d…` exists in the public fork (GitHub commit API checked; signed commit) and the cache checkout verifies at tree `3a4bbbcd…`.
 - **`deepseek-ai/deepseek-harness`** — cache checkout is a clean detached worktree from the existing full local clone at the pinned commit, tree `7af73082…`; it is not a new object-store clone.
-- **`cloudflare/templates`** — canonical upstream for the former `Glaude-Gode-Harness/app-builders` fork; owner direction 2026-12-30: "App Builders is https://github.com/cloudflare/templates". Commit `9674298a...` is canonical `cloudflare/templates` main HEAD (PGP-verified; tree `52f8dcb4...`); the fork is retained only as an alias and is not a separate pin.
+- **`cloudflare/templates`** — canonical upstream for the former `Glaude-Gode-Harness/app-builders` fork; owner direction 2026-12-30 named canonical `cloudflare/templates` as App Builders. Commit `9674298a...` is canonical `cloudflare/templates` main HEAD (PGP-verified; tree `52f8dcb4...`); the fork is retained only as an alias and is not a separate pin.
 - **`Platform-Economics/Assumable-Loan-Marketplace`** — owner-supplied reference commit `eabff3d1444f0425a78fdda7eaf1bca4063b2427` (parent `889d0ebf2ac9a089703ee2fe6eada6c5bc70b87a`, tree `f4b15d0248e13b7f9e9820c51349b3bab88f6983`; GitHub commit page shown by the owner on 2026-12-30). The repository is private to the public API; the cache checkout is a clean detached worktree created from the existing local clone at that exact commit, and the pin is recorded as a reference-only pin. It is not a bundle source.
 - The local cache index and all materialized clones live outside the workspace repository. No host absolute path appears in this note, the authority register, the frozen baseline manifest, or the verification report.

@@ -25,14 +25,6 @@
       "resolves": ["CAP-MARKET-INDEX", "CAP-REGISTRY-PATTERN"]
     },
     {
-      "id": "OQ-aios-plugin-distribution-05",
-      "question": "Several named repositories are not locally available or are empty (AI-OS-Harness, cloudflare-os-starter-2, app-builders, Design-Skills, dsh-race-team, deepseek-harness, and the named ai-os-merge-docs repo); a complete inventory cannot be claimed until clones/credentials or an owner-approved scope are available.",
-      "probe": "Owner/operator supplies authenticated local clones or a repository allowlist; rerun the deterministic inventory and require every repo/item classified before migration.",
-      "owner": "owner/operator",
-      "blocking": true,
-      "resolves": ["CAP-INVENTORY-BASELINE", "DEC-PHASE2-GATE"]
-    },
-    {
       "id": "OQ-aios-plugin-distribution-06",
       "question": "The registry index URL/hosting and publish authority are not decided. The requested raw.githubusercontent or static-host URL must be 2xx with no redirects and strict UTF-8 for DSH Discover.",
       "probe": "Owner approves the published registry URL and publish/push authority; validate the served index with the official format-1 rules and record the response status, content-type, redirect policy and digest.",
@@ -70,6 +62,11 @@
       "id": "OQ-aios-plugin-distribution-04",
       "status": "resolved_by_owner_direction",
       "resolution": "Owner direction fixes the pilot order as Open Chat first, then Will Run, then system plugins. Open Chat requires extraction behind a shared client/kernel contract, not a directory-only move. The ID is retained here for audit continuity and is not renumbered."
+    },
+    {
+      "id": "OQ-aios-plugin-distribution-05",
+      "status": "resolved_for_phase_1_by_owner_approved_split_scope_with_declared_coverage_gaps",
+      "resolution": "Owner message in session-27fab9a7-2609-46ed-9943-1927b2adaf11, seq 984, 2026-12-30T06:10:24.629Z (recorded in docs/decisions/2026-12-30-aios-plugin-inventory-scope.md) approved the split scope: 6 primary bundle sources and 16 reference-only repositories. The delivered audit scans the 6 primary sources locally as point-in-time working-tree snapshots and verifies all 16 reference-only pins from the frozen reference cache (16/16); cloudflare-os-starter-2 is public and collapsed into an alias under cloudflare/cloudflare-os-starter (not a separate pin), app-builders is replaced by canonical cloudflare/templates, and Assumable-Loan-Marketplace is a verified reference. The audit emits COMPLETE / ELIGIBLE_FOR_OWNER_REVIEW only with declared coverage gaps (GAP-REFERENCE-PIN-ONLY, GAP-PRIMARY-SNAPSHOT, GAP-ALIASES-NOT-SCANNED, GAP-PHASE2-OWNER): reference-only repositories are not content-scanned, primary sources are dirty point-in-time snapshots, aliases are not separately scanned, and Phase 2/fleet-wide/licence decisions remain owner-gated. OQ-01, OQ-02, OQ-03, OQ-06, OQ-07 and OQ-08 remain Phase 2 blockers; this resolution closes only the Phase 1 inventory-availability question."
     }
   ]
 }

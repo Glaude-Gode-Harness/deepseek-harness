@@ -60,7 +60,7 @@ test('B-03 engine range boundary accepts compatible 0.4.x and rejects 0.5.0 prer
   assert.equal(isEngineRangeValid(EXPECTED_ENGINE_RANGE.replace('<0.5.0-0', '<0.5.0-0')), true)
 })
 
-test('B-03 bundle patch, locale export and engines fail closed', (t) => {
+test('B-03 bundle patch, locale export and engine boundary', (t) => {
   const base = fixture(t)
   assert.equal(inspectBundle(base).ok, true)
   const noPatch = clone(t, base)
@@ -80,7 +80,7 @@ test('B-03 bundle patch, locale export and engines fail closed', (t) => {
   assert.ok(fails(inspectBundle(workspaceEngine), 'BUNDLE-ENGINES'))
 })
 
-test('B-04 locale and detail rules fail closed', (t) => {
+test('B-04 locale export and detail rules fail closed', (t) => {
   const base = fixture(t)
   for (const [name, detail] of [
     ['external link', '# Detail\n\n[bad](https://example.test/x)\n'],
@@ -133,7 +133,7 @@ test('B-06 dry-run pack requires all runtime and docs files', (t) => {
   assert.ok(fails(res, 'BUNDLE-PACK'))
 })
 
-test('B-07 naming, publish identity and dependency-delivery rules', (t) => {
+test('B-07 local versus publish identity and dependency delivery', (t) => {
   const base = fixture(t)
   assert.equal(inspectBundle(base, { publish: false }).ok, true)
   const pub = inspectBundle(base, { publish: true })
@@ -151,7 +151,7 @@ test('B-07 naming, publish identity and dependency-delivery rules', (t) => {
   assert.equal(inspectBundle(bundled).ok, true)
 })
 
-test('B-10 current repository root and examples pass local gate; publish remains blocked; verify assertions are positive', () => {
+test('B-10 root and examples pass local gate, remain publish-blocked, and verify.mjs positively asserts engines/detail/docs with the old negative assertion removed', () => {
   const dirs = [repoRoot, path.join(repoRoot, 'examples/will-run'), path.join(repoRoot, 'examples/pulsegrid'), path.join(repoRoot, 'examples/hello-desktop-app')]
   const local = gateBundles(dirs, { publish: false })
   assert.equal(local.ok, true)

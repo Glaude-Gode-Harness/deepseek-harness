@@ -1,7 +1,7 @@
 # AI OS plugin inventory
 
-- **Generated:** 2026-12-29T00:00:00.000Z
-- **Run:** inv-8f05d2a1b20f971d
+- **Generated:** 2026-12-30T08:05:32.737Z
+- **Run:** inv-94e7d8fbbd7a723a
 - **Mode:** read_only_local_bounded
 - **Status:** COMPLETE
 - **Complete:** yes
@@ -10,6 +10,14 @@
 - **Scope mode:** split-primary-reference
 - **Scope repositories:** 22 (6 primary, 16 reference-only); aliases/copies: 5
 - **Snapshot semantics:** point-in-time working-tree scan; primary sources are read in place at their current HEAD (not detached at pinned commits). Commit, branch/detached and dirty state are recorded below; reference-only pins come from the frozen reference cache.
+- **Source roots:** runtime-supplied labels mapped by `research/aios-plugin-distribution/inventory-source-map.json`; no host paths are stored in this report.
+
+## Known coverage gaps
+
+- `GAP-REFERENCE-PIN-ONLY` — Reference-only repositories are pin-verified from the frozen reference cache; they are not content-scanned for bundle candidates, so each has itemCount 0 in this inventory.
+- `GAP-PRIMARY-SNAPSHOT` — Primary bundle sources are scanned in place as point-in-time working-tree snapshots; HEAD, branch/detached state and dirty state are recorded, but they are not detached at pinned commits and the scan is not a clean-checkout reproduction.
+- `GAP-ALIASES-NOT-SCANNED` — Local alias/copy locations are mapped to canonical scope records and are not scanned as separate repositories.
+- `GAP-PHASE2-OWNER` — Phase 2 target repository, published registry URL, clean-profile install, Open Chat extraction, resource/Container-tab declaration, fleet-wide inventory and licence decisions remain owner-gated and are not claimed by this Phase 1 inventory.
 
 ## Primary source snapshot
 

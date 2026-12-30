@@ -41,6 +41,7 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
+import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -96,6 +97,18 @@ function isRepoRelative(value) {
   if (path.isAbsolute(value)) return false
   if (value.split(/[\\/]+/).includes('..')) return false
   return true
+}
+
+function resolvePlanBaseCommit(value) {
+  const res = spawnSync('git', ['-C', ROOT, 'rev-parse', '--verify', `${value}^{commit}`], { encoding: 'utf8', windowsHide: true })
+  const out = String(res.stdout || '').trim()
+  return res.status === 0 && !res.error && /^[0-9a-f]{40}$/.test(out) ? out : null
+}
+
+function pathExistsAtCommit(commit, repoRelative) {
+  const gitPath = String(repoRelative).replace(/\\/g, '/')
+  const res = spawnSync('git', ['-C', ROOT, 'cat-file', '-e', `${commit}:${gitPath}`], { stdio: 'ignore', windowsHide: true })
+  return res.status === 0 && !res.error
 }
 
 const insideRepo = (absolute) => {
@@ -1365,6 +1378,11 @@ function validateDesign(where, manifest, planText, implementation) {
   // fileStructure / moduleMap: checked for implementation and, when declared, for options.
   const fileStructure = Array.isArray(design.fileStructure) ? design.fileStructure : []
   const structurePaths = new Map()
+  let baseCommit = null
+  if (design.baseCommit !== undefined) {
+    baseCommit = resolvePlanBaseCommit(design.baseCommit)
+    if (!baseCommit) fail(`${where}: design.baseCommit ${JSON.stringify(design.baseCommit)} does not resolve to a commit in this repository`)
+  }
   if (fileStructure.length > 0) {
     fileStructure.forEach((entry, index) => {
       const at = `design.fileStructure[${index}]`
@@ -1382,8 +1400,16 @@ function validateDesign(where, manifest, planText, implementation) {
       }
       const absolute = resolveRepoPath(pathValue)
       const exists = absolute !== null && fs.existsSync(absolute)
-      if (entry.action === 'create' && exists) fail(`${where}: ${at}.path ${pathValue} is declared create but already exists on disk (declare modify, or list only build-time files)`)
-      if ((entry.action === 'modify' || entry.action === 'delete') && !exists) fail(`${where}: ${at}.path ${pathValue} is declared ${entry.action} but does not exist on disk`)
+      if (baseCommit) {
+        // Truthful base-relative actions: create means absent at the declared pre-implementation base.
+        const atBase = pathExistsAtCommit(baseCommit, pathValue)
+        if (entry.action === 'create' && atBase) fail(`${where}: ${at}.path ${pathValue} is declared create but already exists at base ${baseCommit}`)
+        if ((entry.action === 'modify' || entry.action === 'delete') && !atBase) fail(`${where}: ${at}.path ${pathValue} is declared ${entry.action} but does not exist at base ${baseCommit}`)
+        if (entry.action === 'modify' && !exists) fail(`${where}: ${at}.path ${pathValue} is declared modify but does not exist on disk`)
+      } else {
+        if (entry.action === 'create' && exists) fail(`${where}: ${at}.path ${pathValue} is declared create but already exists on disk (declare modify, or list only build-time files)`)
+        if ((entry.action === 'modify' || entry.action === 'delete') && !exists) fail(`${where}: ${at}.path ${pathValue} is declared ${entry.action} but does not exist on disk`)
+      }
       if (planText !== null && !planReferences(planText, pathValue)) fail(`${where}: plan does not reference file structure path ${pathValue}`)
       if (Array.isArray(entry.requirements)) {
         for (const requirement of entry.requirements) {

@@ -31,7 +31,7 @@ function resolveWorkspaceFile(file, defaultRel) {
 
 function assertCacheRootOutsideRepo(cacheRoot) {
   if (typeof cacheRoot !== 'string' || !cacheRoot.trim()) {
-    fail('REFERENCE-CACHE-ROOT-REQUIRED', 'cache root is required (pass --cache-root <outside-workspace-dir> or set AIOS_REFERENCE_CACHE; see research/aios-plugin-distribution/pinned/reference-source-pins.md)')
+    fail('REFERENCE-CACHE-ROOT-REQUIRED', 'cache root is required (pass --cache-root <outside-workspace-dir> or set AIOS_REFERENCE_CACHE; see research/aios-plugin-distribution/reference-source-pins.md)')
   }
   const resolved = path.resolve(cacheRoot)
   const rel = path.relative(repoRoot, resolved)
@@ -112,7 +112,11 @@ export function loadReferencePins(file = null, { allowIncomplete = false } = {})
     if (seen.has(dep.sourceRepo)) fail('REFERENCE-PIN-DUPLICATE', `duplicate reference pin for ${dep.sourceRepo}`)
     seen.add(dep.sourceRepo)
     const validCommit = typeof dep.commitSha === 'string' && /^[0-9a-f]{40}$/.test(dep.commitSha)
-    const validArtifact = typeof dep.artifactPath === 'string' && dep.artifactPath.length > 0 && !path.isAbsolute(dep.artifactPath) && fs.existsSync(path.join(repoRoot, dep.artifactPath))
+    const validArtifact = typeof dep.artifactPath === 'string' && isSafeRelativeDir(dep.artifactPath) && (() => {
+      const abs = path.resolve(repoRoot, ...dep.artifactPath.split('/'))
+      const rel = path.relative(repoRoot, abs)
+      return !rel.startsWith('..') && !path.isAbsolute(rel) && fs.existsSync(abs)
+    })()
     const validDate = typeof dep.retrievedAt === 'string' && dep.retrievedAt.length > 0
     const complete = validCommit && validArtifact && validDate && dep.status === 'VERIFIED'
     if (!complete && !allowIncomplete) fail('REFERENCE-PIN-INCOMPLETE', `${dep.sourceRepo} is not a complete VERIFIED pin`)
@@ -311,6 +315,17 @@ export function verifyReferenceCache({
       globalErrors.push(`${pin.sourceRepo} cache index localDir escapes the cache root`)
       continue
     }
+    try {
+      const realRoot = fs.realpathSync(root)
+      const realAbs = fs.realpathSync(absDir)
+      const realRel = path.relative(realRoot, realAbs)
+      if (realRel.startsWith('..') || path.isAbsolute(realRel)) {
+        globalErrors.push(`${pin.sourceRepo} cache index localDir resolves outside the cache root`)
+        continue
+      }
+    } catch {
+      // A missing directory is reported by inspectDirectory as exists:false.
+    }
     const state = inspectDirectory(absDir)
     results.push(verificationResult(pin, baselineEntry, indexEntry.localDir, state))
   }
@@ -348,18 +363,20 @@ export function verifyReferenceCache({
   }
 }
 
-export function syncReferenceCache({
+export function refreshReferenceCache({
   cacheRoot,
   cacheIndexFile = null,
   dependenciesFile = null,
   baselineFile = null,
   pinBaseline = false,
   rePin = false,
-  originBase = 'https://github.com',
   now = new Date().toISOString(),
 } = {}) {
+  // Cache-only baseline refresh: this Phase 1 tool never materializes, fetches or moves
+  // a cache checkout. The operator materializes every pinned commit outside the tool
+  // (REQ-013), then records the observed tree hashes here explicitly with
+  // --pin-baseline or --re-pin.
   const root = assertCacheRootOutsideRepo(cacheRoot)
-  fs.mkdirSync(root, { recursive: true })
   const deps = loadReferencePins(dependenciesFile)
   const baselineAbs = resolveWorkspaceFile(baselineFile, DEFAULT_REFERENCE_BASELINE_FILE)
   const baselineExists = fs.existsSync(baselineAbs)
@@ -382,34 +399,13 @@ export function syncReferenceCache({
     const rel = path.relative(root, dir)
     if (rel.startsWith('..') || path.isAbsolute(rel)) fail('REFERENCE-CACHE-INDEX-MALFORMED', `${pin.sourceRepo} localDir escapes the cache root`)
     const baselineEntry = existingBaseline.entries.get(pin.sourceRepo)
-    let state
-
-    if (fs.existsSync(dir)) {
-      state = inspectDirectory(dir)
-      if (!state.ok) fail('REFERENCE-CACHE-STATE-INVALID', `${pin.sourceRepo}: existing cache directory is not a clean detached git checkout (${state.errors.join('; ')})`)
-      if (state.head !== pin.commitSha) {
-        if (!rePin) fail('REFERENCE-CACHE-HEAD-MISMATCH', `${pin.sourceRepo}: existing cache is at ${state.head ?? 'unknown'}, expected ${pin.commitSha}; refusing to fetch or move it without --re-pin`)
-        const fetch = runGit(dir, ['fetch', '--depth', '1', 'origin', pin.commitSha])
-        if (!fetch.ok) fail('REFERENCE-CACHE-FETCH-FAILED', `${pin.sourceRepo}: re-pin fetch at ${pin.commitSha} failed`)
-        const co = runGit(dir, ['-c', 'advice.detachedHead=false', 'checkout', '--detach', 'FETCH_HEAD'])
-        if (!co.ok) fail('REFERENCE-CACHE-CHECKOUT-FAILED', `${pin.sourceRepo}: re-pin checkout failed`)
-        state = inspectDirectory(dir)
-        if (!state.ok || state.head !== pin.commitSha) fail('REFERENCE-CACHE-STATE-INVALID', `${pin.sourceRepo}: cache is not clean and detached at the re-pin commit`)
-      }
-    } else {
-      if (indexEntry) fail('REFERENCE-CACHE-DIR-MISSING', `${pin.sourceRepo}: local cache index points to missing directory ${localDir}`)
-      const init = runGit(root, ['init', '-q', dir])
-      if (!init.ok) fail('REFERENCE-CACHE-INIT-FAILED', `${pin.sourceRepo}: git init failed`)
-      const origin = `${String(originBase).replace(/\/+$/, '')}/${pin.sourceRepo}.git`
-      const add = runGit(dir, ['remote', 'add', 'origin', origin])
-      if (!add.ok) fail('REFERENCE-CACHE-REMOTE-FAILED', `${pin.sourceRepo}: git remote add failed`)
-      const fetch = runGit(dir, ['fetch', '--depth', '1', 'origin', pin.commitSha])
-      if (!fetch.ok) fail('REFERENCE-CACHE-FETCH-FAILED', `${pin.sourceRepo}: shallow fetch at ${pin.commitSha} failed`)
-      const co = runGit(dir, ['-c', 'advice.detachedHead=false', 'checkout', '--detach', 'FETCH_HEAD'])
-      if (!co.ok) fail('REFERENCE-CACHE-CHECKOUT-FAILED', `${pin.sourceRepo}: detached checkout failed`)
-      state = inspectDirectory(dir)
-      if (!state.ok) fail('REFERENCE-CACHE-STATE-INVALID', `${pin.sourceRepo}: new cache is not a clean detached git checkout (${state.errors.join('; ')})`)
-      if (state.head !== pin.commitSha) fail('REFERENCE-CACHE-HEAD-MISMATCH', `${pin.sourceRepo}: new cache HEAD ${state.head ?? 'unknown'} does not match ${pin.commitSha}`)
+    if (!fs.existsSync(dir)) {
+      fail('REFERENCE-CACHE-MISSING', `${pin.sourceRepo}: cache directory ${localDir} is missing; materialize the pinned checkout outside this tool, then re-run --verify`)
+    }
+    const state = inspectDirectory(dir)
+    if (!state.ok) fail('REFERENCE-CACHE-STATE-INVALID', `${pin.sourceRepo}: existing cache directory is not a clean detached git checkout (${state.errors.join('; ')})`)
+    if (state.head !== pin.commitSha) {
+      fail('REFERENCE-CACHE-HEAD-MISMATCH', `${pin.sourceRepo}: cache is at ${state.head ?? 'unknown'}, expected ${pin.commitSha}; materialize the pinned commit outside this tool before an explicit --re-pin`)
     }
 
     if (baselineExists && !rePin) {
@@ -477,7 +473,7 @@ export function syncReferenceCache({
       capturedAt: now,
       frozen: true,
       cachePathConvention: CACHE_PATH_CONVENTION,
-      rePinPolicy: 'Frozen at pin time. The cache is not auto-fetched or updated. Re-pin is deliberate: update the authority commitSha, fetch the new commit, record its treeHash and retrievedAt, and re-verify.',
+      rePinPolicy: 'Frozen at pin time. The cache is never materialized or updated by this tool. Re-pin is deliberate: materialize the new authority commit outside the tool, update the authority commitSha, then run --re-pin to record the observed treeHash and retrievedAt and re-verify.',
       pinHistory,
       references: sorted.map((entry) => ({
         sourceRepo: entry.sourceRepo,
@@ -510,8 +506,8 @@ export function syncReferenceCache({
 
 function parseArgs(argv) {
   const opts = {
-    sync: false,
     verify: false,
+    check: false,
     help: false,
     cacheRoot: process.env.AIOS_REFERENCE_CACHE ?? null,
     cacheIndexFile: null,
@@ -523,8 +519,8 @@ function parseArgs(argv) {
   }
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i]
-    if (arg === '--sync') opts.sync = true
-    else if (arg === '--verify') opts.verify = true
+    if (arg === '--verify') opts.verify = true
+    else if (arg === '--check') opts.check = true
     else if (arg === '--help' || arg === '-h') opts.help = true
     else if (arg === '--pin-baseline') opts.pinBaseline = true
     else if (arg === '--re-pin') opts.rePin = true
@@ -536,23 +532,83 @@ function parseArgs(argv) {
     else fail('REFERENCE-CACHE-USAGE', `unknown option ${arg}`)
   }
   if (opts.help) return opts
-  if (opts.sync && opts.verify) fail('REFERENCE-CACHE-USAGE', 'use either --sync or --verify')
-  if (!opts.sync && !opts.verify) fail('REFERENCE-CACHE-USAGE', 'use --sync or --verify')
+  const modes = [opts.verify, opts.check, opts.pinBaseline, opts.rePin].filter(Boolean).length
+  if (modes === 0) fail('REFERENCE-CACHE-USAGE', 'use --verify, --check, --pin-baseline or --re-pin')
+  if (modes > 1) fail('REFERENCE-CACHE-USAGE', 'use exactly one of --verify, --check, --pin-baseline or --re-pin')
   return opts
+}
+
+function normalizedVerification(report) {
+  const copy = structuredClone(report)
+  delete copy.verifiedAt
+  return copy
+}
+
+export function checkReferenceEvidence({
+  cacheRoot,
+  cacheIndexFile = null,
+  dependenciesFile = null,
+  baselineFile = null,
+  reportFile = null,
+  now = new Date().toISOString(),
+} = {}) {
+  const report = verifyReferenceCache({ cacheRoot, cacheIndexFile, dependenciesFile, baselineFile, now })
+  const reportAbs = reportFile
+    ? (path.isAbsolute(reportFile) ? reportFile : path.resolve(process.cwd(), reportFile))
+    : path.join(repoRoot, DEFAULT_VERIFICATION_REPORT)
+  let recorded
+  try {
+    recorded = JSON.parse(fs.readFileSync(reportAbs, 'utf8'))
+  } catch {
+    fail('REFERENCE-EVIDENCE-MISSING', 'committed reference cache verification report is missing or not valid JSON')
+  }
+  const live = normalizedVerification(report)
+  const stored = normalizedVerification(recorded)
+  const keys = [...new Set([...Object.keys(live), ...Object.keys(stored)])]
+  const differing = keys.filter((key) => JSON.stringify(live[key]) !== JSON.stringify(stored[key]))
+  const matches = differing.length === 0
+  return {
+    ok: matches && report.verified === true,
+    mode: 'check',
+    verified: report.verified,
+    evidence: {
+      report: path.relative(repoRoot, reportAbs).replace(/\\/g, '/') || path.basename(reportAbs),
+      matches,
+      differing,
+    },
+    summary: report.summary,
+  }
 }
 
 function cli(argv = process.argv.slice(2)) {
   const opts = parseArgs(argv)
   if (opts.help) {
-    console.log('Usage: node scripts/reference-cache.mjs --sync --cache-root <dir> [--pin-baseline | --re-pin] [--cache-index <file>] [--dependencies <file>] [--baseline <file>] [--out <file>]')
-    console.log('       node scripts/reference-cache.mjs --verify --cache-root <dir> [--cache-index <file>] [--dependencies <file>] [--baseline <file>] [--out <file>]')
+    console.log('Usage: node scripts/reference-cache.mjs --check --cache-root <dir> [--out <committed-report>]')
+    console.log('       node scripts/reference-cache.mjs --verify --cache-root <dir> [--out <report-to-write>]')
+    console.log('       node scripts/reference-cache.mjs --pin-baseline|--re-pin --cache-root <dir> [--out <report-to-write>]')
+    console.log('Common options: [--cache-index <file>] [--dependencies <file>] [--baseline <file>]')
     console.log('The cache root must be outside the workspace repository. Cache root may also be set with AIOS_REFERENCE_CACHE.')
-    console.log('Prerequisite and evidence semantics: research/aios-plugin-distribution/pinned/reference-source-pins.md')
+    console.log('The tool never materializes, fetches or moves cache checkouts; materialize pinned commits outside the tool.')
+    console.log('--verify and --check are non-writing unless --verify is given an explicit --out; --check compares against the committed report.')
+    console.log('Prerequisite and evidence semantics: research/aios-plugin-distribution/reference-source-pins.md')
     return 0
   }
+  if (opts.check) {
+    const result = checkReferenceEvidence({
+      cacheRoot: opts.cacheRoot,
+      cacheIndexFile: opts.cacheIndexFile,
+      dependenciesFile: opts.dependenciesFile,
+      baselineFile: opts.baselineFile,
+      reportFile: opts.out,
+    })
+    console.log(JSON.stringify(result, null, 2))
+    return result.ok ? 0 : 1
+  }
   let report
-  if (opts.sync) {
-    const result = syncReferenceCache({
+  let summaryMode = 'verify'
+  let baselineWritten = false
+  if (opts.pinBaseline || opts.rePin) {
+    const result = refreshReferenceCache({
       cacheRoot: opts.cacheRoot,
       cacheIndexFile: opts.cacheIndexFile,
       dependenciesFile: opts.dependenciesFile,
@@ -561,15 +617,8 @@ function cli(argv = process.argv.slice(2)) {
       rePin: opts.rePin,
     })
     report = result.verification
-    console.log(JSON.stringify({
-      ok: result.ok,
-      mode: 'sync',
-      baselineWritten: result.baselineWritten,
-      cacheIndex: result.cacheIndex,
-      entries: result.entries,
-      verified: result.verification.verified,
-      summary: result.verification.summary,
-    }, null, 2))
+    summaryMode = 'refresh'
+    baselineWritten = result.baselineWritten
   } else {
     report = verifyReferenceCache({
       cacheRoot: opts.cacheRoot,
@@ -577,18 +626,21 @@ function cli(argv = process.argv.slice(2)) {
       dependenciesFile: opts.dependenciesFile,
       baselineFile: opts.baselineFile,
     })
-    console.log(JSON.stringify({
-      ok: report.verified,
-      mode: 'verify',
-      verified: report.verified,
-      summary: report.summary,
-    }, null, 2))
   }
-  const outAbs = opts.out
-    ? (path.isAbsolute(opts.out) ? opts.out : path.resolve(process.cwd(), opts.out))
-    : path.join(repoRoot, DEFAULT_VERIFICATION_REPORT)
-  fs.mkdirSync(path.dirname(outAbs), { recursive: true })
-  fs.writeFileSync(outAbs, JSON.stringify(report, null, 2) + '\n', 'utf8')
+  const written = Boolean(opts.out)
+  if (written) {
+    const outAbs = path.isAbsolute(opts.out) ? opts.out : path.resolve(process.cwd(), opts.out)
+    fs.mkdirSync(path.dirname(outAbs), { recursive: true })
+    fs.writeFileSync(outAbs, JSON.stringify(report, null, 2) + '\n', 'utf8')
+  }
+  console.log(JSON.stringify({
+    ok: report.verified,
+    mode: summaryMode,
+    baselineWritten,
+    reportWritten: written,
+    verified: report.verified,
+    summary: report.summary,
+  }, null, 2))
   return report.verified ? 0 : 1
 }
 

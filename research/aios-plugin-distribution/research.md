@@ -3,7 +3,7 @@
 **Slice / planId:** `aios-plugin-distribution`
 **Planner/researcher:** `lead` (`session-b6fac82c-6dce-4433-bde1-ae58b046916b`)
 **Date:** 2026-12-29 UTC
-**Status:** research recorded; documentation and schema gates remain `MISSING` pending independent review.
+**Status:** research recorded; implementation delivered (T-837). Independent documentationGate and schemaGate reviews are recorded pass on 2026-12-30 at `.review/gate-result-aios-plugin-distribution-documentation.json` (`documentation-gate-reviewer`, 10/10 checks; initial fail for documentation-state defects repaired and re-reviewed to pass) and `.review/gate-result-aios-plugin-distribution-schema.json` (`schema-gate-reviewer`, 12/12 checks); the formal plan review remains r5 at `.review/gate-result-aios-plugin-distribution-r5.json`. OQ-05 is reconciled for Phase 1 in `open-questions.json`; Phase 2 owner decisions remain open.
 
 ## Artefact list
 
@@ -18,6 +18,8 @@
 - [owner-direction-2026-12-29.md](owner-direction-2026-12-29.md) — working direction copy.
 - [inventory-baseline.json](inventory-baseline.json) — local read-only inventory baseline and gaps.
 - [external-dependencies.json](external-dependencies.json) — canonical external-contract register.
+- [reference-source-pins.md](reference-source-pins.md) — reference-only pin evidence (16/16 verified) and computed cache verification semantics.
+- [inventory-source-map.json](inventory-source-map.json) — runtime env-name map for the six primary source labels; no host paths stored.
 - [provenance.json](provenance.json) — machine-readable claims and sources.
 - [open-questions.json](open-questions.json) — owner and inventory gaps.
 - [engine-proof.mjs](engine-proof.mjs) — `node:sqlite` forward/insert/query/rollback proof for the local gate ledger.
@@ -30,7 +32,7 @@
 4. **Official market format 1 has no `dist-tags`.** The peer sample's `dist-tags` is not part of format 1; latest is derived from versions. The AI OS index schema and generator must omit it and reject it in the stricter gate.
 5. **Format-1 validator does not enforce package parity or last-commit pinning.** It checks shape and source syntax (npm/git, lowercase 40-hex commit, optional path). The AI OS registry generator/validator must compare package manifest ↔ registry and enforce the git "last commit changing bundle path" policy as generator policy.
 6. **Open Chat is not a standalone bundle.** It is an app inside the root client; a pilot extraction needs a shared shell/kernel boundary and regression tests. The first shippable product is the existing desktop bundle after gate fixes; extraction follows in a reviewed Phase 2 plan.
-7. **Inventory is incomplete without missing repos.** Locally accessible clones show many candidates, duplicates, a dirty working-tree package/index divergence and metadata/licence gaps. Missing/empty repos require credentials or clones before a complete inventory and any migration.
+7. **Inventory is scoped and gap-declared for Phase 1.** Locally accessible clones show many candidates, duplicates, a dirty working-tree package/index divergence and metadata/licence gaps. The owner-approved split scope (`docs/decisions/2026-12-30-aios-plugin-inventory-scope.md`) resolves the Phase 1 availability question: 6 primary bundle sources are scanned as point-in-time working-tree snapshots and 16 reference-only pins are verified from the frozen cache (16/16). The delivered audit declares its coverage gaps (`GAP-REFERENCE-PIN-ONLY`, `GAP-PRIMARY-SNAPSHOT`, `GAP-ALIASES-NOT-SCANNED`, `GAP-PHASE2-OWNER`) and does not claim a clean-checkout or fleet-wide complete inventory; OQ-01/02/03/06/07/08 remain Phase 2 owner decisions.
 
 ## Rejected options
 

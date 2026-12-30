@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "scanId": "inv-8f05d2a1b20f971d",
-  "runId": "inv-8f05d2a1b20f971d",
-  "generatedAt": "2026-12-29T00:00:00.000Z",
+  "scanId": "inv-94e7d8fbbd7a723a",
+  "runId": "inv-94e7d8fbbd7a723a",
+  "generatedAt": "2026-12-30T08:05:32.737Z",
   "mode": "read_only_local_bounded",
   "scope": "plugin-inventory-scope.json",
   "scopeVersion": "1.3.0",
@@ -17,9 +17,77 @@
     "referenceOnly": 16,
     "aliases": 5
   },
+  "coverageGaps": [
+    {
+      "id": "GAP-REFERENCE-PIN-ONLY",
+      "declared": true,
+      "scope": "reference-only",
+      "count": 16,
+      "description": "Reference-only repositories are pin-verified from the frozen reference cache; they are not content-scanned for bundle candidates, so each has itemCount 0 in this inventory."
+    },
+    {
+      "id": "GAP-PRIMARY-SNAPSHOT",
+      "declared": true,
+      "scope": "primary",
+      "count": 6,
+      "description": "Primary bundle sources are scanned in place as point-in-time working-tree snapshots; HEAD, branch/detached state and dirty state are recorded, but they are not detached at pinned commits and the scan is not a clean-checkout reproduction."
+    },
+    {
+      "id": "GAP-ALIASES-NOT-SCANNED",
+      "declared": true,
+      "scope": "localAliases",
+      "count": 5,
+      "description": "Local alias/copy locations are mapped to canonical scope records and are not scanned as separate repositories."
+    },
+    {
+      "id": "GAP-PHASE2-OWNER",
+      "declared": true,
+      "scope": "phase2",
+      "count": null,
+      "description": "Phase 2 target repository, published registry URL, clean-profile install, Open Chat extraction, resource/Container-tab declaration, fleet-wide inventory and licence decisions remain owner-gated and are not claimed by this Phase 1 inventory."
+    }
+  ],
+  "coverageGapsDeclared": true,
+  "sourceRoots": {
+    "kind": "runtime-env-label-map",
+    "mapFile": "research/aios-plugin-distribution/inventory-source-map.json",
+    "command": "node scripts/plugin-inventory.mjs --scan --require-complete",
+    "labels": [
+      {
+        "label": "Platform-Economics/Glaude-Gode-Harness",
+        "env": "AIOS_SOURCE_ROOT_GLAUDE_GODE_HARNESS",
+        "supplied": true
+      },
+      {
+        "label": "Platform-Economics/dsh-race-team",
+        "env": "AIOS_SOURCE_ROOT_DSH_RACE_TEAM",
+        "supplied": true
+      },
+      {
+        "label": "Platform-Economics/glaude-gode-v2",
+        "env": "AIOS_SOURCE_ROOT_GLAUDE_GODE_V2",
+        "supplied": true
+      },
+      {
+        "label": "Platform-Economics/dsh-bundles",
+        "env": "AIOS_SOURCE_ROOT_DSH_BUNDLES",
+        "supplied": true
+      },
+      {
+        "label": "Glaude-Gode-Harness/AI-OS-SHELL",
+        "env": "AIOS_SOURCE_ROOT_AI_OS_SHELL",
+        "supplied": true
+      },
+      {
+        "label": "Glaude-Gode-Harness/AI-OS-Harness",
+        "env": "AIOS_SOURCE_ROOT_AI_OS_HARNESS",
+        "supplied": true
+      }
+    ]
+  },
   "snapshot": {
     "kind": "point-in-time-working-tree-scan",
-    "capturedAt": "2026-12-29T00:00:00.000Z",
+    "capturedAt": "2026-12-30T08:05:32.737Z",
     "primarySourcesPinnedInReferenceCache": false,
     "note": "Primary bundle sources are scanned in place from the local working trees found on the host. Their current HEAD commit, branch or detached state, and dirty state are recorded per repository. They are not detached at pinned commits and the scan is a point-in-time snapshot, not a clean-checkout reproduction. Reference-only repositories are verified from the frozen reference cache.",
     "primary": [
@@ -91,7 +159,7 @@
         "pinned": true,
         "registerId": "REF-CF-API-SCHEMAS",
         "commitSha": "e4aa4bb26d48b0433245e61b439c281206375992",
-        "artifactPath": "research/aios-plugin-distribution/pinned/reference-source-pins.md",
+        "artifactPath": "research/aios-plugin-distribution/reference-source-pins.md",
         "retrievedAt": "2026-12-30",
         "status": "VERIFIED",
         "verified": true,
@@ -124,7 +192,7 @@
         "pinned": true,
         "registerId": "REF-CF-CHANFANA",
         "commitSha": "9d081bd4eb2ec59955f0842152a5d5ad3ea8404d",
-        "artifactPath": "research/aios-plugin-distribution/pinned/reference-source-pins.md",
+        "artifactPath": "research/aios-plugin-distribution/reference-source-pins.md",
         "retrievedAt": "2026-12-30",
         "status": "VERIFIED",
         "verified": true,
@@ -157,7 +225,7 @@
         "pinned": true,
         "registerId": "REF-CF-DOCS",
         "commitSha": "b344eabda5a7a57fab3d337807dd3d6de90670c8",
-        "artifactPath": "research/aios-plugin-distribution/pinned/reference-source-pins.md",
+        "artifactPath": "research/aios-plugin-distribution/reference-source-pins.md",
         "retrievedAt": "2026-12-30",
         "status": "VERIFIED",
         "verified": true,
@@ -190,7 +258,7 @@
         "pinned": true,
         "registerId": "REF-CF-OS",
         "commitSha": "f348329877d85e98087aa80f5ff984f1d20b2b67",
-        "artifactPath": "research/aios-plugin-distribution/pinned/reference-source-pins.md",
+        "artifactPath": "research/aios-plugin-distribution/reference-source-pins.md",
         "retrievedAt": "2026-12-30",
         "status": "VERIFIED",
         "verified": true,
@@ -223,7 +291,7 @@
         "pinned": true,
         "registerId": "REF-CF-OS-STARTER",
         "commitSha": "5e0f4af6f3e5b6db8dcbfaf05598109267778e48",
-        "artifactPath": "research/aios-plugin-distribution/pinned/reference-source-pins.md",
+        "artifactPath": "research/aios-plugin-distribution/reference-source-pins.md",
         "retrievedAt": "2026-12-30",
         "status": "VERIFIED",
         "verified": true,
@@ -256,7 +324,7 @@
         "pinned": true,
         "registerId": "REF-CF-OS-WORKSHOP",
         "commitSha": "7478a241b84c054d1aadb39493a9944f8752c05f",
-        "artifactPath": "research/aios-plugin-distribution/pinned/reference-source-pins.md",
+        "artifactPath": "research/aios-plugin-distribution/reference-source-pins.md",
         "retrievedAt": "2026-12-30",
         "status": "VERIFIED",
         "verified": true,
@@ -289,7 +357,7 @@
         "pinned": true,
         "registerId": "REF-CF-GATELOGIC",
         "commitSha": "aceb09df3accf6f8a31f7edc1aa7db0ecb6711a6",
-        "artifactPath": "research/aios-plugin-distribution/pinned/reference-source-pins.md",
+        "artifactPath": "research/aios-plugin-distribution/reference-source-pins.md",
         "retrievedAt": "2026-12-30",
         "status": "VERIFIED",
         "verified": true,
@@ -322,7 +390,7 @@
         "pinned": true,
         "registerId": "REF-CF-SECURITY-AUDIT-SKILL",
         "commitSha": "ff8913ca900023b4b50b7d0db54fb9c321d7d29f",
-        "artifactPath": "research/aios-plugin-distribution/pinned/reference-source-pins.md",
+        "artifactPath": "research/aios-plugin-distribution/reference-source-pins.md",
         "retrievedAt": "2026-12-30",
         "status": "VERIFIED",
         "verified": true,
@@ -355,7 +423,7 @@
         "pinned": true,
         "registerId": "REF-CF-TEMPLATES",
         "commitSha": "9674298a122ac464f8d4d8d2b38c3491d6b35d18",
-        "artifactPath": "research/aios-plugin-distribution/pinned/reference-source-pins.md",
+        "artifactPath": "research/aios-plugin-distribution/reference-source-pins.md",
         "retrievedAt": "2026-12-30",
         "status": "VERIFIED",
         "verified": true,
@@ -388,7 +456,7 @@
         "pinned": true,
         "registerId": "REF-CF-WORKERS-GRAPHQL-GATEWAY-EXAMPLE",
         "commitSha": "0d7f6cd8ce84926801b67947a9990fa342d46104",
-        "artifactPath": "research/aios-plugin-distribution/pinned/reference-source-pins.md",
+        "artifactPath": "research/aios-plugin-distribution/reference-source-pins.md",
         "retrievedAt": "2026-12-30",
         "status": "VERIFIED",
         "verified": true,
@@ -421,7 +489,7 @@
         "pinned": true,
         "registerId": "REF-CF-WORKERS-SDK",
         "commitSha": "d60b13aa4ecf7a240ec745423cbc956915d152ed",
-        "artifactPath": "research/aios-plugin-distribution/pinned/reference-source-pins.md",
+        "artifactPath": "research/aios-plugin-distribution/reference-source-pins.md",
         "retrievedAt": "2026-12-30",
         "status": "VERIFIED",
         "verified": true,
@@ -454,7 +522,7 @@
         "pinned": true,
         "registerId": "REF-DEEPSEEK-HARNESS",
         "commitSha": "da0d9842537f4ce472691d53ad9467eaa5a0b0a8",
-        "artifactPath": "research/aios-plugin-distribution/pinned/reference-source-pins.md",
+        "artifactPath": "research/aios-plugin-distribution/reference-source-pins.md",
         "retrievedAt": "2026-12-30",
         "status": "VERIFIED",
         "verified": true,
@@ -487,7 +555,7 @@
         "pinned": true,
         "registerId": "REF-AI-OS-GOVERNANCE",
         "commitSha": "5bef95c22961d100ad7f972595095f89507a86ff",
-        "artifactPath": "research/aios-plugin-distribution/pinned/reference-source-pins.md",
+        "artifactPath": "research/aios-plugin-distribution/reference-source-pins.md",
         "retrievedAt": "2026-12-30",
         "status": "VERIFIED",
         "verified": true,
@@ -536,7 +604,7 @@
         "pinned": true,
         "registerId": "REF-AI-OS-MERGE-DOCS",
         "commitSha": "fc0bdadcf510c20fff249b8e9db9462c9ddf9dfc",
-        "artifactPath": "research/aios-plugin-distribution/pinned/reference-source-pins.md",
+        "artifactPath": "research/aios-plugin-distribution/reference-source-pins.md",
         "retrievedAt": "2026-12-30",
         "status": "VERIFIED",
         "verified": true,
@@ -585,7 +653,7 @@
         "pinned": true,
         "registerId": "REF-GLAUDE-DESIGN-SKILLS",
         "commitSha": "209b204d31022ce7e669604e0bf6a1d8d99ec143",
-        "artifactPath": "research/aios-plugin-distribution/pinned/reference-source-pins.md",
+        "artifactPath": "research/aios-plugin-distribution/reference-source-pins.md",
         "retrievedAt": "2026-12-30",
         "status": "VERIFIED",
         "verified": true,
@@ -618,7 +686,7 @@
         "pinned": true,
         "registerId": "REF-ASSUMABLE-LOAN-MARKETPLACE",
         "commitSha": "eabff3d1444f0425a78fdda7eaf1bca4063b2427",
-        "artifactPath": "research/aios-plugin-distribution/pinned/reference-source-pins.md",
+        "artifactPath": "research/aios-plugin-distribution/reference-source-pins.md",
         "retrievedAt": "2026-12-30",
         "status": "VERIFIED",
         "verified": true,
@@ -702,7 +770,7 @@
   "items": [
     {
       "itemId": "inv-6952afb229ff8262",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Glaude-Gode-Harness/AI-OS-Harness",
       "path": ".",
       "name": "dsh-race-team",
@@ -715,11 +783,11 @@
       "sourceCommit": "af43daaa4dac6142c4d788d0b457ae82b01b5ec5",
       "notes": "bundle discovered from repository metadata; read-only classification; UNLICENSED requires owner decision",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-db31940ca2dd6676",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Glaude-Gode-Harness/AI-OS-Harness",
       "path": "seats/workspaces",
       "name": "workspaces",
@@ -732,11 +800,11 @@
       "sourceCommit": "af43daaa4dac6142c4d788d0b457ae82b01b5ec5",
       "notes": "harness discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-641c86692d702e0a",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Glaude-Gode-Harness/AI-OS-Harness",
       "path": "skills/ai-first-research-library",
       "name": "ai-first-research-library",
@@ -749,11 +817,11 @@
       "sourceCommit": "af43daaa4dac6142c4d788d0b457ae82b01b5ec5",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-6f63577b84ac0d05",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Glaude-Gode-Harness/AI-OS-Harness",
       "path": "skills/design-layout",
       "name": "design-layout",
@@ -766,11 +834,11 @@
       "sourceCommit": "af43daaa4dac6142c4d788d0b457ae82b01b5ec5",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-f8d0223b70b590a8",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Glaude-Gode-Harness/AI-OS-Harness",
       "path": "skills/github-repo-delivery",
       "name": "github-repo-delivery",
@@ -783,11 +851,11 @@
       "sourceCommit": "af43daaa4dac6142c4d788d0b457ae82b01b5ec5",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-746e95cdfb9a389f",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Glaude-Gode-Harness/AI-OS-Harness",
       "path": "skills/onboarding-research",
       "name": "onboarding-research",
@@ -800,11 +868,11 @@
       "sourceCommit": "af43daaa4dac6142c4d788d0b457ae82b01b5ec5",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-ce286cbb278e2de5",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Glaude-Gode-Harness/AI-OS-Harness",
       "path": "skills/publishing",
       "name": "publishing",
@@ -817,11 +885,11 @@
       "sourceCommit": "af43daaa4dac6142c4d788d0b457ae82b01b5ec5",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-3424cbbdd0153678",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Glaude-Gode-Harness/AI-OS-Harness",
       "path": "skills/race-team-guardrails",
       "name": "race-team-guardrails",
@@ -834,11 +902,11 @@
       "sourceCommit": "af43daaa4dac6142c4d788d0b457ae82b01b5ec5",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-641f661b71c11a54",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Glaude-Gode-Harness/AI-OS-SHELL",
       "path": ".",
       "name": "@local/dsh-aios-shell-studio",
@@ -851,11 +919,11 @@
       "sourceCommit": "9a54b2ded1669d43ffc1028c8fb59d2bd46f1339",
       "notes": "bundle discovered from repository metadata; read-only classification; UNLICENSED requires owner decision",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-83a748c44e181745",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/dsh-bundles",
       "path": "design/dsh/design-gate/skills/design-gate",
       "name": "design-gate",
@@ -868,11 +936,11 @@
       "sourceCommit": "acac3e77d723a812a0654bac5dc36ae05e5c003d",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-aa463e372cd92704",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/dsh-bundles",
       "path": "design/dsh/design-gate",
       "name": "@glaudegode/dsh-design-gate",
@@ -885,11 +953,11 @@
       "sourceCommit": "acac3e77d723a812a0654bac5dc36ae05e5c003d",
       "notes": "bundle discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-b1cbdf17db385692",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/dsh-bundles",
       "path": "director/dsh/director-research-kit/skills/package-marketplace-plugin",
       "name": "package-marketplace-plugin",
@@ -902,11 +970,11 @@
       "sourceCommit": "acac3e77d723a812a0654bac5dc36ae05e5c003d",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-17b08641c7b0426a",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/dsh-bundles",
       "path": "director/dsh/director-research-kit/skills/vertical-research",
       "name": "vertical-research",
@@ -919,11 +987,11 @@
       "sourceCommit": "acac3e77d723a812a0654bac5dc36ae05e5c003d",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-ed7c7f0a91c782db",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/dsh-bundles",
       "path": "director/dsh/director-research-kit",
       "name": "@glaudegode/dsh-director-research-kit",
@@ -936,11 +1004,11 @@
       "sourceCommit": "acac3e77d723a812a0654bac5dc36ae05e5c003d",
       "notes": "bundle discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-4e1e7d439c1097f7",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/dsh-bundles",
       "path": "factory/dsh/plugin-factory/skills/audit-chatgpt-plugin",
       "name": "audit-chatgpt-plugin",
@@ -953,11 +1021,11 @@
       "sourceCommit": "acac3e77d723a812a0654bac5dc36ae05e5c003d",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-135316c458a23cff",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/dsh-bundles",
       "path": "factory/dsh/plugin-factory/skills/create-chatgpt-plugin",
       "name": "create-chatgpt-plugin",
@@ -970,11 +1038,11 @@
       "sourceCommit": "acac3e77d723a812a0654bac5dc36ae05e5c003d",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-e83ffd09cb99acaa",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/dsh-bundles",
       "path": "factory/dsh/plugin-factory/skills/publish-chatgpt-plugin",
       "name": "publish-chatgpt-plugin",
@@ -987,11 +1055,11 @@
       "sourceCommit": "acac3e77d723a812a0654bac5dc36ae05e5c003d",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-dae72346f4aef1ea",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/dsh-bundles",
       "path": "factory/dsh/plugin-factory",
       "name": "@glaudegode/dsh-plugin-factory",
@@ -1004,11 +1072,11 @@
       "sourceCommit": "acac3e77d723a812a0654bac5dc36ae05e5c003d",
       "notes": "bundle discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-5620e13dc5123220",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/dsh-bundles",
       "path": "factory/dsh/plugin-monitor/skills/monitor-runbook",
       "name": "monitor-runbook",
@@ -1021,11 +1089,11 @@
       "sourceCommit": "acac3e77d723a812a0654bac5dc36ae05e5c003d",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-6d840a888e24911f",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/dsh-bundles",
       "path": "factory/dsh/plugin-monitor",
       "name": "@glaudegode/dsh-plugin-monitor",
@@ -1038,11 +1106,11 @@
       "sourceCommit": "acac3e77d723a812a0654bac5dc36ae05e5c003d",
       "notes": "bundle discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-fec0a4dc0dad9a51",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/dsh-race-team",
       "path": ".",
       "name": "dsh-race-team",
@@ -1055,11 +1123,11 @@
       "sourceCommit": "11175820f3058451043957f9ce16995d87a3ce39",
       "notes": "bundle discovered from repository metadata; read-only classification; UNLICENSED requires owner decision",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-ac3b5225a3bd3947",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/Glaude-Gode-Harness",
       "path": "dep-hygiene",
       "name": "@local/dsh-dependency-hygiene",
@@ -1072,11 +1140,11 @@
       "sourceCommit": "15e6ddb8bf5c85e927ef3d292edf817be19add90",
       "notes": "bundle discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-2e99f2159005bf82",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/Glaude-Gode-Harness",
       "path": "mcp-supabase",
       "name": "@local/mcp-supabase",
@@ -1089,11 +1157,11 @@
       "sourceCommit": "15e6ddb8bf5c85e927ef3d292edf817be19add90",
       "notes": "bundle discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-c0651e4d794f4dc8",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/Glaude-Gode-Harness",
       "path": "plugin",
       "name": "@local/dsh-project-office",
@@ -1106,11 +1174,11 @@
       "sourceCommit": "15e6ddb8bf5c85e927ef3d292edf817be19add90",
       "notes": "bundle discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-5d68e785c998fab2",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/Glaude-Gode-Harness",
       "path": "race-team-memory",
       "name": "@local/race-team-memory",
@@ -1123,11 +1191,11 @@
       "sourceCommit": "15e6ddb8bf5c85e927ef3d292edf817be19add90",
       "notes": "bundle discovered from repository metadata; read-only classification; UNLICENSED requires owner decision",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-85a963c72d6aa062",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/Glaude-Gode-Harness",
       "path": "token-monitor",
       "name": "@local/dsh-token-monitor",
@@ -1140,11 +1208,11 @@
       "sourceCommit": "15e6ddb8bf5c85e927ef3d292edf817be19add90",
       "notes": "bundle discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-01922a05af5a83cc",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": ".",
       "name": "glaude-gode-v2",
@@ -1157,11 +1225,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "harness discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-192b59823e30528b",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "bundle/skills/gate-review",
       "name": "gate-review",
@@ -1174,11 +1242,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-0e75baeb7c962df0",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "bundle/skills/handoff-manager",
       "name": "handoff-manager",
@@ -1191,11 +1259,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-9dc9f08fa2cb34c6",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "bundle/skills/lap-card",
       "name": "lap-card",
@@ -1208,11 +1276,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-2d0eb70436ccd15b",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "bundle/skills/lead",
       "name": "lead",
@@ -1225,11 +1293,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-2a8a5bfe1cbcd800",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "bundle/skills/project-interviewer",
       "name": "project-interviewer",
@@ -1242,11 +1310,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-180f1afa50c8c035",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "bundle/skills/repo-publishing",
       "name": "repo-publishing",
@@ -1259,11 +1327,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-29753e83fe3c1960",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "bundle/skills/repo-repair",
       "name": "repo-repair",
@@ -1276,11 +1344,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-e3c4ea43e204a052",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "bundle/skills/repo-review",
       "name": "repo-review",
@@ -1293,11 +1361,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-0c6c63198e0b841c",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "bundle/skills/repo-supervisor",
       "name": "repo-supervisor",
@@ -1310,11 +1378,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-8cf9d561adf06b4f",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "bundle/skills/supervisor",
       "name": "supervisor",
@@ -1327,11 +1395,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-ea154a2ca034c583",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "bundle/skills/two-loops",
       "name": "two-loops",
@@ -1344,11 +1412,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-475b6755d632cffc",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "plugins/_template/skills/example-seat",
       "name": "example-seat",
@@ -1361,11 +1429,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-b5d313020b85cb1a",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "plugins/aios-desktop",
       "name": "@local/dsh-aios-desktop",
@@ -1378,11 +1446,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "bundle discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-857814e5d96a7b7c",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "plugins/board-seat/skills/board-seat",
       "name": "board-seat",
@@ -1395,11 +1463,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-3d03407c2495555e",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "plugins/cf-host/skills/cf-host",
       "name": "cf-host",
@@ -1412,11 +1480,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-683b81b8aed8faea",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "plugins/coding-lab",
       "name": "@local/dsh-project-office",
@@ -1429,11 +1497,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "bundle discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-f3974e99692cc1af",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "plugins/coding-runbook/skills/coding-runbook",
       "name": "coding-runbook",
@@ -1446,11 +1514,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-e7c797f8dabe645a",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "plugins/gate-review/skills/gate-review",
       "name": "gate-review",
@@ -1463,11 +1531,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-4670b692f5cb0b50",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "plugins/handoff-manager/skills/handoff-manager",
       "name": "handoff-manager",
@@ -1480,11 +1548,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-8ebd15b914a26ca4",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "plugins/lap-card/skills/lap-card",
       "name": "lap-card",
@@ -1497,11 +1565,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-979715c0f67df4d9",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "plugins/lead/skills/lead",
       "name": "lead",
@@ -1514,11 +1582,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-60290135bf1d2dab",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "plugins/plan-review/skills/plan-review",
       "name": "plan-review",
@@ -1531,11 +1599,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-321f014bc8aa5cb1",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "plugins/planning-runbook/skills/planning-runbook",
       "name": "planning-runbook",
@@ -1548,11 +1616,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-471f28998459dbef",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "plugins/preflight-check/skills/preflight-check",
       "name": "preflight-check",
@@ -1565,11 +1633,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-0391b4df526f084f",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "plugins/project-interviewer/skills/project-interviewer",
       "name": "project-interviewer",
@@ -1582,11 +1650,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-6aa10a550588e5d6",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "plugins/repo-publishing/skills/repo-publishing",
       "name": "repo-publishing",
@@ -1599,11 +1667,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-966644eff935b5ba",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "plugins/repo-repair/skills/repo-repair",
       "name": "repo-repair",
@@ -1616,11 +1684,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-aafc3cae95baccd2",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "plugins/repo-review/skills/repo-review",
       "name": "repo-review",
@@ -1633,11 +1701,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-78fa30572d979130",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "plugins/repo-supervisor/skills/repo-supervisor",
       "name": "repo-supervisor",
@@ -1650,11 +1718,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-ade3806ec61da6cc",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "plugins/review-a-lap/skills/review-a-lap",
       "name": "review-a-lap",
@@ -1667,11 +1735,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-c8ed0732a3e19c91",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "plugins/runbook-preflight/skills/runbook-preflight",
       "name": "runbook-preflight",
@@ -1684,11 +1752,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-a6e2be9a433ab870",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "plugins/sign-off/skills/sign-off",
       "name": "sign-off",
@@ -1701,11 +1769,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-6900a3fd62741870",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "plugins/supervisor/skills/supervisor",
       "name": "supervisor",
@@ -1718,11 +1786,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-46385afbc21fa19f",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "plugins/track-observer/skills/track-observer",
       "name": "track-observer",
@@ -1735,11 +1803,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-e0cb47f45882d870",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "plugins/two-loops/skills/two-loops",
       "name": "two-loops",
@@ -1752,11 +1820,11 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     },
     {
       "itemId": "inv-a7470322833d5318",
-      "runId": "inv-8f05d2a1b20f971d",
+      "runId": "inv-94e7d8fbbd7a723a",
       "repo": "Platform-Economics/glaude-gode-v2",
       "path": "plugins/verify-changes/skills/verify-changes",
       "name": "verify-changes",
@@ -1769,7 +1837,7 @@
       "sourceCommit": "b8844d6a041fba553e63104fd823e6e1b268da17",
       "notes": "skill discovered from repository metadata; read-only classification",
       "classificationStatus": "classified",
-      "createdAt": "2026-12-29T00:00:00.000Z"
+      "createdAt": "2026-12-30T08:05:32.737Z"
     }
   ],
   "blocking": []

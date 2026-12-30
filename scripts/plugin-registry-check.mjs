@@ -1,9 +1,11 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { EXPECTED_ENGINE_RANGE, parseRange } from './bundle-manifest-gate.mjs'
+import { openLedger, insertGateRun } from './plugin-gate-ledger.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 export const repoRoot = path.resolve(here, '..')
@@ -15,6 +17,14 @@ const LOCALIZED_KEY_RE = /^[a-z]{2,8}(?:-[a-z0-9]{1,8})*$/
 const INLINE_ICON_RE = /^data:image\/(svg\+xml|png|jpeg|webp);base64,([A-Za-z0-9+/=\s]+)$/
 
 function isObject(v) { return v && typeof v === 'object' && !Array.isArray(v) }
+function sha256(value) { return crypto.createHash('sha256').update(value).digest('hex') }
+function stable(value) {
+  if (Array.isArray(value)) return `[${value.map(stable).join(',')}]`
+  if (value && typeof value === 'object') {
+    return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${stable(value[key])}`).join(',')}}`
+  }
+  return JSON.stringify(value)
+}
 function testKeys(obj, allowed, at, errors, ruleId = 'REGISTRY-UNKNOWN-FIELD') {
   for (const k of Object.keys(obj)) if (!allowed.includes(k)) errors.push({ ruleId, path: `${at}.${k}`, message: `unknown field ${k}` })
 }
@@ -273,32 +283,72 @@ export function selfTest() {
 }
 
 function parseArgs(argv) {
-  const opts = { selfTest: false, index: null, bundles: null, json: false, help: false }
+  const opts = { selfTest: false, index: null, bundles: null, json: false, ledger: null, help: false }
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i]
     if (a === '--self-test') opts.selfTest = true
     else if (a === '--index') { const v = argv[++i]; if (!v) throw new Error('--index requires a value'); opts.index = v }
     else if (a === '--bundles') { const v = argv[++i]; if (!v) throw new Error('--bundles requires a value'); opts.bundles = v }
     else if (a === '--json') opts.json = true
+    else if (a === '--ledger') { const v = argv[++i]; if (!v) throw new Error('--ledger requires a value'); opts.ledger = v }
     else if (a === '--help' || a === '-h') opts.help = true
     else throw new Error(`unknown option ${a}`)
   }
   return opts
 }
+
+export function writeRegistryEvidence({ index, indexText = null, indexFile = null, bundlesDir = null, result, ledgerPath, now = new Date().toISOString() } = {}) {
+  if (!ledgerPath) throw new Error('ledgerPath is required to write registry evidence')
+  if (!result || typeof result.ok !== 'boolean' || !Array.isArray(result.errors)) throw new Error('registry result is required for evidence')
+  const registryDigest = sha256(indexText ?? stable(index))
+  let manifestDigest
+  if (bundlesDir) {
+    const packages = findPackages(bundlesDir)
+      .map((p) => ({ name: p.pkg?.name ?? null, version: p.pkg?.version ?? null, digest: (() => { try { return sha256(fs.readFileSync(path.join(p.dir, 'package.json'), 'utf8')) } catch { return null } })() }))
+      .sort((a, b) => String(a.name).localeCompare(String(b.name)))
+    manifestDigest = sha256(stable(packages))
+  } else {
+    manifestDigest = sha256(stable({ bundles: 'not-supplied' }))
+  }
+  let bundlePath = 'registry/index.json'
+  if (indexFile) {
+    const abs = path.resolve(indexFile)
+    const rel = path.relative(repoRoot, abs).replace(/\\/g, '/')
+    bundlePath = rel && !rel.startsWith('..') && !path.isAbsolute(rel) ? rel : path.basename(abs)
+  }
+  const outcome = result.ok ? 'pass' : 'fail'
+  const checks = result.errors.length
+    ? result.errors.map((e) => ({ id: e.ruleId, result: 'fail', message: `${e.path}: ${e.message}` }))
+    : [{ id: 'REGISTRY-PARITY', result: 'pass', message: 'format-1 validation and supplied package parity passed' }]
+  const runId = `registry-${sha256(stable({ bundlePath, manifestDigest, registryDigest, result: outcome, checks })).slice(0, 16)}`
+  fs.mkdirSync(path.dirname(path.resolve(ledgerPath)), { recursive: true })
+  const db = openLedger(path.resolve(ledgerPath))
+  try {
+    insertGateRun(db, { runId, bundlePath, manifestDigest, registryDigest, result: outcome, checks, createdAt: now })
+  } finally {
+    db.close()
+  }
+  return { written: 1, runId }
+}
+
 export function cli(argv = process.argv.slice(2)) {
   const opts = parseArgs(argv)
-  if (opts.help) { console.log('Usage: node scripts/plugin-registry-check.mjs --self-test | --index <file> [--bundles <dir>] [--json]'); return 0 }
+  if (opts.help) { console.log('Usage: node scripts/plugin-registry-check.mjs --self-test | --index <file> [--bundles <dir>] [--json] [--ledger <sqlite-file>]'); return 0 }
   if (opts.selfTest) { const r = selfTest(); console.log(JSON.stringify(r)); return 0 }
   if (!opts.index) { console.error('REGISTRY ERROR: --index or --self-test is required'); return 1 }
   let index
-  try { index = JSON.parse(fs.readFileSync(path.resolve(opts.index), 'utf8')) } catch { console.error('REGISTRY ERROR: index is missing or invalid JSON'); return 1 }
+  let indexText
+  try { indexText = fs.readFileSync(path.resolve(opts.index), 'utf8'); index = JSON.parse(indexText) } catch { console.error('REGISTRY ERROR: index is missing or invalid JSON'); return 1 }
   const validation = validateMarketIndex(index)
   const parity = opts.bundles ? checkRegistryParity(index, path.resolve(opts.bundles)) : { ok: true, errors: [] }
   const errors = [...validation.errors, ...parity.errors]
   const result = { ok: errors.length === 0, errors }
-  if (opts.json) console.log(JSON.stringify(result, null, 2))
+  let ledger = null
+  if (opts.ledger) ledger = writeRegistryEvidence({ index, indexText, indexFile: opts.index, bundlesDir: opts.bundles ? path.resolve(opts.bundles) : null, result, ledgerPath: opts.ledger })
+  if (opts.json) console.log(JSON.stringify(ledger ? { ...result, ledger } : result, null, 2))
   else if (!result.ok) console.log(`REGISTRY FAIL ${errors[0].ruleId} ${errors[0].path}: ${errors[0].message}`)
   else console.log('REGISTRY PASS')
+  if (ledger && !opts.json) console.log(`LEDGER ${ledger.written} run written`)
   return result.ok ? 0 : 1
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

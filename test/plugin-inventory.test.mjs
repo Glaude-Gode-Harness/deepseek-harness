@@ -12,6 +12,7 @@ import {
   validateInventoryRecord,
   renderInventoryMarkdown,
   writeInventoryOutputs,
+  verifyInventoryEvidence,
   findUnsafeOutput,
   readRepositoryState,
   InventoryError,
@@ -304,6 +305,9 @@ test('B-02 split scope: reference-only pins need computed cache verification, un
   assert.equal(complete.items.length, 1)
   assert.equal(complete.repositories.find((r) => r.repo === 'test/ref-pinned').pin.verified, true)
   assert.equal(complete.repositories.find((r) => r.repo === 'test/ref-unpinned').pin.verified, true)
+  assert.equal(complete.coverageGapsDeclared, true)
+  assert.ok(complete.coverageGaps.some((g) => g.id === 'GAP-REFERENCE-PIN-ONLY'))
+  assert.ok(complete.coverageGaps.some((g) => g.id === 'GAP-PRIMARY-SNAPSHOT'))
 
   // A static "VERIFIED" row without a supplied cache root must not satisfy the gate.
   const noCache = scanInventory({ scopeFile, sources: [`test/repo-a=${repoA}`], dependenciesFile: depsFile, referenceCacheRoot: null, referenceBaselineFile: baselineFile, createdAt })
@@ -351,7 +355,8 @@ test('B-01 inventory is deterministic, schema-valid and sanitized; unborn-HEAD f
     scopeVersion: 'test-1.0.0',
     recordedAt: '2026-12-29',
     ownerApproved: true,
-    repositories: [{ id: 'test/repo-a', name: 'repo-a', url: 'https://example.test/repo-a', kind: 'primary', required: true }],
+    primaryBundleSources: [{ id: 'test/repo-a', name: 'repo-a', url: 'https://example.test/repo-a', class: 'primary-bundle-source', required: true }],
+    referenceOnly: [],
     localAliases: [{ label: 'fixture-a', for: 'test/repo-a', kind: 'local-copy', note: 'fixture alias' }],
   })
   const before = snapshotTree(repoA)
@@ -378,6 +383,10 @@ test('B-01 inventory is deterministic, schema-valid and sanitized; unborn-HEAD f
   assert.equal(first.snapshot.primary[0].repo, 'test/repo-a')
   assert.equal(first.snapshot.primary[0].commit, null)
   assert.equal(first.snapshot.primary[0].dirty, true)
+  assert.equal(first.coverageGapsDeclared, true)
+  assert.deepEqual(first.coverageGaps.map((g) => g.id), ['GAP-REFERENCE-PIN-ONLY', 'GAP-PRIMARY-SNAPSHOT', 'GAP-ALIASES-NOT-SCANNED', 'GAP-PHASE2-OWNER'])
+  assert.equal(first.sourceRoots.kind, 'runtime-env-label-map')
+  assert.equal(first.sourceRoots.mapFile, 'research/aios-plugin-distribution/inventory-source-map.json')
 
   const kinds = new Set(first.items.map((item) => item.kind))
   for (const kind of ['bundle', 'plain-cordis', 'skill', 'app', 'harness', 'governance', 'reference', 'archive']) {
@@ -401,6 +410,8 @@ test('B-01 inventory is deterministic, schema-valid and sanitized; unborn-HEAD f
   assert.match(md, /unborn HEAD \(no commits\)/)
   assert.match(md, /Snapshot semantics:/)
   assert.match(md, /## Primary source snapshot/)
+  assert.match(md, /## Known coverage gaps/)
+  assert.match(md, /GAP-REFERENCE-PIN-ONLY/)
 
   const outDir = path.join(dir, 'out')
   const jsonOut = path.join(outDir, 'inventory.json')
@@ -412,6 +423,21 @@ test('B-01 inventory is deterministic, schema-valid and sanitized; unborn-HEAD f
   assert.equal(findUnsafeOutput(emittedMd), null)
   assert.ok(!emittedJson.includes(repoA))
   assert.ok(!emittedMd.includes(repoA))
+
+  // The committed-evidence check is structural and non-mutating; tampering fails closed.
+  const checked = verifyInventoryEvidence({ jsonFile: jsonOut, mdFile: mdOut, scopeFile })
+  assert.equal(checked.ok, true)
+  assert.equal(checked.status, 'COMPLETE')
+  assert.ok(checked.coverageGaps.includes('GAP-PHASE2-OWNER'))
+  const tampered = JSON.parse(emittedJson)
+  tampered.coverageGaps = tampered.coverageGaps.filter((g) => g.id !== 'GAP-PRIMARY-SNAPSHOT')
+  const tamperedPath = path.join(outDir, 'tampered.json')
+  fs.writeFileSync(tamperedPath, JSON.stringify(tampered, null, 2) + '\n', 'utf8')
+  assert.throws(
+    () => verifyInventoryEvidence({ jsonFile: tamperedPath, mdFile: mdOut, scopeFile }),
+    (e) => e instanceof InventoryError && e.ruleId === 'INVENTORY-EVIDENCE-GAPS',
+  )
+  assert.equal(fs.readFileSync(jsonOut, 'utf8'), emittedJson, 'evidence check must not rewrite the audit')
 
   assert.deepEqual(snapshotTree(repoA), before, 'inventory scan and evidence writes must not mutate scanned roots')
 })
@@ -504,4 +530,31 @@ test('B-01 output sanitizer rejects host paths and secret-shaped values without 
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }
+})
+
+test('B-01 inventory generatedAt defaults to the actual run time, not a fixed snapshot label', (t) => {
+  const dir = tmpRoot(t)
+  const repoA = path.join(dir, 'repo-a')
+  initRepo(repoA, {
+    files: {
+      'package.json': JSON.stringify({ name: 'test/time-bundle', version: '0.1.0', dsh: { bundle: { patch: './cordis.patch.yml' } }, engines: { dsh: '>=0.4.0-rc.1 <0.5.0-0' } }),
+      'cordis.patch.yml': 'plugins: {}\n',
+    },
+  })
+  const scopeFile = writeScope(dir, {
+    schema: 1,
+    scopeVersion: 'test-time-1.0.0',
+    ownerApproved: true,
+    primaryBundleSources: [{ id: 'test/repo-a', name: 'repo-a', url: 'https://example.test/repo-a', class: 'primary-bundle-source', required: true }],
+    referenceOnly: [],
+    localAliases: [],
+  })
+  const before = Date.now()
+  const result = scanInventory({ scopeFile, sources: [`test/repo-a=${repoA}`] })
+  const after = Date.now()
+  const generated = Date.parse(result.generatedAt)
+  assert.ok(Number.isFinite(generated))
+  assert.ok(generated >= before - 1000 && generated <= after + 1000, 'generatedAt must be the real run time')
+  assert.equal(result.items[0].createdAt, result.generatedAt)
+  assert.equal(result.coverageGapsDeclared, true)
 })

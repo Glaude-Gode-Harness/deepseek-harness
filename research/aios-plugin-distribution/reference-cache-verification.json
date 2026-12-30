@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "kind": "reference-cache-verification",
-  "verifiedAt": "2026-12-30T07:38:59.909Z",
+  "verifiedAt": "2026-12-30T08:00:23.038Z",
   "cacheIndex": "cache-index.json",
   "connections": {
     "pinAuthority": "external-dependencies.json referencePins",

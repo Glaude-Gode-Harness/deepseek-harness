@@ -1,8 +1,10 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { openLedger, insertGateRun } from './plugin-gate-ledger.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 export const repoRoot = path.resolve(here, '..')
@@ -108,6 +110,18 @@ function add(checks, id, result, message) {
   checks.push({ id, result, message })
 }
 
+function sha256(value) {
+  return crypto.createHash('sha256').update(value).digest('hex')
+}
+
+function stable(value) {
+  if (Array.isArray(value)) return `[${value.map(stable).join(',')}]`
+  if (value && typeof value === 'object') {
+    return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${stable(value[key])}`).join(',')}}`
+  }
+  return JSON.stringify(value)
+}
+
 function runNpmPack(dir) {
   let tmp = null
   let outFd = null
@@ -147,13 +161,16 @@ function runNpmPack(dir) {
 
 export function inspectBundle(bundleDir, { publish = false, runtimeVersion = DEFAULT_RUNTIME_VERSION } = {}) {
   const dir = path.resolve(bundleDir)
-  const label = path.relative(repoRoot, dir).replace(/\\/g, '/') || '.'
+  const relLabel = path.relative(repoRoot, dir).replace(/\\/g, '/')
+  const label = relLabel === '' ? '.' : (!relLabel.startsWith('..') && !path.isAbsolute(relLabel) ? relLabel : path.basename(dir))
   const checks = []
   const fail = (id, message) => add(checks, id, 'fail', message)
   const pass = (id, message) => add(checks, id, 'pass', message)
   let pkg
+  let manifestText
   try {
-    pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'))
+    manifestText = fs.readFileSync(path.join(dir, 'package.json'), 'utf8')
+    pkg = JSON.parse(manifestText)
   } catch {
     fail('BUNDLE-MANIFEST', 'package.json is missing or malformed')
     return { ok: false, bundle: label, checks, files: [] }
@@ -286,7 +303,7 @@ export function inspectBundle(bundleDir, { publish = false, runtimeVersion = DEF
   }
 
   const ok = !checks.some((c) => c.result === 'fail')
-  return { ok, bundle: label, name: pkg.name, version: pkg.version, checks, files: packed }
+  return { ok, bundle: label, name: pkg.name, version: pkg.version, manifestDigest: sha256(manifestText), checks, files: packed }
 }
 
 export function gateBundles(bundleDirs, options = {}) {
@@ -306,12 +323,13 @@ export function gateBundles(bundleDirs, options = {}) {
 }
 
 export function parseGateArgs(argv) {
-  const opts = { all: false, bundles: [], publish: false, json: false, runtimeVersion: DEFAULT_RUNTIME_VERSION }
+  const opts = { all: false, bundles: [], publish: false, json: false, ledger: null, runtimeVersion: DEFAULT_RUNTIME_VERSION }
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i]
     if (a === '--all') opts.all = true
     else if (a === '--publish') opts.publish = true
     else if (a === '--json') opts.json = true
+    else if (a === '--ledger') { const v = argv[++i]; if (!v) throw new BundleGateError('BUNDLE-USAGE', '--ledger requires a path'); opts.ledger = path.resolve(v) }
     else if (a === '--bundle') { const v = argv[++i]; if (!v) throw new BundleGateError('BUNDLE-USAGE', '--bundle requires a path'); opts.bundles.push(path.resolve(v)) }
     else if (a === '--runtime-version') { const v = argv[++i]; if (!v) throw new BundleGateError('BUNDLE-USAGE', '--runtime-version requires a value'); opts.runtimeVersion = v }
     else if (a === '--help' || a === '-h') opts.help = true
@@ -322,14 +340,43 @@ export function parseGateArgs(argv) {
   return opts
 }
 
+export function writeGateEvidence(result, { ledgerPath, publish = false, now = new Date().toISOString() } = {}) {
+  if (!ledgerPath) throw new BundleGateError('BUNDLE-LEDGER-PATH', 'ledger path is required to write gate evidence')
+  fs.mkdirSync(path.dirname(ledgerPath), { recursive: true })
+  const db = openLedger(ledgerPath)
+  let written = 0
+  try {
+    for (const r of result.results) {
+      const checks = r.checks.map((c) => ({ id: c.id, result: c.result, message: c.message }))
+      const outcome = r.ok ? 'pass' : 'fail'
+      const runId = `gate-${sha256(stable({ bundle: r.bundle, manifestDigest: r.manifestDigest ?? null, publish: Boolean(publish), result: outcome, checks })).slice(0, 16)}`
+      insertGateRun(db, {
+        runId,
+        bundlePath: r.bundle,
+        manifestDigest: r.manifestDigest ?? sha256('unreadable-package-manifest'),
+        registryDigest: null,
+        result: outcome,
+        checks,
+        createdAt: now,
+      })
+      written += 1
+    }
+  } finally {
+    db.close()
+  }
+  return { written }
+}
+
 export function cli(argv = process.argv.slice(2)) {
   const opts = parseGateArgs(argv)
   if (opts.help) {
-    console.log('Usage: node scripts/bundle-manifest-gate.mjs --all|--bundle <dir> [--publish] [--json] [--runtime-version <ver>]')
+    console.log('Usage: node scripts/bundle-manifest-gate.mjs --all|--bundle <dir> [--publish] [--json] [--ledger <sqlite-file>] [--runtime-version <ver>]')
     return 0
   }
   const result = gateBundles(opts.bundles, { publish: opts.publish, runtimeVersion: opts.runtimeVersion })
-  if (opts.json) console.log(JSON.stringify(result, null, 2))
+  let ledger = null
+  if (opts.ledger) ledger = writeGateEvidence(result, { ledgerPath: opts.ledger, publish: opts.publish })
+  if (opts.json) console.log(JSON.stringify({ ...result, ledger }, null, 2))
   else {
     for (const r of result.results) {
       console.log(`${r.ok ? 'PASS' : 'FAIL'} ${r.bundle}${r.name ? ` (${r.name}@${r.version})` : ''}`)
@@ -340,6 +387,7 @@ export function cli(argv = process.argv.slice(2)) {
       const firstFail = first?.checks.find((c) => c.result === 'fail')
       console.log(`GATE FAIL ${firstFail?.id ?? 'BUNDLE-GATE'}: ${first?.bundle ?? 'bundle'}: ${firstFail?.message ?? 'one or more checks failed'}`)
     }
+    if (ledger) console.log(`LEDGER ${ledger.written} run(s) written`)
   }
   return result.ok ? 0 : 1
 }

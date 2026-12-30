@@ -50,7 +50,7 @@ function makeNpmBundle(root) {
   write(root, 'README.md', '# Fixture Bundle\n\nLocal usage notes.\n')
 }
 
-test('B-08 format-1 registry validator self-test and strict shapes', () => {
+test('B-08 format-1 registry accepts official npm source and rejects policy violations', () => {
   const s = selfTest()
   assert.equal(s.ok, true)
   assert.equal(s.valid, 1)
@@ -70,7 +70,7 @@ test('B-08 format-1 registry validator self-test and strict shapes', () => {
   assert.equal(validateMarketIndex(gitBad).ok, false)
 })
 
-test('B-09 npm parity compares name/version/engines/metadata/source and rejects README version restatement', (t) => {
+test('B-09 registry parity and last-commit pin policy', (t) => {
   const dir = tmp(t)
   const bundles = path.join(dir, 'bundles')
   makeNpmBundle(path.join(bundles, 'demo'))
@@ -94,7 +94,7 @@ test('B-09 npm parity compares name/version/engines/metadata/source and rejects 
   assert.ok(checkRegistryParity(index, bundles).errors.some((e) => e.ruleId === 'REGISTRY-README-VERSION'))
 })
 
-test('B-09 git source commit must be the last commit changing the bundle path', (t) => {
+test('B-09 registry parity and last-commit pin policy (git source)', (t) => {
   const dir = tmp(t)
   const repo = path.join(dir, 'repo')
   fs.mkdirSync(repo, { recursive: true })

@@ -190,22 +190,24 @@ npm test
 npm run check
 ```
 
-### Reference cache prerequisite for `npm run check`
+### Baseline and reference-cache evidence prerequisites for `npm run check`
 
-`npm run check` runs two byte-verified evidence checks that need local state outside the repository:
+`npm run check` runs non-mutating evidence checks that need local state outside the repository; none of them rewrites tracked evidence:
 
-- `node scripts/verify-baseline-manifest.mjs` (`npm run baseline:verify`) verifies `research/aios-plugin-distribution/baseline-tree-manifest.json` — all 424 paths and SHA-256 hashes against raw git blobs at its declared `gitHead` (currently `4944dbf`), plus the distinct historical 417 capture. It fails closed on any hash, path, count, or historical-capture mismatch.
-- `npm run reference:verify` (`node scripts/reference-cache.mjs --verify`) verifies the reference-only pins from the local reference cache. The cache lives outside the workspace and is not stored in this repository.
+- `node scripts/verify-baseline-manifest.mjs` (`npm run baseline:verify`) verifies `research/aios-plugin-distribution/baseline-tree-manifest.json` — all 424 paths and SHA-256 hashes against raw git blobs at its declared `gitHead` (currently `4944dbf`), plus the distinct historical 417 capture. It fails closed on any hash, path, count, historical-capture or backslash/symlink-traversal mismatch.
+- `npm run reference:verify` (`node scripts/reference-cache.mjs --check`) computes verification of the 16 reference-only pins from the local reference cache and compares the result with the committed report; it writes nothing. The cache lives outside the workspace and is not stored in this repository.
 
-`npm run check` therefore requires `AIOS_REFERENCE_CACHE` to point at the local reference cache root (or run `node scripts/reference-cache.mjs --verify --cache-root <outside-workspace-dir>` directly). Without it, the check fails with `REFERENCE-CACHE-ROOT-REQUIRED`, which names `--cache-root` / `AIOS_REFERENCE_CACHE` and refers to `research/aios-plugin-distribution/pinned/reference-source-pins.md`. A fresh clone must either materialize the cache or expect that clear failure; the cache is the local materialization, while the tracked evidence of what was verified is:
+`npm run check` requires `AIOS_REFERENCE_CACHE` to point at the local reference cache root (or run `node scripts/reference-cache.mjs --check --cache-root <outside-workspace-dir>` directly). Without it, the check fails with `REFERENCE-CACHE-ROOT-REQUIRED`, which names `--cache-root` / `AIOS_REFERENCE_CACHE` and refers to `research/aios-plugin-distribution/reference-source-pins.md`. A fresh clone must materialize the cache outside the repository or expect that clear failure. The tool never clones, fetches, moves or implicitly updates a cache checkout; an operator materializes pinned commits externally. Tracked evidence of what was verified:
 
 - [`research/aios-plugin-distribution/reference-baseline-manifest.json`](research/aios-plugin-distribution/reference-baseline-manifest.json) — frozen repo → commit → tree hash → retrievedAt → cache-directory convention, plus append-only `pinHistory` (old and new commit/tree hashes for each deliberate `--re-pin`).
-- [`research/aios-plugin-distribution/reference-cache-verification.json`](research/aios-plugin-distribution/reference-cache-verification.json) — computed `verified: true` report for every reference pin.
-- [`research/aios-plugin-distribution/pinned/reference-source-pins.md`](research/aios-plugin-distribution/pinned/reference-source-pins.md) — cache roots are supplied at runtime; no host absolute path is committed.
+- [`research/aios-plugin-distribution/reference-cache-verification.json`](research/aios-plugin-distribution/reference-cache-verification.json) — computed `verified: true` report for every reference pin, refreshed only by an explicit operator command: `node scripts/reference-cache.mjs --verify --out research/aios-plugin-distribution/reference-cache-verification.json` (`npm run reference:refresh`).
+- [`research/aios-plugin-distribution/reference-source-pins.md`](research/aios-plugin-distribution/reference-source-pins.md) — cache roots are supplied at runtime; no host absolute path is committed.
 
-Fresh-clone materialization: `node scripts/reference-cache.mjs --sync --cache-root <outside-workspace-dir>` adopts existing clean checkouts or fetches missing pins from the frozen baseline without auto-fetching existing ones; `--re-pin` is deliberate and records old/new hashes. The cache is large (cloudflare-docs alone is >1 GB even shallow), so a full working checkout is not embedded in git.
+`--verify` without `--out` prints the computed report without writing. `--check` fails (exit 1) when computed verification disagrees with the committed report. `--pin-baseline`/`--re-pin` only record tree hashes from checkouts the operator has already materialized; `--re-pin` adjusts history only for a deliberately changed authority commit. The cache is large (cloudflare-docs alone is >1 GB even shallow), so a full working checkout is not embedded in git.
 
-The AI OS plugin inventory additionally requires `--reference-cache <root>` (or `AIOS_REFERENCE_CACHE`); a static `status: VERIFIED` is not accepted. Without the cache root, reference pins become `reference-unverified` and `--require-complete` exits non-zero. The six primary bundle sources are **not** cache-pinned: the audit records their current HEAD, branch or detached state, and dirty state as an explicit point-in-time working-tree snapshot (`snapshot.kind = point-in-time-working-tree-scan`, `primarySourcesPinnedInReferenceCache = false`).
+The AI OS plugin inventory additionally requires `--reference-cache <root>` (or `AIOS_REFERENCE_CACHE`); a static `status: VERIFIED` is not accepted. Without the cache root, reference pins become `reference-unverified` and `--require-complete` exits non-zero. The six primary bundle sources are **not** cache-pinned: the audit records their current HEAD, branch or detached state and dirty state as an explicit point-in-time working-tree snapshot (`snapshot.kind = point-in-time-working-tree-scan`, `primarySourcesPinnedInReferenceCache = false`). Runtime roots are supplied without committing host paths through the env names in [`research/aios-plugin-distribution/inventory-source-map.json`](research/aios-plugin-distribution/inventory-source-map.json) (`AIOS_SOURCE_ROOT_GLAUDE_GODE_HARNESS`, `AIOS_SOURCE_ROOT_DSH_RACE_TEAM`, `AIOS_SOURCE_ROOT_GLAUDE_GODE_V2`, `AIOS_SOURCE_ROOT_DSH_BUNDLES`, `AIOS_SOURCE_ROOT_AI_OS_SHELL`, `AIOS_SOURCE_ROOT_AI_OS_HARNESS`), or with explicit `--source <label>=<runtime-path>` arguments which take precedence. Set the env vars and run `node scripts/plugin-inventory.mjs --scan --require-complete` to regenerate the audit; `node scripts/plugin-inventory.mjs --check` validates the committed audit (scope reconciliation, 6 primary + 16 reference counts, 63 classified items, 0 blocking, declared coverage gaps and recomputed run id) without scanning or writing.
+
+`COMPLETE` / `ELIGIBLE_FOR_OWNER_REVIEW` is emitted only with the declared `coverageGaps` in the audit: `GAP-REFERENCE-PIN-ONLY` (16 reference-only repos are pin-verified, not content-scanned), `GAP-PRIMARY-SNAPSHOT` (6 primary sources are dirty point-in-time working trees, not clean-checkout pins), `GAP-ALIASES-NOT-SCANNED` (5 local aliases/copies are mapped, not separately scanned), and `GAP-PHASE2-OWNER` (Phase 2 target repository, published registry URL, clean-profile install, Open Chat extraction, resource/Container-tab declaration, fleet-wide inventory and licence decisions remain owner-gated). The audit `generatedAt` is the actual run time.
 
 ## Plugin packaging gate (local only)
 
@@ -214,14 +216,16 @@ The AI OS plugin-distribution Phase 1 gate is repository-local and never install
 ```sh
 npm run plugins:gate
 npm run plugins:inventory
+npm run plugins:evidence
 npm run plugins:registry
 npm run plugins:test
 ```
 
-- `node scripts/bundle-manifest-gate.mjs --all` validates the root bundle and three examples. Local mode passes `@local`/private packages with a non-publishable warning. `--publish` remains blocked until owner identity, licence and source decisions are recorded.
-- `node scripts/plugin-inventory.mjs --scan` writes deterministic inventory evidence. Primary sources are read-only point-in-time working-tree scans; reference-only pins require `AIOS_REFERENCE_CACHE` and computed cache verification.
-- `node scripts/plugin-registry-check.mjs --self-test` validates built-in format-1 fixtures; `--index <file> --bundles <dir>` validates a real index and package parity.
-- `npm run plugins:test` runs the plugin gate, inventory, registry, ledger and integration acceptance tests.
+- `node scripts/bundle-manifest-gate.mjs --all` validates the root bundle and three examples. Local mode passes `@local`/private packages with a non-publishable warning. `--publish` remains blocked until owner identity, licence and source decisions are recorded. `--ledger <sqlite-file>` writes digest-bound pass/fail evidence (manifest SHA-256, publish mode, full check array) to the derived local ledger; without it no ledger is written.
+- `node scripts/plugin-inventory.mjs --scan --require-complete` writes deterministic inventory evidence; `--check` validates the committed audit without writing. Primary sources are read-only point-in-time working-tree scans; reference-only pins require `AIOS_REFERENCE_CACHE` and computed cache verification. `--ledger <sqlite-file>` writes inventory rows to the derived ledger only when explicitly requested.
+- `node scripts/plugin-registry-check.mjs --self-test` validates built-in format-1 fixtures; `--index <file> --bundles <dir>` validates a real index and package parity, and `--ledger <sqlite-file>` writes digest-bound evidence (index SHA-256, package-manifest digest, check/error array).
+- `npm run plugins:test` runs the five plugin test suites (bundle gate, inventory, registry, ledger and integration). `npm run check` additionally runs the baseline-tree-manifest and reference-cache suites, the inventory evidence check and the non-mutating reference check.
+- `npm run check` also runs `node scripts/plugin-inventory.mjs --check`, `npm run reference:verify` (non-mutating `--check`) and `node scripts/verify-baseline-manifest.mjs`; a successful check leaves the tracked evidence byte-identical. `npm run reference:refresh` is the explicit operator refresh for the reference verification report.
 
 The gate boundary and new paths are recorded in [`docs/APPLICATION_STRUCTURE.md`](docs/APPLICATION_STRUCTURE.md).
 

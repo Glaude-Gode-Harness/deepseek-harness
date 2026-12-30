@@ -258,6 +258,11 @@
       "additionalProperties": false,
       "required": ["diagrams"],
       "properties": {
+        "baseCommit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{7,40}$",
+          "description": "Optional pre-implementation base commit. When present, design.fileStructure actions are evaluated against this base: create = path absent at base, modify/delete = path present at base. Without it, actions are evaluated against the current working tree as before."
+        },
         "workflows": {
           "type": "array",
           "minItems": 1,

@@ -6,6 +6,8 @@ import path from 'node:path'
 import {
   verifyBaselineManifest,
   BaselineManifestError,
+  safeManifestPath,
+  resolveContainedRepoFile,
   DEFAULT_BASELINE_MANIFEST,
   repoRoot,
 } from '../scripts/verify-baseline-manifest.mjs'
@@ -65,4 +67,33 @@ test('baseline-tree-manifest fails closed on path/count tampering and missing hi
   const historicalPath = path.join(dir, 'bad-historical.json')
   fs.writeFileSync(historicalPath, JSON.stringify(historical, null, 2) + '\n', 'utf8')
   assert.throws(() => verifyBaselineManifest({ manifestFile: historicalPath }), (err) => err instanceof BaselineManifestError && err.ruleId === 'BASELINE-HISTORICAL-MISSING')
+})
+
+test('baseline-tree-manifest rejects backslash traversal, symlink escape and unsafe manifest paths before reading outside the root', (t) => {
+  assert.equal(safeManifestPath('research/aios-plugin-distribution/baseline.json'), true)
+  for (const bad of ['..\\..\\outside.json', 'C:\\outside.json', '/etc/passwd', 'a/../b', '..', '', 'a//b', 'a\\b', '//server/share/x']) {
+    assert.equal(safeManifestPath(bad), false, bad)
+  }
+  const dir = tmpDir(t)
+  const original = JSON.parse(fs.readFileSync(path.join(repoRoot, DEFAULT_BASELINE_MANIFEST), 'utf8'))
+  for (const traversal of ['..\\..\\outside.json', 'research\\..\\..\\outside.json', 'C:\\Windows\\win.ini']) {
+    const manifest = structuredClone(original)
+    manifest.historicalUnbornCapture.manifestPath = traversal
+    const manifestPath = path.join(dir, 'bad-traversal.json')
+    fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n', 'utf8')
+    assert.throws(
+      () => verifyBaselineManifest({ manifestFile: manifestPath }),
+      (err) => err instanceof BaselineManifestError && err.ruleId === 'BASELINE-MANIFEST-MALFORMED',
+      traversal,
+    )
+  }
+  // A manifest path must not traverse through a symlink/junction to an out-of-root file.
+  const repo = path.join(dir, 'repo')
+  const outside = path.join(dir, 'outside')
+  fs.mkdirSync(repo, { recursive: true })
+  fs.mkdirSync(outside, { recursive: true })
+  fs.writeFileSync(path.join(outside, 'capture.json'), '{"fileCount":1}', 'utf8')
+  fs.symlinkSync(outside, path.join(repo, 'link'), 'junction')
+  assert.equal(resolveContainedRepoFile(repo, 'link/capture.json'), null)
+  assert.equal(resolveContainedRepoFile(repo, 'missing.json'), path.join(repo, 'missing.json'))
 })

@@ -13,7 +13,8 @@ export const DEFAULT_SCOPE = 'settings/plugin-inventory-scope.json'
 export const DEFAULT_JSON_OUT = 'docs/audits/aios-plugin-inventory-2026-12-29.json'
 export const DEFAULT_MD_OUT = 'docs/audits/aios-plugin-inventory-2026-12-29.md'
 export const DEFAULT_DEPENDENCIES_FILE = 'research/aios-plugin-distribution/external-dependencies.json'
-export const DEFAULT_CREATED_AT = '2026-12-29T00:00:00.000Z'
+export const DEFAULT_SOURCE_MAP = 'research/aios-plugin-distribution/inventory-source-map.json'
+export const COVERAGE_GAP_IDS = ['GAP-REFERENCE-PIN-ONLY', 'GAP-PRIMARY-SNAPSHOT', 'GAP-ALIASES-NOT-SCANNED', 'GAP-PHASE2-OWNER']
 export const INVENTORY_SCHEMA = JSON.parse(fs.readFileSync(path.join(repoRoot, 'spec/schemas/aios-plugin-distribution/inventory-record.schema.json'), 'utf8'))
 
 const KINDS = INVENTORY_SCHEMA.properties.kind.enum
@@ -58,7 +59,34 @@ function canonical(value) {
 }
 
 function isSafeRepoRelative(p) {
-  return typeof p === 'string' && p.length > 0 && !p.startsWith('/') && !/^[A-Za-z]:/.test(p) && !p.startsWith('\\\\') && !p.split('/').includes('..')
+  return typeof p === 'string' && p.length > 0 && !p.includes('\\') && !p.startsWith('/') && !/^[A-Za-z]:/.test(p) && !p.startsWith('\\\\') && !p.split('/').includes('..')
+}
+
+function resolveInsideRoot(root, rel) {
+  if (!isSafeRepoRelative(rel)) return null
+  const abs = path.resolve(root, ...rel.split('/'))
+  const relCheck = path.relative(root, abs)
+  if (relCheck === '' || relCheck.startsWith('..') || path.isAbsolute(relCheck)) return null
+  try {
+    const realRoot = fs.realpathSync(root)
+    const realAbs = fs.realpathSync(abs)
+    const realRel = path.relative(realRoot, realAbs)
+    if (realRel === '' || realRel.startsWith('..') || path.isAbsolute(realRel)) return null
+  } catch {
+    return null
+  }
+  return abs
+}
+
+function realDirInside(root, candidate) {
+  try {
+    const realRoot = fs.realpathSync(root)
+    const realCandidate = fs.realpathSync(candidate)
+    const rel = path.relative(realRoot, realCandidate)
+    return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel))
+  } catch {
+    return false
+  }
 }
 
 function containsUnsafePathOrSecret(value) {
@@ -174,7 +202,8 @@ export function loadDependencyRegister(file = path.join(repoRoot, DEFAULT_DEPEND
     if (!dep || typeof dep !== 'object' || typeof dep.registerId !== 'string' || !dep.registerId) continue
     if (typeof dep.sourceRepo !== 'string' || !dep.sourceRepo) continue
     const validCommit = typeof dep.commitSha === 'string' && /^[0-9a-f]{40}$/.test(dep.commitSha)
-    const validArtifact = typeof dep.artifactPath === 'string' && isSafeRepoRelative(dep.artifactPath) && fs.existsSync(path.join(repoRoot, dep.artifactPath))
+    const artifactAbs = typeof dep.artifactPath === 'string' ? resolveInsideRoot(repoRoot, dep.artifactPath) : null
+    const validArtifact = Boolean(artifactAbs && fs.statSync(artifactAbs, { throwIfNoEntry: false })?.isFile())
     const validStatus = dep.status === 'VERIFIED'
     const validDate = typeof dep.retrievedAt === 'string' && dep.retrievedAt.length > 0
     const pinned = validCommit && validArtifact && validStatus && validDate
@@ -235,27 +264,86 @@ function runGit(root, args) {
   }
 }
 
-function resolveGitDir(root) {
+function resolveContainedGitDir(root) {
   const dotGit = path.join(root, '.git')
-  if (!fs.existsSync(dotGit)) return null
-  const st = fs.statSync(dotGit)
-  if (st.isDirectory()) return dotGit
-  if (!st.isFile()) return null
-  const text = fs.readFileSync(dotGit, 'utf8').trim()
+  let lst
+  try {
+    lst = fs.lstatSync(dotGit)
+  } catch {
+    return { ok: false, reason: 'not a git repository' }
+  }
+  if (lst.isSymbolicLink()) return { ok: false, reason: 'git metadata symlink escapes the repository root' }
+  if (lst.isDirectory()) {
+    if (!realDirInside(root, dotGit)) return { ok: false, reason: 'git metadata escapes the repository root' }
+    return { ok: true, gitDir: dotGit }
+  }
+  if (!lst.isFile()) return { ok: false, reason: 'git metadata is not a directory or gitdir file' }
+  let text
+  try {
+    text = fs.readFileSync(dotGit, 'utf8').trim()
+  } catch {
+    return { ok: false, reason: 'gitdir file is unreadable' }
+  }
   const m = /^gitdir:\s*(.+)$/i.exec(text)
-  if (!m) return null
-  const gitDir = path.resolve(root, m[1])
+  if (!m) return { ok: false, reason: 'gitdir file is malformed' }
+  const raw = m[1].trim()
+  if (!raw || raw.includes('\0') || raw.includes('\\') || /^[A-Za-z]:/.test(raw) || raw.startsWith('/')) {
+    return { ok: false, reason: 'git metadata escapes the repository root' }
+  }
+  const gitDir = path.resolve(root, raw)
   const rel = path.relative(root, gitDir)
-  if (rel.startsWith('..') || path.isAbsolute(rel)) return null
-  return gitDir
+  if (rel === '' || rel.startsWith('..') || path.isAbsolute(rel)) return { ok: false, reason: 'git metadata escapes the repository root' }
+  if (!realDirInside(root, gitDir)) return { ok: false, reason: 'git metadata escapes the repository root' }
+  return { ok: true, gitDir }
+}
+
+function safeRefName(ref) {
+  if (typeof ref !== 'string' || !ref.startsWith('refs/') || ref.includes('\\') || ref.includes('\0')) return false
+  if (ref.includes('..') || ref.includes('//') || ref.endsWith('/')) return false
+  return ref.split('/').every((part) => part && part !== '.' && part !== '..' && /^[A-Za-z0-9._-]+$/.test(part))
+}
+
+function nearestExistingRealInside(root, candidate) {
+  let current = candidate
+  for (;;) {
+    try {
+      const lst = fs.lstatSync(current)
+      if (lst.isSymbolicLink()) return false
+      return realDirInside(root, current)
+    } catch {
+      const parent = path.dirname(current)
+      if (parent === current) return false
+      current = parent
+    }
+  }
+}
+
+function containedGitFile(gitDir, candidate) {
+  const abs = path.resolve(gitDir, candidate)
+  const rel = path.relative(gitDir, abs)
+  if (rel === '' || rel.startsWith('..') || path.isAbsolute(rel)) return null
+  let current = gitDir
+  for (const part of rel.split(path.sep)) {
+    current = path.join(current, part)
+    try {
+      if (fs.lstatSync(current).isSymbolicLink()) return null
+    } catch {
+      // A missing tail is legitimate for an unborn branch; containment is still checked below.
+    }
+  }
+  if (!nearestExistingRealInside(gitDir, abs)) return null
+  return abs
 }
 
 function readGitDirFallback(root) {
-  const gitDir = resolveGitDir(root)
-  if (!gitDir) return { ok: false, reason: 'not a git repository' }
+  const resolved = resolveContainedGitDir(root)
+  if (!resolved.ok) return { ok: false, reason: resolved.reason }
+  const gitDir = resolved.gitDir
   let headText
   try {
-    headText = fs.readFileSync(path.join(gitDir, 'HEAD'), 'utf8').trim()
+    const headAbs = path.join(gitDir, 'HEAD')
+    if (fs.lstatSync(headAbs).isSymbolicLink()) return { ok: false, reason: 'git HEAD is a symlink' }
+    headText = fs.readFileSync(headAbs, 'utf8').trim()
   } catch {
     return { ok: false, reason: 'git HEAD is unreadable' }
   }
@@ -266,13 +354,15 @@ function readGitDirFallback(root) {
   } else {
     const m = /^ref:\s*(\S+)$/.exec(headText)
     if (!m) return { ok: false, reason: 'git HEAD is malformed' }
-    const refPath = path.join(gitDir, ...m[1].split('/'))
+    if (!safeRefName(m[1])) return { ok: false, reason: 'git HEAD ref escapes the repository root' }
+    const refPath = containedGitFile(gitDir, m[1])
+    if (!refPath) return { ok: false, reason: 'git HEAD ref escapes the repository root' }
     if (fs.existsSync(refPath)) {
       const raw = fs.readFileSync(refPath, 'utf8').trim()
       if (/^[0-9a-f]{40}$/i.test(raw)) commit = raw.toLowerCase()
     } else {
-      const packed = path.join(gitDir, 'packed-refs')
-      if (fs.existsSync(packed)) {
+      const packed = containedGitFile(gitDir, 'packed-refs')
+      if (packed && fs.existsSync(packed)) {
         const line = fs.readFileSync(packed, 'utf8').split(/\r?\n/).find((l) => l.endsWith(` ${m[1]}`))
         if (line && /^[0-9a-f]{40}\b/i.test(line)) commit = line.slice(0, 40).toLowerCase()
       }
@@ -281,6 +371,36 @@ function readGitDirFallback(root) {
   }
   const entries = fs.readdirSync(root).filter((name) => name !== '.git')
   return { ok: true, commit, unborn, dirty: unborn ? entries.length > 0 : true, source: 'dot-git-fallback', branch: null, detachedHead: false }
+}
+
+function unsafeHeadReason(gitDir) {
+  try {
+    const headAbs = path.join(gitDir, 'HEAD')
+    const lst = fs.lstatSync(headAbs)
+    if (lst.isSymbolicLink()) return 'git HEAD is a symlink'
+    const text = fs.readFileSync(headAbs, 'utf8').trim()
+    if (/^[0-9a-f]{40}$/i.test(text)) return null
+    const m = /^ref:\s*(\S+)$/.exec(text)
+    if (!m) return 'git HEAD is malformed'
+    if (!safeRefName(m[1])) return 'git HEAD ref escapes the repository root'
+    if (!containedGitFile(gitDir, m[1])) return 'git HEAD ref escapes the repository root'
+    return null
+  } catch {
+    // Missing/unreadable HEAD is reported by the fallback path.
+    return null
+  }
+}
+
+function sameRealPath(a, b) {
+  try {
+    const ra = fs.realpathSync(a)
+    const rb = fs.realpathSync(b)
+    return process.platform === 'win32' ? ra.toLowerCase() === rb.toLowerCase() : ra === rb
+  } catch {
+    const pa = path.resolve(a)
+    const pb = path.resolve(b)
+    return process.platform === 'win32' ? pa.toLowerCase() === pb.toLowerCase() : pa === pb
+  }
 }
 
 export function readRepositoryState(root) {
@@ -294,12 +414,20 @@ export function readRepositoryState(root) {
   const entries = fs.readdirSync(root)
   if (entries.length === 0) return { ok: false, reason: 'repository is empty' }
   if (!fs.existsSync(path.join(root, '.git'))) return { ok: false, reason: 'not a git repository' }
+  const dotCheck = resolveContainedGitDir(root)
+  if (!dotCheck.ok) return { ok: false, reason: dotCheck.reason }
+  const headReason = unsafeHeadReason(dotCheck.gitDir)
+  if (headReason) return { ok: false, reason: headReason }
 
   const inside = runGit(root, ['rev-parse', '--is-inside-work-tree'])
   if (!inside.ok || inside.stdout.trim() !== 'true') {
     const fallback = readGitDirFallback(root)
     if (!fallback.ok) return fallback
     return fallback
+  }
+  const topProbe = runGit(root, ['rev-parse', '--show-toplevel'])
+  if (!topProbe.ok || !topProbe.stdout.trim() || !sameRealPath(topProbe.stdout.trim(), root)) {
+    return { ok: false, reason: 'repository root is not the git worktree top level (ancestor repository ignored)' }
   }
 
   const head = runGit(root, ['rev-parse', '--verify', 'HEAD'])
@@ -502,8 +630,41 @@ export function validateInventoryRecord(record) {
   return true
 }
 
-function readSourceMap(scope, sources = []) {
+export function loadSourceMap(file = path.join(repoRoot, DEFAULT_SOURCE_MAP)) {
+  let text
+  try {
+    text = fs.readFileSync(file, 'utf8')
+  } catch {
+    fail('INVENTORY-SOURCE-MAP-ABSENT', 'inventory source map is missing or unreadable')
+  }
+  let map
+  try {
+    map = JSON.parse(text)
+  } catch {
+    fail('INVENTORY-SOURCE-MAP-MALFORMED', 'inventory source map is not valid JSON')
+  }
+  if (!map || map.schema !== 1 || map.kind !== 'inventory-source-map' || !Array.isArray(map.sources)) {
+    fail('INVENTORY-SOURCE-MAP-MALFORMED', 'source map shape is invalid')
+  }
+  const seen = new Set()
+  const entries = []
+  for (const entry of map.sources) {
+    if (!entry || typeof entry.label !== 'string' || !entry.label || typeof entry.env !== 'string' || !/^[A-Z][A-Z0-9_]{2,63}$/.test(entry.env)) {
+      fail('INVENTORY-SOURCE-MAP-MALFORMED', 'source map entry must declare label and env name')
+    }
+    if (seen.has(entry.label)) fail('INVENTORY-SOURCE-MAP-MALFORMED', `duplicate source map label ${entry.label}`)
+    seen.add(entry.label)
+    entries.push({ label: entry.label, env: entry.env })
+  }
+  return { file, sources: entries }
+}
+
+function readSourceMap(scope, sources = [], sourceMap = { sources: [] }) {
   const byLabel = new Map()
+  const explicitLabels = new Set()
+  const repositories = normalizeScopeRepositories(scope)
+  const aliasToRepo = new Map((scope.localAliases ?? []).map((a) => [a.label, a.for]))
+  const scopeLabels = new Set([...repositories.map((r) => r.id), ...aliasToRepo.keys()])
   for (const raw of sources) {
     if (typeof raw !== 'string') fail('INVENTORY-SOURCE-MALFORMED', 'source must be label=path')
     const idx = raw.indexOf('=')
@@ -514,9 +675,19 @@ function readSourceMap(scope, sources = []) {
     const abs = path.resolve(runtimePath)
     if (!byLabel.has(label)) byLabel.set(label, [])
     byLabel.get(label).push(abs)
+    explicitLabels.add(label)
   }
-  const repositories = normalizeScopeRepositories(scope)
-  const aliasToRepo = new Map((scope.localAliases ?? []).map((a) => [a.label, a.for]))
+  const envSupplied = new Set()
+  for (const entry of sourceMap.sources ?? []) {
+    if (explicitLabels.has(entry.label)) continue
+    if (!scopeLabels.has(entry.label)) continue
+    const runtimePath = process.env[entry.env]
+    if (typeof runtimePath !== 'string' || !runtimePath.trim()) continue
+    const abs = path.resolve(runtimePath)
+    if (!byLabel.has(entry.label)) byLabel.set(entry.label, [])
+    byLabel.get(entry.label).push(abs)
+    envSupplied.add(entry.label)
+  }
   const repoRoots = new Map()
   for (const [label, paths] of byLabel.entries()) {
     const repoId = repositories.some((r) => r.id === label) ? label : aliasToRepo.get(label)
@@ -528,7 +699,10 @@ function readSourceMap(scope, sources = []) {
   for (const [repoId, roots] of repoRoots.entries()) {
     if (roots.length > 1) fail('INVENTORY-AMBIGUOUS-SOURCE', `multiple runtime roots supplied for ${repoId}`)
   }
-  return new Map([...repoRoots.entries()].map(([k, v]) => [k, v[0]]))
+  const mapping = (sourceMap.sources ?? [])
+    .filter((entry) => scopeLabels.has(entry.label))
+    .map((entry) => ({ label: entry.label, env: entry.env, supplied: explicitLabels.has(entry.label) || envSupplied.has(entry.label) }))
+  return { repoRoots: new Map([...repoRoots.entries()].map(([k, v]) => [k, v[0]])), mapping }
 }
 
 function sanitizePathLabel(file) {
@@ -537,18 +711,27 @@ function sanitizePathLabel(file) {
   return posix
 }
 
+function repoRelativeLabel(file) {
+  const abs = path.resolve(file)
+  const rel = path.relative(repoRoot, abs).replace(/\\/g, '/')
+  return rel && !rel.startsWith('..') && !path.isAbsolute(rel) ? rel : path.basename(abs)
+}
+
 export function scanInventory({
   scopeFile = path.join(repoRoot, DEFAULT_SCOPE),
   sources = [],
-  createdAt = DEFAULT_CREATED_AT,
+  createdAt = null,
+  sourceMapFile = path.join(repoRoot, DEFAULT_SOURCE_MAP),
   dependenciesFile = path.join(repoRoot, DEFAULT_DEPENDENCIES_FILE),
   referenceCacheRoot = process.env.AIOS_REFERENCE_CACHE ?? null,
   referenceBaselineFile = path.join(repoRoot, DEFAULT_REFERENCE_BASELINE_FILE),
 } = {}) {
   const scope = loadScope(scopeFile)
-  if (!Number.isFinite(Date.parse(createdAt))) fail('INVENTORY-CREATED-AT-INVALID', 'createdAt must be ISO date-time')
+  const effectiveCreatedAt = createdAt ?? new Date().toISOString()
+  if (!Number.isFinite(Date.parse(effectiveCreatedAt))) fail('INVENTORY-CREATED-AT-INVALID', 'createdAt must be ISO date-time')
   const repositories = normalizeScopeRepositories(scope)
-  const repoRoots = readSourceMap(scope, sources)
+  const sourceMap = loadSourceMap(sourceMapFile)
+  const { repoRoots, mapping: sourceMapping } = readSourceMap(scope, sources, sourceMap)
   const pins = repositories.some((r) => r.kind === 'reference-only') ? loadDependencyRegister(dependenciesFile) : new Map()
   let referenceVerification = null
   let referenceVerificationError = null
@@ -558,7 +741,7 @@ export function scanInventory({
         cacheRoot: referenceCacheRoot,
         dependenciesFile,
         baselineFile: referenceBaselineFile,
-        now: createdAt,
+        now: effectiveCreatedAt,
         allowIncompletePins: true,
       })
     } catch (err) {
@@ -745,7 +928,7 @@ export function scanInventory({
         sourceCommit: state.commit,
         notes: `Repository-level ${repo.kind} record; no package/bundle candidate discovered` + (state.unborn ? '; unborn HEAD (no commits)' : ''),
         classificationStatus: 'classified',
-        createdAt,
+        createdAt: effectiveCreatedAt,
       })
     }
     for (const item of repoItems) items.push(item)
@@ -782,11 +965,43 @@ export function scanInventory({
 
   const primaryComplete = repoSummaries.filter((r) => r.scopeKind === 'primary').every((r) => r.status === 'scanned' || r.status === 'out-of-scope' || (r.required === false && r.status === 'unavailable'))
   const referencesComplete = repoSummaries.filter((r) => r.scopeKind === 'reference-only').every((r) => r.pinned === true && (r.status === 'pinned-reference' || r.status === 'scanned'))
-  const complete = blocking.length === 0 && primaryComplete && referencesComplete && items.every((i) => i.classificationStatus === 'classified')
+  const aliases = scope.localAliases ?? []
+  const coverageGaps = [
+    {
+      id: 'GAP-REFERENCE-PIN-ONLY',
+      declared: true,
+      scope: 'reference-only',
+      count: repositories.filter((r) => r.kind === 'reference-only').length,
+      description: 'Reference-only repositories are pin-verified from the frozen reference cache; they are not content-scanned for bundle candidates, so each has itemCount 0 in this inventory.',
+    },
+    {
+      id: 'GAP-PRIMARY-SNAPSHOT',
+      declared: true,
+      scope: 'primary',
+      count: repositories.filter((r) => r.kind === 'primary').length,
+      description: 'Primary bundle sources are scanned in place as point-in-time working-tree snapshots; HEAD, branch/detached state and dirty state are recorded, but they are not detached at pinned commits and the scan is not a clean-checkout reproduction.',
+    },
+    {
+      id: 'GAP-ALIASES-NOT-SCANNED',
+      declared: true,
+      scope: 'localAliases',
+      count: aliases.length,
+      description: 'Local alias/copy locations are mapped to canonical scope records and are not scanned as separate repositories.',
+    },
+    {
+      id: 'GAP-PHASE2-OWNER',
+      declared: true,
+      scope: 'phase2',
+      count: null,
+      description: 'Phase 2 target repository, published registry URL, clean-profile install, Open Chat extraction, resource/Container-tab declaration, fleet-wide inventory and licence decisions remain owner-gated and are not claimed by this Phase 1 inventory.',
+    },
+  ]
+  const coverageGapsDeclared = coverageGaps.length === COVERAGE_GAP_IDS.length && coverageGaps.every((gap) => gap.declared === true && COVERAGE_GAP_IDS.includes(gap.id))
+  const complete = coverageGapsDeclared && blocking.length === 0 && primaryComplete && referencesComplete && items.every((i) => i.classificationStatus === 'classified')
   const runId = `inv-${sha256(canonical({ scopeVersion: scope.scopeVersion, repositories: repoSummaries, items: items.map((i) => ({ ...i, runId: '', createdAt: '' })) })).slice(0, 16)}`
   for (const item of items) {
     item.runId = runId
-    item.createdAt = createdAt
+    item.createdAt = effectiveCreatedAt
     validateInventoryRecord(item)
   }
   const primarySnapshot = repoSummaries
@@ -803,7 +1018,7 @@ export function scanInventory({
     schema: 1,
     scanId: runId,
     runId,
-    generatedAt: createdAt,
+    generatedAt: effectiveCreatedAt,
     mode: 'read_only_local_bounded',
     scope: sanitizePathLabel(scopeFile),
     scopeVersion: scope.scopeVersion,
@@ -816,11 +1031,19 @@ export function scanInventory({
       total: repositories.length,
       primary: repositories.filter((r) => r.kind === 'primary').length,
       referenceOnly: repositories.filter((r) => r.kind === 'reference-only').length,
-      aliases: (scope.localAliases ?? []).length,
+      aliases: aliases.length,
+    },
+    coverageGaps,
+    coverageGapsDeclared,
+    sourceRoots: {
+      kind: 'runtime-env-label-map',
+      mapFile: repoRelativeLabel(sourceMapFile),
+      command: 'node scripts/plugin-inventory.mjs --scan --require-complete',
+      labels: sourceMapping,
     },
     snapshot: {
       kind: 'point-in-time-working-tree-scan',
-      capturedAt: createdAt,
+      capturedAt: effectiveCreatedAt,
       primarySourcesPinnedInReferenceCache: false,
       note: 'Primary bundle sources are scanned in place from the local working trees found on the host. Their current HEAD commit, branch or detached state, and dirty state are recorded per repository. They are not detached at pinned commits and the scan is a point-in-time snapshot, not a clean-checkout reproduction. Reference-only repositories are verified from the frozen reference cache.',
       primary: primarySnapshot,
@@ -851,6 +1074,11 @@ export function renderInventoryMarkdown(result) {
     `- **Scope mode:** ${result.scopeMode}`,
     `- **Scope repositories:** ${result.scopeCounts.total} (${result.scopeCounts.primary} primary, ${result.scopeCounts.referenceOnly} reference-only); aliases/copies: ${result.scopeCounts.aliases}`,
     '- **Snapshot semantics:** point-in-time working-tree scan; primary sources are read in place at their current HEAD (not detached at pinned commits). Commit, branch/detached and dirty state are recorded below; reference-only pins come from the frozen reference cache.',
+    `- **Source roots:** runtime-supplied labels mapped by \`${result.sourceRoots.mapFile}\`; no host paths are stored in this report.`,
+    '',
+    '## Known coverage gaps',
+    '',
+    ...result.coverageGaps.map((gap) => `- \`${gap.id}\` — ${mdEscape(gap.description)}`),
     '',
     '## Primary source snapshot',
     '',
@@ -903,11 +1131,101 @@ export function writeInventoryOutputs(result, { format = 'both', jsonOut = path.
   return { jsonOut, mdOut }
 }
 
+export function verifyInventoryEvidence({
+  jsonFile = path.join(repoRoot, DEFAULT_JSON_OUT),
+  mdFile = path.join(repoRoot, DEFAULT_MD_OUT),
+  scopeFile = path.join(repoRoot, DEFAULT_SCOPE),
+} = {}) {
+  const scope = loadScope(scopeFile)
+  const repositories = normalizeScopeRepositories(scope)
+  let audit
+  try {
+    audit = JSON.parse(fs.readFileSync(jsonFile, 'utf8'))
+  } catch {
+    fail('INVENTORY-EVIDENCE-MALFORMED', 'inventory audit JSON is missing or not valid JSON')
+  }
+  let md
+  try {
+    md = fs.readFileSync(mdFile, 'utf8')
+  } catch {
+    fail('INVENTORY-EVIDENCE-MALFORMED', 'inventory audit markdown is missing or unreadable')
+  }
+  assertSafeOutput(audit)
+  assertSafeOutput(md)
+  if (audit.schema !== 1 || audit.mode !== 'read_only_local_bounded') fail('INVENTORY-EVIDENCE-MALFORMED', 'audit schema/mode is invalid')
+  if (audit.scopeVersion !== scope.scopeVersion) fail('INVENTORY-EVIDENCE-DRIFT', `audit scopeVersion ${audit.scopeVersion} does not match scope ${scope.scopeVersion}`)
+  if (audit.scopeMode !== 'split-primary-reference' || audit.scopeOwnerApproved !== true) fail('INVENTORY-EVIDENCE-DRIFT', 'audit must record the owner-approved split-primary-reference scope')
+  const expectedCounts = {
+    total: repositories.length,
+    primary: repositories.filter((r) => r.kind === 'primary').length,
+    referenceOnly: repositories.filter((r) => r.kind === 'reference-only').length,
+    aliases: (scope.localAliases ?? []).length,
+  }
+  for (const key of Object.keys(expectedCounts)) {
+    if (audit.scopeCounts?.[key] !== expectedCounts[key]) fail('INVENTORY-EVIDENCE-DRIFT', `scopeCounts.${key} does not match scope`)
+  }
+  if (!Array.isArray(audit.repositories) || audit.repositories.length !== expectedCounts.total) fail('INVENTORY-EVIDENCE-DRIFT', 'repository summary count does not match scope')
+  const scopeById = new Map(repositories.map((r) => [r.id, r]))
+  const seenRepos = new Set()
+  for (const summary of audit.repositories) {
+    if (!summary || typeof summary.repo !== 'string' || !scopeById.has(summary.repo)) fail('INVENTORY-EVIDENCE-DRIFT', 'repository summary has an unknown repo id')
+    if (seenRepos.has(summary.repo)) fail('INVENTORY-EVIDENCE-DRIFT', `duplicate repository summary ${summary.repo}`)
+    seenRepos.add(summary.repo)
+    const definition = scopeById.get(summary.repo)
+    if (summary.scopeKind !== definition.kind) fail('INVENTORY-EVIDENCE-DRIFT', `repository ${summary.repo} scopeKind mismatch`)
+    if (definition.kind === 'reference-only') {
+      if (summary.status !== 'pinned-reference' || summary.pinned !== true || summary.pin?.verified !== true) fail('INVENTORY-EVIDENCE-INCOMPLETE', `reference-only repository ${summary.repo} is not verified as pinned-reference`)
+    } else if (summary.status !== 'scanned' && !(summary.status === 'out-of-scope' && definition.disposition?.status === 'out-of-scope')) {
+      fail('INVENTORY-EVIDENCE-INCOMPLETE', `primary repository ${summary.repo} is not scanned or owner-dispositioned out-of-scope`)
+    }
+  }
+  if (!Array.isArray(audit.coverageGaps) || audit.coverageGaps.length === 0) fail('INVENTORY-EVIDENCE-GAPS', 'coverageGaps must be declared')
+  const gapIds = new Set(audit.coverageGaps.filter((gap) => gap && gap.declared === true).map((gap) => gap.id))
+  for (const id of COVERAGE_GAP_IDS) if (!gapIds.has(id)) fail('INVENTORY-EVIDENCE-GAPS', `coverage gap ${id} is not declared`)
+  if (audit.coverageGapsDeclared !== true) fail('INVENTORY-EVIDENCE-GAPS', 'coverageGapsDeclared must be true')
+  if (!Array.isArray(audit.items) || audit.items.length === 0) fail('INVENTORY-EVIDENCE-MALFORMED', 'audit items are missing')
+  for (const item of audit.items) {
+    validateInventoryRecord(item)
+    if (!seenRepos.has(item.repo)) fail('INVENTORY-EVIDENCE-DRIFT', `item ${item.itemId} references an unknown repo`)
+    if (item.classificationStatus !== 'classified') fail('INVENTORY-EVIDENCE-INCOMPLETE', `item ${item.itemId} is not classified`)
+  }
+  if (!Array.isArray(audit.blocking) || audit.blocking.length !== 0) fail('INVENTORY-EVIDENCE-INCOMPLETE', 'completed audit must have zero blocking findings')
+  if (audit.status !== 'COMPLETE' || audit.complete !== true || audit.migrationDecision !== 'ELIGIBLE_FOR_OWNER_REVIEW') fail('INVENTORY-EVIDENCE-INCOMPLETE', 'audit does not record COMPLETE / ELIGIBLE_FOR_OWNER_REVIEW')
+  if (audit.snapshot?.kind !== 'point-in-time-working-tree-scan' || audit.snapshot?.primarySourcesPinnedInReferenceCache !== false) fail('INVENTORY-EVIDENCE-DRIFT', 'snapshot semantics are not recorded')
+  if (!Array.isArray(audit.snapshot.primary) || audit.snapshot.primary.length !== expectedCounts.primary) fail('INVENTORY-EVIDENCE-DRIFT', 'primary snapshot count does not match scope')
+  for (const entry of audit.snapshot.primary) {
+    if (!scopeById.has(entry.repo) || scopeById.get(entry.repo).kind !== 'primary') fail('INVENTORY-EVIDENCE-DRIFT', `primary snapshot entry ${entry.repo} is not a primary scope repository`)
+    if (!('commit' in entry)) fail('INVENTORY-EVIDENCE-MALFORMED', `primary snapshot ${entry.repo} commit is missing`)
+    if (!['boolean', 'object'].includes(typeof entry.dirty)) fail('INVENTORY-EVIDENCE-MALFORMED', `primary snapshot ${entry.repo} dirty state is missing`)
+  }
+  if (audit.scanId !== audit.runId || !/^inv-[0-9a-f]{16}$/.test(String(audit.runId))) fail('INVENTORY-EVIDENCE-MALFORMED', 'runId is invalid')
+  if (!Number.isFinite(Date.parse(audit.generatedAt))) fail('INVENTORY-EVIDENCE-MALFORMED', 'generatedAt is invalid')
+  if (!audit.sourceRoots || audit.sourceRoots.kind !== 'runtime-env-label-map' || !Array.isArray(audit.sourceRoots.labels)) fail('INVENTORY-EVIDENCE-DRIFT', 'runtime source mapping is not recorded')
+  const expectedRunId = `inv-${sha256(canonical({ scopeVersion: audit.scopeVersion, repositories: audit.repositories, items: audit.items.map((i) => ({ ...i, runId: '', createdAt: '' })) })).slice(0, 16)}`
+  if (audit.runId !== expectedRunId) fail('INVENTORY-EVIDENCE-DRIFT', 'audit runId does not recompute from the recorded summaries and items')
+  for (const needle of ['## Known coverage gaps', ...COVERAGE_GAP_IDS, `- **Generated:** ${audit.generatedAt}`, `- **Run:** ${audit.runId}`, `- **Status:** ${audit.status}`]) {
+    if (!md.includes(needle)) fail('INVENTORY-EVIDENCE-DRIFT', `markdown audit is missing ${needle}`)
+  }
+  return {
+    ok: true,
+    runId: audit.runId,
+    status: audit.status,
+    complete: audit.complete,
+    migrationDecision: audit.migrationDecision,
+    repositories: audit.repositories.length,
+    items: audit.items.length,
+    coverageGaps: audit.coverageGaps.map((gap) => gap.id),
+    sourceLabels: audit.sourceRoots.labels.map((label) => label.label),
+  }
+}
+
 export function parseArgs(argv) {
   const opts = {
     scan: false,
+    checkEvidence: false,
     help: false,
     scopeFile: null,
+    sourceMapFile: null,
     sources: [],
     format: 'both',
     jsonOut: null,
@@ -917,14 +1235,16 @@ export function parseArgs(argv) {
     referenceCacheRoot: process.env.AIOS_REFERENCE_CACHE ?? null,
     referenceBaselineFile: null,
     requireComplete: false,
-    createdAt: DEFAULT_CREATED_AT,
+    createdAt: null,
   }
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i]
     if (arg === '--scan') opts.scan = true
+    else if (arg === '--check') opts.checkEvidence = true
     else if (arg === '--help' || arg === '-h') opts.help = true
     else if (arg === '--require-complete' || arg === '--migration-check') opts.requireComplete = true
     else if (arg === '--scope') { const v = argv[++i]; if (!v) fail('INVENTORY-USAGE', '--scope requires a value'); opts.scopeFile = v }
+    else if (arg === '--source-map') { const v = argv[++i]; if (!v) fail('INVENTORY-USAGE', '--source-map requires a value'); opts.sourceMapFile = v }
     else if (arg === '--source') { const v = argv[++i]; if (!v) fail('INVENTORY-USAGE', '--source requires a value'); opts.sources.push(v) }
     else if (arg === '--format') { const v = argv[++i]; if (!v) fail('INVENTORY-USAGE', '--format requires a value'); opts.format = v }
     else if (arg === '--json-out') { const v = argv[++i]; if (!v) fail('INVENTORY-USAGE', '--json-out requires a value'); opts.jsonOut = v }
@@ -936,9 +1256,10 @@ export function parseArgs(argv) {
     else if (arg === '--created-at') { const v = argv[++i]; if (!v) fail('INVENTORY-USAGE', '--created-at requires a value'); opts.createdAt = v }
     else fail('INVENTORY-USAGE', `unknown option ${arg}`)
   }
-  if (!opts.help && !opts.scan) fail('INVENTORY-USAGE', 'use --scan (or --help)')
+  if (!opts.help && !opts.scan && !opts.checkEvidence) fail('INVENTORY-USAGE', 'use --scan or --check (or --help)')
+  if (opts.scan && opts.checkEvidence) fail('INVENTORY-USAGE', 'use either --scan or --check')
   if (opts.format === null || opts.format === undefined || opts.format === '') fail('INVENTORY-USAGE', '--format requires a value')
-  if (opts.createdAt === null || opts.createdAt === undefined || opts.createdAt === '') fail('INVENTORY-USAGE', '--created-at requires a value')
+  if (opts.createdAt !== null && (typeof opts.createdAt !== 'string' || opts.createdAt === '')) fail('INVENTORY-USAGE', '--created-at requires a value')
   if (opts.sources.some((s) => !s)) fail('INVENTORY-USAGE', '--source requires label=path')
   return opts
 }
@@ -946,14 +1267,26 @@ export function parseArgs(argv) {
 export function cli(argv = process.argv.slice(2)) {
   const opts = parseArgs(argv)
   if (opts.help) {
-    console.log('Usage: node scripts/plugin-inventory.mjs --scan [--scope <file>] [--dependencies <file>] [--reference-cache <root>] [--reference-baseline <file>] [--source <label>=<runtime-path>]... [--format json|markdown|both] [--json-out <file>] [--md-out <file>] [--ledger <file>] [--require-complete] [--created-at <iso>]')
+    console.log('Usage: node scripts/plugin-inventory.mjs --scan [--scope <file>] [--source-map <file>] [--dependencies <file>] [--reference-cache <root>] [--reference-baseline <file>] [--source <label>=<runtime-path>]... [--format json|markdown|both] [--json-out <file>] [--md-out <file>] [--ledger <file>] [--require-complete] [--created-at <iso>]')
+    console.log('       node scripts/plugin-inventory.mjs --check [--scope <file>] [--json-out <committed-json>] [--md-out <committed-md>]')
+    console.log('--scan defaults createdAt to the actual run time. Runtime roots resolve from the env names in research/aios-plugin-distribution/inventory-source-map.json (or --source which takes precedence). --check validates committed evidence without writing.')
     return 0
+  }
+  if (opts.checkEvidence) {
+    const result = verifyInventoryEvidence({
+      jsonFile: opts.jsonOut ? path.resolve(opts.jsonOut) : path.join(repoRoot, DEFAULT_JSON_OUT),
+      mdFile: opts.mdOut ? path.resolve(opts.mdOut) : path.join(repoRoot, DEFAULT_MD_OUT),
+      scopeFile: opts.scopeFile ? path.resolve(opts.scopeFile) : path.join(repoRoot, DEFAULT_SCOPE),
+    })
+    console.log(JSON.stringify(result, null, 2))
+    return result.ok ? 0 : 1
   }
   const sources = opts.sources.length > 0 ? opts.sources : []
   const result = scanInventory({
     scopeFile: opts.scopeFile ? path.resolve(opts.scopeFile) : path.join(repoRoot, DEFAULT_SCOPE),
     sources,
     createdAt: opts.createdAt,
+    sourceMapFile: opts.sourceMapFile ? path.resolve(opts.sourceMapFile) : path.join(repoRoot, DEFAULT_SOURCE_MAP),
     dependenciesFile: opts.dependenciesFile ? path.resolve(opts.dependenciesFile) : path.join(repoRoot, DEFAULT_DEPENDENCIES_FILE),
     referenceCacheRoot: opts.referenceCacheRoot ? path.resolve(opts.referenceCacheRoot) : null,
     referenceBaselineFile: opts.referenceBaselineFile ? path.resolve(opts.referenceBaselineFile) : path.join(repoRoot, DEFAULT_REFERENCE_BASELINE_FILE),
