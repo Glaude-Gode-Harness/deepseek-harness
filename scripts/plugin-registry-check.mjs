@@ -170,10 +170,19 @@ function runGit(cwd, args) {
   let errFd = null
   try {
     tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aios-registry-git-'))
+    const hooksDir = path.join(tmp, 'hooks')
+    fs.mkdirSync(hooksDir, { recursive: true })
     const outPath = path.join(tmp, 'out.txt')
     const errPath = path.join(tmp, 'err.txt')
     outFd = fs.openSync(outPath, 'w'); errFd = fs.openSync(errPath, 'w')
-    const res = spawnSync('git', ['-C', cwd, ...args], { stdio: ['ignore', outFd, errFd], windowsHide: true, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } })
+    const res = spawnSync('git', [
+      '-c', 'core.fsmonitor=false',
+      '-c', `core.hooksPath=${hooksDir}`,
+      '-c', 'core.untrackedCache=false',
+      '-c', 'submodule.recurse=false',
+      '-C', cwd,
+      ...args,
+    ], { stdio: ['ignore', outFd, errFd], windowsHide: true, env: { ...process.env, GIT_OPTIONAL_LOCKS: '0', GIT_TERMINAL_PROMPT: '0' } })
     fs.closeSync(outFd); fs.closeSync(errFd); outFd = null; errFd = null
     return { ok: res.status === 0 && !res.error, stdout: fs.readFileSync(outPath, 'utf8').trim(), stderr: fs.readFileSync(errPath, 'utf8').trim() }
   } catch (e) { return { ok: false, stdout: '', stderr: String(e?.code ?? e) } } finally {

@@ -29,15 +29,24 @@ function runGit(cwd, args, { inputFile = null } = {}) {
   let errFd = null
   try {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aios-baseline-verify-'))
+    const hooksDir = path.join(dir, 'hooks')
+    fs.mkdirSync(hooksDir, { recursive: true })
     const outPath = path.join(dir, 'out.bin')
     const errPath = path.join(dir, 'err.txt')
     outFd = fs.openSync(outPath, 'w')
     errFd = fs.openSync(errPath, 'w')
     if (inputFile) inFd = fs.openSync(inputFile, 'r')
-    const res = spawnSync('git', ['-C', cwd, ...args], {
+    const res = spawnSync('git', [
+      '-c', 'core.fsmonitor=false',
+      '-c', `core.hooksPath=${hooksDir}`,
+      '-c', 'core.untrackedCache=false',
+      '-c', 'submodule.recurse=false',
+      '-C', cwd,
+      ...args,
+    ], {
       stdio: [inFd ?? 'ignore', outFd, errFd],
       windowsHide: true,
-      env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+      env: { ...process.env, GIT_OPTIONAL_LOCKS: '0', GIT_TERMINAL_PROMPT: '0' },
     })
     fs.closeSync(outFd)
     fs.closeSync(errFd)

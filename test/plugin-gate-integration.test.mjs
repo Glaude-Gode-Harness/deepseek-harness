@@ -132,7 +132,30 @@ test('B-13 untrusted content is data and cannot select commands, paths, credenti
   assert.equal(linked.ok, false)
   assert.match(linked.reason, /symlink|escapes/)
 
-  // 5) Baseline manifest path traversal (including Windows backslashes) is rejected before any out-of-root read.
+  // 5) Repo-local git config must not execute helpers/hooks during inventory git commands.
+  const hookRepo = path.join(dir, 'fsmonitor-repo')
+  write(hookRepo, 'package.json', JSON.stringify({ name: '@fixture/fsmonitor-bundle', version: '1.0.0', private: true, dsh: { bundle: { patch: './cordis.patch.yml' } }, engines: { dsh: EXPECTED_ENGINE_RANGE } }, null, 2))
+  write(hookRepo, 'cordis.patch.yml', 'plugins: {}\n')
+  git(hookRepo, ['init', '-q'])
+  git(hookRepo, ['add', '-A'])
+  git(hookRepo, ['commit', '-q', '-m', 'fsmonitor fixture'])
+  const fsmonitorMarker = path.join(dir, 'fsmonitor-triggered.txt')
+  const fsmonitorHook = path.join(dir, 'fsmonitor-hook.sh')
+  fs.writeFileSync(fsmonitorHook, `#!/bin/sh\nprintf triggered > "${fsmonitorMarker.replace(/\\/g, '/')}"\nexit 0\n`, 'utf8')
+  git(hookRepo, ['config', 'core.fsmonitor', fsmonitorHook.replace(/\\/g, '/')])
+  // Prove the fixture hook is active for a raw git status, then confirm inventory never runs it.
+  const rawStatus = spawnSync('git', ['-C', hookRepo, 'status', '--porcelain'], { windowsHide: true })
+  assert.equal(rawStatus.status, 0)
+  assert.equal(fs.existsSync(fsmonitorMarker), true, 'fixture core.fsmonitor hook must be active for raw git status')
+  fs.rmSync(fsmonitorMarker)
+  const hookState = readRepositoryState(hookRepo)
+  assert.equal(hookState.ok, true)
+  assert.equal(fs.existsSync(fsmonitorMarker), false, 'inventory git commands must not execute repo-local core.fsmonitor hooks')
+  const hookInv = scanInventory({ scopeFile, sources: [`test/repo-a=${hookRepo}`], createdAt: '2026-12-30T00:00:00.000Z' })
+  assert.equal(hookInv.complete, true)
+  assert.equal(fs.existsSync(fsmonitorMarker), false, 'inventory scan must not execute repo-local core.fsmonitor hooks')
+
+  // 6) Baseline manifest path traversal (including Windows backslashes) is rejected before any out-of-root read.
   assert.equal(safeManifestPath('..\\..\\outside.json'), false)
   assert.equal(safeManifestPath('research\\..\\..\\outside.json'), false)
   assert.equal(safeManifestPath('research/aios-plugin-distribution/baseline-tree-manifest.json'), true)

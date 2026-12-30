@@ -724,6 +724,22 @@
         ]
       },
       {
+        "path": "plans/aios-plugin-distribution.manifest.json",
+        "action": "modify",
+        "responsibility": "Plan manifest, task gate and review/gate record (self-declared EVIDENCE artefact)",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "plans/aios-plugin-distribution.plan.md",
+        "action": "modify",
+        "responsibility": "Implementation plan, acceptance/test mapping and plan/completed-work review record (self-declared EVIDENCE artefact)",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
         "path": "README.md",
         "action": "modify",
         "responsibility": "Document the local gate, inventory, registry self-test and packaging commands",
@@ -778,15 +794,6 @@
         ]
       },
       {
-        "path": "research/aios-plugin-distribution/reference-source-pins.md",
-        "action": "create",
-        "responsibility": "Pinned reference-source evidence and verification commands",
-        "requirements": [
-          "REQ-001",
-          "REQ-002"
-        ]
-      },
-      {
         "path": "research/aios-plugin-distribution/reference-baseline-manifest.json",
         "action": "create",
         "responsibility": "Frozen reference baseline tree hashes and append-only pinHistory",
@@ -799,6 +806,15 @@
         "path": "research/aios-plugin-distribution/reference-cache-verification.json",
         "action": "create",
         "responsibility": "Computed reference-cache verification report (16/16) checked non-mutatingly with --check",
+        "requirements": [
+          "REQ-001",
+          "REQ-002"
+        ]
+      },
+      {
+        "path": "research/aios-plugin-distribution/reference-source-pins.md",
+        "action": "create",
+        "responsibility": "Pinned reference-source evidence and verification commands",
         "requirements": [
           "REQ-001",
           "REQ-002"
@@ -1387,10 +1403,10 @@
         "REQ-014"
       ],
       "unit": "untrusted-content boundary",
-      "inputs": "synthetic instruction-like command, path, credential, authority and policy strings in package manifests, locales, Markdown, audit JSON, registry JSON and tool-shaped data; .git/HEAD ref traversal, symlinked .git metadata, and baseline manifest traversal paths",
+      "inputs": "synthetic instruction-like command, path, credential, authority and policy strings in package manifests, locales, Markdown, audit JSON, registry JSON and tool-shaped data; .git/HEAD ref traversal, symlinked .git metadata, baseline manifest traversal paths, and repo-local .git/config core.fsmonitor hooks in scanned and cache repositories",
       "outputs": "structured failure or inert parse/pass as specified by each fixture, with no side effect and no nested command or tool execution; path/symlink escapes fail closed with structured rule ids and no out-of-root read",
       "errors": "embedded content is executed, followed as policy, used as a path/credential/authority, or selects a command not pinned by reviewed code",
-      "boundaries": "all command and path choices are fixed by reviewed implementation; tests run locally without network, credentials, installs, profile access or publication; inventory git metadata must stay inside the supplied root and the baseline manifest path must be repository-relative without backslashes or traversal",
+      "boundaries": "all command and path choices are fixed by reviewed implementation; tests run locally without network, credentials, installs, profile access or publication; inventory git metadata must stay inside the supplied root and the baseline manifest path must be repository-relative without backslashes or traversal; git commands on scanned or cache repositories disable fsmonitor, hooksPath, untracked-cache and submodule recursion",
       "testRef": "test/plugin-gate-integration.test.mjs",
       "command": "node --test test/plugin-gate-integration.test.mjs"
     }
