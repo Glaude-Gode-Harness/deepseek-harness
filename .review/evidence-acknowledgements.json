@@ -1,7 +1,7 @@
 {
   "schema": "aios.evidence-acknowledgements/1",
   "planId": "aios-plugin-distribution",
-  "recordedAt": "2026-12-30T11:04:01.416Z",
+  "recordedAt": "2026-12-30T11:14:57.350Z",
   "policy": "Changed files since design.baseCommit that are not declared in design.fileStructure must be acknowledged here. Only review/audit evidence under the review-evidence roots may be acknowledged as evidence. Owner-facing governance artifacts under docs/updates/ and docs/decisions/ are NOT evidence-only: they must be acknowledged with kind \"governance-artifact\", and each must be an owner-approved decision or be covered by the latest completed-work review pass. Code, tests, specs, plans, scripts, package/config and docs outside those roots must be declared in design.fileStructure instead of being acknowledged here.",
   "allowedEvidenceRoots": [
     ".review/",
@@ -217,6 +217,13 @@
       "action": "create",
       "reason": "Draft planning note for owner review (T-857): base / controlled shell / app plugins with UI shell / capability plugins / distribution layers, lifecycle and open questions. Not a gated plan and not an answer to the deferred P-22-01 questions.",
       "acknowledgedIn": "docs/updates/2026-12-30-P-22-02.json (owner deferral D-DEFER-01); board tasks T-856/T-857; docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md section 9.4"
+    },
+    {
+      "kind": "analysis-evidence",
+      "path": "docs/audits/aios-connected-plugins-2026-12-30.md",
+      "action": "create",
+      "reason": "Read-only connection map of the 27 enabled bundles and the plugins the AI OS Desktop shell actually calls at runtime (T-858). Analysis only; no decision, no profile mutation.",
+      "acknowledgedIn": "docs/audits/aios-base-plugin-inventory-2026-12-30.md; docs/audits/aios-base-plugin-plan-2026-12-30.md; board task T-858"
     }
   ],
   "governanceArtifactRoots": [
