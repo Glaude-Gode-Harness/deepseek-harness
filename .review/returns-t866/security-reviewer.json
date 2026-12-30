@@ -1,0 +1,115 @@
+{
+  "agent": "security-reviewer",
+  "checks": [
+    {
+      "id": "SEC-001",
+      "source": "security_review_criterion",
+      "status": "fail",
+      "severity": "blocker",
+      "summary": "Fail: the new authorization boundary does not hold and lacks regression tests. A non-owner can overwrite another owner's container docs via legacy /api/aios-chat/container, read/list private containers, and attach/detach arbitrary session ids; evaluateContainerGuard allows when the store is unavailable and resolveActingPrincipal falls back to admin.",
+      "evidence": [
+        "git show --name-status 1e86a6d e37507a -> index.js, lib/containers.js, client.js, test/containers.test.mjs, test/container-guard.test.mjs, test/container-acceptance.test.mjs, test/connections.test.mjs; new /api/aios-containers route and second ctx.tools.guard are authorization boundaries.",
+        "index.js:1383-1451 handleContainersAction adds requireAccess/requireManage (403) and admin-only set_role_grants; index.js:1428-1430 attach_session/detach_session gate only requireAccess; index.js:1414-1426 create attaches the body sessionId unchecked; index.js:1343-1360 collectContainersSnapshot maps every container (owner, resources, policy, access, attachments) for any principal with only a canAccess flag.",
+        "Probe (node --input-type=module importing handleContainersAction): non-owner user POST attach_session/update/set_status -> 403; a use-grantee on a shared container attached 'sess-someone-else', detached 'sess-admin' and attached 'worker-evil' under parent 'sess-admin' -> all allowed; user create response included admin's private container owner usr_admin0001/canAccess:false with its docs and attached session.",
+        "Probe (node --input-type=module importing handleContainerAction): non-owner user with no access overwrote container resources.docs.repo to https://github.com/attacker/docs via the legacy endpoint; lib/containers.js:606-633 upsertLegacyContainerPin finds by key and calls applyContainerChange set_docs without canAccess/requireManage; handler at index.js:1282-1304 has no principal check.",
+        "Probe (node --input-type=module importing containerSnapshot): as non-owner user with workspaceId w1 it returned admin's private container (owner usr_admin0001, docs https://github.com/example/private, sessions [sess-admin]) because index.js:1232-1281 filters no access; legacy GET route calls it at index.js:3157-3164.",
+        "index.js:1454-1456 evaluateContainerGuard returns undefined (allow) when serviceRuntime.document() is null; test/container-guard.test.mjs:73-76 explicitly asserts allow for an unavailable store; index.js:1132-1136 resolveActingPrincipal falls back to {id:'local-owner',role:'admin'} when no active profile; contract DRAFT section 7/12 requires fail-closed for container-attached agents and no test asserts a denial.",
+        "Test coverage: grep of test/*.mjs finds no handler/route 403 test for requireAccess/requireManage; only test/container-acceptance.test.mjs:131-134 calls handleContainersAction (blank create) and test/containers.test.mjs:98 checks admin-only set_role_grants at pure model level; no test covers cross-principal legacy write/read, list filtering, arbitrary-session attach, or fail-closed guard.",
+        "node --test test/containers.test.mjs test/connections.test.mjs test/container-guard.test.mjs test/container-acceptance.test.mjs -> tests 32, pass 32, fail 0; the passing tests do not cover the bypasses above."
+      ],
+      "reviewer": "model:security-reviewer",
+      "fix": "Enforce principal access at every boundary: (1) gate legacy handleContainerAction/upsertLegacyContainerPin on canAccess/requireManage and scope containerSnapshot/collectContainersSnapshot reads and listing to own+granted records (admin all); (2) verify the acting principal owns sessionId before create-attach/attach_session/detach_session and restrict worker attach under another session's parent to owner/admin/manage; (3) make evaluateContainerGuard deny with a structured ruleId when the container store or principal is unavailable and remove the admin local-owner fallback for container evaluation; (4) add handler/route regression tests for each 403/deny and the fail-closed case."
+    },
+    {
+      "id": "SEC-002",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No sandbox, approval or policy widening: no cordis.patch.yml, settings, policy or profile file changes; the new ctx.tools.guard is restriction-only (returns undefined or a denial, never an approval), connections default disabled and OAuth starts only on explicit authorize; no upstream escalation is forwarded.",
+      "evidence": [
+        "git diff --name-status 1e86a6d e37507a -- cordis.patch.yml settings lib/watchdog-policy.js lib/profiles.js -> empty; only package.json among config files is modified.",
+        "git show e37507a -- index.js client.js lib/containers.js | Select-String '^\\+.*(approval|sandbox|danger-full|bypass|escalat|permissionMode|autoApprove)' -> 0 hits.",
+        "index.js:2943-2951 registers the second tools.guard; evaluateContainerGuard at index.js:1454-1468 returns undefined for allow and a ToolGuardDenial for deny; it never returns an approval or escalation.",
+        "index.js:585-609 buildStoredConnection sets enabled:false; index.js:784-794 and 806-824 enable/register only on explicit save mode enable or enable action; test/connections.test.mjs:58 asserts saving never enables.",
+        "index.js:2270-2295 authorize/sign_out/probe are explicit POST actions calling mcpManager; no implicit authorization or approval bypass; node scripts/verify.mjs -> PASS."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-003",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Untrusted data stays data: the only new link uses the DSH-validated authorizationUrl with target=_blank and rel=noopener noreferrer; server strings render as React text (no innerHTML/eval added), connection URLs reject userinfo/query, and git uses execFile with --; no fetched or third-party instructions are executed.",
+      "evidence": [
+        "client.js:12201-12203 is the only new DOM sink: h('a',{href:server.authorization.authorizationUrl,target:'_blank',rel:'noopener noreferrer'}); added client.js lines contain no innerHTML, dangerouslySetInnerHTML, eval, new Function, document.write or window.open.",
+        "Installed DSH source /dsh/node_modules/@deepseek-ai/dsh-mcp-client/src/oauth-credentials.ts:63-68 assertOAuthUrl requires https: or loopback http:; oauth.ts:283-287 calls it before publishing authorizationUrl, so a third-party OAuth server cannot supply javascript:, data: or another scheme.",
+        "index.js:545-550 normalizeStoredConnection rejects connection URLs with username/password, query string or fragment; index.js:937-950 normalizeDocsRepo rejects credentials and strips query/hash; index.js:1115-1126 checkGitRemoteReachable runs execFile('git',['-c','credential.helper=','ls-remote','--',url,'HEAD']) with no shell.",
+        "client.js renders container names, connection errors, endpoints and authorization.lastError as React text via h(); container_status returns a JSON object as data (index.js:3344), and guard decisions use the persisted record, not prompt text (test/container-acceptance.test.mjs:97-108 T5).",
+        "test/connections.test.mjs:77-90 verifies fail-closed validation of OAuth and stored connection shapes; no new eval/exec/import of fetched or third-party content exists in the added lines."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-004",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No credential value enters output, logs or URLs: connection documents hold only Vault tokenRef names and OAuth credentialKey/clientId/scope; DSH's OAuth attempt view excludes tokens, client secrets and the PKCE verifier; probe diagnostics redact known secrets; URL userinfo/query is rejected; a secret-pattern scan found only pre-existing synthetic test fixtures.",
+      "evidence": [
+        "git show e37507a secret-pattern scan over all 32 changed files (ghp_/github_pat_/sk-/AKIA/xox/Bearer/key/token/password patterns) -> only hit is the pre-existing synthetic rejection fixture 'sk-live-real-cloudflare' at scripts/verify.mjs:1346 (also present at 1e86a6d); no real token or key value in the commit.",
+        "index.js:510-568 normalizeStoredConnection stores only auth mode, Vault tokenRef name, OAuth credentialKey under mcp-client/, optional clientId/scope and allowedTools; index.js:624-643 connectionToMcpEntry emits Authorization: Bearer ${credential:<ref>} or entry.oauth, never a value.",
+        "DSH source /dsh/node_modules/@deepseek-ai/dsh-mcp-client/src/types.ts:117-131 defines McpOAuthAttemptView as id/phase/authorizationUrl/lastError 'without tokens, client secrets, or the PKCE verifier'; oauth-credentials.ts:33-37 stores OAuth tokens in the DSH credential record; index.js:858-865 and 891-904 whitelist only those view fields plus ref names.",
+        "index.js:2270-2295 authorize returns the manager's attempt view and probe returns the manager's probe result; DSH diagnostic.ts:189-194 redactSecrets replaces remembered secret values before text leaves the instance.",
+        "client.js:12152-12165 OAuth form sends only clientId/scope; the existing token Secret value input stays password-masked, posts to the owner /api/watchdog-admin/credentials route and is cleared (scripts/verify.mjs:1073-1075 assertions); no new console logging in added code and added URL query parameters are only sessionId/workspaceId/cwd."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-005",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No filesystem delete, move or overwrite is added; container delete resolves the stored record by id, requires status closed, and removes only the validated document entry; the handler gates it with requireManage; no path derived from untrusted input is deleted or overwritten.",
+      "evidence": [
+        "git show e37507a -- index.js client.js lib/containers.js scripts/verify.mjs | Select-String '^\\+.*(unlink|rmSync|rmdir|renameSync|writeFileSync|copyFile|truncate|fs\\.rm|fs\\.rename|moveSync)' -> 0 added destructive filesystem operations.",
+        "lib/containers.js:405-410 resolveRecord looks up the record by the supplied containerId in the validated document; lib/containers.js:469-475 delete refuses unless record.status==='closed' and removes only doc.containers[record.id]; no filesystem path is computed or acted on.",
+        "index.js:1431-1434 gates delete/update/set_status/set_docs/set_repo/bind under requireManage; index.js:1441 passes the validated change to serviceRuntime.mutate, which calls the DSH storage domain with the in-memory document (index.js:1195-1200), not a filesystem path.",
+        "git status --short after running the 32 tests and node scripts/verify.mjs -> clean; node scripts/security-structure-check.mjs --gate -> workspace-blocking 0."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-007",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Credentials stay in the vault/Host seam by reference: token connections register a ${credential:<ref>} header and OAuth registers only a credentialKey handled by DSH's credential record; this change reads no secret file or value and the workspace gate is clean; the three host token files are the SEC-008 residual.",
+      "evidence": [
+        "index.js:520-537 tokenRef must be a Vault secret name and OAuth credentialKey must be under mcp-client/; index.js:545-550 rejects URL userinfo, query string and fragment; index.js:636-643 passes entry.oauth or the ${credential:<ref>} header template to the DSH MCP manager, so the manager resolves the value from the credential seam.",
+        "Installed DSH source /dsh/node_modules/@deepseek-ai/dsh-mcp-client/src/oauth-credentials.ts:33-37 and 86-96 store OAuth client registrations/tokens in the DSH credential record under the credentialKey; no token value is written to the connection document or container record.",
+        "git show --name-status 1e86a6d e37507a -> no .dsh, vault, settings, profile or credential/parameter file changed; package.json is the only config change; git show e37507a -- index.js client.js lib/containers.js grep for readFileSync/.token/.credentials/secrets.env -> no new secret-file read.",
+        "node scripts/security-structure-check.mjs --gate -> workspace-blocking 0 (15 owner/host-blocked pre-existing profile links); node scripts/verify.mjs -> PASS; docs/decisions/2026-12-30-container-first-class.md and implementation record state no credential values were read, printed, written or rotated.",
+        "docs/audits/aios-p22-g192-remote-after-import-2026-12-30.json brief (adjacent evidence included in this commit) -> an owner-provided credential minted a 15-minute D1 Read+Write token that was revoked immediately (HTTP 200, revoked=true); token id only, no secret value recorded."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-008",
+      "source": "security_review_criterion",
+      "status": "fail",
+      "severity": "blocker",
+      "summary": "Fail: the three host MCP token files (cloudflare-mcp, findings-mcp, board-mcp) remain unretired and their consumers still read files directly. The only owner exception is limited to plugin-distribution Phase 1 and expires at handback; it excludes Phase 2/Open Chat/plugin reload and does not cover T-866, so GATE-SEC008 is open.",
+      "evidence": [
+        "docs/audits/disposal-record-2026-12-29-vault-sweep.md:50-63 -> token-cloudflare-mcp, token-findings-mcp and token-board-mcp remain in ~/.dsh as file_kept because their consumers still read the files directly; the section is titled 'Residual (SEC-008 not fully closed)'.",
+        "secrets.sweep -> still lists token-cloudflare-mcp/token-findings-mcp/token-board-mcp as sources with no retirement; ~/.dsh directory listing shows cloudflare-mcp.token (53 B), findings-mcp.token (43 B) and board-mcp.token (127 B) present (names/sizes only; contents not read).",
+        "docs/audits/SEC-008-owner-exception-2026-12-30.md:9-29 -> exception is for AI OS plugin-distribution Phase 1 plan review/implementation only, expires when Phase 1 is handed back, and explicitly excludes Phase 2 repository/Open Chat extraction, plugin install/live profile mutation and credential-reference changes.",
+        "docs/audits/aios-container-service-implementation-2026-12-30.md:42 -> this T-866 slice reloaded the live bundle with plugin_manager set_bundle and created live container/connection state; plans/aios-plugin-distribution.plan.md section 23 supersedes the plan's original non-goals only for T-866, outside the Phase 1 exception; the plan also records completed-work pass b107584, so Phase 1 handback has occurred.",
+        "plans/aios-plugin-distribution.manifest.json securityHold -> remediationComplete:false, accepted:false, cites only the Phase 1 exception; no new owner exception for T-866 is recorded in the commit; git show e37507a --stat -> no .dsh/vault/credential file changed, so the blocker is the unretired host residual.",
+        "git ls-files | Select-String 'token|secret|\\.env' -> only secrets.sweep (value-free), .gitignore baseline and docs; no token file is tracked; .gitignore covers .env, *.token, .credentials.yaml and vault/*; node scripts/security-structure-check.mjs --gate -> workspace-blocking 0, 15 owner/host-blocked pre-existing profile links."
+      ],
+      "reviewer": "model:security-reviewer",
+      "fix": "Retire the three host MCP token files: migrate the cloudflare-mcp, findings-mcp and board-mcp consumers to Vault/credential references, verify them, delete ~/.dsh/cloudflare-mcp.token, ~/.dsh/findings-mcp.token and ~/.dsh/board-mcp.token, and record a value-free disposal record updating GATE-SEC008, the plan and manifest. Alternatively obtain a new explicit owner-approved exception that names the T-866 slice and its scope; do not rely on the expired Phase 1 exception."
+    }
+  ]
+}

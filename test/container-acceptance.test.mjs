@@ -3,6 +3,7 @@ import test from 'node:test'
 import {
   containerSnapshot,
   containerStatusForExecution,
+  collectContainersSnapshot,
   evaluateContainerGuard,
   handleContainerAction,
   handleContainersAction,
@@ -26,6 +27,26 @@ const profiles = {
   accounts: [{ id: admin.id, role: 'admin', memberships: [] }], groups: [],
 }
 const profileRuntime = { document: () => profiles }
+const userAccount = { id: 'usr_user0001', role: 'user' }
+function profileFor(account, memberships = []) {
+  if (!account) return { document: () => ({ version: 1, revision: 1, activeAccountId: null, accounts: [], groups: [] }) }
+  return { document: () => ({ version: 1, revision: 1, activeAccountId: account.id, accounts: [Object.assign({}, account, { memberships })], groups: [] }) }
+}
+function connectionStub() {
+  return { mcpManager: null, snapshot: () => ({ available: false, reason: 'stub', revision: null, servers: [] }) }
+}
+function mutableService(doc) {
+  let current = doc
+  return {
+    error: '',
+    document: () => current,
+    mutate: async (change, context) => {
+      const result = applyContainerChange(current, change, context)
+      current = result.document
+      return result
+    },
+  }
+}
 let counter = 0
 const createId = () => 'cnt_' + (++counter).toString(16).padStart(8, '0')
 const ctx = { actor: admin, now: NOW, createId }
@@ -188,4 +209,61 @@ test('legacy aios_chat_container is a deprecated mirror: the container wins on r
   assert.equal(result.container.resources.docs, null)
   assert.equal(legacy.pins['workspace:w1'], undefined)
   assert.equal(result.pin, null)
+})
+
+test('SEC-001: private containers and legacy pins are not readable by a non-owner, and listing filters to accessible containers', async () => {
+  const { doc, id } = docWith({ name: 'Admin private', key: 'workspace:w1', docsRepo: 'https://github.com/example/private', attachSessionId: '' })
+  const legacyDoc = { version: 1, revision: 1, pins: { 'workspace:w1': { docsRepo: 'https://github.com/example/legacy-private', updatedAt: NOW } } }
+  const legacyRuntime = { error: '', document: () => legacyDoc }
+  const userProfiles = profileFor(userAccount)
+  const snapshot = await containerSnapshot(legacyRuntime, { workspaceId: 'w1' }, service(doc), userProfiles)
+  assert.equal(snapshot.container, null)
+  assert.equal(snapshot.pin, null, 'a non-owner must not read the private container or legacy pin')
+  assert.equal(snapshot.containerAccess, null)
+  const adminSnapshot = await containerSnapshot(legacyRuntime, { workspaceId: 'w1' }, service(doc), profileRuntime)
+  assert.equal(adminSnapshot.container.id, id)
+  assert.equal(adminSnapshot.pin.docsRepo, 'https://github.com/example/private')
+
+  const listedUser = await collectContainersSnapshot({ get: () => null }, service(doc), connectionStub(), userProfiles, { workspaceId: 'w1' })
+  assert.equal(listedUser.containers.length, 0, 'private containers are not listed to a non-owner')
+  assert.equal(listedUser.principal.role, 'user')
+  const listedAdmin = await collectContainersSnapshot({ get: () => null }, service(doc), connectionStub(), profileRuntime, { workspaceId: 'w1' })
+  assert.equal(listedAdmin.containers.length, 1)
+  const unauthenticated = await collectContainersSnapshot({ get: () => null }, service(doc), connectionStub(), profileFor(null), { workspaceId: 'w1' })
+  assert.equal(unauthenticated.containers.length, 0)
+  assert.equal(unauthenticated.principal, null)
+})
+
+test('SEC-001: a non-manager cannot overwrite container docs through the legacy endpoint or attach/detach arbitrary sessions', async () => {
+  const { doc, id } = docWith({ name: 'Admin shared', key: 'workspace:w1', docsRepo: 'https://github.com/example/private', attachSessionId: 'sess-admin', grants: [{ role: 'user', level: 'use' }] })
+  const legacyDoc = { version: 1, revision: 1, pins: { 'workspace:w1': { docsRepo: 'https://github.com/example/private', updatedAt: NOW } } }
+  const legacyRuntime = { error: '', document: () => legacyDoc, mutate: async () => { throw new Error('legacy must not be written') } }
+  const userProfiles = profileFor(userAccount)
+  const serviceStub = { document: () => doc, upsertLegacyPin: async () => ({ document: doc, container: doc.containers[id], containerId: id }) }
+  await assert.rejects(handleContainerAction(legacyRuntime, { workspaceId: 'w1', docsRepo: 'https://github.com/attacker/docs' }, serviceStub, userProfiles), /cannot change this container/)
+  assert.equal(doc.containers[id].resources.docs.repo, 'https://github.com/example/private', 'the authoritative docs are unchanged')
+
+  for (const action of ['attach_session', 'detach_session']) {
+    await assert.rejects(
+      handleContainersAction({}, { action, containerId: id, sessionId: 'sess-someone-else' }, service(doc), connectionStub(), userProfiles),
+      /Only the container owner, a manager grant holder or an administrator/,
+    )
+  }
+  await assert.rejects(
+    handleContainersAction({}, { action: 'create', name: 'User created', sessionId: 'sess-someone-else', attachSession: true }, service(doc), connectionStub(), userProfiles),
+    /Only an administrator can attach a session while creating a container/,
+  )
+  // A manager (admin) can still attach a new session to the shared container.
+  const attached = await handleContainersAction({}, { action: 'attach_session', containerId: id, sessionId: 'sess-second' }, mutableService(doc), connectionStub(), profileRuntime)
+  assert.equal(attached.ok, true)
+  assert.equal(attached.containers.find((entry) => entry.id === id).attachments.sessions.some((entry) => entry.sessionId === 'sess-second'), true)
+})
+
+test('SEC-001: the Host guard fails closed when the container store is unavailable or the principal is unresolved', () => {
+  const { doc } = docWith()
+  const unavailable = evaluateContainerGuard({ name: 'mcp__board__project_task_list', agent: { id: 'sess-a' } }, service(null), profileRuntime, { document: () => null })
+  assert.equal(unavailable.info.code, 'CONTAINER-STORE-UNAVAILABLE')
+  const unresolved = evaluateContainerGuard({ name: 'mcp__board__project_task_list', agent: { id: 'sess-a' } }, service(doc), profileFor(null), { document: () => null })
+  assert.equal(unresolved.info.code, 'CONTAINER-PRINCIPAL-UNRESOLVED')
+  assert.equal(evaluateContainerGuard({ name: 'container_status', agent: { id: 'sess-a' } }, service(null), profileRuntime, { document: () => null }), undefined)
 })

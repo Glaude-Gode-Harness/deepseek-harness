@@ -58,6 +58,7 @@ import {
   CONTAINERS_ROUTE,
   applyContainerChange,
   canAccessContainer,
+  canManageContainer,
   containerByKey,
   containerForSession,
   describeContainerAccess,
@@ -1128,12 +1129,12 @@ async function checkGitRemoteReachable(url) {
   } catch (error) { return false }
 }
 
-/** Resolve the acting user from the active local profile; the host owner fallback is admin. */
+/** Resolve the acting user from the active local profile; null means no signed-in principal. */
 export function resolveActingPrincipal(profileRuntime) {
   let doc = null
   try { doc = profileRuntime && typeof profileRuntime.document === 'function' ? profileRuntime.document() : null } catch (error) { doc = null }
   const active = activeProfileAccount(doc)
-  if (!active) return { id: 'local-owner', role: 'admin', groupRoles: [], groupIds: [] }
+  if (!active || active.disabled === true) return null
   const groupRoles = []
   const groupIds = []
   for (const membership of Array.isArray(active.memberships) ? active.memberships : []) {
@@ -1235,11 +1236,13 @@ export async function containerSnapshot(runtime, input, serviceRuntime = null, p
   const key = containerKeyOf(input)
   const sessionId = typeof input.sessionId === 'string' ? input.sessionId.trim() : ''
   const legacyPin = doc && key ? doc.pins[key] || null : null
+  const principal = resolveActingPrincipal(profileRuntime)
   let record = null
-  if (serviceDoc) {
+  if (serviceDoc && principal) {
     record = (sessionId ? containerForSession(serviceDoc, sessionId) : null)
       || (key ? containerByKey(serviceDoc, key) : null)
       || (input.containerId ? resolveContainerRef(serviceDoc, input.containerId) : null)
+    if (record && !canAccessContainer(record, principal)) record = null
   }
   // aios_containers is authoritative. The legacy aios_chat_container pin is a
   // deprecated compatibility mirror; a stale legacy write must never win over a
@@ -1247,9 +1250,11 @@ export async function containerSnapshot(runtime, input, serviceRuntime = null, p
   const containerDocs = record && record.resources && record.resources.docs
     ? { docsRepo: record.resources.docs.repo, updatedAt: record.resources.docs.pinnedAt || record.updatedAt }
     : null
-  const pin = containerDocs || legacyPin
+  const containerRecordExists = Boolean(serviceDoc && key && containerByKey(serviceDoc, key))
+  // A legacy pin is only a fallback for an admin when no container record exists;
+  // it is never disclosed to a non-admin or when an inaccessible container owns the key.
+  const pin = principal ? (containerDocs || (!containerRecordExists && principal.role === 'admin' ? legacyPin : null)) : null
   const repo = await readRepositoryAt(input.cwd)
-  const principal = resolveActingPrincipal(profileRuntime)
   return {
     ok: true,
     available: Boolean(doc),
@@ -1260,7 +1265,7 @@ export async function containerSnapshot(runtime, input, serviceRuntime = null, p
     repo,
     container: record,
     attached: Boolean(record && sessionId && record.attachments.sessions.some((entry) => entry.sessionId === sessionId)),
-    containerAccess: record ? describeContainerAccess(serviceDoc, record, principal) : null,
+    containerAccess: record && principal ? describeContainerAccess(serviceDoc, record, principal) : null,
     serviceRevision: serviceDoc ? serviceDoc.revision : null,
     serviceError: serviceDoc ? null : (serviceRuntime ? (serviceRuntime.error || 'The container store is unavailable.') : null),
     legacyStore: {
@@ -1270,7 +1275,7 @@ export async function containerSnapshot(runtime, input, serviceRuntime = null, p
       pinPresent: Boolean(legacyPin),
       shadowedByContainer: Boolean(record && legacyPin && (!containerDocs || legacyPin.docsRepo !== containerDocs.docsRepo)),
     },
-    principal: { id: principal.id, role: principal.role },
+    principal: principal ? { id: principal.id, role: principal.role } : null,
     workspace: {
       cwd: typeof input.cwd === 'string' ? input.cwd : '',
       workspaceId: typeof input.workspaceId === 'string' ? input.workspaceId : '',
@@ -1283,6 +1288,8 @@ export async function handleContainerAction(runtime, body, serviceRuntime = null
   const input = body && typeof body === 'object' && !Array.isArray(body) ? body : {}
   const key = containerKeyOf(input)
   if (!key) throw statusError(400, 'A workspace, directory or session is required.')
+  const principal = resolveActingPrincipal(profileRuntime)
+  if (!principal) throw statusError(403, 'Sign in to a local profile before changing a container.')
   const docsRepo = normalizeDocsRepo(input.docsRepo)
   const expectedRevision = Number.isInteger(input.expectedRevision) ? input.expectedRevision : undefined
   if (!runtime.document()) throw statusError(503, runtime.error || 'The Chat Container store is unavailable.')
@@ -1291,10 +1298,16 @@ export async function handleContainerAction(runtime, body, serviceRuntime = null
   // diverge on a failed request.
   if (serviceRuntime && serviceRuntime.document()) {
     try {
+      const serviceDoc = serviceRuntime.document()
+      const existing = containerByKey(serviceDoc, key)
+        || (typeof input.containerId === 'string' && serviceDoc.containers[input.containerId] ? serviceDoc.containers[input.containerId] : null)
+      if (existing && !canManageContainer(existing, principal)) {
+        throw statusError(403, 'Your role or account cannot change this container.')
+      }
       const repo = await readRepositoryAt(input.cwd)
-      const actor = resolveActingPrincipal(profileRuntime)
-      await serviceRuntime.upsertLegacyPin({ key, docsRepo, repo }, { actor, now: new Date().toISOString(), createId: generateContainerId })
+      await serviceRuntime.upsertLegacyPin({ key, docsRepo, repo }, { actor: principal, now: new Date().toISOString(), createId: generateContainerId })
     } catch (error) {
+      if (error && error.status) throw error
       throw statusError(503, 'The authoritative container record could not be updated: ' + (error instanceof Error ? error.message : String(error)))
     }
   }
@@ -1304,7 +1317,7 @@ export async function handleContainerAction(runtime, body, serviceRuntime = null
   return snapshot
 }
 
-async function collectContainersSnapshot(ctx, serviceRuntime, connectionRuntime, profileRuntime, options = {}) {
+export async function collectContainersSnapshot(ctx, serviceRuntime, connectionRuntime, profileRuntime, options = {}) {
   const doc = serviceRuntime ? serviceRuntime.document() : null
   const principal = resolveActingPrincipal(profileRuntime)
   const sessionId = typeof options.sessionId === 'string' ? options.sessionId.trim() : ''
@@ -1340,7 +1353,8 @@ async function collectContainersSnapshot(ctx, serviceRuntime, connectionRuntime,
   } catch (error) {
     connections = { revision: null, servers: [], error: error instanceof Error ? error.message : String(error) }
   }
-  const containers = doc ? Object.values(doc.containers).map((record) => ({
+  const visible = doc && principal ? Object.values(doc.containers).filter((record) => canAccessContainer(record, principal)) : []
+  const containers = visible.map((record) => ({
     id: record.id,
     name: record.name,
     revision: record.revision,
@@ -1355,25 +1369,28 @@ async function collectContainersSnapshot(ctx, serviceRuntime, connectionRuntime,
     access: record.access,
     attachments: record.attachments,
     attachedToSession: Boolean(sessionId && record.attachments.sessions.some((entry) => entry.sessionId === sessionId)),
-    canAccess: canAccessContainer(record, principal),
-    canManage: principal.role === 'admin' || record.owner === principal.id || record.access.grants.some((grant) => grant.level === 'manage' && ((grant.principalId && grant.principalId === principal.id) || (grant.role && (grant.role === principal.role || principal.groupRoles.includes(grant.role))) || (grant.groupId && principal.groupIds.includes(grant.groupId)))),
+    canAccess: true,
+    canManage: canManageContainer(record, principal),
     effective: describeContainerAccess(doc, record, principal),
-  })) : []
-  const active = sessionId ? containerForSession(doc, sessionId) : (key ? containerByKey(doc, key) : null)
+  }))
+  const active = principal
+    ? (sessionId ? containerForSession(doc, sessionId) : (key ? containerByKey(doc, key) : null))
+    : null
+  const activeVisible = active && canAccessContainer(active, principal) ? active : null
   return {
     ok: true,
     available: !!doc,
-    error: doc ? null : (serviceRuntime ? (serviceRuntime.error || 'The container store is unavailable.') : 'The container store is unavailable.'),
+    error: doc ? (principal ? null : 'Sign in to a local profile to view containers.') : (serviceRuntime ? (serviceRuntime.error || 'The container store is unavailable.') : 'The container store is unavailable.'),
     enforced: Boolean(serviceRuntime && serviceRuntime.guardInstalled),
     guardError: serviceRuntime ? (serviceRuntime.guardError || null) : 'DSH tool guard is unavailable.',
     revision: doc ? doc.revision : null,
-    defaultContainerId: doc ? doc.defaultContainerId : null,
-    activeContainerId: active ? active.id : null,
-    attached: Boolean(active && sessionId),
+    defaultContainerId: doc && principal && doc.defaultContainerId && visible.some((entry) => entry.id === doc.defaultContainerId) ? doc.defaultContainerId : null,
+    activeContainerId: activeVisible ? activeVisible.id : null,
+    attached: Boolean(activeVisible && sessionId),
     containers,
-    roleGrants: doc ? doc.roleGrants : initialContainersDocument().roleGrants,
-    principal: { id: principal.id, role: principal.role, groupRoles: principal.groupRoles },
-    roleOptions: Array.from(new Set(['admin', 'user', ...principal.groupRoles])),
+    roleGrants: doc && principal ? doc.roleGrants : initialContainersDocument().roleGrants,
+    principal: principal ? { id: principal.id, role: principal.role, groupRoles: principal.groupRoles } : null,
+    roleOptions: principal ? Array.from(new Set(['admin', 'user', ...principal.groupRoles])) : [],
     connections,
     workspace: { sessionId, workspaceId, cwd, key },
     generatedAt: new Date().toISOString(),
@@ -1386,6 +1403,7 @@ export async function handleContainersAction(ctx, body, serviceRuntime, connecti
   const action = typeof input.action === 'string' ? input.action : ''
   if (!action) throw statusError(400, 'A container action is required.')
   const principal = resolveActingPrincipal(profileRuntime)
+  if (!principal) throw statusError(403, 'Sign in to a local profile before managing containers.')
   const context = { actor: { id: principal.id, role: principal.role }, now: new Date().toISOString(), createId: generateContainerId }
   const doc = serviceRuntime.document()
   const targetId = typeof input.containerId === 'string' && input.containerId ? input.containerId : (typeof input.id === 'string' && input.id ? input.id : '')
@@ -1401,8 +1419,7 @@ export async function handleContainersAction(ctx, body, serviceRuntime, connecti
   }
   const requireManage = () => {
     const record = requireAccess()
-    const canManage = principal.role === 'admin' || record.owner === principal.id || record.access.grants.some((grant) => grant.level === 'manage' && ((grant.principalId && grant.principalId === principal.id) || (grant.role && (grant.role === principal.role || principal.groupRoles.includes(grant.role))) || (grant.groupId && principal.groupIds.includes(grant.groupId))))
-    if (!canManage) throw statusError(403, 'Only the container owner or an administrator can change this container.')
+    if (!canManageContainer(record, principal)) throw statusError(403, 'Only the container owner, a manager grant holder or an administrator can change this container.')
     return record
   }
   let change
@@ -1413,6 +1430,7 @@ export async function handleContainersAction(ctx, body, serviceRuntime, connecti
     const repo = input.cwd ? await readRepositoryAt(input.cwd) : (input.repo || null)
     const attach = input.attachSession !== false && typeof input.sessionId === 'string' && input.sessionId.trim()
       ? input.sessionId.trim() : undefined
+    if (attach && principal.role !== 'admin') throw statusError(403, 'Only an administrator can attach a session while creating a container.')
     change = {
       action: 'create',
       name,
@@ -1426,7 +1444,7 @@ export async function handleContainersAction(ctx, body, serviceRuntime, connecti
       attachSessionId: attach,
     }
   } else if (action === 'attach_session' || action === 'detach_session' || action === 'attach_app' || action === 'detach_app') {
-    requireAccess()
+    requireManage()
     change = Object.assign({}, input, { action, containerId: targetId, principalId: principal.id, role: principal.role })
   } else if (action === 'set_status' || action === 'bind_connection' || action === 'unbind_connection' || action === 'set_docs' || action === 'set_repo' || action === 'update' || action === 'delete') {
     requireManage()
@@ -1453,14 +1471,27 @@ export async function handleContainersAction(ctx, body, serviceRuntime, connecti
 /** Evaluate one tool execution against the attached container; called from the DSH tool guard. */
 export function evaluateContainerGuard(execution, serviceRuntime, profileRuntime, connectionRuntime) {
   const doc = serviceRuntime ? serviceRuntime.document() : null
-  if (!doc) return undefined
+  const toolName = execution && typeof execution.name === 'string' ? execution.name : ''
   const sessionId = execution && execution.agent && typeof execution.agent.id === 'string' ? execution.agent.id : ''
+  if (!doc) {
+    if (toolName === 'container_status') return undefined
+    return {
+      reason: 'Container policy CONTAINER-STORE-UNAVAILABLE: the container store is unavailable, so tool execution is blocked until it is restored. Unlock: reload the Host plugin or repair the aios_containers storage store, then retry.',
+      info: { name: 'ContainerPolicy', code: 'CONTAINER-STORE-UNAVAILABLE', reason: 'Reload the Host plugin or repair the aios_containers storage store, then retry.' },
+    }
+  }
   if (!sessionId) return undefined
   const record = containerForSession(doc, sessionId)
   if (!record) return undefined
   const principal = resolveActingPrincipal(profileRuntime)
+  if (!principal) {
+    return {
+      reason: 'Container policy CONTAINER-PRINCIPAL-UNRESOLVED: no active local profile resolves the acting user for this attached session. Unlock: sign in to the local profile that owns this session.',
+      info: { name: 'ContainerPolicy', code: 'CONTAINER-PRINCIPAL-UNRESOLVED', reason: 'Sign in to the local profile that owns this session, then retry.' },
+    }
+  }
   const connections = connectionRuntime ? connectionRuntime.document() : null
-  const verdict = evaluateContainerToolAccess({ doc, sessionId, toolName: execution.name, principal, connections })
+  const verdict = evaluateContainerToolAccess({ doc, sessionId, toolName, principal, connections })
   if (verdict.allowed) return undefined
   return {
     reason: 'Container policy ' + verdict.ruleId + ': ' + verdict.reason + ' Unlock: ' + verdict.unlock,
@@ -1472,13 +1503,22 @@ export function containerStatusForExecution(execution, serviceRuntime, profileRu
   const doc = serviceRuntime ? serviceRuntime.document() : null
   const principal = resolveActingPrincipal(profileRuntime)
   if (!doc) return { ok: false, available: false, error: (serviceRuntime && serviceRuntime.error) || 'The container store is unavailable.', principal }
+  if (!principal) return { ok: true, available: true, attached: false, principal: null, error: 'Sign in to a local profile to inspect containers.', note: 'No active local profile resolves the acting user.' }
   const sessionId = execution && execution.agent && typeof execution.agent.id === 'string' ? execution.agent.id : ''
   const record = sessionId ? containerForSession(doc, sessionId) : null
   if (!record) {
     return {
       ok: true, available: true, attached: false, principal,
       note: 'This session is not attached to a container. Open Containers and attach it to bind MCP tools and role scope.',
-      containers: Object.values(doc.containers).map((entry) => ({ id: entry.id, name: entry.name, status: entry.status, boundConnections: entry.resources.connections.slice() })),
+      containers: Object.values(doc.containers).filter((entry) => canAccessContainer(entry, principal)).map((entry) => ({ id: entry.id, name: entry.name, status: entry.status, boundConnections: entry.resources.connections.slice() })),
+    }
+  }
+  if (!canAccessContainer(record, principal)) {
+    return {
+      ok: true, available: true, attached: true, principal,
+      container: { id: record.id, name: record.name, status: record.status },
+      access: null,
+      denied: { ruleId: 'CONTAINER-ACCESS-DENIED', reason: 'Container access is not granted to this account or role.', unlock: 'Ask the container owner or an administrator to grant access in Containers.' },
     }
   }
   const access = describeContainerAccess(doc, record, principal)
@@ -2900,7 +2940,7 @@ export function apply(ctx) {
       if (containerServiceRuntime.document() && containerRuntime.document()) {
         try {
           await containerServiceRuntime.migrateLegacy(containerRuntime.document(), {
-            actor: resolveActingPrincipal(profileRuntime),
+            actor: resolveActingPrincipal(profileRuntime) || { id: 'system', role: 'admin', groupRoles: [], groupIds: [] },
             now: new Date().toISOString(),
             createId: generateContainerId,
           })

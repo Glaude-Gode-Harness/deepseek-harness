@@ -10507,7 +10507,7 @@ window.__ModuleLoader__.load({
           ),
           h('div', { className: 'aiosn-watchdog-actions' },
             !attached && sessionId && container.status !== 'closed' && h('button', {
-              type: 'button', className: 'aiosn-primary-btn', disabled: Boolean(busy) || container.canAccess !== true,
+              type: 'button', className: 'aiosn-primary-btn', disabled: Boolean(busy) || container.canManage !== true,
               onClick: () => { void containerAction(container, 'attach_session', { sessionId }, 'container.attachedNotice') },
             }, t('container.attach')),
             attached && h('button', {
@@ -10614,7 +10614,7 @@ window.__ModuleLoader__.load({
                 ),
             h('div', { className: 'aiosn-watchdog-actions' },
               h('button', {
-                type: 'button', className: 'aiosn-primary-btn', disabled: Boolean(busy) || !name.trim() || !sessionId,
+                type: 'button', className: 'aiosn-primary-btn', disabled: Boolean(busy) || !name.trim() || !sessionId || !principal || principal.role !== 'admin',
                 onClick: () => { void createContainer(true) },
               }, t('container.createAndAttach')),
               h('button', {

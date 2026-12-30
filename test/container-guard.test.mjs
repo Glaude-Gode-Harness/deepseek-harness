@@ -34,8 +34,8 @@ function buildDoc(input = {}, actor = admin, base = initialContainersDocument())
   }, input), context(actor)).document
 }
 
-test('resolveActingPrincipal maps the active profile role and group memberships, with local-owner fallback', () => {
-  assert.deepEqual(resolveActingPrincipal(profileRuntime(null)), { id: 'local-owner', role: 'admin', groupRoles: [], groupIds: [] })
+test('resolveActingPrincipal maps the active profile role and group memberships; no active profile resolves to null', () => {
+  assert.equal(resolveActingPrincipal(profileRuntime(null)), null)
   assert.deepEqual(resolveActingPrincipal(profileRuntime(admin)), { id: admin.id, role: 'admin', groupRoles: [], groupIds: [] })
   const memberships = [
     { groupId: 'grp_abcdef12', role: 'customer', status: 'active' },
@@ -60,7 +60,7 @@ test('the Host guard denies an unbound MCP tool with a structured ruleId and unl
   assert.match(denial.reason, /Unlock: /)
 })
 
-test('the Host guard allows bound tools and leaves unattached sessions or an unavailable store unchanged', () => {
+test('the Host guard allows bound tools, leaves unattached sessions unchanged, and fails closed when the store is unavailable', () => {
   const doc = buildDoc()
   assert.equal(evaluateContainerGuard(
     { name: 'mcp__watchdog__activation_status', agent: { id: 'sess-guard' } },
@@ -70,10 +70,22 @@ test('the Host guard allows bound tools and leaves unattached sessions or an una
     { name: 'mcp__board__project_task_list', agent: { id: 'sess-other' } },
     serviceRuntime(doc), profileRuntime(admin), { document: () => null },
   ), undefined, 'an unattached session is outside container enforcement')
-  assert.equal(evaluateContainerGuard(
+  const unavailable = evaluateContainerGuard(
     { name: 'mcp__board__project_task_list', agent: { id: 'sess-guard' } },
     serviceRuntime(null), profileRuntime(admin), { document: () => null },
-  ), undefined, 'an unavailable container store cannot attach a policy')
+  )
+  assert.ok(unavailable, 'an unavailable container store must fail closed for normal tools')
+  assert.equal(unavailable.info.code, 'CONTAINER-STORE-UNAVAILABLE')
+  assert.equal(evaluateContainerGuard(
+    { name: 'container_status', agent: { id: 'sess-guard' } },
+    serviceRuntime(null), profileRuntime(admin), { document: () => null },
+  ), undefined, 'container_status stays readable so the failure can be diagnosed')
+  const unresolved = evaluateContainerGuard(
+    { name: 'mcp__board__project_task_list', agent: { id: 'sess-guard' } },
+    serviceRuntime(doc), profileRuntime(null), { document: () => null },
+  )
+  assert.ok(unresolved, 'an attached session with no resolvable principal must fail closed')
+  assert.equal(unresolved.info.code, 'CONTAINER-PRINCIPAL-UNRESOLVED')
 })
 
 test('the Host guard enforces role scope and lifecycle for the acting user', () => {
