@@ -5,8 +5,16 @@
  * The artifact is the only accepted form for a project update or an owner decision
  * request. It is machine-checkable: every delivered claim carries logic, an existing
  * deliverable path and evidence; planned items are marked notImplemented and never
- * carry delivery evidence; every open decision names its options, recommended default,
- * logic, deliverables and the gate that closes when the owner decides.
+ * carry delivery evidence; every open decision names its options, logic, deliverables
+ * and the gate that closes when the owner decides.
+ *
+ * Two modes share the `aios.project-update/1` schema:
+ *   - decision artifact (default): each open decision carries a `recommended` default
+ *     and the owner decides;
+ *   - open-question register (`questionRegister: true`, status `open-questions`): the
+ *     agent poses open questions only. No recommended default, no default-language in
+ *     an option/label/logic, and no acceptance prompt (no D-ACCEPT/GATE-ACCEPT entry)
+ *     are allowed. The owner answers; the lead records the answer.
  *
  * Prose (a numbered list, a chat message, a Markdown note) is NOT an artifact: `check`
  * fails it with `not_an_artifact`. A prior prose update is recorded as failed in the
@@ -29,7 +37,7 @@ export const ARTIFACT_DIR = 'docs/updates'
 export const UPDATE_STATES = Object.freeze(['delivered', 'in-progress', 'blocked', 'planned', 'failed'])
 export const GATE_STATUSES = Object.freeze(['pass', 'fail', 'open', 'waived'])
 export const DECISION_STATUSES = Object.freeze(['open', 'decided'])
-export const ARTIFACT_STATUSES = Object.freeze(['open-decisions', 'in-progress', 'closed', 'blocked'])
+export const ARTIFACT_STATUSES = Object.freeze(['open-questions', 'open-decisions', 'in-progress', 'closed', 'blocked'])
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const nonEmpty = (value) => typeof value === 'string' && value.trim().length > 0
@@ -167,7 +175,7 @@ function checkUpdates(updates, gateById, root, errors, warnings) {
   })
 }
 
-function checkDecisions(decisions, gateById, errors) {
+function checkDecisions(decisions, gateById, errors, { questionRegister = false } = {}) {
   if (!Array.isArray(decisions)) { error(errors, 'decisions_array_required', 'decisions', 'decisions must be an array (may be empty)'); return }
   const seen = new Set()
   decisions.forEach((d, index) => {
@@ -178,7 +186,7 @@ function checkDecisions(decisions, gateById, errors) {
     if (nonEmpty(d.id)) seen.add(d.id)
     if (!nonEmpty(d.title)) error(errors, 'decision_title_required', at, 'decision.title is required')
     if (!nonEmpty(d.question)) error(errors, 'decision_question_required', at, 'decision.question is required')
-    if (!nonEmpty(d.logic) || d.logic.trim().length < 20) error(errors, 'decision_logic_required', at, 'decision.logic must state why the options/default are what they are (>= 20 chars)')
+    if (!nonEmpty(d.logic) || d.logic.trim().length < 20) error(errors, 'decision_logic_required', at, 'decision.logic must state what each option means and why the question is open (>= 20 chars)')
     const options = Array.isArray(d.options) ? d.options : []
     if (options.length < 2) error(errors, 'decision_options_required', at, 'a decision requires at least two options')
     const optionIds = new Set()
@@ -193,9 +201,24 @@ function checkDecisions(decisions, gateById, errors) {
       if (!Array.isArray(o.deliverables) || o.deliverables.length === 0 || o.deliverables.some((x) => !nonEmpty(x))) {
         error(errors, 'option_deliverables_required', oat, 'option.deliverables[] (files/modules/outcomes produced) is required')
       }
+      if (questionRegister && /recommend/i.test(`${o.label || ''} ${o.effect || ''}`)) {
+        error(errors, 'question_register_default_language', oat, 'a question-register option must not label or describe an option as recommended; the owner decides without a default')
+      }
     })
-    if (!nonEmpty(d.recommended)) error(errors, 'decision_default_required', at, 'decision.recommended (default option id) is required')
-    else if (!optionIds.has(d.recommended)) error(errors, 'decision_default_invalid', at, `recommended is not an option id: ${d.recommended}`)
+    if (questionRegister) {
+      if (d.recommended !== undefined && d.recommended !== null) {
+        error(errors, 'question_register_default_forbidden', at, 'an open-question register must not carry a recommended default (remove decision.recommended)')
+      }
+      if (/recommend/i.test(`${d.title || ''} ${d.question || ''} ${d.logic || ''}`)) {
+        error(errors, 'question_register_default_language', at, 'a question-register question/logic must not state or imply a recommended default; the owner decides')
+      }
+      if (/^D-ACCEPT$|acceptance/i.test(String(d.id ?? '')) || /^GATE-ACCEPT$|acceptance/i.test(String(d.gate?.id ?? ''))) {
+        error(errors, 'question_register_acceptance_prompt', at, 'an open-question register must not include an acceptance prompt (D-ACCEPT/GATE-ACCEPT); acceptance is requested separately by the owner, not by the agent')
+      }
+    } else {
+      if (!nonEmpty(d.recommended)) error(errors, 'decision_default_required', at, 'decision.recommended (default option id) is required')
+      else if (!optionIds.has(d.recommended)) error(errors, 'decision_default_invalid', at, `recommended is not an option id: ${d.recommended}`)
+    }
     if (!isObject(d.gate) || !nonEmpty(d.gate.id)) error(errors, 'decision_gate_required', at, 'decision.gate {id, closesWhen, evidenceRequired} is required')
     else {
       if (!nonEmpty(d.gate.closesWhen)) error(errors, 'decision_gate_closes_when_required', at, 'decision.gate.closesWhen is required')
@@ -272,9 +295,23 @@ export function validateArtifact(artifact, { root = ROOT } = {}) {
   if (!nonEmpty(artifact.author)) error(errors, 'author_required', 'author', 'author is required')
   if (!ARTIFACT_STATUSES.includes(artifact.status)) error(errors, 'status_invalid', 'status', `status must be one of ${ARTIFACT_STATUSES.join(', ')}`)
   if (!nonEmpty(artifact.summary)) error(errors, 'summary_required', 'summary', 'summary is required')
+  const questionRegister = artifact.questionRegister === true
+  if (artifact.questionRegister !== undefined && typeof artifact.questionRegister !== 'boolean') {
+    error(errors, 'question_register_invalid', 'questionRegister', 'questionRegister must be a boolean when present')
+  }
+  if (questionRegister && !['open-questions', 'in-progress'].includes(artifact.status)) {
+    error(errors, 'question_register_status', 'status', 'a question register must use status "open-questions" (or "in-progress" after the owner answers some questions); it cannot be open-decisions, blocked or closed')
+  }
   const gateById = checkGates(artifact.gates, errors, warnings)
+  if (questionRegister) {
+    for (const gate of artifact.gates || []) {
+      if (isObject(gate) && (/^GATE-ACCEPT$|acceptance/i.test(String(gate.id ?? '')) || /\baccept(?:ance)?\b/i.test(String(gate.title ?? '')))) {
+        error(errors, 'question_register_acceptance_prompt', 'gates', `a question register must not declare an acceptance prompt gate: ${gate.id}`)
+      }
+    }
+  }
   checkUpdates(artifact.updates, gateById, root, errors, warnings)
-  checkDecisions(artifact.decisions, gateById, errors)
+  checkDecisions(artifact.decisions, gateById, errors, { questionRegister })
   checkCommunicationGate(artifact.communicationGate, gateById, errors)
   checkDefinitionOfDone(artifact.definitionOfDone, gateById, artifact, errors)
   // An artifact awaiting decisions must say so; a closed artifact may not still have open decisions.
@@ -360,11 +397,12 @@ export function checkFile(file, { root = ROOT } = {}) {
 /** Render an artifact as a Markdown view (what the owner reads). Value-free. */
 export function renderMarkdown(artifact) {
   const lines = []
+  const questionRegister = artifact.questionRegister === true
   const gates = Array.isArray(artifact.gates) ? artifact.gates : []
   const updates = Array.isArray(artifact.updates) ? artifact.updates : []
   const decisions = Array.isArray(artifact.decisions) ? artifact.decisions : []
   const comm = isObject(artifact.communicationGate) ? artifact.communicationGate : {}
-  lines.push(`# ${artifact.id} — ${artifact.project} project update & decisions`)
+  lines.push(`# ${artifact.id} — ${artifact.project} ${questionRegister ? 'open-question register' : 'project update & decisions'}`)
   lines.push('')
   lines.push(`**Schema:** \`${artifact.schema}\` · **Generated:** ${artifact.generatedAt} · **Author:** ${artifact.author} · **Status:** \`${artifact.status}\``)
   lines.push('')
@@ -401,16 +439,20 @@ export function renderMarkdown(artifact) {
     if (Array.isArray(u.acceptance) && u.acceptance.length > 0) lines.push(`- **Acceptance:** ${u.acceptance.join(' · ')}`)
     lines.push('')
   }
-  lines.push('## Decisions for the owner')
+  lines.push(questionRegister ? '## Open questions for the owner — no recommended defaults; the owner decides' : '## Decisions for the owner')
   lines.push('')
-  if (decisions.length === 0) lines.push('_No decisions requested in this artifact._')
+  if (decisions.length === 0) lines.push(questionRegister ? '_No open questions in this register._' : '_No decisions requested in this artifact._')
   for (const d of decisions) {
-    lines.push(`### ${d.id} — ${d.title} — ${d.status === 'decided' ? `**DECIDED: ${d.decision}** by ${d.decidedBy} at ${d.decidedAt}` : '**OPEN** (default: ' + d.recommended + ')'}`)
+    const state = d.status === 'decided'
+      ? `**DECIDED: ${d.decision}** by ${d.decidedBy} at ${d.decidedAt}`
+      : questionRegister ? '**OPEN** (owner decides; no default)' : '**OPEN** (default: ' + d.recommended + ')'
+    lines.push(`### ${d.id} — ${d.title} — ${state}`)
     lines.push('')
     lines.push(`- **Question:** ${d.question}`)
     lines.push('- **Options:**')
     for (const o of d.options || []) {
-      lines.push(`  - **${o.id}**${o.id === d.recommended ? ' (recommended default)' : ''} — **${o.label}**: ${o.effect} Deliverables: ${(o.deliverables || []).join(', ')}`)
+      const recommended = !questionRegister && o.id === d.recommended ? ' (recommended default)' : ''
+      lines.push(`  - **${o.id}**${recommended} — **${o.label}**: ${o.effect} Deliverables: ${(o.deliverables || []).join(', ')}`)
     }
     lines.push(`- **Logic:** ${d.logic}`)
     lines.push(`- **Gate:** \`${d.gate?.id}\` — closes when: ${d.gate?.closesWhen}; evidence required: ${d.gate?.evidenceRequired}`)
@@ -480,7 +522,11 @@ export function applyDecision(artifact, { decisionId, optionId, by, note = '', a
     gate.checks = checks
   }
   const open = (artifact.decisions || []).some((d) => d && d.status === 'open')
-  artifact.status = open ? 'open-decisions' : (artifact.status === 'open-decisions' ? 'in-progress' : artifact.status)
+  if (artifact.questionRegister === true) {
+    artifact.status = open ? 'open-questions' : 'in-progress'
+  } else {
+    artifact.status = open ? 'open-decisions' : (artifact.status === 'open-decisions' ? 'in-progress' : artifact.status)
+  }
   artifact.updatedAt = at
   return artifact
 }

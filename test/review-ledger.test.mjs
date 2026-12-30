@@ -15,6 +15,7 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { isEvidenceOnly, isGovernanceArtifact, isOwnerApprovedGovernanceArtifact } from '../scripts/review-ledger.mjs'
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const SCRIPT = path.join(REPO_ROOT, 'scripts', 'review-ledger.mjs')
@@ -345,4 +346,70 @@ test('requires a recorded reason and content check for a head-moving reflog rewr
   const missingContent = runCheck(fixture.repo)
   assert.equal(missingContent.status, 1)
   assert.ok(problemsOf(missingContent).some((problem) => problem.includes('contentCheck path') && problem.includes('missing-after-reset.json')), problemsOf(missingContent).join('\n'))
+})
+
+const openQuestionRegister = () => ({
+  schema: 'aios.project-update/1',
+  id: 'UPD-2026-12-30-P22-99',
+  project: 'P-22',
+  status: 'open-questions',
+  questionRegister: true,
+  decisions: [{ id: 'D-OQ-99', status: 'open', decision: null, decidedBy: null, decidedAt: null }],
+})
+
+const ownerDecidedArtifact = () => ({
+  schema: 'aios.project-update/1',
+  id: 'UPD-2026-12-30-P22-98',
+  project: 'P-22',
+  status: 'in-progress',
+  decisions: [{ id: 'D-ACCEPT-99', status: 'decided', decision: 'A', decidedBy: 'owner', decidedAt: '2026-12-30T09:00:00.000Z' }],
+})
+
+test('classifies review evidence separately from governance artifacts, and an open question register is never owner-approved', () => {
+  assert.equal(isEvidenceOnly('.review/gate-result-x.json'), true)
+  assert.equal(isEvidenceOnly('docs/audits/audit.md'), true)
+  assert.equal(isEvidenceOnly('docs/updates/2026-12-30-P-22-01.json'), false)
+  assert.equal(isGovernanceArtifact('docs/updates/2026-12-30-P-22-01.json'), true)
+  assert.equal(isGovernanceArtifact('docs/decisions/2026-12-30-scope.md'), true)
+  assert.equal(isGovernanceArtifact('docs/audits/audit.md'), false)
+  const fixture = setupChain()
+  write(fixture.repo, 'docs/updates/open.json', `${JSON.stringify(openQuestionRegister(), null, 2)}\n`)
+  write(fixture.repo, 'docs/updates/decided.json', `${JSON.stringify(ownerDecidedArtifact(), null, 2)}\n`)
+  assert.equal(isOwnerApprovedGovernanceArtifact(fixture.repo, 'docs/updates/open.json'), false, 'open question registers are not owner-approved')
+  assert.equal(isOwnerApprovedGovernanceArtifact(fixture.repo, 'docs/updates/decided.json'), true, 'an all-owner-decided artifact is owner-approved')
+})
+
+test('fails STALE when an unapproved governance artifact is added after the completed-work target, and never lets an evidence ack cover it', () => {
+  const fixture = setupChain()
+  write(fixture.repo, 'docs/updates/open.json', `${JSON.stringify(openQuestionRegister(), null, 2)}\n`)
+  write(fixture.repo, 'docs/updates/open.md', '# open question register\n')
+  addAck(fixture.repo, 'docs/updates/open.json', 'governance-artifact')
+  addAck(fixture.repo, 'docs/updates/open.md', 'governance-artifact')
+  commit(fixture.repo, 'add an agent-written open question register after the reviewed target')
+  const result = runCheck(fixture.repo)
+  assert.equal(result.status, 1)
+  const problems = problemsOf(result).join('\n')
+  assert.ok(problems.includes('STALE') && problems.includes('governance change(s) requiring owner approval or a fresh review') && problems.includes('docs/updates/open.json'), problems)
+  assert.ok(problems.includes('neither owner-approved nor covered by the latest completed-work pass'), problems)
+
+  // Misclassifying a governance artifact as ordinary evidence is refused even before the stale check.
+  const wrongKind = setupChain()
+  write(wrongKind.repo, 'docs/updates/decided.json', `${JSON.stringify(ownerDecidedArtifact(), null, 2)}\n`)
+  addAck(wrongKind.repo, 'docs/updates/decided.json', 'review-evidence')
+  commit(wrongKind.repo, 'ack an owner decision as review evidence')
+  const refused = runCheck(wrongKind.repo)
+  assert.equal(refused.status, 1)
+  assert.ok(problemsOf(refused).some((problem) => problem.includes('docs/updates/decided.json') && problem.includes('must be acknowledged with kind "governance-artifact"')), problemsOf(refused).join('\n'))
+})
+
+test('allows an owner-approved decision artifact to extend the pass when acknowledged as governance-artifact', () => {
+  const fixture = setupChain()
+  write(fixture.repo, 'docs/updates/decided.json', `${JSON.stringify(ownerDecidedArtifact(), null, 2)}\n`)
+  write(fixture.repo, 'docs/updates/decided.md', '# owner-decided artifact\n')
+  addAck(fixture.repo, 'docs/updates/decided.json', 'governance-artifact')
+  addAck(fixture.repo, 'docs/updates/decided.md', 'governance-artifact')
+  commit(fixture.repo, 'add an owner-approved decision artifact after the reviewed target')
+  const result = runCheck(fixture.repo)
+  assert.equal(result.status, 0, JSON.stringify(result.json, null, 2))
+  assert.ok(result.json.notes.some((note) => note.includes('owner-approved governance')), result.json.notes.join('\n'))
 })

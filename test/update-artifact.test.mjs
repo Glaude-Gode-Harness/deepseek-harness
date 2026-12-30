@@ -247,3 +247,85 @@ test('the live P-27 artifact validates, carries D1-D10 and records the rejected 
   const second = checkFile(path.join(ROOT, 'docs', 'updates', '2026-12-29-P-27-02.json'))
   assert.equal(second.ok, true, JSON.stringify(second.errors, null, 2))
 })
+
+function questionRegisterArtifact() {
+  const a = goodArtifact()
+  a.status = 'open-questions'
+  a.questionRegister = true
+  a.summary = 'Open questions only: no recommended defaults and no acceptance prompt.'
+  a.decisions = [{
+    id: 'D-POL-001',
+    title: 'Retention rule',
+    question: 'What retention and disposal rule should apply to the Phase 1 evidence?',
+    options: [
+      { id: 'A', label: 'Keep the evidence as versioned history', effect: 'Repository history is the record; no separate disposal period.', deliverables: ['retention record'] },
+      { id: 'B', label: 'Set a 12-month retention period', effect: 'A disposal record is kept for derived evidence.', deliverables: ['disposal record'] },
+    ],
+    logic: 'Option A keeps repository history as the record; option B sets a 12-month period and a disposal record.',
+    gate: { id: 'GATE-D1', closesWhen: 'owner answers D-POL-001', evidenceRequired: 'owner answer with option and timestamp' },
+    status: 'open', decision: null, decidedBy: null, decidedAt: null,
+  }]
+  return a
+}
+
+test('an open-question register validates and renders with no recommended default and no acceptance prompt', (t) => {
+  const root = tempRoot(t)
+  const a = questionRegisterArtifact()
+  const result = validateArtifact(a, { root })
+  assert.equal(result.ok, true, JSON.stringify(result.errors, null, 2))
+  const md = renderMarkdown(a)
+  assert.match(md, /open-question register/)
+  assert.match(md, /## Open questions for the owner — no recommended defaults; the owner decides/)
+  assert.match(md, /D-POL-001 — Retention rule — \*\*OPEN\*\* \(owner decides; no default\)/)
+  assert.doesNotMatch(md, /\(recommended default\)|default: [A-Z]/)
+
+  let bad = questionRegisterArtifact(); bad.decisions[0].recommended = 'A'
+  assert.ok(codes(validateArtifact(bad, { root })).includes('question_register_default_forbidden'))
+  bad = questionRegisterArtifact(); bad.decisions[0].options[0].label = 'Keep it (recommended)'
+  assert.ok(codes(validateArtifact(bad, { root })).includes('question_register_default_language'))
+  bad = questionRegisterArtifact(); bad.decisions[0].logic = 'Option A is the recommended default for this question.'
+  assert.ok(codes(validateArtifact(bad, { root })).includes('question_register_default_language'))
+  bad = questionRegisterArtifact(); bad.decisions[0].id = 'D-ACCEPT'
+  assert.ok(codes(validateArtifact(bad, { root })).includes('question_register_acceptance_prompt'))
+  bad = questionRegisterArtifact(); bad.gates.push({ id: 'GATE-ACCEPT', title: 'Owner acceptance', status: 'open', closesWhen: 'owner accepts' })
+  assert.ok(codes(validateArtifact(bad, { root })).includes('question_register_acceptance_prompt'))
+  bad = questionRegisterArtifact(); bad.status = 'open-decisions'
+  assert.ok(codes(validateArtifact(bad, { root })).includes('question_register_status'))
+
+  // The owner answers one question; the register remains valid and the answered gate closes.
+  const answered = applyDecision(questionRegisterArtifact(), { decisionId: 'D-POL-001', optionId: 'A', by: 'owner', note: 'keep history', at: '2026-12-30T10:00:00Z' })
+  assert.equal(answered.status, 'in-progress')
+  assert.equal(validateArtifact(answered, { root }).ok, true, JSON.stringify(validateArtifact(answered, { root }).errors))
+})
+
+test('the live P-22-01 artifact is an open-question register: 11 OPEN questions, no defaults and no acceptance prompt', () => {
+  const file = path.join(ROOT, 'docs', 'updates', '2026-12-30-P-22-01.json')
+  const result = checkFile(file)
+  assert.equal(result.ok, true, JSON.stringify(result.errors, null, 2))
+  const raw = fs.readFileSync(file, 'utf8')
+  const artifact = JSON.parse(raw)
+  assert.equal(artifact.questionRegister, true)
+  assert.equal(artifact.status, 'open-questions')
+  assert.equal(artifact.decisions.length, 11)
+  assert.deepEqual(artifact.decisions.map((d) => d.id), [
+    'D-POL-001', 'D-POL-002', 'D-POL-006', 'D-POL-007',
+    'D-OQ-01', 'D-OQ-02', 'D-OQ-03', 'D-OQ-06', 'D-OQ-07', 'D-OQ-08', 'D-OQ-09',
+  ])
+  for (const d of artifact.decisions) {
+    assert.equal(d.status, 'open', d.id + ' is OPEN')
+    assert.equal(Object.prototype.hasOwnProperty.call(d, 'recommended'), false, d.id + ' has no recommended default')
+    assert.ok(d.options.length >= 2, d.id + ' has options')
+    assert.ok(d.logic.length >= 20, d.id + ' has neutral logic')
+    assert.doesNotMatch(JSON.stringify({ title: d.title, question: d.question, logic: d.logic, options: d.options }), /recommend/i, d.id + ' must not recommend an option')
+  }
+  assert.doesNotMatch(raw, /"recommended"\s*:/, 'the register must not carry a recommended field')
+  assert.doesNotMatch(raw, /\(recommended\)/i, 'the register must not label an option recommended')
+  assert.equal(artifact.decisions.some((d) => /ACCEPT/i.test(String(d.id)) || /ACCEPT/i.test(String(d.gate?.id || ''))), false, 'no decision is an acceptance prompt')
+  assert.equal(artifact.gates.some((g) => /ACCEPT/i.test(String(g.id))), false, 'no gate is an acceptance prompt')
+  assert.equal(artifact.gates.some((g) => /^GATE-COMMS$/.test(g.id)), true)
+  assert.equal(artifact.updates.some((u) => u.gate && u.gate.id === 'GATE-ACCEPT'), false)
+  const md = fs.readFileSync(path.join(ROOT, 'docs', 'updates', '2026-12-30-P-22-01.md'), 'utf8')
+  assert.match(md, /open-question register/)
+  assert.match(md, /no recommended defaults; the owner decides/)
+  assert.doesNotMatch(md, /\(recommended default\)|default: [A-Z]/)
+})

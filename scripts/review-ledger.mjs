@@ -8,12 +8,19 @@
  *      the ledger itself must extend (never rewrite) its committed prefix.
  *   2. A completed-work review pass covers its target revision only while the
  *      candidate tree (HEAD plus uncommitted changes) is HEAD, the target, or a
- *      descendant whose diff from the target is evidence-only. Any non-evidence
- *      change after the reviewed target fails the gate as STALE.
+ *      descendant whose diff from the target is review/audit evidence only.
+ *      Review evidence lives under `.review/` and `docs/audits/`. Owner-facing
+ *      governance artifacts under `docs/updates/` and `docs/decisions/` are NOT
+ *      evidence-only: a governance change after the reviewed target fails as
+ *      STALE unless the artifact is an owner-approved decision or the change is
+ *      covered by a fresh completed-work review at the candidate commit.
  *   3. Every file changed since design.baseCommit must either be declared in
- *      design.fileStructure or acknowledged as evidence in
- *      .review/evidence-acknowledgements.json. A changed code/test/plan file
- *      cannot be acknowledged as evidence; it must be declared.
+ *      design.fileStructure or acknowledged in
+ *      .review/evidence-acknowledgements.json. Review/audit evidence may be
+ *      acknowledged as evidence; a governance artifact must be acknowledged as
+ *      `governance-artifact` and must be owner-approved or covered by the latest
+ *      completed-work pass. A changed code/test/plan file cannot be acknowledged
+ *      as evidence; it must be declared.
  *   4. Head-moving history rewrites (reset/rebase/amend/filter-branch visible in
  *      the HEAD reflog) require a recorded reason and content check in
  *      .review/history-operations.jsonl. Path-limited index resets are recorded
@@ -39,9 +46,21 @@ const LEDGER_SCHEMA = 'aios.review-ledger/1'
 const ACK_SCHEMA = 'aios.evidence-acknowledgements/1'
 const HISTORY_SCHEMA = 'aios.history-operations/1'
 
-// A completed-work pass may be extended only by evidence. These are the only
-// roots whose changes never alter executable, build or specification behaviour.
-const EVIDENCE_ONLY_ROOTS = ['.review/', 'docs/updates/', 'docs/audits/', 'docs/decisions/']
+// A completed-work pass may be extended only by review/audit evidence. These
+// are the roots whose changes never alter executable, build or specification
+// behaviour and never change an owner-facing governance decision.
+const EVIDENCE_ONLY_ROOTS = ['.review/', 'docs/audits/']
+
+// Owner-decision and governance artifacts. They are deliberately NOT
+// evidence-only: an agent-written question register or a changed owner-facing
+// record must be covered by a fresh review, or be an owner-approved decision,
+// before it can sit under an earlier completed-work pass.
+const GOVERNANCE_ROOTS = ['docs/updates/', 'docs/decisions/']
+
+// Historical ledger entries recorded before this classification was introduced
+// are validated against the roots that were in force when they were recorded;
+// their recorded evidenceOnlyThrough file lists are not rewritten.
+const GOVERNANCE_CLASSIFICATION_RECORDED_AT = '2026-12-30T10:00:00.000Z'
 
 // Files under .review/ that are intentionally mutable evidence infrastructure.
 // Every other tracked file under .review/ is immutable review evidence.
@@ -130,8 +149,73 @@ function isAncestor(root, ancestor, descendant) {
   return result.status === 0
 }
 
+function isUnderRoot(relativePath, roots) {
+  return roots.some((prefix) => relativePath === prefix.slice(0, -1) || relativePath.startsWith(prefix))
+}
+
+function isReviewEvidence(relativePath) {
+  return isUnderRoot(relativePath, EVIDENCE_ONLY_ROOTS)
+}
+
+function isGovernanceArtifact(relativePath) {
+  return isUnderRoot(relativePath, GOVERNANCE_ROOTS)
+}
+
+// Kept as the exported name used by callers/tests: only review/audit evidence
+// is evidence-only.
 function isEvidenceOnly(relativePath) {
-  return EVIDENCE_ONLY_ROOTS.some((prefix) => relativePath === prefix.slice(0, -1) || relativePath.startsWith(prefix))
+  return isReviewEvidence(relativePath)
+}
+
+// A governance artifact is owner-approved only when it is a validated-shaped
+// project-update JSON (or its rendered .md sibling) whose decisions are ALL
+// decided by the owner/human and named a concrete option and timestamp. A
+// question register with open decisions is never owner-approved.
+function isOwnerApprovedGovernanceArtifact(root, relativePath) {
+  if (!isGovernanceArtifact(relativePath)) return false
+  if (!relativePath.startsWith('docs/updates/')) return false
+  let jsonPath = null
+  if (relativePath.endsWith('.json')) jsonPath = relativePath
+  else if (relativePath.endsWith('.md')) jsonPath = relativePath.slice(0, -3) + '.json'
+  if (jsonPath === null || !safeRelative(jsonPath)) return false
+  const absolute = path.join(root, jsonPath)
+  if (!fs.existsSync(absolute)) return false
+  let data
+  try {
+    data = JSON.parse(fs.readFileSync(absolute, 'utf8').replace(/^\uFEFF/, ''))
+  } catch {
+    return false
+  }
+  if (data === null || typeof data !== 'object' || data.schema !== 'aios.project-update/1') return false
+  const decisions = Array.isArray(data.decisions) ? data.decisions : []
+  if (decisions.length === 0) return false
+  return decisions.every((decision) => {
+    if (decision === null || typeof decision !== 'object') return false
+    return decision.status === 'decided'
+      && typeof decision.decision === 'string' && decision.decision.trim() !== ''
+      && typeof decision.decidedBy === 'string' && /^(owner$|human:)/.test(decision.decidedBy)
+      && typeof decision.decidedAt === 'string' && !Number.isNaN(Date.parse(decision.decidedAt))
+  })
+}
+
+function latestCompletedWorkPass(entries, planId) {
+  const relevant = entries.filter((entry) => entry && entry.planId === planId && entry.reviewType === 'completed_work')
+  if (relevant.length === 0) return null
+  const latest = relevant[relevant.length - 1]
+  return latest.decision === 'pass' ? latest : null
+}
+
+// A governance artifact is covered by the latest pass when it already existed
+// at the reviewed target and has not changed since (no committed or working
+// tree diff from the target to that path).
+function isCoveredByCompletedWorkPass(root, entries, planId, relativePath) {
+  const latest = latestCompletedWorkPass(entries, planId)
+  if (latest === null) return false
+  const target = revParse(root, latest.targetRevision)
+  if (!target) return false
+  if (!existsAtCommit(root, target, relativePath)) return false
+  const diff = git(root, ['diff', '--name-only', target, '--', relativePath], { allowFail: true })
+  return diff.status === 0 && diff.stdout.trim() === ''
 }
 
 function safeRelative(value) {
@@ -321,9 +405,15 @@ function validateEvidenceOnlyThrough(root, entry, label, problems) {
   if (JSON.stringify(diff) !== JSON.stringify(recorded)) {
     problems.push(`${label}.evidenceOnlyThrough.files does not equal the actual diff ${entry.targetRevision}..${extension.revision}`)
   }
-  const nonEvidence = recorded.filter((file) => !isEvidenceOnly(file))
+  const legacy = !Number.isNaN(Date.parse(entry.recordedAt)) && Date.parse(entry.recordedAt) < Date.parse(GOVERNANCE_CLASSIFICATION_RECORDED_AT)
+  const nonEvidence = recorded.filter((file) => {
+    if (isReviewEvidence(file)) return false
+    if (legacy && isUnderRoot(file, [...EVIDENCE_ONLY_ROOTS, ...GOVERNANCE_ROOTS])) return false
+    if (isGovernanceArtifact(file) && isOwnerApprovedGovernanceArtifact(root, file)) return false
+    return true
+  })
   if (nonEvidence.length > 0) {
-    problems.push(`${label}.evidenceOnlyThrough contains non-evidence change(s): ${nonEvidence.join(', ')}`)
+    problems.push(`${label}.evidenceOnlyThrough contains non-evidence or unapproved governance change(s): ${nonEvidence.join(', ')}`)
   }
 }
 
@@ -404,12 +494,23 @@ function checkCompletedWorkTarget(root, entries, planId, problems, notes) {
   const changed = new Set()
   for (const file of git(root, ['diff', '--name-only', target, head]).stdout.split(/\r?\n/).filter(Boolean)) changed.add(file)
   for (const file of worktreeChangedPaths(root)) changed.add(file)
-  const nonEvidence = [...changed].filter((file) => !isEvidenceOnly(file)).sort()
-  if (nonEvidence.length > 0) {
-    problems.push(`STALE: completed_work pass at ${latest.targetRevision} does not cover candidate HEAD ${head.slice(0, 7)}; non-evidence change(s): ${nonEvidence.join(', ')}`)
+  const stale = []
+  const unapprovedGovernance = []
+  for (const file of changed) {
+    if (isReviewEvidence(file)) continue
+    if (isGovernanceArtifact(file) && isOwnerApprovedGovernanceArtifact(root, file)) continue
+    stale.push(file)
+    if (isGovernanceArtifact(file)) unapprovedGovernance.push(file)
+  }
+  if (stale.length > 0) {
+    const parts = []
+    const other = stale.filter((file) => !isGovernanceArtifact(file)).sort()
+    if (other.length > 0) parts.push(`non-evidence change(s): ${other.join(', ')}`)
+    if (unapprovedGovernance.length > 0) parts.push(`governance change(s) requiring owner approval or a fresh review: ${unapprovedGovernance.sort().join(', ')}`)
+    problems.push(`STALE: completed_work pass at ${latest.targetRevision} does not cover candidate HEAD ${head.slice(0, 7)}; ${parts.join('; ')}`)
     return
   }
-  notes.push(`completed_work pass at ${latest.targetRevision} applies to candidate HEAD ${head.slice(0, 7)} via evidence-only diff (${changed.size} file(s))`)
+  notes.push(`completed_work pass at ${latest.targetRevision} applies to candidate HEAD ${head.slice(0, 7)} via evidence-only diff (review/audit evidence and owner-approved governance only; ${changed.size} file(s))`)
 }
 
 function checkReviewLedger(root, planId, problems, notes) {
@@ -530,7 +631,7 @@ function checkReviewLedger(root, planId, problems, notes) {
   return { entries, lines: currentLines }
 }
 
-function checkFileChangeAudit(root, manifestPath, problems, notes) {
+function checkFileChangeAudit(root, manifestPath, problems, notes, ledgerEntries = [], planId = '') {
   const manifestFile = path.join(root, manifestPath)
   const manifestRead = readJsonFile(manifestFile, manifestPath, problems)
   if (manifestRead === null) return
@@ -579,8 +680,20 @@ function checkFileChangeAudit(root, manifestPath, problems, notes) {
             return
           }
           if (ack.has(entry.path)) problems.push(`${label}: duplicate acknowledgement for ${entry.path}`)
-          if (!isEvidenceOnly(entry.path)) {
-            problems.push(`${label}: ${entry.path} is not under an evidence root (${EVIDENCE_ONLY_ROOTS.join(', ')}); implementation files must be declared in design.fileStructure, not acknowledged as evidence`)
+          const reviewEvidence = isReviewEvidence(entry.path)
+          const governanceArtifact = isGovernanceArtifact(entry.path)
+          if (!reviewEvidence && !governanceArtifact) {
+            problems.push(`${label}: ${entry.path} is not under an evidence root (review: ${EVIDENCE_ONLY_ROOTS.join(', ')}; governance: ${GOVERNANCE_ROOTS.join(', ')}); implementation files must be declared in design.fileStructure, not acknowledged as evidence`)
+          }
+          if (governanceArtifact) {
+            if (entry.kind !== 'governance-artifact') {
+              problems.push(`${label}: ${entry.path} is a governance artifact and must be acknowledged with kind "governance-artifact", not as review evidence`)
+            }
+            const ownerApproved = isOwnerApprovedGovernanceArtifact(root, entry.path)
+            const coveredByReview = isCoveredByCompletedWorkPass(root, ledgerEntries, planId, entry.path)
+            if (!ownerApproved && !coveredByReview) {
+              problems.push(`${label}: governance artifact ${entry.path} is neither owner-approved nor covered by the latest completed-work pass; a fresh review or owner decision is required`)
+            }
           }
           for (const field of ['kind', 'reason', 'acknowledgedIn']) {
             if (typeof entry[field] !== 'string' || entry[field].trim() === '') problems.push(`${label}: ${field} is required`)
@@ -705,7 +818,7 @@ function runCheck(args) {
   const problems = []
   const notes = []
   const ledger = checkReviewLedger(root, planId, problems, notes)
-  checkFileChangeAudit(root, args.manifest, problems, notes)
+  checkFileChangeAudit(root, args.manifest, problems, notes, ledger ? ledger.entries : [], planId)
   checkHistoryOperations(root, problems, notes)
 
   const summary = {
@@ -738,4 +851,4 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   }
 }
 
-export { summarizeRecord, isEvidenceOnly, safeRelative }
+export { summarizeRecord, isEvidenceOnly, isGovernanceArtifact, isOwnerApprovedGovernanceArtifact, safeRelative }

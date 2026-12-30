@@ -1041,6 +1041,30 @@
         "requirements": [
           "REQ-012"
         ]
+      },
+      {
+        "path": "docs/PROJECT_UPDATES.md",
+        "action": "modify",
+        "responsibility": "Project update and owner-decision artifact standard; question-register mode (no recommended defaults, no acceptance prompt) and review-evidence vs governance-artifact classification",
+        "requirements": [
+          "REQ-012"
+        ]
+      },
+      {
+        "path": "scripts/update-artifact.mjs",
+        "action": "modify",
+        "responsibility": "Project update / open-question register validator and Markdown renderer: questionRegister mode, no-default and no-acceptance-prompt enforcement",
+        "requirements": [
+          "REQ-012"
+        ]
+      },
+      {
+        "path": "test/update-artifact.test.mjs",
+        "action": "modify",
+        "responsibility": "Tests for project update artifacts and open-question registers (no recommended default, no acceptance prompt, live P-22-01 register)",
+        "requirements": [
+          "REQ-012"
+        ]
       }
     ],
     "moduleMap": [

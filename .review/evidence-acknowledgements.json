@@ -1,13 +1,11 @@
 {
   "schema": "aios.evidence-acknowledgements/1",
   "planId": "aios-plugin-distribution",
-  "recordedAt": "2026-12-30T09:47:16.263Z",
-  "policy": "Changed files since design.baseCommit that are not declared in design.fileStructure must be acknowledged here as evidence under the allowed evidence roots. Code, tests, specs, plans, scripts, package/config and docs outside the evidence roots must be declared in design.fileStructure instead of being acknowledged here.",
+  "recordedAt": "2026-12-30T10:05:12.650Z",
+  "policy": "Changed files since design.baseCommit that are not declared in design.fileStructure must be acknowledged here. Only review/audit evidence under the review-evidence roots may be acknowledged as evidence. Owner-facing governance artifacts under docs/updates/ and docs/decisions/ are NOT evidence-only: they must be acknowledged with kind \"governance-artifact\", and each must be an owner-approved decision or be covered by the latest completed-work review pass. Code, tests, specs, plans, scripts, package/config and docs outside those roots must be declared in design.fileStructure instead of being acknowledged here.",
   "allowedEvidenceRoots": [
     ".review/",
-    "docs/updates/",
-    "docs/audits/",
-    "docs/decisions/"
+    "docs/audits/"
   ],
   "acknowledgements": [
     {
@@ -53,31 +51,31 @@
       "acknowledgedIn": "plans/aios-plugin-distribution.plan.md §9 and §17; docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md"
     },
     {
-      "kind": "owner-decision-evidence",
+      "kind": "governance-artifact",
       "path": "docs/updates/2026-12-30-P-22-01.json",
-      "action": "create",
-      "reason": "Owner decision artifact UPD-2026-12-30-P22-01: 12 open owner decisions (4 policy + acceptance + 7 Phase 2 questions).",
+      "action": "modify",
+      "reason": "Owner-facing governance artifact UPD-2026-12-30-P22-01, corrected to an open-question register: 11 OPEN questions (4 policy + 7 Phase 2), no recommended defaults, no acceptance prompt; T-854/T-855 withdrawn; board goal G-192 active. Not owner-approved (questions open); covered by the fresh completed-work review at the governance-correction commit, not merely acknowledged as evidence.",
       "acknowledgedIn": "plans/aios-plugin-distribution.plan.md §9 and §17; docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md"
     },
     {
-      "kind": "owner-decision-evidence",
+      "kind": "governance-artifact",
       "path": "docs/updates/2026-12-30-P-22-01.md",
-      "action": "create",
-      "reason": "Rendered Markdown for owner decision artifact UPD-2026-12-30-P22-01.",
+      "action": "modify",
+      "reason": "Rendered Markdown of the corrected open-question register UPD-2026-12-30-P22-01 (11 OPEN questions, no recommended defaults, no acceptance prompt); governance artifact, not review evidence; covered by the fresh completed-work review.",
       "acknowledgedIn": "plans/aios-plugin-distribution.plan.md §9 and §17; docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md"
     },
     {
-      "kind": "owner-decision-evidence",
+      "kind": "governance-artifact",
       "path": "docs/updates/2026-12-30-P-27-04.json",
       "action": "modify",
-      "reason": "Recorded owner decision D-SEC008=A on the SEC-008 exception artifact; excluded from three commits by a path-limited index reset and committed forward in 6ee91d0.",
+      "reason": "Owner-approved governance decision artifact recording D-SEC008=A (decidedBy owner at 2026-12-30T08:08:48.837Z); committed forward in 6ee91d0. Acknowledged as a governance artifact, not as review evidence.",
       "acknowledgedIn": "plans/aios-plugin-distribution.plan.md §9 and §17; docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md"
     },
     {
-      "kind": "owner-decision-evidence",
+      "kind": "governance-artifact",
       "path": "docs/updates/2026-12-30-P-27-04.md",
       "action": "create",
-      "reason": "Rendered Markdown for the recorded D-SEC008=A decision; committed forward in 6ee91d0.",
+      "reason": "Rendered Markdown of the owner-approved D-SEC008=A decision; committed forward in 6ee91d0. Governance artifact, not review evidence.",
       "acknowledgedIn": "plans/aios-plugin-distribution.plan.md §9 and §17; docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md"
     },
     {
@@ -157,5 +155,9 @@
       "reason": "Superseding completed-work addendum for target ed4579b (45 checks = 41 pass + 4 advisory policy, 0 fail, 0 blocking); records the review-time working-tree disclosure, corrected section 1.1 line list, section 13 documentation follow-up and finding F-REVIEW-FREEZE-001; supersedes ledger seq 3 without rewriting it.",
       "acknowledgedIn": "docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md section 8; .review/review-ledger.jsonl seq 4"
     }
+  ],
+  "governanceArtifactRoots": [
+    "docs/updates/",
+    "docs/decisions/"
   ]
 }
