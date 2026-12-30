@@ -26,6 +26,9 @@
     "icon.svg",
     "README.md"
   ],
+  "engines": {
+    "dsh": ">=0.4.0-rc.1 <0.5.0-0"
+  },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
@@ -44,7 +47,7 @@
     }
   },
   "scripts": {
-    "check": "node --check client.js && node --check index.js && node scripts/verify.mjs && node scripts/plan-gate.mjs && node scripts/verify-baseline-manifest.mjs && node scripts/update-artifact.mjs check && node --test test/update-artifact.test.mjs test/decision-prompts.test.mjs test/platform-accounts.test.mjs test/baseline-tree-manifest.test.mjs test/plugin-inventory.test.mjs && npm run reference:verify && node scripts/security-structure-check.mjs --gate && npm run game:test",
+    "check": "node --check client.js && node --check index.js && node scripts/verify.mjs && node scripts/plan-gate.mjs && node scripts/verify-baseline-manifest.mjs && node scripts/bundle-manifest-gate.mjs --all && node scripts/plugin-registry-check.mjs --self-test && node scripts/update-artifact.mjs check && node --test test/update-artifact.test.mjs test/decision-prompts.test.mjs test/platform-accounts.test.mjs test/baseline-tree-manifest.test.mjs test/plugin-inventory.test.mjs test/bundle-manifest-gate.test.mjs test/plugin-registry-check.test.mjs test/plugin-gate-ledger.test.mjs test/plugin-gate-integration.test.mjs && npm run reference:verify && node scripts/security-structure-check.mjs --gate && npm run game:test",
     "test": "node scripts/verify.mjs",
     "update:check": "node scripts/update-artifact.mjs check",
     "update:test": "node --test test/update-artifact.test.mjs",
@@ -56,6 +59,10 @@
     "baseline:verify": "node scripts/verify-baseline-manifest.mjs",
     "reference:verify": "node scripts/reference-cache.mjs --verify",
     "reference:test": "node --test --test-isolation=none test/reference-cache.test.mjs",
+    "plugins:gate": "node scripts/bundle-manifest-gate.mjs --all",
+    "plugins:inventory": "node scripts/plugin-inventory.mjs --scan",
+    "plugins:registry": "node scripts/plugin-registry-check.mjs --self-test",
+    "plugins:test": "node --test --test-isolation=none test/bundle-manifest-gate.test.mjs test/plugin-registry-check.test.mjs test/plugin-inventory.test.mjs test/plugin-gate-ledger.test.mjs test/plugin-gate-integration.test.mjs",
     "account:test": "node --test services/account-service/test/api.test.mjs",
     "game:test": "node --disable-warning=ExperimentalWarning --test --test-isolation=none examples/pulsegrid/test/game-core.test.mjs examples/pulsegrid/test/plugin.test.mjs services/pulsegrid-service/test/worker.test.mjs examples/will-run/test/game-core.test.mjs examples/will-run/test/plugin.test.mjs",
     "security:check": "node scripts/security-structure-check.mjs",

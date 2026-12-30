@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Hello desktop app (example)",
-    "description": "Example plugin that registers a native main panel as an AI OS Desktop tile through ctx.aiosDesktopApps. Requires AI OS Desktop (Native) to be installed and enabled."
+    "description": "Example plugin that registers a native main panel as an AI OS Desktop tile through ctx.aiosDesktopApps. Requires AI OS Desktop (Native) to be installed and enabled.",
+    "detail": "docs/DETAIL.md"
   }
 }

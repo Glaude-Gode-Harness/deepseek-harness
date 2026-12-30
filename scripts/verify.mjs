@@ -74,7 +74,11 @@ assert.ok(exists('locale/en.json'))
 assert.ok(exists('locale/zh.json'))
 const enMeta = json('locale/en.json').meta
 const zhMeta = json('locale/zh.json').meta
-assert.ok(enMeta.title && enMeta.description && !enMeta.detail)
+assert.ok(enMeta.title && enMeta.description)
+assert.equal(enMeta.detail, 'docs/DETAIL.md')
+assert.equal(pkg.engines?.dsh, '>=0.4.0-rc.1 <0.5.0-0')
+assert.ok(pkg.files.includes('docs') && pkg.files.includes('locale/*.json') && pkg.files.includes('icon.svg'))
+assert.ok(exists('docs/DETAIL.md'), 'packaged detail document must exist')
 assert.ok(zhMeta.title && zhMeta.description)
 assert.ok(fs.statSync(path.join(root, 'icon.svg')).size < 256 * 1024)
 assert.match(read('icon.svg'), /<svg[^>]+viewBox="0 0 36 36"/)

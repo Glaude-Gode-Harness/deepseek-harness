@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Will Run",
-    "description": "Country Club Cash Run — a 3D wheelie and paper-throw arcade rendered beside the native Chat Assistant. The game runs self-contained in a sandboxed frame; the plugin adds a run-brief copy bridge for chat. Reference AI OS game plugin; no Worker or cloud call is included."
+    "description": "Country Club Cash Run — a 3D wheelie and paper-throw arcade rendered beside the native Chat Assistant. The game runs self-contained in a sandboxed frame; the plugin adds a run-brief copy bridge for chat. Reference AI OS game plugin; no Worker or cloud call is included.",
+    "detail": "docs/DETAIL.md"
   }
 }

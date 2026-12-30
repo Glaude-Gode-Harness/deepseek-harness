@@ -471,14 +471,14 @@
         "requirements": ["REQ-001", "REQ-002", "REQ-013"]
       },
       {
-        "path": "scripts/bundle-manifest-gate.mjs",
-        "action": "create",
+      "path": "scripts/bundle-manifest-gate.mjs",
+      "action": "modify",
         "responsibility": "Fail-closed bundle manifest gate for identity, patch, engines, locale, detail, icon, files/pack, naming and dependency policy",
         "requirements": ["REQ-003", "REQ-004", "REQ-005", "REQ-006", "REQ-007", "REQ-010", "REQ-013"]
       },
       {
-        "path": "scripts/plugin-registry-check.mjs",
-        "action": "create",
+      "path": "scripts/plugin-registry-check.mjs",
+      "action": "modify",
         "responsibility": "Strict format-1 registry validation, npm/git source field policy, commit pin, package parity and fixture self-test",
         "requirements": ["REQ-008", "REQ-009", "REQ-013"]
       },
@@ -489,8 +489,8 @@
         "requirements": ["REQ-011", "REQ-012"]
       },
       {
-        "path": "test/bundle-manifest-gate.test.mjs",
-        "action": "create",
+      "path": "test/bundle-manifest-gate.test.mjs",
+      "action": "modify",
         "responsibility": "Positive and negative tests for bundle identity, engines boundary matrix, locale/icon exports, detail, files/pack, naming and remediation",
         "requirements": ["REQ-003", "REQ-004", "REQ-005", "REQ-006", "REQ-007", "REQ-010"]
       },
@@ -501,50 +501,50 @@
         "requirements": ["REQ-001", "REQ-002", "REQ-013"]
       },
       {
-        "path": "test/plugin-registry-check.test.mjs",
-        "action": "create",
+      "path": "test/plugin-registry-check.test.mjs",
+      "action": "modify",
         "responsibility": "Tests for strict format-1 closed shapes, official npm source, parity, commit pin and README version discipline",
         "requirements": ["REQ-008", "REQ-009"]
       },
       {
-        "path": "test/plugin-gate-ledger.test.mjs",
-        "action": "create",
+      "path": "test/plugin-gate-ledger.test.mjs",
+      "action": "modify",
         "responsibility": "Tests for ledger migration, JSON/SQL round-trip, rollback, digest binding and rebuild",
         "requirements": ["REQ-011", "REQ-012"]
       },
       {
-        "path": "test/plugin-gate-integration.test.mjs",
-        "action": "create",
+      "path": "test/plugin-gate-integration.test.mjs",
+      "action": "modify",
         "responsibility": "Asserts baseline check commands are preserved and new gate/test commands are present in the composite check",
         "requirements": ["REQ-012"]
       },
       {
-        "path": "docs/DETAIL.md",
-        "action": "create",
+      "path": "docs/DETAIL.md",
+      "action": "modify",
         "responsibility": "Packaged root-bundle usage and limitations detail guide with no remote images",
         "requirements": ["REQ-004", "REQ-010"]
       },
       {
-        "path": "examples/will-run/docs/DETAIL.md",
-        "action": "create",
+      "path": "examples/will-run/docs/DETAIL.md",
+      "action": "modify",
         "responsibility": "Packaged example detail guide",
         "requirements": ["REQ-004", "REQ-010"]
       },
       {
-        "path": "examples/pulsegrid/docs/DETAIL.md",
-        "action": "create",
+      "path": "examples/pulsegrid/docs/DETAIL.md",
+      "action": "modify",
         "responsibility": "Packaged example detail guide; docs packaged in files",
         "requirements": ["REQ-004", "REQ-006", "REQ-010"]
       },
       {
-        "path": "examples/hello-desktop-app/docs/DETAIL.md",
-        "action": "create",
+      "path": "examples/hello-desktop-app/docs/DETAIL.md",
+      "action": "modify",
         "responsibility": "Packaged example detail guide; docs packaged in files",
         "requirements": ["REQ-004", "REQ-006", "REQ-010"]
       },
       {
-        "path": "examples/hello-desktop-app/README.md",
-        "action": "create",
+      "path": "examples/hello-desktop-app/README.md",
+      "action": "modify",
         "responsibility": "README/licence packaging support for the minimal example bundle",
         "requirements": ["REQ-007", "REQ-010"]
       },

@@ -207,6 +207,24 @@ Fresh-clone materialization: `node scripts/reference-cache.mjs --sync --cache-ro
 
 The AI OS plugin inventory additionally requires `--reference-cache <root>` (or `AIOS_REFERENCE_CACHE`); a static `status: VERIFIED` is not accepted. Without the cache root, reference pins become `reference-unverified` and `--require-complete` exits non-zero. The six primary bundle sources are **not** cache-pinned: the audit records their current HEAD, branch or detached state, and dirty state as an explicit point-in-time working-tree snapshot (`snapshot.kind = point-in-time-working-tree-scan`, `primarySourcesPinnedInReferenceCache = false`).
 
+## Plugin packaging gate (local only)
+
+The AI OS plugin-distribution Phase 1 gate is repository-local and never installs, publishes, deploys, or migrates bundles:
+
+```sh
+npm run plugins:gate
+npm run plugins:inventory
+npm run plugins:registry
+npm run plugins:test
+```
+
+- `node scripts/bundle-manifest-gate.mjs --all` validates the root bundle and three examples. Local mode passes `@local`/private packages with a non-publishable warning. `--publish` remains blocked until owner identity, licence and source decisions are recorded.
+- `node scripts/plugin-inventory.mjs --scan` writes deterministic inventory evidence. Primary sources are read-only point-in-time working-tree scans; reference-only pins require `AIOS_REFERENCE_CACHE` and computed cache verification.
+- `node scripts/plugin-registry-check.mjs --self-test` validates built-in format-1 fixtures; `--index <file> --bundles <dir>` validates a real index and package parity.
+- `npm run plugins:test` runs the plugin gate, inventory, registry, ledger and integration acceptance tests.
+
+The gate boundary and new paths are recorded in [`docs/APPLICATION_STRUCTURE.md`](docs/APPLICATION_STRUCTURE.md).
+
 ## Limits
 
 - Open apps, their minimize state, and virtual desktops are client UI state; reload resets them. Design preferences persist locally.

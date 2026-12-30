@@ -108,6 +108,14 @@ Reviewers check the review-gate items **SEC-007** (credential source is the vaul
 - `node scripts/security-structure-check.mjs` (and the blocking gate mode wired into `npm run check`) reports `ABS-HOST-PATH`, `SECRET-FILE-REF`, `CREDENTIAL-FILE-READ`, `IN-REPO-SECRET-FILE` as workspace-blocking findings; it scans `extensions/` and `sidecar/` in addition to plans/docs/spec/scripts/services/settings/.dsh/skills and detects token-bearing generated artifacts and token literals (`node --test scripts/security-structure-check.test.mjs` 16/16 pass). Owner/host-blocked items (14 profile link edges) are reported separately for owner action; credential entry is complete (both `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` configured — `C-29`) and no credential-readiness finding remains; the vault-initialization finding is cleared (`VAULT-NOT-INITIALIZED` no longer emitted).
 - `npm run check` keeps the bundle checks, the plan gate and the security gate green; `npm run account:test` keeps the service suite at 12/12.
 
+## Plugin-distribution Phase 1 boundary (local gate only)
+
+- Contracts: `spec/schemas/aios-plugin-distribution/` — bundle manifest/locale, market index, inventory record, gate run, baseline/reference manifests, SQLite migrations.
+- Local tools: `scripts/bundle-manifest-gate.mjs`, `scripts/plugin-inventory.mjs`, `scripts/plugin-registry-check.mjs`, `scripts/plugin-gate-ledger.mjs`, `scripts/reference-cache.mjs`, `scripts/verify-baseline-manifest.mjs`.
+- Tests: `test/bundle-manifest-gate.test.mjs`, `test/plugin-registry-check.test.mjs`, `test/plugin-inventory.test.mjs`, `test/plugin-gate-ledger.test.mjs`, `test/plugin-gate-integration.test.mjs`, plus baseline/reference-cache tests.
+- Evidence: `docs/audits/aios-plugin-inventory-2026-12-29.json` and `.md`; the external reference cache lives outside the repository and is supplied at runtime via `AIOS_REFERENCE_CACHE`.
+- Boundaries: no install, publication, deployment, profile mutation, or Phase 2 repository migration; publish mode stays blocked while packages use local/private identities.
+
 ## 10. Change control
 
 Changes to this contract (approved roots, layout, parameter keys, credential refs) require owner approval and a fresh review of the affected plan/manifest. Adding a secret value, a host absolute path or an out-of-repo deployment script is a contract violation and a review blocker.
