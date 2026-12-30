@@ -1,7 +1,7 @@
 {
   "schema": "aios.evidence-acknowledgements/1",
   "planId": "aios-plugin-distribution",
-  "recordedAt": "2026-12-30T10:22:19.832Z",
+  "recordedAt": "2026-12-30T10:59:46.372Z",
   "policy": "Changed files since design.baseCommit that are not declared in design.fileStructure must be acknowledged here. Only review/audit evidence under the review-evidence roots may be acknowledged as evidence. Owner-facing governance artifacts under docs/updates/ and docs/decisions/ are NOT evidence-only: they must be acknowledged with kind \"governance-artifact\", and each must be an owner-approved decision or be covered by the latest completed-work review pass. Code, tests, specs, plans, scripts, package/config and docs outside those roots must be declared in design.fileStructure instead of being acknowledged here.",
   "allowedEvidenceRoots": [
     ".review/",
@@ -189,6 +189,20 @@
       "action": "create",
       "reason": "Independent policy-router return merged into the 1c47c89 governance-correction completed-work pass record (45/45 checks covered; 41 pass + 4 policy advisory).",
       "acknowledgedIn": "plans/aios-plugin-distribution.plan.md §9 and §17; docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md"
+    },
+    {
+      "kind": "governance-artifact",
+      "path": "docs/updates/2026-12-30-P-22-02.json",
+      "action": "create",
+      "reason": "Owner-approved governance direction D-DEFER-01 (decidedBy owner): all 11 P-22-01 questions deferred, not answered; multiple-choice-only format withdrawn; factual inventory T-856 prerequisite. Latest P-22 artifact so decision cards clear.",
+      "acknowledgedIn": "docs/updates/2026-12-30-P-22-02.json (owner direction D-DEFER-01); docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md section 9; reference ledger pass at 1c47c89"
+    },
+    {
+      "kind": "governance-artifact",
+      "path": "docs/updates/2026-12-30-P-22-02.md",
+      "action": "create",
+      "reason": "Rendered Markdown of the owner-approved deferral direction D-DEFER-01 (P-22-02).",
+      "acknowledgedIn": "docs/updates/2026-12-30-P-22-02.json (owner direction D-DEFER-01); docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md section 9; reference ledger pass at 1c47c89"
     }
   ],
   "governanceArtifactRoots": [
