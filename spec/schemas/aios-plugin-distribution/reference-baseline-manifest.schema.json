@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.aios/schemas/aios-plugin-distribution/reference-baseline-manifest.schema.json",
+  "title": "AI OS reference-baseline manifest",
+  "description": "Frozen reference-set pin: source repository to commit, git tree hash, retrieval date and cache-directory convention. No host absolute paths are permitted; the runtime cache root and local path mapping live outside this manifest.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "kind",
+    "planId",
+    "capturedAt",
+    "frozen",
+    "cachePathConvention",
+    "rePinPolicy",
+    "pinHistory",
+    "references"
+  ],
+  "properties": {
+    "schema": { "const": 1 },
+    "kind": { "const": "reference-baseline-manifest" },
+    "planId": { "const": "aios-plugin-distribution" },
+    "capturedAt": { "type": "string", "format": "date-time" },
+    "frozen": { "const": true },
+    "cachePathConvention": { "const": "<cache-root>/<org>__<repo>" },
+    "rePinPolicy": {
+      "type": "string",
+      "minLength": 1,
+      "description": "States that clones are frozen at pin time, no auto-fetch happens, and re-pinning is a deliberate commit + tree-hash + verification step."
+    },
+    "pinHistory": {
+      "type": "array",
+      "description": "Append-only audit trail of deliberate re-pins: old and new commit/tree hashes for each added, updated, or removed reference.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sourceRepo", "action", "fromCommitSha", "fromTreeHash", "toCommitSha", "toTreeHash", "rePinnedAt"],
+        "properties": {
+          "sourceRepo": { "type": "string", "pattern": "^[^/]+/[^/]+$" },
+          "action": { "type": "string", "enum": ["added", "updated", "removed"] },
+          "fromCommitSha": { "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$" },
+          "fromTreeHash": { "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$" },
+          "toCommitSha": { "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$" },
+          "toTreeHash": { "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$" },
+          "rePinnedAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "references": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sourceRepo", "commitSha", "treeHash", "retrievedAt", "cacheDir"],
+        "properties": {
+          "sourceRepo": { "type": "string", "pattern": "^[^/]+/[^/]+$" },
+          "commitSha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+          "treeHash": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+          "retrievedAt": { "type": "string", "minLength": 1 },
+          "cacheDir": { "type": "string", "pattern": "^[A-Za-z0-9._-]+__[A-Za-z0-9._-]+$" }
+        }
+      }
+    }
+  }
+}

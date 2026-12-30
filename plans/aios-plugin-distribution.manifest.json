@@ -198,7 +198,7 @@
     "checklist": "review_gate_contract plan-review checklist 1.1 including REP-018–REP-029",
     "checklistVersion": "1.1",
     "revision": 2,
-    "reviewerIdentity": "revision 1.2 candidate pending fresh independent plan review; historical revision-1 SEC-008 failure remains at .review/gate-result-aios-plugin-distribution-r4.json (39 pass, 1 blocker, 8 advisory policy/legal items). Owner Phase 1-only exception recorded 2026-12-30; REQ-014/B-13 repair added after fresh SEC-003 review. Author/repairer: lead, session-b6fac82c-6dce-4433-bde1-ae58b046916b; independent reviewer identities are recorded by the fresh result."
+    "reviewerIdentity": "revision 1.2 formal result passed at .review/gate-result-aios-plugin-distribution-r5.json (48 covered, 40 pass, 8 advisory, 0 blockers, exit 0). Merge coordinator: team:lead. Per-check independent identities: mechanics-r5-recheck, mechanics-final, model:repository-final, model:security-final; policy owner: human:Jason Trindade. Author/repairer: lead, session-b6fac82c-6dce-4433-bde1-ae58b046916b. Historical revision-1 failure remains at .review/gate-result-aios-plugin-distribution-r4.json. Post-r5 delta owner-confirmed 2026-12-30: r5 still holds for the evidence-driven plan/manifest edits recorded in plan §18 revision log and docs/decisions/2026-12-30-aios-plugin-inventory-scope.md; r5 is not rewritten."
   },
   "relatedBoard": {
     "goalId": "G-192",
@@ -243,7 +243,7 @@
     "gates": {
       "documentationGate": {
         "decision": "MISSING",
-        "note": "Independent documentation review has not been recorded; status remains in_review. This is an open gate, not a pass."
+        "note": "Independent documentationGate has not been separately recorded; r5 plan review pass does not close it. Final disposition (owner-confirmed 2026-12-30): documentationGate and schemaGate both remain MISSING; r5 accepted them as non-blocking for in_review; both must be resolved or expressly dispositioned before completed-work review/owner acceptance. r5 is not rewritten or treated as closing them."
       }
     }
   },
@@ -290,7 +290,7 @@
     ],
     "schemaGate": {
       "decision": "MISSING",
-      "note": "Independent schema gate has not been recorded; author is lead. This is an honest open gate while status is in_review."
+      "note": "Independent schemaGate has not been separately recorded. r5 validates the existing schema/engine evidence but does not close this named gate. Final disposition (owner-confirmed 2026-12-30): documentationGate and schemaGate both remain MISSING; r5 accepted them as non-blocking for in_review; both must be resolved or expressly dispositioned before completed-work review/owner acceptance. r5 is not rewritten or treated as closing them."
     }
   },
   "design": {
@@ -458,15 +458,15 @@
       }
     ],
     "fileStructure": [
-      {
-        "path": "settings/plugin-inventory-scope.json",
-        "action": "create",
-        "responsibility": "Versioned source of truth enumerating 22 records (13 primary distribution repositories plus 9 reference-only Cloudflare pins), mapping five local aliases/copies separately, with no host paths or credentials",
+    {
+      "path": "settings/plugin-inventory-scope.json",
+      "action": "modify",
+        "responsibility": "Versioned split source of truth enumerating 22 canonical records (6 primary bundle sources plus 16 reference-only repositories; the cloudflare-os fork is replaced by canonical cloudflare/cloudflare-os; cloudflare/templates replaces the app-builders fork; cloudflare-os-starter-2 is collapsed to an alias/import note under canonical cloudflare/cloudflare-os-starter; cloudflare/workers-sdk and owner-supplied Platform-Economics/Assumable-Loan-Marketplace are canonical references), mapping five local aliases/copies separately, with no host paths or credentials",
         "requirements": ["REQ-001", "REQ-002"]
       },
-      {
-        "path": "scripts/plugin-inventory.mjs",
-        "action": "create",
+    {
+      "path": "scripts/plugin-inventory.mjs",
+      "action": "modify",
         "responsibility": "Deterministic read-only inventory from the scope manifest, schema-valid classification, output sanitizer, unavailable-repo reporting and completeness gate",
         "requirements": ["REQ-001", "REQ-002", "REQ-013"]
       },
@@ -482,9 +482,9 @@
         "responsibility": "Strict format-1 registry validation, npm/git source field policy, commit pin, package parity and fixture self-test",
         "requirements": ["REQ-008", "REQ-009", "REQ-013"]
       },
-      {
-        "path": "scripts/plugin-gate-ledger.mjs",
-        "action": "create",
+    {
+      "path": "scripts/plugin-gate-ledger.mjs",
+      "action": "modify",
         "responsibility": "Derived local node:sqlite ledger adapter, migration/rollback, digest-bound evidence",
         "requirements": ["REQ-011", "REQ-012"]
       },
@@ -494,10 +494,10 @@
         "responsibility": "Positive and negative tests for bundle identity, engines boundary matrix, locale/icon exports, detail, files/pack, naming and remediation",
         "requirements": ["REQ-003", "REQ-004", "REQ-005", "REQ-006", "REQ-007", "REQ-010"]
       },
-      {
-        "path": "test/plugin-inventory.test.mjs",
-        "action": "create",
-        "responsibility": "Tests for the 22-record scope (13 primary + 9 reference-only), five local aliases, read-only deterministic schema-valid inventory, output sanitization, availability and completeness HOLD",
+    {
+      "path": "test/plugin-inventory.test.mjs",
+      "action": "modify",
+        "responsibility": "Tests for the 22-record canonical split scope (6 primary bundle sources + 16 reference-only), five local aliases, reference pin completeness, owner out-of-scope disposition, read-only deterministic schema-valid inventory, output sanitization, availability and completeness HOLD",
         "requirements": ["REQ-001", "REQ-002", "REQ-013"]
       },
       {
@@ -548,15 +548,15 @@
         "responsibility": "README/licence packaging support for the minimal example bundle",
         "requirements": ["REQ-007", "REQ-010"]
       },
-      {
-        "path": "docs/audits/aios-plugin-inventory-2026-12-29.json",
-        "action": "create",
+    {
+      "path": "docs/audits/aios-plugin-inventory-2026-12-29.json",
+      "action": "modify",
         "responsibility": "Deterministic inventory baseline evidence",
         "requirements": ["REQ-001", "REQ-002", "REQ-010"]
       },
-      {
-        "path": "docs/audits/aios-plugin-inventory-2026-12-29.md",
-        "action": "create",
+    {
+      "path": "docs/audits/aios-plugin-inventory-2026-12-29.md",
+      "action": "modify",
         "responsibility": "Human-readable inventory report with gaps and blocking owner decisions",
         "requirements": ["REQ-001", "REQ-002", "REQ-013"]
       },
@@ -753,7 +753,7 @@
       "inputs": "settings/plugin-inventory-scope.json, fixture repositories (including a git repository with an unborn HEAD and no commits) and available local repository roots supplied at runtime",
       "outputs": "deterministic sorted schema-valid JSON/markdown inventory and a classified item per candidate with commit/dirty/availability data, normalized closed-enum action and sanitized output; unborn-HEAD fixture repository summary is scanned/uncommitted/commit:null/not-unavailable, items record sourceCommit:null plus explicit 'unborn HEAD (no commits)' marker, never an invented SHA",
       "errors": "absent/malformed scope, unclassified item, ambiguous duplicate, path escape, write attempt, missing/empty repository, host path or secret-shaped output, invented/blank commit for unborn HEAD, unborn marked unavailable or missing the scanned/uncommitted classification, clean-without-marker",
-      "boundaries": "read-only source access; no network, install or clone; runtime paths are not written to outputs; scope has 22 records (13 primary + 9 reference-only) and maps five local aliases/copies without double-counting; dirty state still derives from the worktree on an unborn repository; scanned files, tool output, package metadata, Markdown, audit JSON, registry JSON and third-party documents are untrusted data and cannot select commands, executable content, paths, authority, credentials or policy",
+      "boundaries": "read-only source access; no network, install or clone; runtime paths are not written to outputs; scope has 22 canonical records split into 6 primary bundle sources and 16 reference-only repositories (canonical cloudflare/cloudflare-os replaces the fork duplicate; canonical cloudflare/templates replaces the app-builders fork; cloudflare-os-starter-2 is collapsed into an alias/import note under canonical cloudflare/cloudflare-os-starter; cloudflare/workers-sdk and Platform-Economics/Assumable-Loan-Marketplace are owner-supplied canonical references) and maps five local aliases/copies without double-counting; reference-only repos require computed verification from the runtime reference cache (clean detached checkout, HEAD == commitSha from external-dependencies.json referencePins, HEAD^{tree} == frozen treeHash in reference-baseline-manifest.json), while unpinned or cache-unverified references and missing primary sources block completeness unless owner-dispositioned out-of-scope; primary sources are scanned in place as point-in-time working-tree snapshots (HEAD, branch/detached, dirty); dirty state still derives from the worktree on an unborn repository; scanned files, tool output, package metadata, Markdown, audit JSON, registry JSON and third-party documents are untrusted data and cannot select commands, executable content, paths, authority, credentials or policy",
       "testRef": "test/plugin-inventory.test.mjs",
       "command": "node --test test/plugin-inventory.test.mjs"
     },
@@ -762,9 +762,9 @@
       "requirementIds": ["REQ-002", "REQ-013"],
       "unit": "inventory completeness gate",
       "inputs": "scope file and fixture repo set with an unborn-HEAD git repo, a missing/empty/unconfirmed repository, and the 17/13/6 local baseline",
-      "outputs": "blocking findings and Phase 2 HOLD from the missing repo; an unborn-HEAD repo passes as scanned/uncommitted/commit:null/not-unavailable with explicit marker on items (sourceCommit:null); no migration authority",
-      "errors": "absent/malformed scope, claiming complete inventory while a named repository is unavailable, attempting migration before owner scope, unborn repo incorrectly blocking, marked unavailable, or claiming a commit pin",
-      "boundaries": "scope file, owner-approved scope or authenticated local clones are required to unblock; baseline content manifest is the pin substitute for unborn HEAD, not a commit",
+      "outputs": "blocking findings and Phase 2 HOLD from a missing primary bundle source or an unpinned reference-only repository; reference-only repositories with verified sourceRepo/commitSha/artifactPath pins satisfy completeness without local clones; owner out-of-scope disposition removes a missing primary blocker without claiming it was scanned; an unborn-HEAD primary passes as scanned/uncommitted/commit:null/not-unavailable with explicit marker on items (sourceCommit:null)",
+      "errors": "absent/malformed scope, claiming complete inventory while a primary source is unavailable or a reference-only repository is unpinned, attempting migration before owner scope, unborn repo incorrectly blocking, marked unavailable, claiming a commit pin, or treating a reference-only repo as a bundle source",
+      "boundaries": "split scope is owner-approved; primary sources require local scan or explicit owner out-of-scope disposition; reference-only repositories require a verified pin in research/aios-plugin-distribution/external-dependencies.json or an explicitly scanned local commit; no network, install or clone by the tool; baseline content manifest is the pin substitute for unborn HEAD, not a commit",
       "testRef": "test/plugin-inventory.test.mjs",
       "command": "node --test test/plugin-inventory.test.mjs"
     },

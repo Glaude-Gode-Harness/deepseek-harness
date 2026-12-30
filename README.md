@@ -190,6 +190,23 @@ npm test
 npm run check
 ```
 
+### Reference cache prerequisite for `npm run check`
+
+`npm run check` runs two byte-verified evidence checks that need local state outside the repository:
+
+- `node scripts/verify-baseline-manifest.mjs` (`npm run baseline:verify`) verifies `research/aios-plugin-distribution/baseline-tree-manifest.json` — all 424 paths and SHA-256 hashes against raw git blobs at its declared `gitHead` (currently `4944dbf`), plus the distinct historical 417 capture. It fails closed on any hash, path, count, or historical-capture mismatch.
+- `npm run reference:verify` (`node scripts/reference-cache.mjs --verify`) verifies the reference-only pins from the local reference cache. The cache lives outside the workspace and is not stored in this repository.
+
+`npm run check` therefore requires `AIOS_REFERENCE_CACHE` to point at the local reference cache root (or run `node scripts/reference-cache.mjs --verify --cache-root <outside-workspace-dir>` directly). Without it, the check fails with `REFERENCE-CACHE-ROOT-REQUIRED`, which names `--cache-root` / `AIOS_REFERENCE_CACHE` and refers to `research/aios-plugin-distribution/pinned/reference-source-pins.md`. A fresh clone must either materialize the cache or expect that clear failure; the cache is the local materialization, while the tracked evidence of what was verified is:
+
+- [`research/aios-plugin-distribution/reference-baseline-manifest.json`](research/aios-plugin-distribution/reference-baseline-manifest.json) — frozen repo → commit → tree hash → retrievedAt → cache-directory convention, plus append-only `pinHistory` (old and new commit/tree hashes for each deliberate `--re-pin`).
+- [`research/aios-plugin-distribution/reference-cache-verification.json`](research/aios-plugin-distribution/reference-cache-verification.json) — computed `verified: true` report for every reference pin.
+- [`research/aios-plugin-distribution/pinned/reference-source-pins.md`](research/aios-plugin-distribution/pinned/reference-source-pins.md) — cache roots are supplied at runtime; no host absolute path is committed.
+
+Fresh-clone materialization: `node scripts/reference-cache.mjs --sync --cache-root <outside-workspace-dir>` adopts existing clean checkouts or fetches missing pins from the frozen baseline without auto-fetching existing ones; `--re-pin` is deliberate and records old/new hashes. The cache is large (cloudflare-docs alone is >1 GB even shallow), so a full working checkout is not embedded in git.
+
+The AI OS plugin inventory additionally requires `--reference-cache <root>` (or `AIOS_REFERENCE_CACHE`); a static `status: VERIFIED` is not accepted. Without the cache root, reference pins become `reference-unverified` and `--require-complete` exits non-zero. The six primary bundle sources are **not** cache-pinned: the audit records their current HEAD, branch or detached state, and dirty state as an explicit point-in-time working-tree snapshot (`snapshot.kind = point-in-time-working-tree-scan`, `primarySourcesPinnedInReferenceCache = false`).
+
 ## Limits
 
 - Open apps, their minimize state, and virtual desktops are client UI state; reload resets them. Design preferences persist locally.

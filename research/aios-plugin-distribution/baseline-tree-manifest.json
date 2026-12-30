@@ -2,17 +2,17 @@
   "schema": 1,
   "kind": "baseline-before-content-manifest",
   "repositoryLabel": "ai-os-desktop-2027",
-  "capturedAt": "2026-12-30T04:31:02.368Z",
+  "capturedAt": "2026-12-30T07:09:05.745Z",
   "gitBranch": "master",
-  "gitHead": null,
-  "unbornHead": true,
+  "gitHead": "4944dbf",
+  "unbornHead": false,
   "baselineBefore": true,
-  "substituteForCommit": true,
-  "selfExclusionRule": "This manifest file (research/aios-plugin-distribution/baseline-tree-manifest.json) is excluded from its own path list and is the only manifest file not hashed into itself; every other git-visible file is included.",
-  "pathScope": "All git-visible files from git ls-files --cached --others --exclude-standard; excludes .git, ignored files, and this manifest file.",
+  "substituteForCommit": false,
+  "selfExclusionRule": "Commit 4944dbf is the authoritative baseline pin; the manifest is an index of the commit tree. Later working-tree review outputs are not re-pinned.",
+  "pathScope": "All repository files in git commit 4944dbf, including the baseline manifest stored in that commit.",
   "sort": "ascending repository-relative POSIX path",
   "algorithm": "sha256",
-  "fileCount": 417,
+  "fileCount": 424,
   "files": [
     {
       "path": ".dsh/skills/cloudflare-deploy-access/SKILL.md",
@@ -51,6 +51,14 @@
       "sha256": "394d18d05b165e067173e33bb61ad1a48caaf86a31b90138c6d2f2dc0a374a25"
     },
     {
+      "path": ".review/gate-result-aios-plugin-distribution-r4.json",
+      "sha256": "544d2fd290297fc9d488d97b44b8e7e941a163b1bb280dfd8004232ab62f6f42"
+    },
+    {
+      "path": ".review/gate-result-aios-plugin-distribution-r5.json",
+      "sha256": "265da0bf474fc284dc773d1c6504f2c3fcba6236d14ba410a72a010865d1d1c4"
+    },
+    {
       "path": ".review/gate-result-aios-plugin-distribution.json",
       "sha256": "8ebfb5b6ba80ab0302fbf5dd6a7298b5e4c1cba9cdcfce01dfd3e598e88b58d4"
     },
@@ -60,7 +68,7 @@
     },
     {
       "path": ".review/gate-result.json",
-      "sha256": "378e50cc3ce7a841953cccf1186272e4e4ffccbf46fc6ecc27d68c41ae0d1d22"
+      "sha256": "265da0bf474fc284dc773d1c6504f2c3fcba6236d14ba410a72a010865d1d1c4"
     },
     {
       "path": ".review/merge-repo-rule-guard-r3/mechanics-reviewer.json",
@@ -255,10 +263,6 @@
       "sha256": "c1668dd0a8fa74c07ca44d198d08c350f220f5daf1805f73b0e1e99c73d5bb85"
     },
     {
-      "path": "README.md",
-      "sha256": "93e8667b6611aa8fe35751d90289b501b3e9fa7cc701fae3a2cd968ff648b196"
-    },
-    {
       "path": "agents/glaude-policy-advisor.md",
       "sha256": "fa6a88abdcff40c84d470736007170c0d33db7faeab8571279dcbca680d39283"
     },
@@ -364,11 +368,15 @@
     },
     {
       "path": "backups/project-office-client.pre-aios-guide-edit.js",
-      "sha256": "8fd2b9a1bdecf6331452262c2aec6705942b5ed70896cd42e409500f70f9a69d"
+      "sha256": "eba45a9df8fab64e40885e77728419a40a61ed57d878527b9623b9671e6e3a0b"
+    },
+    {
+      "path": "BLOCKERS.md",
+      "sha256": "49c085d1bbbfb83f6b4385f21749150d621b6cfe5914038a1bdc78d3d2cc5856"
     },
     {
       "path": "client.js",
-      "sha256": "1d3ea35d1eb08cee3f6c5c452f51ecd99b11ef33acb63dd00153d4df9663e47f"
+      "sha256": "71516ce3851219821f75bdf0761e1ff5364225df8e5b60e7dbc0d00ba161faad"
     },
     {
       "path": "cordis.patch.yml",
@@ -379,56 +387,16 @@
       "sha256": "7bfeb829b943cfcb73a9ce49878f4c2742a17344dba6c03f19927872a5407e53"
     },
     {
-      "path": "docs/APPLICATION_STRUCTURE.md",
-      "sha256": "21e5553dc762ca742715dbe150f1ea9a38d1f9d5855b954179bca23cd50d2020"
+      "path": "docs/ai-os-desktop-ui-flow.md",
+      "sha256": "e5ac550eadb82fd855118da7449cdac889e6ef5c208379e72c1f9a5c8964c4e2"
     },
     {
       "path": "docs/APP_DEVELOPER_GUIDE.md",
       "sha256": "7dc6a9851fdef0737e524099c457152a0d7c461dac9a4d7ea2eb32993755232a"
     },
     {
-      "path": "docs/DEVELOPER_API.md",
-      "sha256": "f7c4dd28acbdb42b26a44f349ff02959d9790f8db3e4287542fe531d26e04a4f"
-    },
-    {
-      "path": "docs/GAME_PROJECT_SUMMARY.md",
-      "sha256": "752016aa1547c7a176e510cc80187c957feaa5dc33e177a7bcc7ebacde8c9594"
-    },
-    {
-      "path": "docs/ONBOARDING.md",
-      "sha256": "b803c33a7e2ce4c149a0ce1054c23142dcb5bb2b9cc954d12e5a5b62de2227f5"
-    },
-    {
-      "path": "docs/PLAN_STANDARD.md",
-      "sha256": "7d40911532194cc8b2b355b8f66da832dc2dbdf761ffc36d5569c317e4a847fd"
-    },
-    {
-      "path": "docs/PROJECT_UPDATES.md",
-      "sha256": "5f6b819c381c83fa82027372d02f928e626b0e7646f28103a712374910c3575e"
-    },
-    {
-      "path": "docs/STATUS_AND_SCOPE_RULE.md",
-      "sha256": "e25c5235665e1ed269201fe509b666574c69f851cc1f42cc1651409503820213"
-    },
-    {
-      "path": "docs/UI_DELIVERABLES_INTEGRATION.md",
-      "sha256": "961207ed6fda0a7ecdda792eece2e801453b940a980bc57a8831f96f8a4a456c"
-    },
-    {
-      "path": "docs/USERS_AND_GROUPS.md",
-      "sha256": "349898ea74944dd3b5a813dd4246cbbeee671bc1e1781a7a40e33444bb8ce42a"
-    },
-    {
-      "path": "docs/VIDEO_REVIEWER.md",
-      "sha256": "75c3a0a3815eeca070b921cf4fbb88b5d39a57ac7bd1fe538c37c303fd5c9f67"
-    },
-    {
-      "path": "docs/WATCHDOG.md",
-      "sha256": "c5a55fbaed7e5c40995d26ebaf50317eb786d6e713ab4ef09687d41a65a831e0"
-    },
-    {
-      "path": "docs/ai-os-desktop-ui-flow.md",
-      "sha256": "e5ac550eadb82fd855118da7449cdac889e6ef5c208379e72c1f9a5c8964c4e2"
+      "path": "docs/APPLICATION_STRUCTURE.md",
+      "sha256": "21e5553dc762ca742715dbe150f1ea9a38d1f9d5855b954179bca23cd50d2020"
     },
     {
       "path": "docs/audits/disposal-record-2026-12-29-vault-sweep.md",
@@ -441,6 +409,14 @@
     {
       "path": "docs/audits/flowgate-session-constraint-audit-2026-12-29.md",
       "sha256": "973a95f98142c99a9611c837609d632352c3685ffe3ad41576308c221b8bd63b"
+    },
+    {
+      "path": "docs/audits/SEC-008-owner-action-2026-12-29.md",
+      "sha256": "ef81581503fed4ddf611b28315823e848f9e9c41e06f1a6cae3801192712f3f6"
+    },
+    {
+      "path": "docs/audits/SEC-008-owner-exception-2026-12-30.md",
+      "sha256": "ce2688c2f6aad636b45dad0e4a7a2a2712b9ce20b99393fb5faffdba4ea28d1b"
     },
     {
       "path": "docs/audits/security-structure-audit-2026-12-29.md",
@@ -461,6 +437,22 @@
     {
       "path": "docs/decisions/2026-12-29-open-chat-reasoning-surface.md",
       "sha256": "44fde12a2fdf1a618cfc0df9a754a8aff0617c5278f8814dde036618ad30b256"
+    },
+    {
+      "path": "docs/DEVELOPER_API.md",
+      "sha256": "f7c4dd28acbdb42b26a44f349ff02959d9790f8db3e4287542fe531d26e04a4f"
+    },
+    {
+      "path": "docs/GAME_PROJECT_SUMMARY.md",
+      "sha256": "752016aa1547c7a176e510cc80187c957feaa5dc33e177a7bcc7ebacde8c9594"
+    },
+    {
+      "path": "docs/ONBOARDING.md",
+      "sha256": "b803c33a7e2ce4c149a0ce1054c23142dcb5bb2b9cc954d12e5a5b62de2227f5"
+    },
+    {
+      "path": "docs/PLAN_STANDARD.md",
+      "sha256": "7d40911532194cc8b2b355b8f66da832dc2dbdf761ffc36d5569c317e4a847fd"
     },
     {
       "path": "docs/plan-redefinition/00-quick-plan.md",
@@ -500,15 +492,19 @@
     },
     {
       "path": "docs/plan-redefinition/baseline-hashes.txt",
-      "sha256": "75c5afb61d626fc6097842668b521b8f5c67596aa5eb9e1fa0a2587682e1e050"
+      "sha256": "77254a30315e2425c936ac211470fed6fee89545956e302f24ad002d0e475390"
     },
     {
       "path": "docs/plan-redefinition/plan-template.draft.md",
       "sha256": "28b8139da6e6fbf277a8dd10926056cd2f4dcea6bc28ca6db35dd8acd94d84a9"
     },
     {
+      "path": "docs/PROJECT_UPDATES.md",
+      "sha256": "5f6b819c381c83fa82027372d02f928e626b0e7646f28103a712374910c3575e"
+    },
+    {
       "path": "docs/project-starter-kit-foundation.md",
-      "sha256": "2ddf6ee53dd144502674bc2ba1817695dde2079698a61e1869b594f627a64b08"
+      "sha256": "a52855c23bbc81c89e6c00dde510a1046b031b28e9e03e6bd385737ce994d092"
     },
     {
       "path": "docs/reference/ai-os-ui-shell/AI_OS_SHELL_SPEC.md",
@@ -527,12 +523,12 @@
       "sha256": "aa563018feabd466cc5059c0c2369f9f39171a9723dba29d1a04c5a7d30a4efd"
     },
     {
-      "path": "docs/reference/ai-os-ui-shell/README.md",
-      "sha256": "e03f8efc445c83cdf19ed68d03273eb207f6338e20d697e2ecba2d2ebb5b095d"
-    },
-    {
       "path": "docs/reference/ai-os-ui-shell/governanceTypes.ts",
       "sha256": "7e963b175f0fd276fa84253c0e474a1d4ca4e7546235a8939117c4ee100055dd"
+    },
+    {
+      "path": "docs/reference/ai-os-ui-shell/README.md",
+      "sha256": "e03f8efc445c83cdf19ed68d03273eb207f6338e20d697e2ecba2d2ebb5b095d"
     },
     {
       "path": "docs/reference/ai-os-ui-shell/themeEngine.ts",
@@ -555,8 +551,16 @@
       "sha256": "c1369e0673a271714108c0fa0c3c4fc3ba3b8066f857f02773d10917247780c3"
     },
     {
+      "path": "docs/STATUS_AND_SCOPE_RULE.md",
+      "sha256": "e25c5235665e1ed269201fe509b666574c69f851cc1f42cc1651409503820213"
+    },
+    {
       "path": "docs/templates/plan-template.md",
       "sha256": "93f072923c424efb49f2dcb227f33aeb33e72d6126f74cc09326f73ec58a2304"
+    },
+    {
+      "path": "docs/UI_DELIVERABLES_INTEGRATION.md",
+      "sha256": "961207ed6fda0a7ecdda792eece2e801453b940a980bc57a8831f96f8a4a456c"
     },
     {
       "path": "docs/updates/2026-12-29-P-27-02.json",
@@ -583,6 +587,22 @@
       "sha256": "71d28c6632eaa2a3a0a2172403ac1439533db0402dbe0ee73247b805ca4c921f"
     },
     {
+      "path": "docs/updates/2026-12-30-P-27-04.json",
+      "sha256": "5c8c9d94bf600cc552992d816dc8d82858812e9f060d286773f30e7e6f70cb73"
+    },
+    {
+      "path": "docs/USERS_AND_GROUPS.md",
+      "sha256": "349898ea74944dd3b5a813dd4246cbbeee671bc1e1781a7a40e33444bb8ce42a"
+    },
+    {
+      "path": "docs/VIDEO_REVIEWER.md",
+      "sha256": "75c3a0a3815eeca070b921cf4fbb88b5d39a57ac7bd1fe538c37c303fd5c9f67"
+    },
+    {
+      "path": "docs/WATCHDOG.md",
+      "sha256": "c5a55fbaed7e5c40995d26ebaf50317eb786d6e713ab4ef09687d41a65a831e0"
+    },
+    {
       "path": "examples/hello-desktop-app/client.js",
       "sha256": "59ae51b0fba41ef9bb88d0deb08aefcfb94b008973f8a99101e4f450d0b6e3e7"
     },
@@ -605,10 +625,6 @@
     {
       "path": "examples/hello-desktop-app/package.json",
       "sha256": "c080ae0b2c1d334a02c1955a368c8766eb085d9e2f4c3b1a48a41e74c4826c14"
-    },
-    {
-      "path": "examples/pulsegrid/README.md",
-      "sha256": "3b44a108830e875d5ee5526684e5c7e5002e4a607ae03ee5676066a4a3da2851"
     },
     {
       "path": "examples/pulsegrid/client.js",
@@ -635,6 +651,10 @@
       "sha256": "6f57292fd50dba846d98e494988308683e62444af529476f179e8eeb6248d6ef"
     },
     {
+      "path": "examples/pulsegrid/README.md",
+      "sha256": "3b44a108830e875d5ee5526684e5c7e5002e4a607ae03ee5676066a4a3da2851"
+    },
+    {
       "path": "examples/pulsegrid/scripts/build-client.mjs",
       "sha256": "d4d88ebecb083889581df12295858a06366158e241ed5e4c752ff59c7ca39250"
     },
@@ -655,14 +675,6 @@
       "sha256": "2b25aca2cda18833fb9e893e817668c1803437949534423df192d5a8b583d12b"
     },
     {
-      "path": "examples/will-run/GAME.md",
-      "sha256": "fbdd7bc0e18fb9905b7740b6ac28d7cb1694739097f015703cd8431f7f38b64a"
-    },
-    {
-      "path": "examples/will-run/README.md",
-      "sha256": "2396154d52ec9823906133373b644f3e58403c47ea1065e973e6c38e3c38203a"
-    },
-    {
       "path": "examples/will-run/client.js",
       "sha256": "15c8d3ab2c9a0aa8ee73f07f39d64dc3fcbe6b15d9cbe48aa86e3fb9fc85a87f"
     },
@@ -673,6 +685,10 @@
     {
       "path": "examples/will-run/docs/GRAPHICS.md",
       "sha256": "cb7356574d5d5ca21bfba5521669d9b467e48231a419b3913dfd38f8d5cd1e99"
+    },
+    {
+      "path": "examples/will-run/GAME.md",
+      "sha256": "fbdd7bc0e18fb9905b7740b6ac28d7cb1694739097f015703cd8431f7f38b64a"
     },
     {
       "path": "examples/will-run/game/Will-Run.html",
@@ -693,6 +709,10 @@
     {
       "path": "examples/will-run/package.json",
       "sha256": "3caa66c793847e7afade8f159155e466c2bf4ed5c8f01dd77ade5a2ea474b378"
+    },
+    {
+      "path": "examples/will-run/README.md",
+      "sha256": "2396154d52ec9823906133373b644f3e58403c47ea1065e973e6c38e3c38203a"
     },
     {
       "path": "examples/will-run/scripts/build.mjs",
@@ -763,10 +783,6 @@
       "sha256": "f6e0c7385639e64dd96984621e2ccaeb5352b0572eb4d8eac9f4af4d686ebdec"
     },
     {
-      "path": "extensions/aios-companion/README.md",
-      "sha256": "26ef523ae17f9df7e98ec15d925e0a7b05fc99288b01734a978cdaff092e3a9e"
-    },
-    {
       "path": "extensions/aios-companion/background.js",
       "sha256": "70f49d88604847de516c4243f3d0e39d9fcdf7282b6aae49133e396204ea3d11"
     },
@@ -777,6 +793,10 @@
     {
       "path": "extensions/aios-companion/manifest.json",
       "sha256": "88160d0a1fb91d600acbda127d03e75eb4077eb426adc6b9eaba53dc349da540"
+    },
+    {
+      "path": "extensions/aios-companion/README.md",
+      "sha256": "26ef523ae17f9df7e98ec15d925e0a7b05fc99288b01734a978cdaff092e3a9e"
     },
     {
       "path": "extensions/aios-companion/sidepanel.html",
@@ -827,10 +847,6 @@
       "sha256": "ed84985f6a6da1a2c764e5376e6c42487980d15d5d66d9a6af4f659f4c73528a"
     },
     {
-      "path": "plans/README.md",
-      "sha256": "685168f5cecb659f80f4074f8b787bfa36180816292f412c4f48c1dc7254e8c8"
-    },
-    {
       "path": "plans/agency-foundation-phase1.manifest.json",
       "sha256": "276eeed8e576d5c2b8841e71b65497d065c14f5282394236197d46edd97cae0e"
     },
@@ -840,15 +856,19 @@
     },
     {
       "path": "plans/aios-plugin-distribution.manifest.json",
-      "sha256": "61eb47f2bdcbcb041fac9695c51823c6d5458b77c6852e29ea96f275288d69b0"
+      "sha256": "7d92993c0d6e437f960d00d8e0194e41e6b51239d381db025d9dcc055925758b"
     },
     {
       "path": "plans/aios-plugin-distribution.plan.md",
-      "sha256": "a08c26d6759eea3276a0657f7660652e3f9492530f0f3cb640cd4b8c966bb60b"
+      "sha256": "1d2eb2c1c248cde6bb9ff12e7dbd5f31948605ec8c77b23caa4b41f106809eb9"
     },
     {
       "path": "plans/policy-review-agency-foundation.md",
       "sha256": "770b9434d59d5ecd13bfbe60d4f3e01911f486b084e21dcceb7cd18fb2abe099"
+    },
+    {
+      "path": "plans/README.md",
+      "sha256": "685168f5cecb659f80f4074f8b787bfa36180816292f412c4f48c1dc7254e8c8"
     },
     {
       "path": "plans/repo-rule-guard.manifest.json",
@@ -873,6 +893,10 @@
     {
       "path": "plans/users-groups-agency-plan.md",
       "sha256": "50c4e54d07b255009a2cd79db3be0ec7d48a3ff288908f4f190438f1dd7d4b3b"
+    },
+    {
+      "path": "README.md",
+      "sha256": "93e8667b6611aa8fe35751d90289b501b3e9fa7cc701fae3a2cd968ff648b196"
     },
     {
       "path": "research/agency-foundation-phase1/01-landscape.md",
@@ -911,10 +935,6 @@
       "sha256": "6e13737d1bfadbadd457e98c506cd07f67d102b07bfd8ddc70ce4d9dc27e0f53"
     },
     {
-      "path": "research/agency-foundation-phase1/pinned/README.md",
-      "sha256": "1fa7c2d30ba1c45208a20908194b70222806fe967ea8b4f21b86ce8519f059f5"
-    },
-    {
       "path": "research/agency-foundation-phase1/pinned/cloudflare-api-d1.md",
       "sha256": "484d3c982633e810702223fc460ced975620ce61e1f1a1b8fc108df810b9cd4c"
     },
@@ -925,6 +945,10 @@
     {
       "path": "research/agency-foundation-phase1/pinned/cloudflare-workers.md",
       "sha256": "bea25bfb764b333aafa9c7ac0285d295caf5524239dda54ce7563980c49ded72"
+    },
+    {
+      "path": "research/agency-foundation-phase1/pinned/README.md",
+      "sha256": "1fa7c2d30ba1c45208a20908194b70222806fe967ea8b4f21b86ce8519f059f5"
     },
     {
       "path": "research/agency-foundation-phase1/pinned/sendgrid-mail-send.md",
@@ -965,6 +989,10 @@
     {
       "path": "research/aios-plugin-distribution/05-qualification.md",
       "sha256": "abeed9d96b01484088f9d1dc5699b3279d330e925fdf4d0a0fa18019e350408d"
+    },
+    {
+      "path": "research/aios-plugin-distribution/baseline-tree-manifest.json",
+      "sha256": "a789792acfedb5830a63dc966abba353fc4cef854ceb53dc16c9494562a9f551"
     },
     {
       "path": "research/aios-plugin-distribution/engine-proof.mjs",
@@ -1019,10 +1047,6 @@
       "sha256": "d1ac86b1b8859c09b84a377d25a45954c54821f6867aeb3739e4a51a2a60482b"
     },
     {
-      "path": "research/game-creation/README.md",
-      "sha256": "db19f6c459b7b17991fd4b80231931f9a795c6be3eab37cb6a0251a5c286732b"
-    },
-    {
       "path": "research/game-creation/raw/aios-contract.md",
       "sha256": "ed91396259d5f216bc6a32f78b3f769a5d607a649da764b52789933b20a6830d"
     },
@@ -1033,6 +1057,10 @@
     {
       "path": "research/game-creation/raw/mcp-servers.md",
       "sha256": "72993e6ed2c7da96aec75aac3795ffc57564b43cc14f11c545e163921bbb8576"
+    },
+    {
+      "path": "research/game-creation/README.md",
+      "sha256": "db19f6c459b7b17991fd4b80231931f9a795c6be3eab37cb6a0251a5c286732b"
     },
     {
       "path": "research/repo-rule-guard/01-landscape.md",
@@ -1188,23 +1216,11 @@
     },
     {
       "path": "scripts/verify.mjs",
-      "sha256": "f1c4aa9d9db69782ca8aea552a84ffa4f4b9d893d3c523e0e66ff9995b047bf5"
+      "sha256": "195584044ffaa6763638082470a397dae661d4b8b3e94c956f36df27deadc804"
     },
     {
       "path": "secrets.sweep",
       "sha256": "a4f60b67ac722951ecbb663bda3df3c8e1de9cb2daeb280b6630a3729709c3d5"
-    },
-    {
-      "path": "services/account-service/README.md",
-      "sha256": "fe600bf0f5d51770ebbb1b9e809ce563ccf4bf9aefa0d9e8919224c6339a8cc9"
-    },
-    {
-      "path": "services/account-service/VALIDATION.md",
-      "sha256": "05202f41260340d6d8ad6fae3c6e49d9042e8a4bb110423578a4d585ee6950a2"
-    },
-    {
-      "path": "services/account-service/deploy/README.md",
-      "sha256": "33dc2f207cac682e650bd0ce7f1c5d2d795ef27ef788e44c2295a3d5bf148737"
     },
     {
       "path": "services/account-service/deploy/deploy.mjs",
@@ -1213,6 +1229,10 @@
     {
       "path": "services/account-service/deploy/deploy.test.mjs",
       "sha256": "022160f10cd6f0e6ccfc6d834f2aa4c752fc9ee778db006a62b5d7d616b1b6f2"
+    },
+    {
+      "path": "services/account-service/deploy/README.md",
+      "sha256": "33dc2f207cac682e650bd0ce7f1c5d2d795ef27ef788e44c2295a3d5bf148737"
     },
     {
       "path": "services/account-service/deployment-result.json",
@@ -1225,6 +1245,10 @@
     {
       "path": "services/account-service/migrations/0001_init.sql",
       "sha256": "e5b513d71fe35bd03ce6d59e0d34cc6bd2642da2a634122f75f43acbfa52abc2"
+    },
+    {
+      "path": "services/account-service/README.md",
+      "sha256": "fe600bf0f5d51770ebbb1b9e809ce563ccf4bf9aefa0d9e8919224c6339a8cc9"
     },
     {
       "path": "services/account-service/release-record.json",
@@ -1243,12 +1267,12 @@
       "sha256": "1ddead10fea1469941fdf8c4932aab225a3c5b63fb4fa7914ebed9c5e03b7bf3"
     },
     {
-      "path": "services/account-service/wrangler.jsonc",
-      "sha256": "a6c06ed648f77853d096a926a391dd588599617ba6b986efae20c1676ad5612c"
+      "path": "services/account-service/VALIDATION.md",
+      "sha256": "05202f41260340d6d8ad6fae3c6e49d9042e8a4bb110423578a4d585ee6950a2"
     },
     {
-      "path": "services/pulsegrid-service/README.md",
-      "sha256": "0712241256406711540b5a1d3d9c79647523eb6c362193295fb9459333a5d3e6"
+      "path": "services/account-service/wrangler.jsonc",
+      "sha256": "a6c06ed648f77853d096a926a391dd588599617ba6b986efae20c1676ad5612c"
     },
     {
       "path": "services/pulsegrid-service/migrations/0001_init.rollback.sql",
@@ -1261,6 +1285,10 @@
     {
       "path": "services/pulsegrid-service/package.json",
       "sha256": "3b1b38a6ae706783fdb7916ec1a15c67c97a50d88027807adb0e9980d1c60405"
+    },
+    {
+      "path": "services/pulsegrid-service/README.md",
+      "sha256": "0712241256406711540b5a1d3d9c79647523eb6c362193295fb9459333a5d3e6"
     },
     {
       "path": "services/pulsegrid-service/src/index.js",
@@ -1339,14 +1367,6 @@
       "sha256": "28b90563505be039a623526e56d3a83e4590d20e1369d8b4a0d098b197bea44e"
     },
     {
-      "path": "spec/schemas/agency-foundation-phase1/JUSTIFICATION.md",
-      "sha256": "59eea6210b98927426ce3b0dc04dced041982f18afa92211b97af902b0c81fde"
-    },
-    {
-      "path": "spec/schemas/agency-foundation-phase1/README.md",
-      "sha256": "eddc0656207507b87fe754e2e28daf4572570d8dfa7b716718a85cf995dd165e"
-    },
-    {
       "path": "spec/schemas/agency-foundation-phase1/consistency-check.mjs",
       "sha256": "3cc657feee78a3647d5bec27964b2604e5cff93144867eaa049337e216bf1d3a"
     },
@@ -1371,6 +1391,10 @@
       "sha256": "22a14280e63b048383dc72e6460728ee04a8bce143a441e78b372749c7af28dd"
     },
     {
+      "path": "spec/schemas/agency-foundation-phase1/JUSTIFICATION.md",
+      "sha256": "59eea6210b98927426ce3b0dc04dced041982f18afa92211b97af902b0c81fde"
+    },
+    {
       "path": "spec/schemas/agency-foundation-phase1/member.schema.json",
       "sha256": "d4e3bee20a5da17e7416e92b6f232554585da3cc624981bfde501ca782caa854"
     },
@@ -1381,6 +1405,10 @@
     {
       "path": "spec/schemas/agency-foundation-phase1/otp-start.schema.json",
       "sha256": "4874afce3d8c5069767952920b7ab225707c58ab1e6851ed6ccffea7b3cefe1e"
+    },
+    {
+      "path": "spec/schemas/agency-foundation-phase1/README.md",
+      "sha256": "eddc0656207507b87fe754e2e28daf4572570d8dfa7b716718a85cf995dd165e"
     },
     {
       "path": "spec/schemas/agency-foundation-phase1/session.schema.json",
@@ -1487,10 +1515,6 @@
       "sha256": "db691f14fcf678985362a42c6aedb581e42cd6bb99962ce1b44aea460fb2a4df"
     },
     {
-      "path": "template/README.md",
-      "sha256": "c4f0cb1b3a893f94929cd5e7dd2003de93b882b1b5e4b121b394ff95b32dec40"
-    },
-    {
       "path": "template/bun.lock",
       "sha256": "52f111af49c635554a90d8b2248ae0661fff5e87ad554269734be1d7ea8c1e3f"
     },
@@ -1515,6 +1539,10 @@
       "sha256": "d941ea7ec6cad11e47c53eb78cdfefd9b474da8c093daf757bbfeea2a1ac2099"
     },
     {
+      "path": "template/public/assets/aistudio/q3-planning-workspace__1__494a59ef.png",
+      "sha256": "494a59ef7ec8f80c28532d42e141a6fb3355baf8a9b8810a485973f868735e5d"
+    },
+    {
       "path": "template/public/assets/aistudio/Screenshot_2026-04-21_153843_1a168daa.png",
       "sha256": "1a168daafaff133d758893e0fcf088cb3e3afe93b611eb174e9bcf98af037619"
     },
@@ -1527,8 +1555,8 @@
       "sha256": "ced40e26b6df4ee6886664c4bbc94e06859f98a5822fe1df2d69736bbde0363c"
     },
     {
-      "path": "template/public/assets/aistudio/q3-planning-workspace__1__494a59ef.png",
-      "sha256": "494a59ef7ec8f80c28532d42e141a6fb3355baf8a9b8810a485973f868735e5d"
+      "path": "template/README.md",
+      "sha256": "c4f0cb1b3a893f94929cd5e7dd2003de93b882b1b5e4b121b394ff95b32dec40"
     },
     {
       "path": "template/server.ts",
@@ -1682,5 +1710,12 @@
       "path": "vault/watchdog-schema.json",
       "sha256": "90396f47dc333ad90dde0c84a60d2c9803bdf7ca74abffb9fccdf22b56252d23"
     }
-  ]
+  ],
+  "historicalUnbornCapture": {
+    "capturedAt": "2026-12-30T04:31:02.368Z",
+    "gitHead": null,
+    "fileCount": 417,
+    "note": "Historical pre-review content pin; 417 paths were all present in 4944dbf. Commit 4944dbf supersedes this pin. The original 417-entry capture is preserved separately and was recovered from 4944dbf.",
+    "manifestPath": "research/aios-plugin-distribution/baseline-tree-manifest-unborn-417.json"
+  }
 }

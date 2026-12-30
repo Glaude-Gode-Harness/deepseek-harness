@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "kind": "reference-baseline-manifest",
+  "planId": "aios-plugin-distribution",
+  "capturedAt": "2026-12-30T07:29:11.632Z",
+  "frozen": true,
+  "cachePathConvention": "<cache-root>/<org>__<repo>",
+  "rePinPolicy": "Frozen at pin time. The cache is not auto-fetched or updated. Re-pin is deliberate: update the authority commitSha, fetch the new commit, record its treeHash and retrievedAt, and re-verify.",
+  "pinHistory": [
+    {
+      "sourceRepo": "Platform-Economics/Assumable-Loan-Marketplace",
+      "action": "added",
+      "fromCommitSha": null,
+      "fromTreeHash": null,
+      "toCommitSha": "eabff3d1444f0425a78fdda7eaf1bca4063b2427",
+      "toTreeHash": "f4b15d0248e13b7f9e9820c51349b3bab88f6983",
+      "rePinnedAt": "2026-12-30T07:19:21.225Z"
+    },
+    {
+      "sourceRepo": "cloudflare/templates",
+      "action": "added",
+      "fromCommitSha": null,
+      "fromTreeHash": null,
+      "toCommitSha": "9674298a122ac464f8d4d8d2b38c3491d6b35d18",
+      "toTreeHash": "52f8dcb4e12fce581dcf0e28613c0e1d7128ff9e",
+      "rePinnedAt": "2026-12-30T07:29:11.632Z"
+    },
+    {
+      "sourceRepo": "Glaude-Gode-Harness/app-builders",
+      "action": "removed",
+      "fromCommitSha": "9674298a122ac464f8d4d8d2b38c3491d6b35d18",
+      "fromTreeHash": "52f8dcb4e12fce581dcf0e28613c0e1d7128ff9e",
+      "toCommitSha": null,
+      "toTreeHash": null,
+      "rePinnedAt": "2026-12-30T07:29:11.632Z"
+    },
+    {
+      "sourceRepo": "Glaude-Gode-Harness/cloudflare-os-starter-2",
+      "action": "removed",
+      "fromCommitSha": "bd8727302aa03d9641d4aa001c9fb7146458efb5",
+      "fromTreeHash": "4c363f5a126b55c31535e3aba4192463f3160504",
+      "toCommitSha": null,
+      "toTreeHash": null,
+      "rePinnedAt": "2026-12-30T07:29:11.632Z"
+    }
+  ],
+  "references": [
+    {
+      "sourceRepo": "cloudflare/api-schemas",
+      "commitSha": "e4aa4bb26d48b0433245e61b439c281206375992",
+      "treeHash": "9589b00c25c061c67a352a0e291a1be569db2fd8",
+      "retrievedAt": "2026-12-30",
+      "cacheDir": "cloudflare__api-schemas"
+    },
+    {
+      "sourceRepo": "cloudflare/chanfana",
+      "commitSha": "9d081bd4eb2ec59955f0842152a5d5ad3ea8404d",
+      "treeHash": "cf4b56f42e09200a85bec20ab32975fe1bf0f9c7",
+      "retrievedAt": "2026-12-30",
+      "cacheDir": "cloudflare__chanfana"
+    },
+    {
+      "sourceRepo": "cloudflare/cloudflare-docs",
+      "commitSha": "b344eabda5a7a57fab3d337807dd3d6de90670c8",
+      "treeHash": "5cc9a3a2203879a828390ed874bd361936b186dd",
+      "retrievedAt": "2026-12-30",
+      "cacheDir": "cloudflare__cloudflare-docs"
+    },
+    {
+      "sourceRepo": "cloudflare/cloudflare-os",
+      "commitSha": "f348329877d85e98087aa80f5ff984f1d20b2b67",
+      "treeHash": "7195924b3146f9d8e6bc19802669db7635e144c3",
+      "retrievedAt": "2026-12-30",
+      "cacheDir": "cloudflare__cloudflare-os"
+    },
+    {
+      "sourceRepo": "cloudflare/cloudflare-os-starter",
+      "commitSha": "5e0f4af6f3e5b6db8dcbfaf05598109267778e48",
+      "treeHash": "e02db8c7f26bab6ed4b8e6415a2cd2ccafd2bcab",
+      "retrievedAt": "2026-12-30",
+      "cacheDir": "cloudflare__cloudflare-os-starter"
+    },
+    {
+      "sourceRepo": "cloudflare/cloudflare-os-workshop",
+      "commitSha": "7478a241b84c054d1aadb39493a9944f8752c05f",
+      "treeHash": "638e38c134119203c77acacc0efd8365695306a3",
+      "retrievedAt": "2026-12-30",
+      "cacheDir": "cloudflare__cloudflare-os-workshop"
+    },
+    {
+      "sourceRepo": "cloudflare/gatelogic",
+      "commitSha": "aceb09df3accf6f8a31f7edc1aa7db0ecb6711a6",
+      "treeHash": "54664b506a6c84f04db2ae2a889d80636d1584e1",
+      "retrievedAt": "2026-12-30",
+      "cacheDir": "cloudflare__gatelogic"
+    },
+    {
+      "sourceRepo": "cloudflare/security-audit-skill",
+      "commitSha": "ff8913ca900023b4b50b7d0db54fb9c321d7d29f",
+      "treeHash": "5d52e76930018cd663e3b1cbc6c4d99415bf3915",
+      "retrievedAt": "2026-12-30",
+      "cacheDir": "cloudflare__security-audit-skill"
+    },
+    {
+      "sourceRepo": "cloudflare/templates",
+      "commitSha": "9674298a122ac464f8d4d8d2b38c3491d6b35d18",
+      "treeHash": "52f8dcb4e12fce581dcf0e28613c0e1d7128ff9e",
+      "retrievedAt": "2026-12-30",
+      "cacheDir": "cloudflare__templates"
+    },
+    {
+      "sourceRepo": "cloudflare/workers-graphql-gateway-example",
+      "commitSha": "0d7f6cd8ce84926801b67947a9990fa342d46104",
+      "treeHash": "d2ca4d81bfb9d3ad420d14026d45a854396ba717",
+      "retrievedAt": "2026-12-30",
+      "cacheDir": "cloudflare__workers-graphql-gateway-example"
+    },
+    {
+      "sourceRepo": "cloudflare/workers-sdk",
+      "commitSha": "d60b13aa4ecf7a240ec745423cbc956915d152ed",
+      "treeHash": "a5a5fa55ed40c3fb58ba978e3bc4b1c80889c5fa",
+      "retrievedAt": "2026-12-30",
+      "cacheDir": "cloudflare__workers-sdk"
+    },
+    {
+      "sourceRepo": "deepseek-ai/deepseek-harness",
+      "commitSha": "da0d9842537f4ce472691d53ad9467eaa5a0b0a8",
+      "treeHash": "7af730822488501dfada892ac749a314c2ee5547",
+      "retrievedAt": "2026-12-30",
+      "cacheDir": "deepseek-ai__deepseek-harness"
+    },
+    {
+      "sourceRepo": "Glaude-Gode-Harness/AI-OS-Governance",
+      "commitSha": "5bef95c22961d100ad7f972595095f89507a86ff",
+      "treeHash": "e675daf0509276bfea9eb1e27bba2b6358213595",
+      "retrievedAt": "2026-12-30",
+      "cacheDir": "Glaude-Gode-Harness__AI-OS-Governance"
+    },
+    {
+      "sourceRepo": "Glaude-Gode-Harness/ai-os-merge-docs",
+      "commitSha": "fc0bdadcf510c20fff249b8e9db9462c9ddf9dfc",
+      "treeHash": "20526975829b2d4c041862fbec27f2ecb766ae08",
+      "retrievedAt": "2026-12-30",
+      "cacheDir": "Glaude-Gode-Harness__ai-os-merge-docs"
+    },
+    {
+      "sourceRepo": "Glaude-Gode-Harness/Design-Skills",
+      "commitSha": "209b204d31022ce7e669604e0bf6a1d8d99ec143",
+      "treeHash": "3a4bbbcd11c1c299e328919ced8344deeee43a4f",
+      "retrievedAt": "2026-12-30",
+      "cacheDir": "Glaude-Gode-Harness__Design-Skills"
+    },
+    {
+      "sourceRepo": "Platform-Economics/Assumable-Loan-Marketplace",
+      "commitSha": "eabff3d1444f0425a78fdda7eaf1bca4063b2427",
+      "treeHash": "f4b15d0248e13b7f9e9820c51349b3bab88f6983",
+      "retrievedAt": "2026-12-30",
+      "cacheDir": "Platform-Economics__Assumable-Loan-Marketplace"
+    }
+  ]
+}

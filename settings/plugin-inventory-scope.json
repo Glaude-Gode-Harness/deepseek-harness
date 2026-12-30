@@ -1,0 +1,355 @@
+{
+  "schema": 1,
+  "scopeVersion": "1.3.0",
+  "recordedAt": "2026-12-30",
+  "ownerApproved": true,
+  "ownerDecision": {
+    "id": "OWNER-MESSAGE-session-27fab9a7-2609-46ed-9943-1927b2adaf11-seq-984",
+    "citation": {
+      "sessionId": "session-27fab9a7-2609-46ed-9943-1927b2adaf11",
+      "messageSeq": 984,
+      "messageTimestampUtc": "2026-12-30T06:10:24.629Z",
+      "authority": "human:Jason Trindade",
+      "surface": "owner user message in supervised session",
+      "decisionRecord": "docs/decisions/2026-12-30-aios-plugin-inventory-scope.md"
+    },
+    "recordedAt": "2026-12-30",
+    "authority": "human:Jason Trindade",
+    "decision": "Final canonical scope: 22 records = 6 primary bundle sources + 16 reference-only repositories. The owner directed the split into primaryBundleSources[] and referenceOnly[] and named the six primary bundle sources (session seq 984; \"Owner-approved — this is a scope decision, not an agent edit\"). Owner follow-ups recorded in docs/decisions/2026-12-30-aios-plugin-inventory-scope.md: cloudflare/cloudflare-os replaces the cloudflare-os fork; cloudflare/templates replaces the app-builders fork as the canonical reference (app-builders is not primary); Glaude-Gode-Harness/cloudflare-os-starter-2 is an alias/import note under canonical cloudflare/cloudflare-os-starter, not a separate pin; Platform-Economics/Assumable-Loan-Marketplace is a reference-only pin at eabff3d1444f0425a78fdda7eaf1bca4063b2427; cloudflare/workers-sdk was added as reference-only. Missing primary sources block completeness unless locally scanned or owner-dispositioned out of scope. Reference-only repositories are verified from the frozen reference cache and do not need local clones; unpinned or cache-unverified references block completeness.",
+    "scopeTransition": {
+      "before": {
+        "scopeVersion": "1.1.0",
+        "total": 22,
+        "primary": 13,
+        "referenceOnly": 9
+      },
+      "afterOwnerSplit": {
+        "total": 22,
+        "primary": 6,
+        "referenceOnly": 16,
+        "movedOutOfPrimary": 7,
+        "newReferences": [
+          "cloudflare/workers-sdk"
+        ],
+        "canonicalReplacements": [
+          "Glaude-Gode-Harness/cloudflare-os -> cloudflare/cloudflare-os"
+        ]
+      },
+      "afterAssumableAddition": {
+        "total": 23,
+        "primary": 6,
+        "referenceOnly": 17
+      },
+      "final": {
+        "scopeVersion": "1.3.0",
+        "total": 22,
+        "primary": 6,
+        "referenceOnly": 16
+      }
+    },
+    "movedFromPrimary": [
+      {
+        "id": "Glaude-Gode-Harness/ai-os-merge-docs",
+        "finalRecord": "Glaude-Gode-Harness/ai-os-merge-docs",
+        "reason": "Reference-only documentation/merge workspace; no bundle candidates.",
+        "ownerCitation": "seq 984 names ai-os-merge-docs reference-only; seq 1559 identifies ai-os-desktop-2027 as the local ai-os-merge-docs workspace; seq 1583 supplies upstream last commit fc0bdadcf510c20fff249b8e9db9462c9ddf9dfc (parent 9a25701).",
+        "signoff": "owner-named"
+      },
+      {
+        "id": "Glaude-Gode-Harness/deepseek-harness",
+        "finalRecord": "deepseek-ai/deepseek-harness",
+        "reason": "Upstream DeepSeek Harness reference per REJ-VENDOR-HARNESS; canonical original replaces the fork reference row.",
+        "ownerCitation": "seq 984 names deepseek-harness reference-only; seq 1371 directs checking the local DeepSeek Harness checkout; canonical source deepseek-ai/deepseek-harness verified from the local remote and GitHub commit object.",
+        "signoff": "owner-named reference; canonical swap evidence-driven"
+      },
+      {
+        "id": "Glaude-Gode-Harness/AI-OS-Governance",
+        "finalRecord": "Glaude-Gode-Harness/AI-OS-Governance",
+        "reason": "Governance documentation/worker, not a bundle source.",
+        "ownerCitation": "seq 984 names AI-OS-Governance reference-only.",
+        "signoff": "owner-named"
+      },
+      {
+        "id": "Glaude-Gode-Harness/cloudflare-os",
+        "finalRecord": "cloudflare/cloudflare-os",
+        "reason": "Fork/duplicate replaced by the canonical upstream; fork and nested worktree remain local aliases only.",
+        "ownerCitation": "seq 1248 asks whether original source repos such as https://github.com/cloudflare/cloudflare-os replace the Glaude-Gode-Harness/cloudflare-os fork.",
+        "signoff": "owner-directed"
+      },
+      {
+        "id": "Glaude-Gode-Harness/cloudflare-os-starter-2",
+        "finalRecord": "cloudflare/cloudflare-os-starter (alias)",
+        "reason": "Bot source-repo import snapshot of the Cloudflare starter, not a bundle source; tree differs from canonical by missing .github and cloudflare-os submodule gitlink. Collapsed into an alias under canonical cloudflare/cloudflare-os-starter.",
+        "ownerCitation": "seq 984 names Cloudflare repos reference-only; seq 1684 supplies the starter-2 URL; seq 1708 confirms it is public; owner follow-up 2026-12-30: \"Collapse into alias\".",
+        "signoff": "owner-directed collapse"
+      },
+      {
+        "id": "Glaude-Gode-Harness/app-builders",
+        "finalRecord": "cloudflare/templates",
+        "reason": "Fork of cloudflare/templates, not a bundle source; owner confirmed the canonical upstream is cloudflare/templates. Canonical templates row replaces the fork; fork retained as alias, not primary.",
+        "ownerCitation": "owner follow-up 2026-12-30: \"App Builders is https://github.com/cloudflare/templates\"; GitHub metadata confirms Glaude-Gode-Harness/app-builders is a fork of cloudflare/templates and both share commit 9674298a122ac464f8d4d8d2b38c3491d6b35d18.",
+        "signoff": "owner-directed canonicalization"
+      },
+      {
+        "id": "Glaude-Gode-Harness/Design-Skills",
+        "finalRecord": "Glaude-Gode-Harness/Design-Skills",
+        "reason": "Reference-only design skill source; no bundle candidates.",
+        "ownerCitation": "seq 984 names Design-Skills reference-only; seq 1583 supplies the URL; seq 1620 supplies commit 209b204d31022ce7e669604e0bf6a1d8d99ec143.",
+        "signoff": "owner-named"
+      }
+    ],
+    "referenceAdditions": [
+      {
+        "id": "cloudflare/workers-sdk",
+        "commitSha": "d60b13aa4ecf7a240ec745423cbc956915d152ed",
+        "ownerCitation": "seq 1301 supplies https://github.com/cloudflare/workers-sdk; added as canonical reference-only."
+      },
+      {
+        "id": "Platform-Economics/Assumable-Loan-Marketplace",
+        "commitSha": "eabff3d1444f0425a78fdda7eaf1bca4063b2427",
+        "ownerCitation": "seq 984 names Assumable-Loan-Marketplace reference-only; owner supplied commit eabff3d1444f0425a78fdda7eaf1bca4063b2427 and the GitHub commit screenshot on 2026-12-30.",
+        "parentCommitSha": "889d0ebf2ac9a089703ee2fe6eada6c5bc70b87a",
+        "treeHash": "f4b15d0248e13b7f9e9820c51349b3bab88f6983"
+      },
+      {
+        "id": "cloudflare/templates",
+        "commitSha": "9674298a122ac464f8d4d8d2b38c3491d6b35d18",
+        "ownerCitation": "owner follow-up 2026-12-30: \"App Builders is https://github.com/cloudflare/templates\"; canonical upstream for the app-builders fork."
+      }
+    ],
+    "ownerFollowUps": [
+      {
+        "topic": "app-builders canonicalization",
+        "ownerInstruction": "App Builders is https://github.com/cloudflare/templates",
+        "recordedAt": "2026-12-30",
+        "effect": "Glaude-Gode-Harness/app-builders (fork) replaced by canonical cloudflare/templates as a reference-only row; fork retained as alias; it is not a primary bundle source."
+      },
+      {
+        "topic": "cloudflare-os-starter-2 collapse",
+        "ownerInstruction": "Collapse into alias",
+        "recordedAt": "2026-12-30",
+        "effect": "Removed from referenceOnly, referencePins, cache and baseline; retained as an alias/import note under cloudflare/cloudflare-os-starter; reference count 17 -> 16."
+      },
+      {
+        "topic": "post-r5 plan delta",
+        "ownerInstruction": "r5 still holds — record delta confirmation",
+        "recordedAt": "2026-12-30",
+        "effect": "Post-r5 plan edits are recorded in plan §18 revision log and docs/decisions/2026-12-30-aios-plugin-inventory-scope.md; r5 remains the formal pass; no new plan review required."
+      }
+    ]
+  },
+  "status": "split-recorded",
+  "note": "Versioned scope for the AI OS plugin-distribution inventory. Repository labels and local alias hints only; no host paths or credentials. Reference-only pins live in research/aios-plugin-distribution/external-dependencies.json.",
+  "primaryBundleSources": [
+    {
+      "id": "Platform-Economics/Glaude-Gode-Harness",
+      "name": "Glaude-Gode-Harness",
+      "url": "https://github.com/Platform-Economics/Glaude-Gode-Harness",
+      "class": "primary-bundle-source",
+      "required": true,
+      "mayContainBundles": true
+    },
+    {
+      "id": "Platform-Economics/dsh-race-team",
+      "name": "dsh-race-team",
+      "url": "https://github.com/Platform-Economics/dsh-race-team",
+      "class": "primary-bundle-source",
+      "required": true,
+      "mayContainBundles": true
+    },
+    {
+      "id": "Platform-Economics/glaude-gode-v2",
+      "name": "glaude-gode-v2",
+      "url": "https://github.com/Platform-Economics/glaude-gode-v2",
+      "class": "primary-bundle-source",
+      "required": true,
+      "mayContainBundles": true
+    },
+    {
+      "id": "Platform-Economics/dsh-bundles",
+      "name": "dsh-bundles",
+      "url": "https://github.com/Platform-Economics/dsh-bundles",
+      "class": "primary-bundle-source",
+      "required": true,
+      "mayContainBundles": true
+    },
+    {
+      "id": "Glaude-Gode-Harness/AI-OS-SHELL",
+      "name": "AI-OS-SHELL",
+      "url": "https://github.com/Glaude-Gode-Harness/AI-OS-SHELL",
+      "class": "primary-bundle-source",
+      "required": true,
+      "mayContainBundles": true
+    },
+    {
+      "id": "Glaude-Gode-Harness/AI-OS-Harness",
+      "name": "AI-OS-Harness",
+      "url": "https://github.com/Glaude-Gode-Harness/AI-OS-Harness",
+      "class": "primary-bundle-source",
+      "required": true,
+      "mayContainBundles": true
+    }
+  ],
+  "referenceOnly": [
+    {
+      "id": "Glaude-Gode-Harness/ai-os-merge-docs",
+      "name": "ai-os-merge-docs",
+      "url": "https://github.com/Glaude-Gode-Harness/ai-os-merge-docs",
+      "class": "reference-only",
+      "pinRequired": true
+    },
+    {
+      "id": "deepseek-ai/deepseek-harness",
+      "name": "deepseek-harness",
+      "url": "https://github.com/deepseek-ai/deepseek-harness",
+      "class": "reference-only",
+      "pinRequired": true
+    },
+    {
+      "id": "Glaude-Gode-Harness/AI-OS-Governance",
+      "name": "AI-OS-Governance",
+      "url": "https://github.com/Glaude-Gode-Harness/AI-OS-Governance",
+      "class": "reference-only",
+      "pinRequired": true
+    },
+    {
+      "id": "cloudflare/templates",
+      "name": "templates",
+      "url": "https://github.com/cloudflare/templates",
+      "class": "reference-only",
+      "pinRequired": true,
+      "aliases": [
+        {
+          "id": "Glaude-Gode-Harness/app-builders",
+          "kind": "fork-alias",
+          "note": "Fork of cloudflare/templates; owner direction 2026-12-30: App Builders is https://github.com/cloudflare/templates. Replaced by the canonical upstream row; not a separate pin."
+        }
+      ]
+    },
+    {
+      "id": "Glaude-Gode-Harness/Design-Skills",
+      "name": "Design-Skills",
+      "url": "https://github.com/Glaude-Gode-Harness/Design-Skills",
+      "class": "reference-only",
+      "pinRequired": true
+    },
+    {
+      "id": "cloudflare/cloudflare-docs",
+      "name": "cloudflare-docs",
+      "url": "https://github.com/cloudflare/cloudflare-docs",
+      "class": "reference-only",
+      "pinRequired": true
+    },
+    {
+      "id": "cloudflare/cloudflare-os",
+      "name": "cloudflare-os",
+      "url": "https://github.com/cloudflare/cloudflare-os",
+      "class": "reference-only",
+      "pinRequired": true
+    },
+    {
+      "id": "cloudflare/cloudflare-os-workshop",
+      "name": "cloudflare-os-workshop",
+      "url": "https://github.com/cloudflare/cloudflare-os-workshop",
+      "class": "reference-only",
+      "pinRequired": true
+    },
+    {
+      "id": "cloudflare/cloudflare-os-starter",
+      "name": "cloudflare-os-starter",
+      "url": "https://github.com/cloudflare/cloudflare-os-starter",
+      "class": "reference-only",
+      "pinRequired": true,
+      "aliases": [
+        {
+          "id": "Glaude-Gode-Harness/cloudflare-os-starter-2",
+          "kind": "import-snapshot-alias",
+          "commitSha": "bd8727302aa03d9641d4aa001c9fb7146458efb5",
+          "treeHash": "4c363f5a126b55c31535e3aba4192463f3160504",
+          "note": "Bot source-repo import snapshot; collapsed into an alias under canonical cloudflare/cloudflare-os-starter by owner decision 2026-12-30; removed from reference pins, cache and baseline."
+        }
+      ]
+    },
+    {
+      "id": "cloudflare/security-audit-skill",
+      "name": "security-audit-skill",
+      "url": "https://github.com/cloudflare/security-audit-skill",
+      "class": "reference-only",
+      "pinRequired": true
+    },
+    {
+      "id": "cloudflare/gatelogic",
+      "name": "gatelogic",
+      "url": "https://github.com/cloudflare/gatelogic",
+      "class": "reference-only",
+      "pinRequired": true
+    },
+    {
+      "id": "cloudflare/workers-graphql-gateway-example",
+      "name": "workers-graphql-gateway-example",
+      "url": "https://github.com/cloudflare/workers-graphql-gateway-example",
+      "class": "reference-only",
+      "pinRequired": true
+    },
+    {
+      "id": "cloudflare/chanfana",
+      "name": "chanfana",
+      "url": "https://github.com/cloudflare/chanfana",
+      "class": "reference-only",
+      "pinRequired": true
+    },
+    {
+      "id": "cloudflare/api-schemas",
+      "name": "api-schemas",
+      "url": "https://github.com/cloudflare/api-schemas",
+      "class": "reference-only",
+      "pinRequired": true
+    },
+    {
+      "id": "cloudflare/workers-sdk",
+      "name": "workers-sdk",
+      "url": "https://github.com/cloudflare/workers-sdk",
+      "class": "reference-only",
+      "pinRequired": true
+    },
+    {
+      "id": "Platform-Economics/Assumable-Loan-Marketplace",
+      "name": "Assumable-Loan-Marketplace",
+      "url": "https://github.com/Platform-Economics/Assumable-Loan-Marketplace",
+      "class": "reference-only",
+      "pinRequired": true
+    }
+  ],
+  "localAliases": [
+    {
+      "label": "ai-os-desktop-2027",
+      "for": "Glaude-Gode-Harness/ai-os-merge-docs",
+      "kind": "workspace-alias",
+      "note": "Owner-confirmed local workspace for ai-os-merge-docs; no remote. The reference-only upstream pin is the owner-supplied last commit fc0bdadcf510c20fff249b8e9db9462c9ddf9dfc (parent 9a25701). Local baseline commit 4944dbf829faf2113fd9570e3894f1c0c7c29d97 is separate and is not the upstream commit."
+    },
+    {
+      "label": "Harness/vendor/dsh-bundles",
+      "for": "Platform-Economics/dsh-bundles",
+      "kind": "local-copy",
+      "note": "Vendor copy; not a separate owner repository."
+    },
+    {
+      "label": "glaude-gode-v2/vendor/dsh-bundles",
+      "for": "Platform-Economics/dsh-bundles",
+      "kind": "local-copy",
+      "note": "Vendor copy; not a separate owner repository."
+    },
+    {
+      "label": "Harness/AI-OS-CLOUDFLARE/cloudflare-os",
+      "for": "cloudflare/cloudflare-os",
+      "kind": "nested-clone",
+      "note": "Nested local copy/fork; not a separate scope repository and not authoritative for the canonical cloudflare/cloudflare-os pin."
+    },
+    {
+      "label": "Harness/AI-OS-CLOUDFLARE/review-worktrees/cloudflare-os",
+      "for": "cloudflare/cloudflare-os",
+      "kind": "worktree",
+      "note": "Review worktree of the local copy/fork; not a separate scope repository."
+    }
+  ]
+}

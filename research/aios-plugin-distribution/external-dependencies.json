@@ -1,7 +1,10 @@
 {
   "schemaVersion": "1.0",
   "planId": "aios-plugin-distribution",
-  "generatedAt": "2026-12-29",
+  "generatedAt": "2026-12-30",
+  "referenceBaselineManifest": "research/aios-plugin-distribution/reference-baseline-manifest.json",
+  "referenceCacheVerification": "research/aios-plugin-distribution/reference-cache-verification.json",
+  "note": "dependencies is the plan-gate API-doc register. referencePins is the authority for reference-only repository to commit pins. A reference-only pin is accepted by the inventory completeness gate only when the local reference cache verifies HEAD == commitSha, a clean detached worktree, and HEAD^{tree} == the treeHash recorded in reference-baseline-manifest.json. Status VERIFIED and a 40-hex commit are necessary but not sufficient. Host cache-root paths are never stored here; pass --reference-cache <root> or AIOS_REFERENCE_CACHE.",
   "dependencies": [
     {
       "registerId": "EXT-DSH",
@@ -10,20 +13,182 @@
       "title": "DSH 0.4.0-rc.1 bundle, metadata and market contract",
       "versionPin": "DSH 0.4.0-rc.1 installed runtime; dsh-package-manifest, dsh-app-boot, dsh-plugin-manager, dsh-plugin-detail, dsh-plugin-market and dsh-plugin-market-index source inspection",
       "retrievedAt": "2026-12-29",
-      "capabilityIds": ["CAP-BUNDLE-PATCH", "CAP-ENGINES", "CAP-META-DETAIL", "CAP-MARKET-INDEX", "CAP-PACKAGING-POLICY"],
+      "capabilityIds": [
+        "CAP-BUNDLE-PATCH",
+        "CAP-ENGINES",
+        "CAP-META-DETAIL",
+        "CAP-MARKET-INDEX",
+        "CAP-PACKAGING-POLICY"
+      ],
       "status": "VERIFIED",
-      "aliases": ["DSH", "DeepSeek Harness"]
+      "aliases": [
+        "DSH",
+        "DeepSeek Harness"
+      ]
     },
     {
       "registerId": "EXT-DSH-BUNDLES",
+      "sourceRepo": "Platform-Economics/dsh-bundles",
+      "commitSha": "acac3e77d723a812a0654bac5dc36ae05e5c003d",
+      "artifactPath": "research/aios-plugin-distribution/pinned/dsh-bundles-pattern.md",
       "sourceRef": "research/aios-plugin-distribution/pinned/dsh-bundles-pattern.md",
       "localPath": "research/aios-plugin-distribution/pinned/dsh-bundles-pattern.md",
       "title": "dsh-bundles format-1 index and pin pattern",
       "versionPin": "commit acac3e77d723a812a0654bac5dc36ae05e5c003d",
       "retrievedAt": "2026-12-29",
-      "capabilityIds": ["CAP-REGISTRY-PATTERN"],
+      "capabilityIds": [
+        "CAP-REGISTRY-PATTERN"
+      ],
       "status": "VERIFIED",
-      "aliases": ["dsh-bundles"]
+      "aliases": [
+        "dsh-bundles"
+      ]
+    }
+  ],
+  "referencePins": [
+    {
+      "registerId": "REF-AI-OS-GOVERNANCE",
+      "sourceRepo": "Glaude-Gode-Harness/AI-OS-Governance",
+      "commitSha": "5bef95c22961d100ad7f972595095f89507a86ff",
+      "artifactPath": "research/aios-plugin-distribution/pinned/reference-source-pins.md",
+      "retrievedAt": "2026-12-30",
+      "status": "VERIFIED",
+      "note": "Governance documentation reference; latest local WSL checkout HEAD, dirty working tree not included in pin."
+    },
+    {
+      "registerId": "REF-AI-OS-MERGE-DOCS",
+      "sourceRepo": "Glaude-Gode-Harness/ai-os-merge-docs",
+      "commitSha": "fc0bdadcf510c20fff249b8e9db9462c9ddf9dfc",
+      "artifactPath": "research/aios-plugin-distribution/pinned/reference-source-pins.md",
+      "retrievedAt": "2026-12-30",
+      "status": "VERIFIED",
+      "note": "Owner-supplied last upstream commit on AI OS MERGE DOCS: fc0bdadcf510c20fff249b8e9db9462c9ddf9dfc, parent 9a25701. Verified in the local reference cache as a clean detached checkout at that commit, tree 20526975829b2d4c041862fbec27f2ecb766ae08; the cache clone is the existing ai-os-merge-docs clone, moved to the cache rather than copied. The ai-os-desktop-2027 workspace is owner-confirmed as the local ai-os-merge-docs folder, but its HEAD 4944dbf829faf2113fd9570e3894f1c0c7c29d97 is a separate root commit with no remote and is not the upstream commit."
+    },
+    {
+      "registerId": "REF-DEEPSEEK-HARNESS",
+      "sourceRepo": "deepseek-ai/deepseek-harness",
+      "commitSha": "da0d9842537f4ce472691d53ad9467eaa5a0b0a8",
+      "artifactPath": "research/aios-plugin-distribution/pinned/reference-source-pins.md",
+      "retrievedAt": "2026-12-30",
+      "status": "VERIFIED",
+      "note": "Canonical upstream DeepSeek Harness source with apps/web; local checkout HEAD, dirty working tree not included in pin. Installed DSH 0.4.0-rc.1 runtime contract remains EXT-DSH."
+    },
+    {
+      "registerId": "REF-CF-TEMPLATES",
+      "sourceRepo": "cloudflare/templates",
+      "commitSha": "9674298a122ac464f8d4d8d2b38c3491d6b35d18",
+      "artifactPath": "research/aios-plugin-distribution/pinned/reference-source-pins.md",
+      "retrievedAt": "2026-12-30",
+      "status": "VERIFIED",
+      "note": "Canonical upstream for app-builders; owner direction 2026-12-30: App Builders is https://github.com/cloudflare/templates. Commit 9674298a122ac464f8d4d8d2b38c3491d6b35d18 is cloudflare/templates main HEAD (PGP-verified; tree 52f8dcb4e12fce581dcf0e28613c0e1d7128ff9e). Glaude-Gode-Harness/app-builders is a fork and remains an alias only."
+    },
+    {
+      "registerId": "REF-GLAUDE-DESIGN-SKILLS",
+      "sourceRepo": "Glaude-Gode-Harness/Design-Skills",
+      "commitSha": "209b204d31022ce7e669604e0bf6a1d8d99ec143",
+      "artifactPath": "research/aios-plugin-distribution/pinned/reference-source-pins.md",
+      "retrievedAt": "2026-12-30",
+      "status": "VERIFIED",
+      "note": "Owner-supplied canonical reference commit for Glaude-Gode-Harness/Design-Skills (https://github.com/Glaude-Gode-Harness/Design-Skills). Independently checked: public GitHub commit exists (signed; fork of GoogleChrome/modern-web-guidance-src), and the reference cache contains a clean detached shallow checkout at that commit, tree 3a4bbbcd11c1c299e328919ced8344deeee43a4f."
+    },
+    {
+      "registerId": "REF-CF-DOCS",
+      "sourceRepo": "cloudflare/cloudflare-docs",
+      "commitSha": "b344eabda5a7a57fab3d337807dd3d6de90670c8",
+      "artifactPath": "research/aios-plugin-distribution/pinned/reference-source-pins.md",
+      "retrievedAt": "2026-12-30",
+      "status": "VERIFIED",
+      "note": "Temporary shallow blobless clone verified HEAD on branch production at commit b344eabda5a7a57fab3d337807dd3d6de90670c8 (committed 2026-12-30T06:26:13Z); top-level docs/tooling tree observed. No workspace clone retained."
+    },
+    {
+      "registerId": "REF-CF-OS",
+      "sourceRepo": "cloudflare/cloudflare-os",
+      "commitSha": "f348329877d85e98087aa80f5ff984f1d20b2b67",
+      "artifactPath": "research/aios-plugin-distribution/pinned/reference-source-pins.md",
+      "retrievedAt": "2026-12-30",
+      "status": "VERIFIED",
+      "note": "Canonical original upstream source verified by temporary shallow blobless clone: HEAD on main at f348329877d85e98087aa80f5ff984f1d20b2b67 (committed 2026-12-24T09:50:56-06:00). Local forks are not authoritative pins."
+    },
+    {
+      "registerId": "REF-CF-OS-WORKSHOP",
+      "sourceRepo": "cloudflare/cloudflare-os-workshop",
+      "commitSha": "7478a241b84c054d1aadb39493a9944f8752c05f",
+      "artifactPath": "research/aios-plugin-distribution/pinned/reference-source-pins.md",
+      "retrievedAt": "2026-12-30",
+      "status": "VERIFIED",
+      "note": "Temporary shallow blobless clone verified HEAD on main at 7478a241b84c054d1aadb39493a9944f8752c05f (committed 2026-10-20T12:57:47-07:00)."
+    },
+    {
+      "registerId": "REF-CF-OS-STARTER",
+      "sourceRepo": "cloudflare/cloudflare-os-starter",
+      "commitSha": "5e0f4af6f3e5b6db8dcbfaf05598109267778e48",
+      "artifactPath": "research/aios-plugin-distribution/pinned/reference-source-pins.md",
+      "retrievedAt": "2026-12-30",
+      "status": "VERIFIED",
+      "note": "Canonical original cloudflare/cloudflare-os-starter at 5e0f4af6f3e5b6db8dcbfaf05598109267778e48 (tree e02db8c7f26bab6ed4b8e6415a2cd2ccafd2bcab). Glaude-Gode-Harness/cloudflare-os-starter-2 (root source-import commit bd8727302aa03d9641d4aa001c9fb7146458efb5, tree 4c363f5a126b55c31535e3aba4192463f3160504) is collapsed into an alias under this canonical repo by owner decision 2026-12-30 and is not a separate pin."
+    },
+    {
+      "registerId": "REF-CF-SECURITY-AUDIT-SKILL",
+      "sourceRepo": "cloudflare/security-audit-skill",
+      "commitSha": "ff8913ca900023b4b50b7d0db54fb9c321d7d29f",
+      "artifactPath": "research/aios-plugin-distribution/pinned/reference-source-pins.md",
+      "retrievedAt": "2026-12-30",
+      "status": "VERIFIED",
+      "note": "Temporary shallow blobless clone verified HEAD on main at ff8913ca900023b4b50b7d0db54fb9c321d7d29f (committed 2026-12-17T12:50:39Z)."
+    },
+    {
+      "registerId": "REF-CF-GATELOGIC",
+      "sourceRepo": "cloudflare/gatelogic",
+      "commitSha": "aceb09df3accf6f8a31f7edc1aa7db0ecb6711a6",
+      "artifactPath": "research/aios-plugin-distribution/pinned/reference-source-pins.md",
+      "retrievedAt": "2026-12-30",
+      "status": "VERIFIED",
+      "note": "Temporary shallow blobless clone verified HEAD on master at aceb09df3accf6f8a31f7edc1aa7db0ecb6711a6 (committed 2024-09-19T21:52:49-04:00)."
+    },
+    {
+      "registerId": "REF-CF-WORKERS-GRAPHQL-GATEWAY-EXAMPLE",
+      "sourceRepo": "cloudflare/workers-graphql-gateway-example",
+      "commitSha": "0d7f6cd8ce84926801b67947a9990fa342d46104",
+      "artifactPath": "research/aios-plugin-distribution/pinned/reference-source-pins.md",
+      "retrievedAt": "2026-12-30",
+      "status": "VERIFIED",
+      "note": "Temporary shallow blobless clone verified HEAD on master at 0d7f6cd8ce84926801b67947a9990fa342d46104 (committed 2024-09-19T21:53:12-04:00)."
+    },
+    {
+      "registerId": "REF-CF-CHANFANA",
+      "sourceRepo": "cloudflare/chanfana",
+      "commitSha": "9d081bd4eb2ec59955f0842152a5d5ad3ea8404d",
+      "artifactPath": "research/aios-plugin-distribution/pinned/reference-source-pins.md",
+      "retrievedAt": "2026-12-30",
+      "status": "VERIFIED",
+      "note": "Temporary shallow blobless clone verified HEAD on main at 9d081bd4eb2ec59955f0842152a5d5ad3ea8404d (committed 2026-12-17T10:10:02Z)."
+    },
+    {
+      "registerId": "REF-CF-API-SCHEMAS",
+      "sourceRepo": "cloudflare/api-schemas",
+      "commitSha": "e4aa4bb26d48b0433245e61b439c281206375992",
+      "artifactPath": "research/aios-plugin-distribution/pinned/reference-source-pins.md",
+      "retrievedAt": "2026-12-30",
+      "status": "VERIFIED",
+      "note": "Temporary shallow blobless clone verified HEAD on main at e4aa4bb26d48b0433245e61b439c281206375992 (committed 2026-12-29T19:28:42Z)."
+    },
+    {
+      "registerId": "REF-CF-WORKERS-SDK",
+      "sourceRepo": "cloudflare/workers-sdk",
+      "commitSha": "d60b13aa4ecf7a240ec745423cbc956915d152ed",
+      "artifactPath": "research/aios-plugin-distribution/pinned/reference-source-pins.md",
+      "retrievedAt": "2026-12-30",
+      "status": "VERIFIED",
+      "note": "Canonical original https://github.com/cloudflare/workers-sdk verified by temporary shallow blobless clone: HEAD on main at d60b13aa4ecf7a240ec745423cbc956915d152ed (committed 2026-12-29T17:13:21Z)."
+    },
+    {
+      "registerId": "REF-ASSUMABLE-LOAN-MARKETPLACE",
+      "sourceRepo": "Platform-Economics/Assumable-Loan-Marketplace",
+      "commitSha": "eabff3d1444f0425a78fdda7eaf1bca4063b2427",
+      "artifactPath": "research/aios-plugin-distribution/pinned/reference-source-pins.md",
+      "retrievedAt": "2026-12-30",
+      "status": "VERIFIED",
+      "note": "Owner-supplied reference commit (GitHub commit page shown 2026-12-30): Platform-Economics/Assumable-Loan-Marketplace commit eabff3d1444f0425a78fdda7eaf1bca4063b2427, parent 889d0ebf2ac9a089703ee2fe6eada6c5bc70b87a, tree f4b15d0248e13b7f9e9820c51349b3bab88f6983. Verified in the reference cache as a clean detached worktree from the existing local clone at that commit. The repository is private to the unauthenticated public API; verification is local-object plus owner commit confirmation."
     }
   ]
 }

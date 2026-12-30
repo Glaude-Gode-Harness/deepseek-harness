@@ -44,7 +44,7 @@
     }
   },
   "scripts": {
-    "check": "node --check client.js && node --check index.js && node scripts/verify.mjs && node scripts/plan-gate.mjs && node scripts/update-artifact.mjs check && node --test test/update-artifact.test.mjs test/decision-prompts.test.mjs test/platform-accounts.test.mjs && node scripts/security-structure-check.mjs --gate && npm run game:test",
+    "check": "node --check client.js && node --check index.js && node scripts/verify.mjs && node scripts/plan-gate.mjs && node scripts/verify-baseline-manifest.mjs && node scripts/update-artifact.mjs check && node --test test/update-artifact.test.mjs test/decision-prompts.test.mjs test/platform-accounts.test.mjs test/baseline-tree-manifest.test.mjs test/plugin-inventory.test.mjs && npm run reference:verify && node scripts/security-structure-check.mjs --gate && npm run game:test",
     "test": "node scripts/verify.mjs",
     "update:check": "node scripts/update-artifact.mjs check",
     "update:test": "node --test test/update-artifact.test.mjs",
@@ -53,6 +53,9 @@
     "update:render": "node scripts/update-artifact.mjs render docs/updates/2026-12-29-P-27.json",
     "update:decide": "node scripts/update-artifact.mjs decide",
     "plan:check": "node scripts/plan-gate.mjs",
+    "baseline:verify": "node scripts/verify-baseline-manifest.mjs",
+    "reference:verify": "node scripts/reference-cache.mjs --verify",
+    "reference:test": "node --test --test-isolation=none test/reference-cache.test.mjs",
     "account:test": "node --test services/account-service/test/api.test.mjs",
     "game:test": "node --disable-warning=ExperimentalWarning --test --test-isolation=none examples/pulsegrid/test/game-core.test.mjs examples/pulsegrid/test/plugin.test.mjs services/pulsegrid-service/test/worker.test.mjs examples/will-run/test/game-core.test.mjs examples/will-run/test/plugin.test.mjs",
     "security:check": "node scripts/security-structure-check.mjs",
