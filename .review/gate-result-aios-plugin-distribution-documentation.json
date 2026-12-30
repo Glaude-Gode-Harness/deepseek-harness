@@ -5,89 +5,93 @@
   "checkedAt": "2026-12-30",
   "reviewer": "documentation-gate-reviewer",
   "decision": "pass",
-  "reviewRound": 4,
-  "target": "AI OS plugin-distribution Phase 1 delivered documentation (worktree on 8351040 over base 4944dbf); final confirmation after 2026-12-30 pass-record sync",
+  "reviewRound": 5,
+  "target": "AI OS plugin-distribution Phase 1 delivered documentation (worktree at 0fb0c3a over base 4944dbf; final repair commit, follow-up to b884df9)",
   "checks": [
     {
       "id": "DOC-01",
       "status": "pass",
-      "summary": "Gate status records are truthful and consistent in the final state. The manifest records documentationGate pass with reviewer documentation-gate-reviewer, checkedAt 2026-12-30, resultPath .review/gate-result-aios-plugin-distribution-documentation.json and a note recording initial fail -> repairs -> re-review pass; schemaGate is pass at its result file. Plan sections 5 and 6 match. `node scripts/plan-gate.mjs` run directly exits 0 and the aios-plugin-distribution line shows only `[open: 7 open question(s)]` with no documentationGate/schemaGate notes.",
+      "summary": "Gate status records are truthful and consistent at 0fb0c3a. The manifest records documentationGate pass (reviewer documentation-gate-reviewer, checkedAt 2026-12-30, resultPath .review/gate-result-aios-plugin-distribution-documentation.json, note: initial fail -> repairs -> re-review pass) and schemaGate pass (reviewer schema-gate-reviewer, 12/12 checks, refreshed against 0fb0c3a). Plan sections 5 and 6 match. `node scripts/plan-gate.mjs` run directly exits 0 and the aios-plugin-distribution line shows only `[open: 7 open question(s)]` with no documentationGate/schemaGate notes.",
       "evidence": [
-        "plans/aios-plugin-distribution.manifest.json:282-288 — research.gates.documentationGate: decision pass, reviewer documentation-gate-reviewer, checkedAt 2026-12-30, resultPath .review/gate-result-aios-plugin-distribution-documentation.json, note: independent documentation review recorded pass (10/10, findings empty); initial fail repaired and re-review passed",
-        "plans/aios-plugin-distribution.manifest.json:336-342 — schemaRefs.schemaGate: decision pass, reviewer schema-gate-reviewer, checkedAt 2026-12-30, resultPath .review/gate-result-aios-plugin-distribution-schema.json, validated by plan-gate against that result",
+        "git HEAD at review = 0fb0c3aff789c633b3f440b6fb82a4cd0d928f62 ('fix: harden git helper execution and complete plan evidence declarations'); worktree clean except unrelated docs/updates/*",
+        "plans/aios-plugin-distribution.manifest.json:282-288 — research.gates.documentationGate: decision pass, reviewer documentation-gate-reviewer, checkedAt 2026-12-30, resultPath .review/gate-result-aios-plugin-distribution-documentation.json, note: independent review recorded pass (10/10 checks, findings empty), initial fail repaired and re-review passed",
+        "plans/aios-plugin-distribution.manifest.json:336-342 — schemaRefs.schemaGate: decision pass, reviewer schema-gate-reviewer, checkedAt 2026-12-30, resultPath .review/gate-result-aios-plugin-distribution-schema.json",
+        ".review/gate-result-aios-plugin-distribution-schema.json — refreshed against 0fb0c3a (worktreeHead 0fb0c3aff789c633b3f440b6fb82a4cd0d928f62, follow-up to b884df9), reviewer schema-gate-reviewer, decision pass, 12/12 checks pass, 0 findings",
         "plans/aios-plugin-distribution.plan.md:168 — documentation review recorded pass at the result file (10/10 checks, findings empty); initial fail repaired and re-review recorded pass",
         "plans/aios-plugin-distribution.plan.md:212 — schemaGate recorded pass at .review/gate-result-aios-plugin-distribution-schema.json (schema-gate-reviewer, 2026-12-30, 12/12 checks)",
-        "`node scripts/plan-gate.mjs` (direct) → 'PASS: plan manifest gate — 5 plans validated', exit 0; aios line: '... 48 file(s) in structure, 13 behaviour spec(s)/5 journey step(s), 9 skill(s), 1 task gate(s), citation appendix 12 row(s) (12 verified, 0 unverified, 0 planned) [open: 7 open question(s)]' — no gate open notes",
+        "`node scripts/plan-gate.mjs` (direct) → 'PASS: plan manifest gate — 5 plans validated', exit 0; aios line reports 50 file(s) in structure, 13 behaviour spec(s)/5 journey step(s), 9 skill(s), 1 task gate(s), citation appendix 12 row(s) (12 verified, 0 unverified, 0 planned), `[open: 7 open question(s)]` — no gate open notes",
         "scripts/plan-gate.mjs:1067-1088 — a manifest pass record reads the result JSON and requires a passing decision; this file's decision is pass, so the pass record validates"
       ]
     },
     {
       "id": "DOC-02",
       "status": "pass",
-      "summary": "No stale current-status gate text remains. The plan, scope decision record, research index, APPLICATION_STRUCTURE and manifest now consistently state both sub-gates pass, with documentationGate initial fail -> repairs -> re-review pass recorded. Historical references (r5 left the gates MISSING; r4 failed) and the future completion condition at line 879 are accurate history/forward conditions, not current-status claims. A scan for 'in independent re-review', 're-review in progress', 'not yet recorded' and current-status documentationGate fail found no stale current-state text.",
+      "summary": "No stale current-status gate text remains after the 0fb0c3a line shifts. The plan, scope decision record, research index, APPLICATION_STRUCTURE and manifest consistently state both sub-gates pass, with documentationGate initial fail -> repairs -> re-review pass where history is noted. Historical references (r5 left the gates MISSING; r4 failed) and the future completion condition at plan.md:881 are accurate history/forward conditions, not current-status claims.",
       "evidence": [
-        "plans/aios-plugin-distribution.plan.md:939 — 'r5 is the formal pass; `schemaGate` is recorded pass above and `documentationGate` is recorded pass after its initial fail for documentation-state defects was repaired and re-reviewed.'",
-        "plans/aios-plugin-distribution.plan.md:952 — '... schemaGate independently passed and documentationGate independently passed after documentation-state repairs were applied and re-reviewed ...'",
-        "plans/aios-plugin-distribution.plan.md:168,908,919,923,927,929,988,1006,1014,1019,1028 — all state documentationGate and schemaGate pass (with documentationGate initial fail repaired and re-reviewed to pass, where history is noted); r5 preserved and not rewritten",
+        "plans/aios-plugin-distribution.plan.md:941 — 'r5 is the formal pass; `schemaGate` is recorded pass above and `documentationGate` is recorded pass after its initial fail for documentation-state defects was repaired and re-reviewed.'",
+        "plans/aios-plugin-distribution.plan.md:954 — '... schemaGate independently passed and documentationGate independently passed after documentation-state repairs were applied and re-reviewed ...'",
+        "plans/aios-plugin-distribution.plan.md:168,910,921,925,929,931,990,991,1008,1016,1021,1030 — all state documentationGate and schemaGate pass (with documentationGate initial fail repaired and re-reviewed to pass where history is noted); r5 preserved and not rewritten",
         "docs/decisions/2026-12-30-aios-plugin-inventory-scope.md:61, research/aios-plugin-distribution/research.md:6, docs/APPLICATION_STRUCTURE.md:116 — all state both gates pass and manifest/plan record decision pass",
-        "plans/aios-plugin-distribution.plan.md:879 — 'documentationGate and schemaGate independently passed' appears only as a future completion-validation condition (item 10), not as a current status claim",
-        "Historical context only: plan:908/929 'left MISSING by r5' / 'both gates honestly MISSING' at r5; plan:937/949/950 r4/revision-1 fail rows — all accurately labelled as history",
-        "Schema gate is real and valid: .review/gate-result-aios-plugin-distribution-schema.json — gate schemaGate, planId aios-plugin-distribution, checkedAt 2026-12-30, reviewer schema-gate-reviewer, decision pass, 12/12 checks pass, 0 findings"
+        "plans/aios-plugin-distribution.plan.md:881 — 'documentationGate and schemaGate independently passed' appears only as a future completion-validation condition (item 10), not as a current status claim",
+        "Historical context only: plan:910/931 'left MISSING by r5' / 'both gates honestly MISSING' at r5; revision-log/revision-1 r4 fail rows are labelled history — no current-status re-review/MISSING/fail gate text remains",
+        "Schema gate is real and valid at 0fb0c3a: .review/gate-result-aios-plugin-distribution-schema.json — reviewer schema-gate-reviewer, checkedAt 2026-12-30, decision pass, 12/12 checks pass, 0 findings"
       ]
     },
     {
       "id": "DOC-03",
       "status": "pass",
-      "summary": "All stale 'planned'/unverified citation claims are repaired, including the appendix wording nit from round 2.",
+      "summary": "All stale 'planned'/unverified citation claims remain repaired; the citation appendix line shifted to 1029 and still says 12 VERIFIED, 0 UNVERIFIED, 0 planned.",
       "evidence": [
         "plans/aios-plugin-distribution.plan.md:220-224 — five contract rows say '→ verified B-03/B-04/B-08/B-01/B-11'",
-        "plans/aios-plugin-distribution.plan.md:1027 — 'Citation appendix has 12 rows: 12 VERIFIED, 0 UNVERIFIED, 0 planned; no planned command is claimed as passed.'",
-        "plans/aios-plugin-distribution.plan.md:900 — 'total = 12 rows; verified = 12; unverified = 0; planned = 0'; plan:994 and manifest citationAppendix = 12/12/0/0",
-        "Executed tests remain green: plugin suites 21/21, baseline-tree-manifest 4/4, reference-cache 5/5"
+        "plans/aios-plugin-distribution.plan.md:1029 — 'Citation appendix has 12 rows: 12 VERIFIED, 0 UNVERIFIED, 0 planned; no planned command is claimed as passed.'",
+        "plans/aios-plugin-distribution.plan.md:902 — 'total = 12 rows; verified = 12; unverified = 0; planned = 0'; plan:996 and manifest citationAppendix = 12/12/0/0",
+        "Executed tests: plugin suites 21/21, baseline-tree-manifest 4/4, reference-cache 6/6"
       ]
     },
     {
       "id": "DOC-04",
       "status": "pass",
-      "summary": "README and APPLICATION_STRUCTURE accurately describe the local gate, reference-cache `--check`/explicit refresh (non-mutating, no network), inventory `--scan`/`--check` with env-label source map and declared coverage gaps, optional `--ledger` evidence, and the no-publish/no-install/no-deploy boundary.",
+      "summary": "README and APPLICATION_STRUCTURE accurately describe the local gate, reference-cache `--check`/explicit refresh (non-mutating, no network), inventory `--scan`/`--check` with env-label source map and declared coverage gaps, optional `--ledger` evidence, and the no-publish/no-install/no-deploy boundary. Those files are unchanged since the prior verification (0fb0c3a touches only plan, manifest, four gate/verify scripts and two test files).",
       "evidence": [
+        "git show --stat 0fb0c3a — plans/aios-plugin-distribution.{plan.md,manifest.json}, scripts/{plugin-inventory,plugin-registry-check,reference-cache,verify-baseline-manifest}.mjs, test/{plugin-gate-integration,reference-cache}.test.mjs; README/APPLICATION_STRUCTURE unaffected",
         "README.md:193-210,212-230 — non-mutating reference `--check`; explicit `--verify --out` refresh; 16/16 pins; env names match research/aios-plugin-distribution/inventory-source-map.json; coverage gaps match audit JSON; `--ledger` optional",
         "docs/APPLICATION_STRUCTURE.md:111-117 — tools/tests/evidence/boundaries match delivered scripts and tests",
-        "`node scripts/reference-cache.mjs --check --cache-root <external-cache-root>` → ok true, matches true, 16/16 verified, exit 0",
-        "`node scripts/bundle-manifest-gate.mjs --all` → 4 PASS local with BUNDLE-LOCAL-IDENTITY warnings, exit 0; publish mode remains blocked by design",
-        "`node scripts/plugin-inventory.mjs --check` → ok true, inv-94e7d8fbbd7a723a, COMPLETE, 22 repositories, 63 items, 4 coverage gaps, exit 0"
+        "`AIOS_REFERENCE_CACHE=<external-cache-root> npm run check` → exit 0; log shows plan gate PASS, baseline 424/424, 4 local bundle PASS with BUNDLE-LOCAL-IDENTITY warnings, registry self-test ok/1 valid/14 invalid, inventory evidence ok, reference 16/16 verified, security gate pass",
+        "`node scripts/plugin-inventory.mjs --check` → ok true, inv-94e7d8fbbd7a723a, COMPLETE, 22 repositories, 63 items, 4 coverage gaps"
       ]
     },
     {
       "id": "DOC-05",
       "status": "pass",
-      "summary": "Baseline and reference evidence checks are accurate and non-mutating; the moved reference-pins evidence path has no stale references.",
+      "summary": "Baseline and reference evidence checks remain accurate and non-mutating, and the 0fb0c3a git-helper hardening plus fsmonitor regression coverage is present and verified. The moved reference-pins evidence path has no stale references outside this gate result's own note.",
       "evidence": [
-        "`node scripts/verify-baseline-manifest.mjs` → fileCount 424, matched 424, mismatchCount 0, gitHead 4944dbf; historical 417; exit 0",
-        "`node scripts/reference-cache.mjs --check --cache-root <external-cache-root>` → verified true, 16/16, matches committed research/aios-plugin-distribution/reference-cache-verification.json, exit 0",
-        "research/aios-plugin-distribution/reference-source-pins.md exists; scan for `pinned/reference-source-pins` across docs/plans/research returned no matches",
+        "`node scripts/verify-baseline-manifest.mjs` (in npm run check, exit 0) → fileCount 424, matched 424, mismatchCount 0, gitHead 4944dbf, historical 417",
+        "`node scripts/reference-cache.mjs --check --cache-root <external-cache-root>` (in npm run check) → verified true, 16/16, matches committed research/aios-plugin-distribution/reference-cache-verification.json",
+        "node --test --test-isolation=none test/reference-cache.test.mjs → tests 6, pass 6, fail 0 (includes the new repo-local core.fsmonitor regression); baseline-tree-manifest suite → 4/4 pass",
+        "0fb0c3a scripts/reference-cache.mjs and scripts/verify-baseline-manifest.mjs runGit pass -c core.fsmonitor=false, -c core.hooksPath=<temp>/hooks, -c core.untrackedCache=false, -c submodule.recurse=false and env GIT_OPTIONAL_LOCKS=0/GIT_TERMINAL_PROMPT=0; scripts/plugin-inventory.mjs and scripts/plugin-registry-check.mjs carry the same hardening",
+        "research/aios-plugin-distribution/reference-source-pins.md exists (moved from pinned/); no stale `pinned/reference-source-pins` references in docs/plans/research — only this gate result's own note names the old path",
         "package.json reference:refresh maps to `node scripts/reference-cache.mjs --verify --out research/aios-plugin-distribution/reference-cache-verification.json` as documented"
       ]
     },
     {
       "id": "DOC-06",
       "status": "pass",
-      "summary": "Package detail docs, READMEs and manifests meet the packaging contract: no external links/images in any DETAIL doc; packed files match manifests; local gate passes and publish mode remains blocked.",
+      "summary": "Package detail docs, READMEs and manifests still meet the packaging contract: no external links/images in any DETAIL doc; packed files match manifests; local gate passes and publish mode remains blocked. 0fb0c3a does not touch package or detail-doc files.",
       "evidence": [
-        "docs/DETAIL.md, examples/hello-desktop-app/docs/DETAIL.md, examples/pulsegrid/docs/DETAIL.md, examples/will-run/docs/DETAIL.md — no external link/image syntax; all four are packed",
+        "docs/DETAIL.md, examples/hello-desktop-app/docs/DETAIL.md, examples/pulsegrid/docs/DETAIL.md, examples/will-run/docs/DETAIL.md — no external link/image syntax; all four are packed (verified on unchanged package/doc files)",
         "`npm pack --dry-run --json --ignore-scripts` (verified on unchanged package/doc files) — root and all three examples include package.json, README.md, docs/DETAIL.md, icon.svg, locale/en.json",
-        "`node scripts/bundle-manifest-gate.mjs --all` → PASS on . / examples/will-run / examples/pulsegrid / examples/hello-desktop-app, exit 0",
-        "`node scripts/bundle-manifest-gate.mjs --all --publish` → exit 1 with BUNDLE-PUBLISH on all four (verified in initial round)"
+        "`npm run check` (direct) → `node scripts/bundle-manifest-gate.mjs --all` shows PASS for . / examples/will-run / examples/pulsegrid / examples/hello-desktop-app with BUNDLE-LOCAL-IDENTITY warnings; exit 0",
+        "`node scripts/bundle-manifest-gate.mjs --all --publish` → exit 1 with BUNDLE-PUBLISH on all four (verified in initial round; publish remains blocked by design)"
       ]
     },
     {
       "id": "DOC-07",
       "status": "pass",
-      "summary": "Owner-cited scope decision record, scope counts and OQ-05 reconciliation are accurate and traceable. The historical follow-up bullet uses the final owner-approved scope and the Cloudflare count matches the scope file.",
+      "summary": "Owner-cited scope decision record, scope counts and OQ-05 reconciliation remain accurate and traceable. The historical follow-up bullet (now plan.md:938) uses the final owner-approved scope and the Cloudflare count matches the scope file.",
       "evidence": [
         "research/aios-plugin-distribution/open-questions.json:69 — 'cloudflare-os-starter-2 is public and collapsed into an alias under cloudflare/cloudflare-os-starter (not a separate pin), app-builders is replaced by canonical cloudflare/templates, and Assumable-Loan-Marketplace is a verified reference.'; openQuestions length 7",
         "settings/plugin-inventory-scope.json — primaryBundleSources 6, referenceOnly 16, of which 11 are cloudflare/* references; localAliases 5; scopeVersion 1.3.0",
-        "plans/aios-plugin-distribution.plan.md:936 — 'the owner-approved final scope of 22 entries (6 primary bundle sources + 16 reference-only pins, 11 of them Cloudflare references)' — matches the scope file",
+        "plans/aios-plugin-distribution.plan.md:938 — 'the owner-approved final scope of 22 entries (6 primary bundle sources + 16 reference-only pins, 11 of them Cloudflare references)' — matches the scope file",
         "research/aios-plugin-distribution/external-dependencies.json — 16 referencePins (no separate starter-2 pin); reference-baseline-manifest.json pinHistory records app-builders and cloudflare-os-starter-2 removed at 2026-12-30T07:29:11.632Z",
         "docs/decisions/2026-12-30-aios-plugin-inventory-scope.md:10-61 — owner citations, scope transition, aliases and gate status consistent"
       ]
@@ -95,29 +99,34 @@
     {
       "id": "DOC-08",
       "status": "pass",
-      "summary": "No host absolute paths or secret values were found in the delivered docs, research evidence, audit JSON/Markdown or plan/manifest; the audit output sanitizer passes.",
+      "summary": "No host absolute paths or secret values were found in the delivered docs, research evidence, audit JSON/Markdown or plan/manifest; the audit output sanitizer passes. The scan is described as host-path patterns rather than listing literal path-like tokens.",
       "evidence": [
-        "Scanned README.md, docs/APPLICATION_STRUCTURE.md, docs/DETAIL.md, scope decision, research index/pins/open-questions/external-dependencies/source-map/baseline/verification, audit JSON/MD, plan and manifest for C:\\, C:/, /Users/, /home/, AppData, file:// — no matches",
-        "Scanned the same files for token/key/private-key/Bearer patterns — no secret values",
+        "Scanned README.md, docs/APPLICATION_STRUCTURE.md, docs/DETAIL.md, scope decision, research index/pins/open-questions/external-dependencies/source-map/baseline/verification, audit JSON/MD, plan and manifest for host-path patterns (drive-letter, UNC, home-directory, AppData and file-URL forms) — 0 hits",
+        "Scanned the same files for secret-shaped patterns (provider tokens, private-key blocks, Bearer values) — 0 hits",
         "`node scripts/plugin-inventory.mjs --check` → assertSafeOutput passed on audit JSON and Markdown"
       ]
     },
     {
       "id": "DOC-09",
       "status": "pass",
-      "summary": "Plan evidence counts/commands and schema-gate details reproduce: schema gate 12/12 pass; migration has 2 tables and 3 indexes as stated; baseline/reference evidence schemas documented; evidence counts and test totals match.",
+      "summary": "The 0fb0c3a plan/manifest evidence claims reproduce: fileStructure has 50 base-relative entries (30 create + 20 modify), exactly matching all 50 files changed between 4944dbf and 0fb0c3a, with the plan and manifest self-declared as modify EVIDENCE entries; plan section 9 tree/trace, section 18, section 21 and section 17 C-10/C-11 all match; full check passes 61/61 core, 50/50 game and 21/21 plugin tests; schema gate 12/12 pass.",
       "evidence": [
-        ".review/gate-result-aios-plugin-distribution-schema.json — decision pass, reviewer schema-gate-reviewer, checkedAt 2026-12-30, 12/12 checks pass; validated by plan-gate",
-        "spec/schemas/aios-plugin-distribution/migrations/0001_plugin_gate_ledger.sql — CREATE TABLE x2 (inventory_items, gate_runs) and CREATE INDEX x3 (idx_inventory_items_run, idx_inventory_items_kind, idx_gate_runs_bundle), matching plan:225",
-        "plans/aios-plugin-distribution.plan.md:228 — baseline-tree-manifest.schema.json and reference-baseline-manifest.schema.json documented as closed evidence schemas",
-        "Inventory audit inv-94e7d8fbbd7a723a (22 repos, 63 items, 0 blocking, 4 gaps), baseline 424/424, reference 16/16, registry self-test 1 valid/14 invalid, engine proof ok, plugin tests 21/21, core 60/60 and game 50/50 confirmed",
-        "Manifest design counts: 4 workflows, 8 diagrams, 17 moduleMap, 9 skills, 13 behaviour specs, 5 journeys, 1 task gate, 48 fileStructure entries (30 create/18 modify) — matches plan 990-994"
+        "plans/aios-plugin-distribution.manifest.json — design.fileStructure 50 entries (30 create + 20 modify); self-declared entries plans/aios-plugin-distribution.plan.md and plans/aios-plugin-distribution.manifest.json are action modify with requirements ['EVIDENCE']",
+        "Independent comparison: `git diff --name-status 4944dbf..0fb0c3a` yields 50 changed paths; declared 50 = actual 50, 0 actual-not-declared, 0 declared-not-actual, 0 action mismatches (all 30 create/20 modify truthful against base 4944dbf)",
+        "plans/aios-plugin-distribution.plan.md:615 and :658 — evidence acknowledgment and EVIDENCE requirements trace include the self-declared plan and manifest; section 9 file tree (lines 563-612) has 50 entries = 30 create + 20 modify",
+        "plans/aios-plugin-distribution.plan.md:929 — review-repair delta says '30 create, 20 modify' with all delivered files declared including the self-declared plan and manifest; :992 — '50 base-relative fileStructure entries (baseCommit: 4944dbf, 30 create + 20 modify, including the self-declared plan and manifest)'",
+        "plans/aios-plugin-distribution.plan.md:898 (C-10) — five plugin suites 21/21, baseline-tree-manifest 4/4, reference-cache 6/6, full check core tests 61/61; :899 (C-11) — full check exit 0. Independent runs: plugin suites 21/21 exit 0; reference-cache 6/6; baseline 4/4; integration B-13 2/2; `AIOS_REFERENCE_CACHE=<external-cache-root> npm run check` exit 0 with core 61/61, game 50/50",
+        "plans/aios-plugin-distribution.plan.md:906 — baseline re-run wording corrected: C-05/C-06 reproduced at baseline 4944dbf; on post-T-837 tree C-06 still reproduces and C-05 now returns engines/detail/detailFileExists true as expected",
+        "plans/aios-plugin-distribution.plan.md:7 and :989 — T-837 recorded in_progress; :921 — current status names b884df9 plus the current follow-up repair commit (0fb0c3a cannot name itself inside the commit)",
+        "plans/aios-plugin-distribution.plan.md:225 — migration '2 tables, 3 indexes' matches 0001_plugin_gate_ledger.sql (CREATE TABLE x2, CREATE INDEX x3); :228 documents the baseline/reference evidence schemas",
+        "plans/aios-plugin-distribution.plan.md:728 (B-13) — includes repo-local core.fsmonitor hook containment; test/plugin-gate-integration.test.mjs B-13 and test/reference-cache.test.mjs fsmonitor regression pass",
+        ".review/gate-result-aios-plugin-distribution-schema.json — refreshed against 0fb0c3a, reviewer schema-gate-reviewer, decision pass, 12/12 checks pass, 0 findings; manifest design counts 4 workflows/8 diagrams/17 moduleMap/9 skills/13 behaviour specs/5 journeys/1 task gate/citation 12-12-0-0"
       ]
     },
     {
       "id": "DOC-10",
       "status": "pass",
-      "summary": "README npm command descriptions match package.json: plugins:test wording covers the five plugin suites, and plugins:inventory runs `--scan --require-complete` as documented.",
+      "summary": "README npm command descriptions still match package.json (unchanged in 0fb0c3a): plugins:test wording covers the five plugin suites, and plugins:inventory runs `--scan --require-complete` as documented.",
       "evidence": [
         "README.md:227 — '`npm run plugins:test` runs the five plugin test suites (bundle gate, inventory, registry, ledger and integration). `npm run check` additionally runs the baseline-tree-manifest and reference-cache suites, the inventory evidence check and the non-mutating reference check.'",
         "package.json:67 — plugins:test runs the five plugin test files; package.json:50 — check runs baseline-tree-manifest.test.mjs, reference-cache.test.mjs, plugin-inventory --check and npm run reference:verify",
@@ -126,5 +135,5 @@
     }
   ],
   "findings": [],
-  "notes": "Round-4 final read-only confirmation after the 2026-12-30 pass-record sync. I edited only this gate result file, refreshing DOC-01/DOC-02 evidence and notes to the final pass state. Verified in this round: plan.md:939 now records documentationGate pass after its initial fail was repaired and re-reviewed; plan.md:952 now records schemaGate independently passed and documentationGate independently passed after documentation-state repairs were applied and re-reviewed. The manifest records documentationGate pass (reviewer documentation-gate-reviewer, checkedAt 2026-12-30, resultPath .review/gate-result-aios-plugin-distribution-documentation.json, 10/10, findings empty) and schemaRefs.schemaGate pass (schema-gate-reviewer, 12/12); both validate against the actual result JSON. `node scripts/plan-gate.mjs` run directly exits 0 with 'PASS: plan manifest gate — 5 plans validated', and the aios-plugin-distribution line now shows only `[open: 7 open question(s)]` with no documentationGate/schemaGate notes. A scan across plan, manifest, scope decision, research index and APPLICATION_STRUCTURE found no stale 'in independent re-review'/'re-review in progress'/'not yet recorded' or current-status documentationGate fail text; remaining 'MISSING'/'fail' wording is clearly framed as r5/r4 history, and line 879 is a future completion condition. DOC-R1, DOC-R2 and DOC-R3 are all resolved. All functional checks remain green from the prior rounds (inventory --check inv-94e7d8fbbd7a723a 22 repos/63 items/4 gaps, bundle gate 4 PASS local, reference 16/16 matches, baseline 424/424 + historical 417), packaging contract/OQ-05/README/package alignment/migration/evidence schemas/no host paths or secrets all verified. Decision remains PASS — the documentation is accurate and complete for this slice, and no blocking documentation defect remains. docs/updates/* changes from another session were ignored per instructions."
+  "notes": "Round-5 refresh against final repair commit 0fb0c3a (HEAD, follow-up to b884df9, over base 4944dbf). I edited only this gate result file. Verified: worktree clean except unrelated docs/updates/* changes; `node scripts/plan-gate.mjs` run directly exits 0 ('PASS: plan manifest gate — 5 plans validated'; aios line shows 50 files in structure, citation 12/12/0/0, `[open: 7 open question(s)]` with no gate-open notes); manifest documentationGate pass and schemaGate pass both validate against the actual result JSON; schema gate result was refreshed against 0fb0c3a (12/12 checks pass, 0 findings). fileStructure 50 entries (30 create + 20 modify) exactly equals `git diff --name-status 4944dbf..0fb0c3a` (50 paths, no missing/extra/action mismatch), with plan and manifest self-declared modify EVIDENCE entries; plan section 9 tree (50 entries), section 18 (30 create/20 modify), section 21 (50 entries), section 17 C-10 (reference-cache 6/6, core 61/61) and C-11 all match the delivered artifacts. Full `AIOS_REFERENCE_CACHE=<external-cache-root> npm run check` exit 0: core tests 61/61, game 50/50, plugin suites 21/21 (direct), reference-cache 6/6, baseline 4/4, integration 2/2, baseline 424/424, reference 16/16, bundle gate 4 PASS local. Gate-status text scan clean: plan 941/954 record documentationGate pass after initial fail repaired/re-reviewed; only historical r5/r4 references and the future completion condition at plan 881 mention MISSING/fail. No host-path or secret-pattern hits (rephrased DOC-08 to avoid literal path-like tokens); stale pinned-path scan only matches this gate result's own note. Non-blocking wording observation only: plan.md:851 and :1031 say 'the review-repair commit' in the singular while there are two repair commits (b884df9 and 0fb0c3a); lines 921/929 correctly describe b884df9 plus the current follow-up repair commit. Decision remains PASS — documentation is complete and accurate for the 0fb0c3a candidate, and no blocking documentation defect remains."
 }
