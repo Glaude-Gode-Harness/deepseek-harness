@@ -1,0 +1,694 @@
+{
+  "schema_version": "1.0",
+  "review_type": "completed_work",
+  "target": {
+    "revision": "fc945d2",
+    "base": "4944dbf",
+    "plan": "plans/aios-plugin-distribution.plan.md"
+  },
+  "decision": "fail",
+  "reviewer": "team:lead",
+  "checks": [
+    {
+      "id": "PLG-001",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Host and plugin versions are recorded before reliance: the plan pins DSH 0.4.0-rc.1, Node v24.6.0, repository @local/dsh-aios-desktop-native@0.1.0 and @local/dsh-review-gate 1.3.0 checklist 1.1; live checks confirm dsh 0.4.0-rc.1, node v24.6.0 and review-gate 1.3.0.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:11 -> DSH 0.4.0-rc.1, Node.js v24.6.0, repository @local/dsh-aios-desktop-native@0.1.0, reference dsh-bundles commit acac3e77d723a812a0654bac5dc36ae05e5c003d",
+        "plans/aios-plugin-distribution.plan.md:758-766 -> skill version pins including @local/dsh-review-gate 1.3.0 checklist 1.1",
+        "plans/aios-plugin-distribution.manifest.json:198-199,1012-1019 -> checklistVersion 1.1 and plan-review plugin @local/dsh-review-gate versionPin 1.3.0 checklist 1.1",
+        "dsh --version -> 0.4.0-rc.1 (exit 0)",
+        "node -e process.version -> v24.6.0; package.json -> @local/dsh-aios-desktop-native@0.1.0",
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/package.json -> @local/dsh-review-gate 1.3.0; live review_gate_contract -> schemaVersion 1.1 total 55"
+      ],
+      "reviewer": "mechanics-reviewer"
+    },
+    {
+      "id": "PLG-003",
+      "source": "confirmed_plugin_mechanic",
+      "status": "fail",
+      "severity": "blocker",
+      "summary": "Not read-only: npm run check wires reference:verify, and reference-cache.mjs --verify writes research/aios-plugin-distribution/reference-cache-verification.json by default; after commit fc945d2 its verifiedAt changed 07:32:13.139Z to 07:32:33.163Z, dirtying the reviewed tree. plugin-inventory --scan also writes docs/audits JSON/MD by default. Neither write path has an explicit approval boundary.",
+      "evidence": [
+        "package.json:47,57 (commit fc945d2) -> check runs npm run reference:verify; reference:verify = node scripts/reference-cache.mjs --verify",
+        "scripts/reference-cache.mjs:11,587-591 -> default out research/aios-plugin-distribution/reference-cache-verification.json; fs.mkdirSync + fs.writeFileSync(outAbs, ...) on every --verify",
+        "git diff fc945d2 -- research/aios-plugin-distribution/reference-cache-verification.json -> verifiedAt changed from 2026-12-30T07:32:13.139Z (committed) to 2026-12-30T07:32:33.163Z (working tree)",
+        "git status --porcelain (first command of review, before any reviewer action) -> ' M research/aios-plugin-distribution/reference-cache-verification.json'",
+        "scripts/plugin-inventory.mjs:13-14,883-896,961-965 -> --scan defaults write docs/audits/aios-plugin-inventory-2026-12-29.json and .md via writeFileSync; no approval flag",
+        "test/plugin-inventory.test.mjs:416 -> asserts scanned source roots are unchanged; no test covers the reviewed tree being modified by check/verify"
+      ],
+      "reviewer": "mechanics-reviewer",
+      "fix": "Make verification and scanning read-only by default: have reference-cache.mjs --verify print or compare the report without writing, and write research/aios-plugin-distribution/reference-cache-verification.json only with an explicit --out/--write-report behind approval; have npm run check pass an out-of-tree temp --out or compare against the committed report; gate plugin-inventory audit output writes behind an explicit --write-audit/approved path; restore the committed verification report so the reviewed tree stays clean."
+    },
+    {
+      "id": "PLG-004",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Findings carry evidence and remediation: the plan's failure table maps each failure to detection and corrective action, every blocking owner question carries a probe and owner, the r4 SEC-008 blocker carries an evidence array and concrete fix, and the committed audit emits zero blocking findings.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:385-398 -> failure table maps each failure to detection, behaviour and corrective/retry action",
+        "research/aios-plugin-distribution/open-questions.json:1-66 -> each blocking open question carries question, probe (required action), owner and resolves",
+        ".review/gate-result-aios-plugin-distribution-r4.json -> SEC-008 fail carries an evidence array and a concrete fix; .review/gate-result-aios-plugin-distribution-r5.json -> all 48 checks carry evidence arrays",
+        "spec/schemas/aios-plugin-distribution/gate-run.schema.json -> checks[] with id/result/message plus manifest/registry digests",
+        "docs/audits/aios-plugin-inventory-2026-12-29.json:1775 -> blocking [] (no blocker finding in the committed audit)"
+      ],
+      "reviewer": "mechanics-reviewer"
+    },
+    {
+      "id": "PLG-005",
+      "source": "confirmed_plugin_mechanic",
+      "status": "fail",
+      "severity": "blocker",
+      "summary": "The committed audit reports Status COMPLETE, Complete: yes and Migration ELIGIBLE_FOR_OWNER_REVIEW with blocking [] and no gap list, while the plan still says a complete inventory is not claimed. The scan silently skips dirs/symlinks and caps depth/files; 16 reference-only repos are pin-verified with 0 items content-scanned, none declared as a gap with a reason.",
+      "evidence": [
+        "docs/audits/aios-plugin-inventory-2026-12-29.md:6-8,52-54 -> Status COMPLETE, Complete: yes, Migration decision ELIGIBLE_FOR_OWNER_REVIEW, Blocking findings none; no coverage-gaps section",
+        "docs/audits/aios-plugin-inventory-2026-12-29.json:5,11-13,1775 -> generatedAt 2026-12-29T00:00:00Z, complete true, status COMPLETE, migrationDecision ELIGIBLE_FOR_OWNER_REVIEW, blocking []; no gap/coverage/limit top-level fields",
+        "plans/aios-plugin-distribution.plan.md:27 -> 'A complete inventory is therefore not claimed'",
+        "scripts/plugin-inventory.mjs:23-34,331-333,340 -> SKIP_DIRS excludes apps/packages/vendor/docs etc., MAX_DEPTH 6, MAX_FILES 20000, symlinks skipped, over-limit walk silently returns",
+        "node -e audit summary -> complete true, status COMPLETE, repositories 22 (6 scanned primary, 16 pinned-reference), items 63, references with itemCount>0: 0, blocking 0, gap fields []",
+        "settings/plugin-inventory-scope.json -> localAliases length 5; audit has no gap entry for the five aliases or for reference-only content coverage",
+        "plans/aios-plugin-distribution.plan.md:834 -> known coverage gaps name only Phase 2/owner-gated items; the audit exports no such gaps"
+      ],
+      "reviewer": "mechanics-reviewer",
+      "fix": "Stop reporting the bounded scan as full coverage: add a machine-readable coverage/gaps array plus a Markdown gaps section listing every unreached area with a reason (16 reference-only repos pin-verified only with no content scan, skipped SKIP_DIRS/symlinks, MAX_DEPTH 6 / MAX_FILES 20000 truncation, five unscanned local aliases, point-in-time dirty primary snapshots, owner-gated Phase 2 items); relabel status as COMPLETE within declared scope rather than plain COMPLETE/Complete: yes, and reconcile plan line 27 with the audit."
+    },
+    {
+      "id": "PLG-006",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Structured artifacts exist for automation: JSON inventory audit (22 repos, 63 items, blocking[]), reference-cache-verification.json (16/16 verified), reference-baseline-manifest.json, scope file, external-dependencies.json, 424-path baseline manifest and JSON Schemas; verify-baseline-manifest exits 0 and all 63 audit items validate against the inventory-record schema.",
+      "evidence": [
+        "docs/audits/aios-plugin-inventory-2026-12-29.json -> JSON with schema, runId, scopeCounts, snapshot, repositories[], items[] and blocking[]; 22 repositories, 63 items",
+        "research/aios-plugin-distribution/reference-cache-verification.json -> JSON report; read-only verifyReferenceCache() call -> verified true, summary referenced/checked/verified 16, unverified 0, globalErrors 0",
+        "research/aios-plugin-distribution/reference-baseline-manifest.json -> schema 1 frozen manifest with 16 references and append-only pinHistory",
+        "node scripts/verify-baseline-manifest.mjs -> ok true, gitHead 4944dbf, fileCount 424, matched 424, mismatchCount 0, exit 0",
+        "settings/plugin-inventory-scope.json -> schema 1, scopeVersion 1.3.0, ownerApproved true, 6 primary + 16 reference-only + 5 localAliases",
+        "spec/schemas/aios-plugin-distribution/inventory-record.schema.json, baseline-tree-manifest.schema.json, reference-baseline-manifest.schema.json -> machine-readable contracts exist",
+        "node --input-type=module validateInventoryRecord on all 63 audit items -> invalidRecords 0; findUnsafeOutput(json/markdown) -> null",
+        "node test/plugin-inventory.test.mjs -> 6/6 pass; node test/baseline-tree-manifest.test.mjs -> 3/3 pass (exit 0)"
+      ],
+      "reviewer": "mechanics-reviewer"
+    },
+    {
+      "id": "PLG-007",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: this slice adds inventory/reference-evidence tooling and bundle packaging, not a base-plus-vertical skill package; the plan ships self-contained bundles ('We ship bundles, not a profile') and declares no base skill sets or verticals.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:444 -> 'Every directory under bundles/ is a self-contained package with package.json, cordis.patch.yml...'",
+        "research/aios-plugin-distribution/pinned/owner-direction-2026-12-29.md:13 -> 'A bundle is a package with dsh.bundle; a profile is a composition with dsh.profile. We ship bundles, not a profile.'",
+        "git diff --name-status 4944dbf fc945d2 -> adds inventory/reference/baseline tooling, schemas, tests, audits, scope, docs and manifest/plan edits; no base/vertical package declaration",
+        "grep -i 'vertical|base skill|composition' plans/aios-plugin-distribution.plan.md -> no matches",
+        "plans/aios-plugin-distribution.manifest.json:965-1047 -> skills[] are role-to-skill resolutions, not base/vertical composition"
+      ],
+      "reviewer": "mechanics-reviewer"
+    },
+    {
+      "id": "PLG-008",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: no base skill set or vertical overlay is defined or changed, so no skill is defined twice or overlaps; manifest skills[] entries are role-to-skill resolutions and this slice adds no skill package or vertical overlay.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json:965-1047 -> nine role-to-skill entries over repo/plugin skills; no base or vertical overlay lists",
+        "git diff --name-status 4944dbf fc945d2 -> no SKILL.md or vertical overlay files added or changed",
+        "grep -i 'vertical|base skill|overlay' plans/aios-plugin-distribution.plan.md -> no matches",
+        "research/aios-plugin-distribution/pinned/owner-direction-2026-12-29.md:13 -> bundle shipped, not profile composition"
+      ],
+      "reviewer": "mechanics-reviewer"
+    },
+    {
+      "id": "PLG-009",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: no vertical overlay is introduced, so no base skill, question or gate is removed or downgraded; the commit preserves all existing check commands and adds verify-baseline-manifest, reference:verify, two test suites and GATE-AIOS-PLUGIN-PH1.",
+      "evidence": [
+        "git diff 4944dbf fc945d2 -- package.json -> check keeps all prior commands and adds verify-baseline-manifest.mjs, baseline/plugin inventory tests and npm run reference:verify; no baseline check removed",
+        "plans/aios-plugin-distribution.plan.md:74 -> REQ-012 MUST NOT remove or weaken any existing check",
+        "plans/aios-plugin-distribution.manifest.json:1048-1060 -> GATE-AIOS-PLUGIN-PH1 with B-01..B-13 added",
+        "grep -i 'vertical' plans/aios-plugin-distribution.plan.md plans/aios-plugin-distribution.manifest.json -> no matches (no vertical overlay)",
+        "node scripts/verify-baseline-manifest.mjs -> ok true, 424/424 matched, exit 0"
+      ],
+      "reviewer": "mechanics-reviewer"
+    },
+    {
+      "id": "PLG-010",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "One owner per subject is maintained: the commit creates no second bundle or package for an owned subject; the plan keeps one target home and one official registry and leaves existing dsh-bundles publisher entries with their current publisher unless the owner merges them, with the publisher conflict resolved first.",
+      "evidence": [
+        "git diff --name-status 4944dbf fc945d2 -> no new bundle/package directory or second registry; changes are tooling, tests, schemas, evidence and docs",
+        "plans/aios-plugin-distribution.plan.md:411-418,444 -> Phase 2 blueprint keeps one ai-os-plugins target home and one registry, not created in Phase 1",
+        "plans/aios-plugin-distribution.plan.md:467 -> 'Existing dsh-bundles publisher entries - Leave with their current publisher unless the owner explicitly merges them - Existing publisher-plane conflict must be resolved first'",
+        "plans/aios-plugin-distribution.plan.md:916 -> target repository name, owner and governance plane requested as blocking owner decision (one home)",
+        "settings/plugin-inventory-scope.json -> 22 canonical records (6 primary + 16 reference-only) and 5 localAliases mapped to canonical repos; no duplicate owner records",
+        "docs/decisions/2026-12-30-aios-plugin-inventory-scope.md:22-27 -> final canonical scope; forks/duplicates collapsed to aliases under canonical repos"
+      ],
+      "reviewer": "mechanics-reviewer"
+    },
+    {
+      "id": "POL-001",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "No retention or deletion period is recorded for the new local derived node:sqlite ledger (inventory_items, gate_runs), committed docs/audits inventory JSON/Markdown, the baseline-tree-manifest (424 path+SHA-256 entries including 56 .review/ paths) or reference-cache verification evidence. The owner, with legal/compliance advice, must confirm the retention requirement.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:173-176,210-211: InventoryRecord and GateRun stored in a local derived node:sqlite ledger (inventory_items, gate_runs); no retention or deletion schedule stated",
+        "scripts/plugin-gate-ledger.mjs:4,18 (DatabaseSync from node:sqlite); spec/schemas/aios-plugin-distribution/migrations/0001_plugin_gate_ledger.sql:3,24 (CREATE TABLE inventory_items, gate_runs)",
+        "docs/audits/aios-plugin-inventory-2026-12-29.json and .md (new committed audit evidence: run inv-8f05d2a1b20f971d, repository labels, relative paths, commits, item classifications); no disposal or retention rule",
+        "research/aios-plugin-distribution/baseline-tree-manifest.json: fileCount 424 with 56 .review/ path+SHA-256 entries, no retention or disposal rule; new reference-baseline-manifest.json and reference-cache-verification.json also carry no retention rule",
+        "docs/decisions/2026-12-30-aios-plugin-inventory-scope.md: owner scope direction only (22 records = 6 primary + 16 reference-only); records no retention or deletion period",
+        "plans/aios-plugin-distribution.plan.md:873,910,913-924: policy/legal items remain unsigned owner inputs; .review/policy-referral-aios-plugin-distribution.md:11 routes retention as a recommendation request, not a resolution"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Owner (human:Jason Trindade), with legal/compliance advice where needed, records the retention and deletion period for the derived SQLite ledger, docs/audits evidence, baseline-tree manifest and reference-cache evidence in the plan, docs or a decision record, then signs POL-001."
+    },
+    {
+      "id": "POL-002",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "The change writes repo labels, relative paths, commits/branches, package names, classifications, digests and file hashes into local ledger, audit and manifest evidence. No customer, financial or contact data was found; the owner's approval identity is recorded in the scope/decision files. No authorized handling approval is recorded; an authorized reviewer must approve handling before release.",
+      "evidence": [
+        "scripts/plugin-inventory.mjs:64-98 (containsUnsafePathOrSecret, INVENTORY-UNSAFE-OUTPUT) and :534-536 (path-label sanitizer): rejects host absolute paths and secret-shaped values before writing evidence",
+        "docs/audits/aios-plugin-inventory-2026-12-29.json: item fields are itemId, runId, repo, path, name, version, kind, dshBundlePatch, enginesDsh, ownerPlane, targetAction, sourceCommit, notes, classificationStatus, createdAt; no email, phone, contact or financial fields; raw scan found no host absolute paths",
+        "settings/plugin-inventory-scope.json: ownerApproved true with ownerDecision.citation.authority human:Jason Trindade; note says repository labels and local alias hints only, no host paths or credentials; docs/decisions/2026-12-30-aios-plugin-inventory-scope.md records the owner's scope direction",
+        "plans/aios-plugin-distribution.plan.md REQ-001 and REQ-013, line 948: inventory is read-only local, no network/install/clone/publish, and the plan states no secret values, credentials, personal data or host absolute paths are recorded",
+        "scripts/reference-cache.mjs:358,392-408,526-539 and README.md:193-206: reference-cache --sync fetches public GitHub reference pins and --verify is local; ledger/audit data is not sent",
+        ".review/policy-referral-aios-plugin-distribution.md:12: POL-002 routed for a legal-policy recommendation only; no data-handling approval or signoff is recorded in docs/decisions/"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Owner/legal reviewer (human:Jason Trindade) confirms whether any inventory, gate, baseline-manifest or scope-file data is personal, financial or regulated, approves the handling and sanitization in a recorded decision, and requires redaction or minimization if any such data can appear."
+    },
+    {
+      "id": "POL-006",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "No outbound messaging, outreach, email, SMS or publication is added by this commit; the only new network path is reference-cache --sync git fetch from GitHub for public reference pins. No authorized confirmation records that no consent obligation applies; the owner/legal reviewer must confirm non-applicability and, for any future outreach, the consent basis, sender identity and unsubscribe.",
+      "evidence": [
+        "git diff --name-status 4944dbf fc945d2: 23 changed paths (README, docs/audits, docs/decisions, package.json scripts, plan/manifest, research evidence, scripts/plugin-inventory.mjs, plugin-gate-ledger.mjs, reference-cache.mjs, verify-baseline-manifest.mjs, settings scope, schema and tests); no messaging, email, SMS, notification, unsubscribe or consent code",
+        "plans/aios-plugin-distribution.plan.md section 3 (out of scope) and line 663: plan bars publishing, deployment, install, profile edit and migration and states no outbound endpoint or integration is added",
+        "scripts/reference-cache.mjs:358,392-408,526-539 (git fetch from https://github.com for reference-only pins on --sync); README.md:193-206 (cache prerequisite; --sync materializes the cache outside the workspace)",
+        "docs/decisions/2026-12-30-aios-plugin-inventory-scope.md: owner-approved inventory scope direction only; no consent, sender-identity or opt-out decision recorded",
+        "plans/aios-plugin-distribution.plan.md:873,910: policy/legal items remain unsigned; .review/policy-referral-aios-plugin-distribution.md:16 routes POL-006 as a recommendation request, not a resolution"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Owner/legal reviewer (human:Jason Trindade) confirms in a recorded decision that no outbound messaging or consent obligation applies to this slice; before any future outreach or marketplace publication, records the consent basis (opt-in/verification), sender identity and unsubscribe mechanism."
+    },
+    {
+      "id": "POL-007",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "The repository ships four SVG bundle icons (root and three examples, each declaring icon ./icon.svg and MIT license) with no LICENSE/NOTICE file, artwork source, originality, redistribution licence or attribution record; this commit adds no image or font files. The owner/licence reviewer must confirm the icons are original or licensed for redistribution with attribution, or remove them.",
+      "evidence": [
+        "package.json:2,7-8,17-26: @local/dsh-aios-desktop-native 0.1.0, license MIT, icon ./icon.svg, files include icon.svg and examples",
+        "examples/hello-desktop-app/package.json:2,7-8,22; examples/pulsegrid/package.json:2,7-8,22; examples/will-run/package.json:2,7-8,22: each declares MIT, icon ./icon.svg and packages icon.svg",
+        "icon.svg (935 bytes), examples/hello-desktop-app/icon.svg (334 bytes), examples/pulsegrid/icon.svg (908 bytes), examples/will-run/icon.svg (2291 bytes): four shipped SVG icons; no copyright, licence, author or attribution header found; no LICENSE or NOTICE file is tracked",
+        "git diff --name-status 4944dbf fc945d2: no image, SVG or font file added or changed; no docs/DETAIL.md exists in the tree; plan REQ-004's optional feature image is not delivered in fc945d2",
+        "plans/aios-plugin-distribution.plan.md:67,72 (REQ-005 icon required; REP-010 icon packaging), :457-463 (ship/hold/licence matrix lists UNLICENSED bundles), :910,922 (licence/ownership left to owner)",
+        ".review/policy-referral-aios-plugin-distribution.md:17: POL-007 artwork licence routed as a recommendation request, not resolved; docs/decisions/2026-12-30-aios-plugin-inventory-scope.md records no artwork licence decision"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Owner/licence reviewer (human:Jason Trindade) confirms the source, originality or redistribution licence and any required attribution for each shipped icon (root icon.svg and the three example icons) in the plan, a decision record or LICENSE/NOTICE, or replaces/removes unlicensed artwork before shipping."
+    },
+    {
+      "id": "REP-001",
+      "source": "repository_engineering_rule",
+      "status": "fail",
+      "severity": "blocker",
+      "summary": "No recorded npm run check result exists for fc945d2: the commit, plan §17/18, audit and decision record carry no gate exit/output, and the sandbox cannot run npm run check (node --test spawn EPERM). Component checks I could run pass, but the recorded-gate requirement is unmet.",
+      "evidence": [
+        "package.json@fc945d2 line 47: check wires verify-baseline-manifest, baseline-tree-manifest/plugin-inventory tests and reference:verify",
+        "git status --porcelain at review start: only ' M research/aios-plugin-distribution/reference-cache-verification.json'; no gate result or command transcript added by fc945d2",
+        "node scripts/plan-gate.mjs -> PASS exit 0 (5 plans validated, aios manifest PASS)",
+        "node scripts/verify-baseline-manifest.mjs -> 424/424 matched, mismatchCount 0, exit 0",
+        "node scripts/security-structure-check.mjs --gate -> RESULT: PASS, workspace-blocking 0, exit 0",
+        "node research/aios-plugin-distribution/engine-proof.mjs -> C-03 JSON exit 0",
+        "node test/plugin-inventory.test.mjs -> 6/6 pass exit 0; node test/baseline-tree-manifest.test.mjs -> 3/3 pass exit 0 (run in-process; node --test spawn EPERM in sandbox)",
+        "node scripts/reference-cache.mjs --verify --cache-root C:\\\\Apps\\\\ai-os-references --out <temp> -> verified 16/16 exit 0",
+        "npm run check -> not runnable/recorded in this sandbox; no exit code or output recorded in the reviewed artifacts"
+      ],
+      "reviewer": "repository-reviewer",
+      "fix": "Run npm run check in a full-process environment with AIOS_REFERENCE_CACHE=C:\\Apps\\ai-os-references, fix any failure, and record the command, real output and exit 0 in the review evidence (e.g. plan §17 command transcript); resolve REP-004 so the gate leaves the tree clean."
+    },
+    {
+      "id": "REP-002",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No runtime dependency was added: the package.json diff changes scripts only, and all new scripts import only node: builtins and repo-local modules.",
+      "evidence": [
+        "git diff 4944dbf..fc945d2 -- package.json: only scripts.check baseline/reference entries and baseline:verify/reference:verify/reference:test added; no dependencies or devDependencies change",
+        "scripts/plugin-inventory.mjs, scripts/reference-cache.mjs, scripts/verify-baseline-manifest.mjs: imports are node:* builtins and local ./ modules only",
+        "git diff --name-status 4944dbf..fc945d2: no package-lock.json or node_modules changes"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-003",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No API route, request/response field, error code, scope or backed tool changed; fc945d2 touches CLI scripts, evidence schemas, tests and docs only.",
+      "evidence": [
+        "git diff --name-status 4944dbf..fc945d2: no services/ or OpenAPI/API contract files changed",
+        "spec/schemas/aios-plugin-distribution/baseline-tree-manifest.schema.json and reference-baseline-manifest.schema.json are evidence-manifest schemas, not API route contracts",
+        "scripts/plugin-inventory.mjs is a CLI tool; no API handler or spec/account-service-api.json change"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-004",
+      "source": "repository_engineering_rule",
+      "status": "fail",
+      "severity": "blocker",
+      "summary": "The wired reference:verify check rewrites tracked evidence: --verify always writes reference-cache-verification.json with a new verifiedAt, so npm run check dirties the tree instead of being a clean --check. Baseline verification and audit regeneration themselves pass.",
+      "evidence": [
+        "package.json@fc945d2 line 57: \"reference:verify\": \"node scripts/reference-cache.mjs --verify\" is wired into check and passes no --out",
+        "scripts/reference-cache.mjs lines 589-591: --verify writes the report to DEFAULT_VERIFICATION_REPORT (research/aios-plugin-distribution/reference-cache-verification.json) unless --out is given",
+        "git diff -- research/aios-plugin-distribution/reference-cache-verification.json: verifiedAt changed 2026-12-30T07:32:13.139Z -> 2026-12-30T07:32:33.163Z after a verify run; tracked evidence left dirty",
+        "node scripts/reference-cache.mjs --verify --cache-root C:\\\\Apps\\\\ai-os-references --out <temp> -> verified 16/16 exit 0 with new verifiedAt 2026-12-30T07:35:23.097Z",
+        "scripts/reference-cache.mjs lines 330-345: report content is deterministic apart from verifiedAt"
+      ],
+      "reviewer": "repository-reviewer",
+      "fix": "Make --verify read-only: compare the computed report to the committed report (normalizing or excluding verifiedAt) and exit non-zero on drift without writing; add an explicit --write/--out mode for regeneration, commit the regenerated report, then confirm npm run check leaves git status clean."
+    },
+    {
+      "id": "REP-005",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No credential, token or key appears in the diff or new artifacts; the security gate reports zero workspace-blocking findings and only sanitizer regex/test fixtures match secret patterns.",
+      "evidence": [
+        "node scripts/security-structure-check.mjs --gate -> RESULT: PASS, workspace-blocking 0, exit 0",
+        "git diff 4944dbf..fc945d2 secret-pattern scan (sk-/ghp_/github_pat_/AKIA/PRIVATE KEY/xox/Bearer/JWT): only scripts/plugin-inventory.mjs:71 sanitizer regex and test/plugin-inventory.test.mjs:496 negative fixture",
+        "git diff --name-status 4944dbf..fc945d2: no .env, credential, token or key file added",
+        "research/aios-plugin-distribution/external-dependencies.json: public repo pins and commit hashes only"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-006",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No .staging/app-patch path is touched; the change is repository source, scripts, tests, evidence and docs only.",
+      "evidence": [
+        "git diff --name-status 4944dbf..fc945d2: no .staging/app-patch entry",
+        "Test-Path .staging -> False; git ls-tree -r --name-only fc945d2 has no .staging path"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-007",
+      "source": "repository_engineering_rule",
+      "status": "fail",
+      "severity": "blocker",
+      "summary": "Some delivered behaviour has tests, but the test suite was not run/recorded and the B-03-B-13 acceptance tests are absent at fc945d2; test/reference-cache.test.mjs is not wired into check. Only plugin-inventory (6/6) and baseline (3/3) tests pass.",
+      "evidence": [
+        "node test/plugin-inventory.test.mjs -> 6/6 pass exit 0; node test/baseline-tree-manifest.test.mjs -> 3/3 pass exit 0 (in-process)",
+        "test/reference-cache.test.mjs exists (4 tests) but package.json@fc945d2 check does not run it; reference:test is not in check; sandbox run failed at git clone EPERM (environment, not verified)",
+        "git ls-tree -r --name-only fc945d2 -- test: test/bundle-manifest-gate.test.mjs, test/plugin-registry-check.test.mjs, test/plugin-gate-ledger.test.mjs, test/plugin-gate-integration.test.mjs absent",
+        "no recorded npm run check or test transcript for fc945d2 in the commit, plan §17/18, audit or decision record"
+      ],
+      "reviewer": "repository-reviewer",
+      "fix": "Add tests that fail without each behaviour change (reference-cache sync/re-pin/drift, bundle gate, registry validator, ledger, B-13 integration in addition to existing inventory/baseline tests), wire reference:test and the five behaviour test files into npm run check, run them, and record real output/exit codes."
+    },
+    {
+      "id": "REP-008",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Claims match delivered artifacts: the audit reports 22 records (6 primary scanned, 16 pinned reference), 63 items, 0 blocking; reference verification recomputed 16/16; plan §13 keeps B-03-B-13 labelled planned rather than claiming them implemented.",
+      "evidence": [
+        "docs/audits/aios-plugin-inventory-2026-12-29.json@fc945d2: scopeCounts total 22 primary 6 referenceOnly 16 aliases 5, items 63, blocking 0, status COMPLETE, generatedAt 2026-12-29T00:00:00.000Z",
+        "docs/audits/aios-plugin-inventory-2026-12-29.md: Generated 2026-12-29T00:00:00.000Z; 16 reference pins verified",
+        "research/aios-plugin-distribution/reference-cache-verification.json@fc945d2: verified true, summary referenced 16/checked 16/verified 16",
+        "node scripts/reference-cache.mjs --verify --cache-root C:\\\\Apps\\\\ai-os-references -> verified 16/16 exit 0; node scripts/verify-baseline-manifest.mjs -> 424/424 exit 0",
+        "plans/aios-plugin-distribution.plan.md §13@fc945d2: B-01..B-13 status still 'planned'; commit message claims inventory/reference evidence only"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-010",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No publication, deployment, install or migration step exists or ran; fc945d2 is a local commit, check runs local reference:verify rather than --sync, and the inventory ran in read_only_local_bounded mode.",
+      "evidence": [
+        "git diff --name-status 4944dbf..fc945d2: no publish/deploy workflow or release record added",
+        "package.json@fc945d2: check invokes reference:verify (local --verify), not --sync; no --publish command wired",
+        "docs/audits/aios-plugin-inventory-2026-12-29.json: mode read_only_local_bounded; migrationDecision ELIGIBLE_FOR_OWNER_REVIEW",
+        "plans/aios-plugin-distribution.manifest.json@fc945d2 deploymentAccess: no deployment, publish, install, repository creation or profile mutation in Phase 1"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-011",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Actual identities are recorded: owner/release human:Jason Trindade; planner/builder lead session-b6fac82c-6dce-4433-bde1-ae58b046916b; r5 per-check reviewers mechanics-r5-recheck, mechanics-final, model:repository-final, model:security-final; this review is repository-reviewer.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md §15: role table with actual identities and authored scope",
+        ".review/gate-result-aios-plugin-distribution-r5.json: per-check reviewers mechanics-r5-recheck (1), mechanics-final (9), model:repository-final (24), model:security-final (6), human:Jason Trindade (8 policy)",
+        "plans/aios-plugin-distribution.manifest.json@fc945d2 planReview.reviewerIdentity: author/repairer lead session-b6fac82c-6dce-4433-bde1-ae58b046916b; merge coordinator team:lead",
+        "this completed-work review return: reviewer 'repository-reviewer'"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-012",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "The author/repairer lead is not any r5 check reviewer and is not this completed-work reviewer; per-check verdicts are by independent identities and this return is by repository-reviewer.",
+      "evidence": [
+        "plan §15: planner/author and builder = lead session-b6fac82c...; independent reviewers are separate identities",
+        ".review/gate-result-aios-plugin-distribution-r5.json: no check reviewer is lead or session-b6fac82c",
+        "this completed-work review return reviewer 'repository-reviewer' differs from author lead"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-013",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Acceptance-criteria changes are owner-directed and recorded: the decision record cites owner messages/seqs and the r5-still-holds confirmation, plan §18 revision log records the delta, and B-01-B-13 plus GATE-AIOS-PLUGIN-PH1 coverage remain.",
+      "evidence": [
+        "docs/decisions/2026-12-30-aios-plugin-inventory-scope.md lines 10-18 and 58-61: owner citations (seq 984/1248/1301 etc.), 'r5 still holds', recorded revision",
+        "plans/aios-plugin-distribution.plan.md §18 revision log: post-r5 delta (owner-confirmed) row",
+        "plans/aios-plugin-distribution.manifest.json@fc945d2: behaviourSpecs B-01..B-13 all present; taskGate covers B-01..B-13"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-014",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No merge, deployment or publish occurred, so release authority was not exercised; r5 is a plan-review quality result only, not release authorization, and the manifest retains the Phase 1 no-deploy/no-publish boundary.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json@fc945d2 deploymentAccess: no deployment, publish, install, repository creation or profile mutation in Phase 1",
+        "plans/aios-plugin-distribution.plan.md §10/§11: T-792/T-800 security/release hold; owner is release operator",
+        ".review/gate-result-aios-plugin-distribution-r5.json: review_type 'plan'; git diff 4944dbf..fc945d2 adds no release/deploy/publish record"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-015",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No unexcepted self-approval: lead is author and merge coordinator, but every r5 verdict is by an independent identity, release authority is the owner, and this completed-work review is by independent reviewers; the SEC-008 exception is narrow and not a self-approval.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md §15: gate-lead/coordinator lead merges returns; independent reviewers and owner release authority recorded; §18 names per-check reviewers",
+        ".review/gate-result-aios-plugin-distribution-r5.json: checks contributed by non-author identities; decision pass",
+        "docs/audits/SEC-008-owner-exception-2026-12-30.md: owner-approved temporary Phase 1 exception, explicitly not a change to requirements or self-approval",
+        "this completed-work review: checks assigned to independent reviewer agents, reviewer 'repository-reviewer'"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-016",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Manifest/plan define approved root '.', 11-entry layout, parameterSource settings/cloudflare.json and path resolution; new tooling resolves repoRoot from import.meta.url and takes runtime roots via CLI/env; no absolute host paths in artifacts.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json@fc945d2 applicationStructure: approvedRoots ['.'], 11 layout entries, parameterSource settings/cloudflare.json, repository-relative pathResolution",
+        "design.parameterSource=settings/cloudflare.json equals applicationStructure.parameterSource; design.credentialRefs equals secretsAndCredentials.credentialRefs (CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID)",
+        "scripts/plugin-inventory.mjs, scripts/reference-cache.mjs, scripts/verify-baseline-manifest.mjs: repoRoot from import.meta.url; runtime roots/cache passed at runtime",
+        "node scripts/security-structure-check.mjs --gate -> workspace-blocking 0, exit 0; host-path scan of changed files only negative fixtures test/plugin-inventory.test.mjs:494-502"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-017",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No symlink, junction, link: or file: dependency is added; all new files are inside the approved root; 15 pre-existing owner/host profile-link findings are recorded and not introduced by fc945d2.",
+      "evidence": [
+        "git ls-tree -r fc945d2: no mode 120000 symlink entries",
+        "git diff 4944dbf..fc945d2 -- package.json: no link:/file: dependencies added; runtime dependencies unchanged",
+        "node scripts/security-structure-check.mjs --gate -> workspace-blocking 0; 15 owner/host OUT-OF-TREE-LINK findings in ~/.dsh/profiles/desktop/package.json reported separately as pre-existing",
+        "docs/APPLICATION_STRUCTURE.md §1/§7 and docs/audits/security-structure-audit-2026-12-29.md record the profile-link relocation rule/plan"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-018",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "plan:check passes on the schemaVersion 2.0 in_review manifest with all required blocks and pinned apiDocs; planReview.resultPath r5 exists with decision pass and owner-confirmed post-r5 delta; MISSING gates are allowed while in_review and shown open.",
+      "evidence": [
+        "node scripts/plan-gate.mjs -> PASS exit 0 (5 plans; aios manifest PASS, 9 apiDocs = 2 external + 7 contracts, 36 files, 13 behaviour specs, 1 task gate)",
+        "plans/aios-plugin-distribution.manifest.json@fc945d2: schemaVersion 2.0, status in_review, research/schemaRefs/design/behaviourSpecs/journeyMap/skills/taskGates/citationAppendix/relatedBoard present",
+        ".review/gate-result-aios-plugin-distribution-r5.json: decision pass, 48 checks, 40 pass, 8 policy, 0 fail; manifest planReview points to it",
+        "docs/decisions/2026-12-30-aios-plugin-inventory-scope.md: owner confirmed r5 still holds for the post-r5 delta"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-020",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Entity schemas, migration/rollback and research traces match delivered files; PROV pointers resolve; engine validation re-run returns the exact C-03 JSON exit 0; schemaGate is honestly MISSING while in_review and printed open.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json@fc945d2 schemaRefs: InventoryRecord and GateRun schemas, migration 0001_plugin_gate_ledger.sql with rollbackPath and engine node:sqlite evidence",
+        "node research/aios-plugin-distribution/engine-proof.mjs -> {\"forward\":true,\"counts\":{\"inventory_items\":1,\"gate_runs\":1},\"tablesAfterRollback\":0,\"exitCode\":0} exit 0",
+        "research/aios-plugin-distribution/provenance.json: 31 entries all VERIFIED; all schemaRefs researchEntries resolve; PROV comments in 5 entity schemas resolve",
+        "node scripts/plan-gate.mjs -> PASS with '[open: documentationGate MISSING; schemaGate MISSING; 8 open question(s)]'; manifest schemaGate decision MISSING with open-gate note",
+        "git diff 4944dbf..fc945d2: entity schemas and migrations unchanged from baseline and match schemaRefs"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-021",
+      "source": "repository_engineering_rule",
+      "status": "fail",
+      "severity": "blocker",
+      "summary": "Delivered code adds reference-cache verification and baseline-manifest verification that the approved flows/failure paths do not model: W1/D-6 and plan §8.7 omit cache-required/unverified/drift/re-pin and baseline verification failure modes.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json@fc945d2 design.workflows W1: steps/invariants/failureModes cover only resolve/read/classify/emit/ledger; no reference-cache or baseline-verification workflow",
+        "plans/aios-plugin-distribution.plan.md §8.7 error table (lines 383-410): no reference-cache or baseline-manifest failure rows",
+        "scripts/plugin-inventory.mjs lines 8 and 555-625: calls verifyReferenceCache and adds INVENTORY-REFERENCE-CACHE-REQUIRED / reference-unverified / reference-unpinned paths",
+        "scripts/reference-cache.mjs (602 lines) and scripts/verify-baseline-manifest.mjs (242 lines) added by fc945d2 with no workflow or failure-mode entry in plan §7/§8",
+        "plans/aios-plugin-distribution.plan.md §18 post-r5 delta mentions the wiring only in the revision log, not in the logic model"
+      ],
+      "reviewer": "repository-reviewer",
+      "fix": "Model reference-cache sync/verify/re-pin and baseline-manifest verification in design.workflows (steps, invariants, failure modes), plan §7 interfaces and §8.7 error paths (cache root missing/inside repo, dirty/non-detached/tree mismatch, hash/path tamper, historical capture missing), tie each to REQ/B-spec/tests, and re-review the delta."
+    },
+    {
+      "id": "REP-022",
+      "source": "repository_engineering_rule",
+      "status": "fail",
+      "severity": "blocker",
+      "summary": "Diagrams D-1..D-8 are present and plan:check passes, but none was updated for the new reference-cache or baseline-manifest verification behaviour; D-6/W1 still shows only read/classify/emit/ledger.",
+      "evidence": [
+        "git show fc945d2:plans/aios-plugin-distribution.plan.md: 8 mermaid blocks D-1..D-8 present (context, dataflow, four sequence, state, flowchart)",
+        "plans/aios-plugin-distribution.manifest.json@fc945d2 design.diagrams: 8 diagrams linked only to W1-W4",
+        "plans/aios-plugin-distribution.plan.md §8.6 D-6 (lines 366-381): sequence omits verifyReferenceCache and baseline verification steps/failure branches",
+        "scripts/plugin-inventory.mjs imports/calls verifyReferenceCache (lines 8, 555+); scripts/reference-cache.mjs and scripts/verify-baseline-manifest.mjs have no diagram id or workflowIds"
+      ],
+      "reviewer": "repository-reviewer",
+      "fix": "Update W1/D-1/D-2/D-6 and add diagrams as needed to show reference-cache verification and baseline-manifest verification steps, failure branches and ownership; link the new scripts/workflows in manifest design.workflows and design.diagrams."
+    },
+    {
+      "id": "REP-023",
+      "source": "repository_engineering_rule",
+      "status": "fail",
+      "severity": "blocker",
+      "summary": "The fc945d2 diff does not match the declared file structure: 12 added/changed files are undeclared (reference-cache.mjs, verify-baseline-manifest.mjs, schemas, tests, evidence, decision), 6 paths declared modify were absent at 4944dbf, and 11 declared files are absent at fc945d2.",
+      "evidence": [
+        "git diff --name-status 4944dbf..fc945d2: undeclared A scripts/reference-cache.mjs, A scripts/verify-baseline-manifest.mjs, A test/reference-cache.test.mjs, A test/baseline-tree-manifest.test.mjs, A spec/schemas/aios-plugin-distribution/reference-baseline-manifest.schema.json, A research/.../reference-baseline-manifest.json, A research/.../reference-cache-verification.json, A research/.../pinned/reference-source-pins.md, A research/.../baseline-tree-manifest-unborn-417.json, A docs/decisions/2026-12-30-aios-plugin-inventory-scope.md plus modified baseline schema/manifest/external-dependencies",
+        "plans/aios-plugin-distribution.manifest.json@fc945d2 design.fileStructure (36 entries) and moduleMap (11 modules): reference-cache.mjs, verify-baseline-manifest.mjs and their tests/schemas absent",
+        "git ls-tree -r 4944dbf: settings/plugin-inventory-scope.json, scripts/plugin-inventory.mjs, scripts/plugin-gate-ledger.mjs, test/plugin-inventory.test.mjs, docs/audits/aios-plugin-inventory-2026-12-29.json/.md absent at baseline yet declared action 'modify'",
+        "git ls-tree -r --name-only fc945d2: declared files absent at commit include scripts/bundle-manifest-gate.mjs, scripts/plugin-registry-check.mjs, test/bundle-manifest-gate.test.mjs, test/plugin-registry-check.test.mjs, test/plugin-gate-ledger.test.mjs, test/plugin-gate-integration.test.mjs, docs/DETAIL.md, three example DETAIL docs, examples/hello-desktop-app/README.md",
+        "git diff 4944dbf..fc945d2 -- docs/APPLICATION_STRUCTURE.md scripts/verify.mjs locale/en.json is empty: declared modify but unchanged at fc945d2",
+        "review scope note: working tree diverged after review started (uncommitted scripts/bundle-manifest-gate.mjs, scripts/plugin-registry-check.mjs, tests, docs/DETAIL.md, docs/APPLICATION_STRUCTURE.md, manifest edits); excluded because target is fc945d2"
+      ],
+      "reviewer": "repository-reviewer",
+      "fix": "Declare every file added/changed by fc945d2 in plan §9 and manifest design.fileStructure/moduleMap with correct action and requirement trace; correct the six create/modify actions against 4944dbf; either deliver the remaining declared Phase 1 files/docs or record an owner-approved revision of T-837/GATE-AIOS-PLUGIN-PH1 scope, then re-review the updated commit."
+    },
+    {
+      "id": "REP-025",
+      "source": "repository_engineering_rule",
+      "status": "fail",
+      "severity": "blocker",
+      "summary": "Only B-01/B-02 acceptance tests exist and pass; B-03-B-13 named tests/scripts are absent at fc945d2, their declared commands cannot run, and no executed test-command transcript is recorded (plan §13 still says planned).",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json@fc945d2 behaviourSpecs: B-01/B-02 -> test/plugin-inventory.test.mjs; B-03..B-07,B-10 -> test/bundle-manifest-gate.test.mjs; B-08/B-09 -> test/plugin-registry-check.test.mjs; B-11 -> test/plugin-gate-ledger.test.mjs; B-12/B-13 -> test/plugin-gate-integration.test.mjs",
+        "node test/plugin-inventory.test.mjs -> 6/6 pass exit 0; node test/baseline-tree-manifest.test.mjs -> 3/3 pass exit 0 (in-process)",
+        "git ls-tree -r --name-only fc945d2 -- test: the four B-03-B-13 test files are absent; new tests are only plugin-inventory, reference-cache, baseline-tree-manifest",
+        "plans/aios-plugin-distribution.plan.md §13@fc945d2: every B-01..B-13 row status is 'planned'",
+        "no recorded run output for node --test test/bundle-manifest-gate.test.mjs, test/plugin-registry-check.test.mjs, test/plugin-gate-ledger.test.mjs, test/plugin-gate-integration.test.mjs in commit or evidence"
+      ],
+      "reviewer": "repository-reviewer",
+      "fix": "Implement the missing scripts and their named acceptance tests (bundle gate B-03-B-07/B-10, registry B-08/B-09, ledger B-11, integration B-12/B-13), run every declared command, and record real output/exit codes; or obtain an owner-approved scope reduction that removes them from the plan and T-837 gate."
+    },
+    {
+      "id": "REP-026",
+      "source": "repository_engineering_rule",
+      "status": "fail",
+      "severity": "blocker",
+      "summary": "Journey J-01 and J-03 are unserved at fc945d2 (bundle-manifest-gate.mjs and plugin-registry-check.mjs absent), and delivered scripts reference-cache.mjs and verify-baseline-manifest.mjs have no journey step, module-map or interface entry.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json@fc945d2 journeyMap: J-01 servedBy evidence scripts/bundle-manifest-gate.mjs; J-03 servedBy evidence scripts/plugin-registry-check.mjs",
+        "git ls-tree -r --name-only fc945d2 -- scripts: both paths absent",
+        "git diff --name-status 4944dbf..fc945d2: scripts/reference-cache.mjs and scripts/verify-baseline-manifest.mjs added but absent from journeyMap servedBy, design.moduleMap and plan §7/§9",
+        "plans/aios-plugin-distribution.manifest.json@fc945d2 journeyMap has only J-01..J-05; no step covers reference-cache verification"
+      ],
+      "reviewer": "repository-reviewer",
+      "fix": "Deliver the J-01/J-03 surfaces or revise the journey map with owner-approved scope; add journey steps/servedBy, module-map entries and interface entries for reference-cache.mjs and verify-baseline-manifest.mjs; update plan §14 and re-review."
+    },
+    {
+      "id": "REP-027",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "All manifest skills resolve: 8 repo SKILL.md paths exist with matching frontmatter names and @local/dsh-review-gate 1.3.0 is declared; required roles and actual identities are recorded in plan §15 and r5, and this review records reviewer repository-reviewer.",
+      "evidence": [
+        "manifest skills@fc945d2: planner/planning-runbook, researcher+schema-reviewer+builder/schema-first, plan-reviewer+completed-work-reviewer/critical-security-audit, gate-lead/planning-runbook, release-operator/cloudflare-deploy-access all resolve to existing SKILL.md files with matching frontmatter name",
+        "manifest skills: plan-reviewer plugin @local/dsh-review-gate versionPin 1.3.0 checklist 1.1",
+        "plans/aios-plugin-distribution.plan.md §15: actual identities for owner human:Jason Trindade, researchers, planner/builder lead session-b6fac82c..., reviewers, gate lead, release operator",
+        ".review/gate-result-aios-plugin-distribution-r5.json: per-check reviewer identities; this return reviewer 'repository-reviewer'"
+      ],
+      "reviewer": "repository-reviewer"
+    },
+    {
+      "id": "REP-028",
+      "source": "repository_engineering_rule",
+      "status": "fail",
+      "severity": "blocker",
+      "summary": "PC-01/T-837 gate covers B-01-B-13 and board/goal ids match relatedBoard, but the completion gate was not executed: required scripts and four test files are absent at fc945d2, pass conditions cannot run, and no transcript or gate evidence is recorded.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json@fc945d2 taskGates[0]: PC-01, boardTaskId T-837, goalId G-192, gateId GATE-AIOS-PLUGIN-PH1, behaviourSpecIds B-01..B-13; relatedBoard goalId G-192 taskIds [T-837] agree",
+        "GATE-AIOS-PLUGIN-PH1 pass requires node scripts/bundle-manifest-gate.mjs --all, node scripts/plugin-registry-check.mjs --self-test, all five node --test commands and npm run check exit 0",
+        "git ls-tree -r --name-only fc945d2: scripts/bundle-manifest-gate.mjs, scripts/plugin-registry-check.mjs, test/bundle-manifest-gate.test.mjs, test/plugin-registry-check.test.mjs, test/plugin-gate-ledger.test.mjs, test/plugin-gate-integration.test.mjs absent",
+        "plans/aios-plugin-distribution.plan.md §13@fc945d2: status 'planned' for B-01..B-13; no command transcript, completed-work review result or owner acceptance recorded for T-837"
+      ],
+      "reviewer": "repository-reviewer",
+      "fix": "Implement the missing Phase 1 gate/registry/test artifacts, execute GATE-AIOS-PLUGIN-PH1 end to end, and record the command transcript, test output, audit evidence, completed-work review and owner acceptance; or obtain an owner-approved revision of T-837 and GATE-AIOS-PLUGIN-PH1 before reporting completion."
+    },
+    {
+      "id": "SEC-001",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No authentication or authorization boundary is changed by fc945d2: the diff adds local inventory/reference-cache/baseline scripts, tests, evidence, plans and settings only; services/account-service, index.js, client.js, cordis.patch.yml and settings/policy.json are untouched, so no auth regression test is required.",
+      "evidence": [
+        "git diff --name-only 4944dbf..fc945d2 -> 23 files: scripts/plugin-inventory.mjs, scripts/reference-cache.mjs, scripts/verify-baseline-manifest.mjs, scripts/plugin-gate-ledger.mjs, three tests, docs/audits, docs/decisions, plans, research, settings/plugin-inventory-scope.json, spec schemas; no auth/session/route module",
+        "git diff --name-only 4944dbf..fc945d2 -- services/account-service index.js client.js cordis.patch.yml settings/policy.json -> empty",
+        "git show --stat fc945d2 -> only the listed scripts/tests/evidence/plan/settings/schema files changed"
+      ],
+      "reviewer": "security-reviewer"
+    },
+    {
+      "id": "SEC-002",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No sandbox, approval-policy or permission change: package.json only adds check/test/reference/baseline scripts; cordis.patch.yml, the dsh bundle/client block and dependencies are unchanged; new scripts spawn git via spawnSync with fixed argv (no shell/exec/eval) and forward no escalation.",
+      "evidence": [
+        "git diff 4944dbf..fc945d2 -- package.json -> check script extended and baseline:verify/reference:verify/reference:test added; dsh block and dependencies unchanged",
+        "git diff --name-only 4944dbf..fc945d2 -- cordis.patch.yml settings/policy.json -> empty",
+        "scripts/reference-cache.mjs:65-69, scripts/plugin-inventory.mjs:214-217, scripts/verify-baseline-manifest.mjs:37-41 -> spawnSync('git', fixed argv array) with no shell:true; grep new scripts for eval/new Function/exec/shell -> none",
+        "plans/aios-plugin-distribution.plan.md:625-635 -> no deployment/publish/install/profile mutation in Phase 1; security hold remains"
+      ],
+      "reviewer": "security-reviewer"
+    },
+    {
+      "id": "SEC-003",
+      "source": "security_review_criterion",
+      "status": "fail",
+      "severity": "blocker",
+      "summary": "fc945d2 delivers only inventory/reference-cache/baseline tooling; the B-13/REQ-014 untrusted-content acceptance test (test/plugin-gate-integration.test.mjs) and the bundle-manifest/registry gate parsers it must cover are absent from the commit, so SEC-003's boundary and no-side-effect requirement are unproven and GATE-AIOS-PLUGIN-PH1's pass condition is unmet.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:76,683 -> REQ-014/B-13 require adversarial instruction text in manifests, locales, Markdown, JSON, audit and tool-shaped data to be inert with no side effect or nested command/tool execution; testRef test/plugin-gate-integration.test.mjs",
+        "plans/aios-plugin-distribution.manifest.json taskGates GATE-AIOS-PLUGIN-PH1 pass -> requires test/plugin-gate-integration.test.mjs proving B-13/REQ-014 with structured failure or inert parse and zero nested command/tool side effects",
+        "git cat-file -e fc945d2:test/plugin-gate-integration.test.mjs -> fatal: path 'test/plugin-gate-integration.test.mjs' does not exist in 'fc945d2'",
+        "git ls-tree -r --name-only fc945d2 -> no scripts/bundle-manifest-gate.mjs and no scripts/plugin-registry-check.mjs in the reviewed commit",
+        "test/plugin-inventory.test.mjs:217,345-417 -> only an adversarial NOTES.md string in the inventory fixture; asserts no fixture mutation, not the B-13 manifest/locale/JSON/audit/tool matrix; node --test --test-isolation=none test/plugin-inventory.test.mjs test/baseline-tree-manifest.test.mjs -> tests 9, pass 9, fail 0"
+      ],
+      "reviewer": "security-reviewer",
+      "fix": "Add test/plugin-gate-integration.test.mjs with adversarial command/path/credential/policy strings in package manifests, locales, Markdown/detail docs, audit JSON, registry JSON and tool-shaped data; assert inert parse or fail-closed structured rule id, zero side effects and no nested command/tool execution. Deliver scripts/bundle-manifest-gate.mjs and scripts/plugin-registry-check.mjs, and wire the test into npm run check."
+    },
+    {
+      "id": "SEC-004",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No credential enters model content, output, logs or query strings: new scripts read no credential and emit only metadata/counts; audit JSON/Markdown contain no host paths or secret-shaped values; sanitizer test and security gate are clean.",
+      "evidence": [
+        "grep docs/audits/aios-plugin-inventory-2026-12-29.json and .md for drive/Users/home paths, ghp_/github_pat_/sk-/Bearer/api_key/secret/password/token values -> no matches",
+        "scripts/plugin-inventory.mjs:64-99,832,879,887-888 -> findUnsafeOutput/assertSafeOutput reject host paths and secret-shaped strings on scope, register, result JSON and markdown; test/plugin-inventory.test.mjs:493-507 covers refusal without echoing values",
+        "node scripts/security-structure-check.mjs --gate -> PASS, workspace-blocking 0, 15 owner-host OUT-OF-TREE-LINK findings only; no in-repo secret/credential finding",
+        "scripts/reference-cache.mjs:327-349,580-585 -> report/console contain repo names, relative dirs, commit/tree SHAs and counts only; no cacheRoot path, token or query string",
+        "AIOS_REFERENCE_CACHE=C:/Apps/ai-os-references node scripts/reference-cache.mjs --verify --out <temp> -> ok true, verified 16/16; no credential emitted"
+      ],
+      "reviewer": "security-reviewer"
+    },
+    {
+      "id": "SEC-005",
+      "source": "security_review_criterion",
+      "status": "fail",
+      "severity": "blocker",
+      "summary": "Verify/output commands overwrite files at unvalidated resolved targets: reference-cache --verify always overwrites the tracked reference-cache-verification.json (observed verifiedAt-only diff) and resolves --out from cwd/absolute input; plugin-inventory writes --json-out/--md-out/--ledger unchecked. rmSync is limited to mkdtemp dirs, but write targets are unverified and unconfirmed.",
+      "evidence": [
+        "git diff -- research/aios-plugin-distribution/reference-cache-verification.json -> only verifiedAt changes from 2026-12-30T07:32:13.139Z to 2026-12-30T07:32:33.163Z, showing a verify run overwrote the tracked report",
+        "scripts/reference-cache.mjs:587-591 -> --verify resolves outAbs from --out or DEFAULT_VERIFICATION_REPORT, creates parent dirs and writeFileSync with no containment or confirmation check",
+        "scripts/plugin-inventory.mjs:883-896 -> writeInventoryOutputs mkdirs and writes jsonOut/mdOut/ledgerPath without verifying resolved targets",
+        "scripts/reference-cache.mjs:438,490-491 -> sync writes cache-index and baseline at resolved --cache-index/--baseline paths without target verification",
+        "scripts/plugin-inventory.mjs:209,234; scripts/reference-cache.mjs:60,86; scripts/verify-baseline-manifest.mjs:31,64,132,203 -> fs.rmSync only on mkdtemp-created temp dirs; write paths have no equivalent check",
+        "git status --short -> ' M research/aios-plugin-distribution/reference-cache-verification.json' (working tree dirty from verify report overwrite)"
+      ],
+      "reviewer": "security-reviewer",
+      "fix": "Resolve and validate every write target before writing: allow only repo evidence paths (docs/audits/, research/aios-plugin-distribution/) or an explicit temp/out dir outside the repository; refuse absolute, .. or unrecognized targets. Make --verify read-only by default or require explicit --write-report/--out, and validate --json-out/--md-out/--ledger/--cache-index/--baseline; add refusal tests."
+    },
+    {
+      "id": "SEC-007",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "This slice uses no credential: new scripts acquire none from the vault, read no env/token/secret file, and perform only local git inspection; the sole env read is the non-secret AIOS_REFERENCE_CACHE path, with GIT_TERMINAL_PROMPT=0. No deploy/publish occurs and the security gate is clean.",
+      "evidence": [
+        "grep scripts/plugin-inventory.mjs, scripts/reference-cache.mjs, scripts/verify-baseline-manifest.mjs, scripts/plugin-gate-ledger.mjs for .env/.secrets/.credentials/*.token/Authorization/Bearer/credential reads -> none; process.env reads only AIOS_REFERENCE_CACHE (reference-cache.mjs:516; plugin-inventory.mjs:545,917)",
+        "scripts/reference-cache.mjs:65-69,403-408 -> git runs with GIT_TERMINAL_PROMPT=0 and fetch origin is built from validated owner/repo pin as https://github.com/<org>/<repo>.git with no embedded credential",
+        "node scripts/security-structure-check.mjs --gate -> PASS, workspace-blocking 0; no CREDENTIAL-FILE-READ/SECRET-FILE-REF/IN-REPO-SECRET-FILE finding",
+        "plans/aios-plugin-distribution.plan.md:618-623 -> Phase 1 acquires/reads no credential; refs are names only",
+        "AIOS_REFERENCE_CACHE=C:/Apps/ai-os-references node scripts/reference-cache.mjs --verify --out <temp> -> verified 16/16 without reading a credential"
+      ],
+      "reviewer": "security-reviewer"
+    },
+    {
+      "id": "SEC-008",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Pass for this Phase 1 implementation review under the bounded owner exception: the three host MCP token files remain the recorded residual and no new secret/token/parameter file enters the repository; .gitignore baseline and secret gate are clean. Full retirement remains owner/Host follow-up at handback.",
+      "evidence": [
+        "docs/audits/SEC-008-owner-exception-2026-12-30.md:8-29 -> temporary Phase 1-only exception for the three host-side MCP token files; expires at Phase 1 handback; no value read/copy, profile, publish or deploy authority; full closure remains owner/Host follow-up",
+        "docs/audits/disposal-record-2026-12-29-vault-sweep.md -> 3 MCP token files kept in DSH home under SWEPT refs (file_kept residual); env files now hold ${VAULT:...} references",
+        "git diff --name-only 4944dbf..fc945d2 -> adds no .env/.token/.secrets/.credentials/credential-store file; settings/plugin-inventory-scope.json is value-free scope config",
+        ".gitignore -> blocks .env*, .secrets.env, *.token, *-token.txt, .credentials.yaml, *.pem, *.key, vault/* and *.sweep-*.tmp",
+        "node scripts/security-structure-check.mjs --gate -> PASS, workspace-blocking 0; 15 owner-host OUT-OF-TREE-LINK findings only",
+        "git ls-tree -r --name-only fc945d2 -> includes docs/audits/SEC-008-owner-exception-2026-12-30.md and docs/audits/disposal-record-2026-12-29-vault-sweep.md; no token file in repository tree"
+      ],
+      "reviewer": "security-reviewer"
+    }
+  ]
+}

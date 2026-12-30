@@ -172,7 +172,9 @@
       "node --test test/plugin-registry-check.test.mjs",
       "node --test test/plugin-gate-ledger.test.mjs",
       "node --test test/plugin-gate-integration.test.mjs",
-      "npm run check"
+      "npm run check",
+      "node scripts/review-ledger.mjs check",
+      "node --test test/review-ledger.test.mjs"
     ],
     "checks": [
       "The plan manifest and all plan files validate against spec/plan-manifest.schema.json",
@@ -181,7 +183,8 @@
       "The bundle gate fails closed on malformed package, locale, detail, icon, pack, naming and dependency fixtures and passes the remediated local bundles in local mode",
       "The inventory scanner is deterministic, read-only and reports unavailable repositories rather than claiming completeness",
       "The registry validator accepts a valid format-1 fixture and rejects forbidden, drifted or unpinned fixtures",
-      "The composite check keeps all existing checks and adds the new gate/test commands"
+      "The composite check keeps all existing checks and adds the new gate/test commands",
+      "Review-ledger controls accept the delivered ledger chain: fail(fc945d2) superseded by pass(b107584), evidence-only b107584..4658297 diff, all non-fileStructure changed files acknowledged, no unrecorded history rewrite"
     ],
     "evidence": [
       "research/aios-plugin-distribution/research.md",
@@ -190,7 +193,11 @@
       "spec/schemas/aios-plugin-distribution/**",
       "plans/aios-plugin-distribution.plan.md",
       "docs/audits/aios-plugin-inventory-2026-12-29.json",
-      "docs/audits/aios-plugin-inventory-2026-12-29.md"
+      "docs/audits/aios-plugin-inventory-2026-12-29.md",
+      ".review/review-ledger.jsonl",
+      ".review/evidence-acknowledgements.json",
+      ".review/history-operations.jsonl",
+      "docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md"
     ]
   },
   "completionValidation": {
@@ -207,7 +214,9 @@
       "node --test test/plugin-registry-check.test.mjs",
       "node --test test/plugin-gate-ledger.test.mjs",
       "node --test test/plugin-gate-integration.test.mjs",
-      "npm run check"
+      "npm run check",
+      "node scripts/review-ledger.mjs check",
+      "node --test test/review-ledger.test.mjs"
     ],
     "checks": [
       "B-01 through B-13 pass with recorded command output",
@@ -215,7 +224,8 @@
       "Inventory evidence explicitly reports unavailable repositories and does not claim completion",
       "Registry self-test passes and no registry index was hand-edited in this slice",
       "Independent completed-work review verifies the diff against this plan and the live checklist with no blocking failure",
-      "Owner accepts the work; the builder does not move the task to done"
+      "Owner accepts the work; the builder does not move the task to done",
+      "Review-ledger controls pass at the reviewed HEAD: the latest completed-work pass target is HEAD or an ancestor with an evidence-only diff, no review record was deleted or rewritten, changed files are declared or acknowledged evidence, and history rewrites carry a recorded reason and content check"
     ],
     "evidence": [
       "test/bundle-manifest-gate.test.mjs",
@@ -224,7 +234,10 @@
       "test/plugin-gate-ledger.test.mjs",
       "docs/audits/aios-plugin-inventory-2026-12-29.json",
       "docs/audits/aios-plugin-inventory-2026-12-29.md",
-      ".review/gate-result-aios-plugin-distribution.json"
+      ".review/gate-result-aios-plugin-distribution.json",
+      ".review/review-ledger.jsonl",
+      ".review/gate-result-aios-plugin-distribution-completed-work-fc945d2.json",
+      "docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md"
     ]
   },
   "planReview": {
@@ -1012,6 +1025,22 @@
           "REQ-012",
           "REQ-013"
         ]
+      },
+      {
+        "path": "scripts/review-ledger.mjs",
+        "action": "create",
+        "responsibility": "Append-only review ledger, completed-work target staleness rule, file-change audit and recorded history-operation controls",
+        "requirements": [
+          "REQ-012"
+        ]
+      },
+      {
+        "path": "test/review-ledger.test.mjs",
+        "action": "create",
+        "responsibility": "Regression tests for the review-ledger controls: append-only evidence/no-delete, target-revision staleness, file-change audit and history-rewrite reason/content check",
+        "requirements": [
+          "REQ-012"
+        ]
       }
     ],
     "moduleMap": [
@@ -1226,6 +1255,26 @@
         ],
         "dependsOn": [
           "scripts/verify-baseline-manifest.mjs"
+        ]
+      },
+      {
+        "module": "scripts/review-ledger.mjs",
+        "responsibility": "Append-only review ledger, completed-work target staleness rule, file-change audit and recorded history-operation controls",
+        "requirements": [
+          "REQ-012"
+        ],
+        "dependsOn": [
+          "plans/aios-plugin-distribution.manifest.json"
+        ]
+      },
+      {
+        "module": "test/review-ledger.test.mjs",
+        "responsibility": "Review-ledger control regression tests",
+        "requirements": [
+          "REQ-012"
+        ],
+        "dependsOn": [
+          "scripts/review-ledger.mjs"
         ]
       }
     ],
