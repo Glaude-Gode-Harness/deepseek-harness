@@ -1160,6 +1160,24 @@
           "REQ-012",
           "REQ-013"
         ]
+      },
+      {
+        "path": "secrets.sweep",
+        "action": "modify",
+        "responsibility": "Owner decision 2026-12-30: ignore-list the three ~/.dsh/*-mcp.token Cordis installation/runtime token files; they stay in place and are not Vault-migrated/swapped/deleted by the sweep",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "docs/decisions/2026-12-30-sec-008-cordis-runtime-tokens.md",
+        "action": "create",
+        "responsibility": "Owner-confirmed D-SEC008-01..04: Cordis runtime tokens are ignore-listed, not Vault-owned; Phase 1 temporary exception superseded for these three files only",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
       }
     ],
     "moduleMap": [

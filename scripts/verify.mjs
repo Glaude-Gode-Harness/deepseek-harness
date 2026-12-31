@@ -67,6 +67,13 @@ assert.ok(exists('lib/profiles.js'), 'front-door profile rules module must exist
 assert.ok(exists('docs/ONBOARDING.md'), 'onboarding and gateway docs must exist')
 assert.ok(pkg.files.includes('lib'))
 assert.match(read('cordis.patch.yml'), /id: aios-desktop-native/)
+// Owner decision 2026-12-30: the three host MCP token files belong to the
+// Cordis installation/runtime (package manifest + boot sequence), not the Vault.
+// They stay in place and must remain on the vault-sweep ignore list.
+const sweepMap = json('secrets.sweep')
+for (const sourceId of ['token-cloudflare-mcp', 'token-findings-mcp', 'token-board-mcp']) {
+  assert.ok(Array.isArray(sweepMap.ignore?.sources) && sweepMap.ignore.sources.includes(sourceId), 'Cordis runtime token must stay on the vault-sweep ignore list: ' + sourceId)
+}
 assert.ok(exists(pkg.exports['.']))
 assert.ok(exists(pkg.exports['./client']))
 assert.ok(exists(pkg.exports['./icon']))

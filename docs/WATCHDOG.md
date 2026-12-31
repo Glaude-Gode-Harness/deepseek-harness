@@ -757,9 +757,14 @@ source tree; the vault and access views live in the Native Watchdog.
   `file_kept`), 0 failed, 0 skipped. After the apply the three project env files held
   34 + 35 + 19 references and 0 literals, and the live credential store was untouched.
   The owner Vault panel itself was not clicked end-to-end in this execution; the engine
-  paths the panel calls (`apply`, `restore`) were the ones exercised. Three MCP token
-  files (two read at DSH startup by the profile config; one used by tooling) remain the
-  open SEC-008 residual; they are kept in place as `file_kept` and carry no binding.
+  paths the panel calls (`apply`, `restore`) were the ones exercised. Three host MCP
+  token files under `~/.dsh` (sweep sources `token-cloudflare-mcp`,
+  `token-findings-mcp`, `token-board-mcp`) are **Cordis installation/manager runtime
+  tokens** tied to the package manifest and boot sequence, not Vault-owned secrets. Per the owner
+  decision of 2026-12-30 (`docs/decisions/2026-12-30-sec-008-cordis-runtime-tokens.md`),
+  they stay in place, carry no binding, were not swapped, and are on the
+  `secrets.sweep` `ignore.sources` list so future sweeps skip them. They are no longer
+  an open SEC-008 vault-migration residual.
   To re-verify in the GUI: restart the DSH Host so the updated plugin and client bundle
   load, open Watchdog → Vault → Vault sweep, and confirm the sweep-map row (path /
   present / 88 bindings), held items showing their `${VAULT:SWEPT_…}` references and
