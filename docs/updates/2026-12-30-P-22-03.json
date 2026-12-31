@@ -380,6 +380,69 @@
           "result": "D-CONTAINER-19..24: Container as versioned artifact; gate = outcome required + validation; first revision r1; honest limits (no auto capture, no observed validation yet, no execution binding)."
         }
       ]
+    },
+    {
+      "id": "U-BUDGET-01",
+      "title": "Budget, pricing and rewards audit: telemetry reviewed; deterministic auditor; per-work-kind budgets; rewards/FlowGate linkage mapped",
+      "state": "in-progress",
+      "gate": {
+        "id": "GATE-GRAPH-PHASE1",
+        "status": "pass"
+      },
+      "logic": "Owner direction 2026-12-30: review the telemetry, deploy an auditor that analyzes budgets for various kinds of work and creates an accurate pricing model, and analyze how the integrated rewards system (which has pricing) ties to budgeting and FlowGate use. Deployed Worker budget-auditor (Agent Teams, task-10; write scope research/budget-audit/; read-only elsewhere) under goal G-206 / task T-876. Deliverables: audit-report.md (Q1-Q6, findings F-BUDGET-01..12, recommendations, owner decisions, limits, verdict), telemetry-review.md, pricing-model.json (rates, formulas, distributions, FlowGate mapping, pricing/Boost/concurrency worked examples, rewards linkage, assumptions, unknowns, decisions), analysis-output.json (pinned snapshot 2026-12-31T05:18:07.641Z) and deterministic builtins-only analyze.mjs (read-only, aggregates only; no secrets/session content). Telemetry snapshot: 2,404 non-zero sessions, 73,651,692,500 tokens, $920.122267 at DeepSeek V4.1 Flash peak list rates over 62 days = $451.75 per 30.44-day month-equivalent, $18.78 per active day, mean $0.382746/session, p50 $0.137543, p90 $0.528326, p99 $5.822986, max $20.075663; peak day $75.371552 (2026-12-14); cacheRead 98.78% of tokens / 47.44% of cost, input+output 1.21% of tokens / 52.30% of cost; cost per M raw tokens $0.0125 overall, $0.0431 FlowGate-scale (200k-2M, n=309). F-BUDGET-01 extraction trap: cumulative usage is record.rows.tokenUsage.val.totals; tokenMeasurement.val.usage is last-step only (naive sum 614,343,628 tokens / $13.739210 = 0.83% tokens / 1.49% cost); lead independently reproduced cumulative extraction (73,626,734,087 tokens / $919.78 across 2,433 files at snapshot time; pm_token_usage baseline $919.66 + late session and live-cache drift reconciles to snapshot). FlowGate semantics verified from pinned 0.1.0 source: tokenUsageFromProjection sums uncachedInputTokens+outputTokens+cacheReadTokens+cacheWriteTokens (src/host/projection/context.ts:86-105), readTokenUsage reads main-session cumulative usage (context.ts:108-130,157; src/host/runtime.ts:750-760), recordTokenUsage compares with limits.token_budget[complexity] and creates a risk RK on used > budget (src/core/engine.ts:2858-2884); R-BUDGET denies while an open token-budget RK exists (engine.ts:2200-2216). Defaults unchanged: low 200,000 / medium 600,000 / high 1,200,000 / ultra 2,000,000; current USD at budget edge at FlowGate-scale mix ~$0.0086/$0.0259/$0.0517/$0.0862; bands cover 1.29%/4.37%/8.57%/14.14% of sessions. A-001 low/normal/analysis observed cumulative tokenUsage 396,164, RK-1 205,072 / RK-2 295,421 / RK-3 344,724 (three owner approvals), estimated inference $0.005-$0.027 (mix $0.0171), no source changed. F-BUDGET-04 retrigger: existing matches only open token-budget pendings (engine.ts:2865-2868) so approval closes the pending and the next changed emit creates a fresh RK; approve-and-retry loops. Recommended budgets: low 600,000 (A-001 with 1.5x headroom; zero budget risk cards for A-001), medium 2,000,000, high 6,000,000, ultra 15,000,000 (cover 105/340/997/1,821 sessions); plus approval watermark or one-approval-per-change, change-scoped delta (session usage at change creation) or one active change per session, and a USD/billable-equivalent-token guard alongside the raw-token work-volume guard (bucket split and USD persisted in status/ledger). Rewards/pricing layer verified in template/: DEFAULT_PRICES base_intelligence $0 maxAgents 1, small_business_advisor $49 maxAgents 4, enterprise_advisor $199 maxAgents 8, developer_intelligence $79 maxAgents 4 (template/server/governanceService.ts:94-99,348-520; template/data/governance-state.json:6-11); earned execution stages 1/2/4/8 (computeExecutionStage :974-1046); effective concurrency = min(tier maxAgents, readinessAllowedAgents) (:1067-1073); Boost 24h, offered at target tier monthly price with automaticBilling=false, auto-expires no charge while preserving work (:933-971,1676-1800); template has zero references to token_budget|tokenBudget|flowgate|tokenUsage|cacheRead|usage_event|costUsd|inferenceCost|token-meter; reward strings are manifest metadata only. F-BUDGET-08: alreadyBoostedOrActive ignores expired/declined (:1607-1618) and offerTrial blocks only active Boost (:1694-1699), so expired Boost can be re-offered; at full stage a renewing free Boost exposes up to $1,217.60/month (SMB) or $2,435.20/month (Enterprise) per 30.44 days; no Boost exercised on real usage, template state demo-only. Pricing economics at observed session cost: break-even sessions/month SMB $49 = 128 avg / 93 p90; Enterprise $199 = 520 / 377; Developer $79 = 206 / 150; at 500 avg sessions SMB loses $142.37 and Developer $112.37 before platform cost; operator run-rate $451.75/month (~1,180 sessions) = 3.78x Enterprise proposed $119.40 allowance; cost-based Enterprise-equivalent list price $752.92/month at 30% margin + 10% platform (current $199 = 26.4%), not a customer forecast. Proposed model (HYPOTHESIS, parameters explicit): allowance 60% of price ($29.40/$119.40/$47.40), overage 1.3x cost, hard stop 2x allowance ($58.80/$238.80/$94.80), free tier $5/month hard cap, platform 10%, target margin 30%; Boost 24h hard cap = effective streams x $10 (SMB $10/$20/$40/$40; Enterprise $10/$20/$40/$80 by earned stage 1/2/3/4), one Boost per tier per 30 days or paid; per-stream envelopes monthly $60/$120 soft/hard, daily $10/$25, monthly tokens 6B/12B, daily 250M/500M. Linkage proposal: rewards gate quality/readiness/parallelism; pricing gates capacity/cost; FlowGate enforces per-change token+USD envelope; tier ceiling x per-stream = worst-case liability; rewards/credits never add inference without prepaid balance or matched cap. Telemetry gap: mcp__board__project_usage_get(P-22, 90d) = 0 events, costUsd null, tracked=true; Project Manager Telemetry reads global cache-derived /token-monitor/usage, not project usage_event rows; cache has cwd/model/agentPreset/turns/steps/buckets but no work_kind/task/change/project/agent/outcome/tier/Boost labels, so per-work-kind budgets are band-anchored proposals and per-work-kind cost is unmeasurable today. Proposed persistence: usage_event per request/turn with project/container/agent/task/change/work-kind/outcome/model/buckets/cost/tier/Boost/budget-outcome fields, frozen billing periods, Telemetry label fixed, monthly invoice reconciliation. Owner-facing proposal with PROPOSED decisions D-BUDGET-01..11 recorded in docs/decisions/2026-12-30-budget-pricing-audit-proposal.md; NO FlowGate config, FlowGate source, template pricing/rewards code, settings or usage rows were changed. Honest verdict: high confidence in observed cost arithmetic; medium in all-model cost (non-DeepSeek approximated at DeepSeek rates); low in per-work-kind budgets and commercial price list (62 days, one operator/agent swarm; no invoice, platform cost, WTP, customer mix, concurrency or Boost data).",
+      "next": "Owner records decisions D-BUDGET-01..11 in docs/decisions/2026-12-30-budget-pricing-audit-proposal.md (or replies with choices, to be recorded here). On approval, implement as a separate reviewed slice: (a) FlowGate low=600k and ladder 600k/2M/6M/15M + approval watermark + change-scoped delta + USD/BET guard; (b) template free-tier $5/month hard cap, Boost $10/effective-stream/24h cap and one-Boost-per-30-days or paid; (c) usage_event persistence + labels + Telemetry labeling fix; (d) invoice reconciliation and customer/WTP data before setting commercial prices. No budget/pricing/config/template change until the owner decides.",
+      "deliverables": [
+        {
+          "path": "docs/decisions/2026-12-30-budget-pricing-audit-proposal.md",
+          "kind": "design"
+        },
+        {
+          "path": "research/budget-audit/audit-report.md",
+          "kind": "research"
+        },
+        {
+          "path": "research/budget-audit/telemetry-review.md",
+          "kind": "research"
+        },
+        {
+          "path": "research/budget-audit/pricing-model.json",
+          "kind": "research"
+        },
+        {
+          "path": "research/budget-audit/analyze.mjs",
+          "kind": "implementation"
+        },
+        {
+          "path": "research/budget-audit/analysis-output.json",
+          "kind": "evidence"
+        },
+        {
+          "path": "research/budget-audit/audit-report.md",
+          "kind": "evidence"
+        }
+      ],
+      "evidence": [
+        {
+          "gate": "GATE-GRAPH-PHASE1",
+          "command": "node research/budget-audit/analyze.mjs --cache-dir <session projection cache> (deterministic builtins-only audit)",
+          "result": "Snapshot 2026-12-31T05:18:07.641Z generated: 2,404 non-zero sessions, 73,651,692,500 tokens, $920.122267; monthly-equivalent $451.75; cacheRead 98.78% tokens / 47.44% cost; extraction-trap check matches lead reproduction."
+        },
+        {
+          "gate": "GATE-GRAPH-PHASE1",
+          "command": "node scripts/plan-gate.mjs; node scripts/security-structure-check.mjs --gate",
+          "result": "Plan manifest gate PASS (5 plans validated; manifest fileStructure 106 entries incl. 6 budget-audit/decision files); security gate workspace-blocking 0 (15 pre-existing owner/host-blocked findings)."
+        },
+        {
+          "gate": "GATE-GRAPH-PHASE1",
+          "command": "mcp__board__project_usage_get(projectId=P-22, windowSeconds=7776000)",
+          "result": "0 usage_event rows, costUsd null, tracked=true: project-level billing is not measurable from the board store; Telemetry tab reads global cache-derived /token-monitor/usage."
+        },
+        {
+          "gate": "GATE-GRAPH-PHASE1",
+          "command": "grep template/ for token_budget|tokenBudget|flowgate|tokenUsage|cacheRead|usage_event|costUsd|inferenceCost|token-meter",
+          "result": "0 matches: no template rewards/pricing linkage to FlowGate budgets or inference cost."
+        }
+      ]
     }
   ],
   "decisions": [

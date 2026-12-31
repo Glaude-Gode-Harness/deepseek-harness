@@ -1,0 +1,414 @@
+{
+  "$schema": "budget-audit/pricing-model@1",
+  "title": "AI OS reference cost + pricing model (telemetry-anchored, hypothesis-parameterised)",
+  "generatedAt": "2026-12-31T05:18:07.641Z",
+  "snapshotFile": "research/budget-audit/analysis-output.json",
+  "analyzer": "research/budget-audit/analyze.mjs",
+  "currency": "USD",
+  "status": "REFERENCE COST MODEL + PROPOSAL — not a validated price list. Costs are list-rate estimates from one operator's 62-day build telemetry; price parameters are hypotheses pending owner decisions and customer/invoice data.",
+  "confidence": {
+    "observed_totals_and_distributions": "high (recomputed from cache; reconciles to pm_token_usage; live drift explained)",
+    "cost_of_deepseek_flash_sessions": "high as list-rate estimate; medium as invoice (off-peak/discounts unknown)",
+    "total_inference_cost_all_models": "medium (10.56% of cost is non-DeepSeek priced at DeepSeek rates; model=lastUsed)",
+    "flowgate_token_budgets": "high for what code does; low for what any budget should be beyond the A-001 low-budget anchor",
+    "work_kind_budgets": "low (no work-kind label in telemetry; budgets anchored to token-size bands)",
+    "tier_margins_and_allowances": "low-to-medium (parameters assumed: platform cost 10%, margin 30%, overage 1.3x; platform cost unmeasured)",
+    "operator_run_rate": "high as observed; low as customer forecast (single power user, build mix, no plan mix)",
+    "rewards_flowgate_budget_linkage": "high that no linkage exists in code today"
+  },
+
+  "rates": {
+    "label": "DeepSeek V4.1 Flash peak list rates",
+    "pricedAt": "2026-12-07",
+    "inputPerMTok": 0.3,
+    "cacheReadPerMTok": 0.006,
+    "cacheWritePerMTok": 0.3,
+    "outputPerMTok": 1.2,
+    "offPeakMultiplier": 0.5,
+    "appliedToAllModels": true,
+    "source": "pm_token_usage(period=all) costs.actual.rate + notes; costs.tokens equals the all-model total; costs.actual.id='deepseek'",
+    "caveat": "NOT invoice-verified. Off-peak is half; non-DeepSeek models (mai-code-2, mai-code-2-flash, gemini-4-hydrogen, anthropic/claude-sonnet-5, anthropic/claude-opus-5.5) are approximated at DeepSeek Flash rates. deepseek-v4-pro is also priced at Flash rates."
+  },
+
+  "formulas": {
+    "sessionCostUsd": "USD = (input*0.30 + output*1.20 + cacheRead*0.006 + cacheWrite*0.30) / 1e6",
+    "sessionTotalTokens": "totalTokens = uncachedInputTokens + outputTokens + cacheReadTokens + cacheWriteTokens",
+    "billableEquivalentTokens": "BET = input*1 + output*4 + cacheRead*0.02 + cacheWrite*1 = USD / (0.30/1e6); 1M BET = $0.30",
+    "flowgateTokenUsage": "tokenUsage = uncachedInputTokens + outputTokens + cacheReadTokens + cacheWriteTokens (sum of all four buckets, unweighted) — src/host/projection/context.ts:86-105",
+    "percentile": "nearest-rank on ascending values: sorted[ceil(q*n)-1]",
+    "monthlyEquivalent": "USD_month = USD_observed * 30.44 / calendar_days_observed (62 days -> x0.4909677)",
+    "monthlyPrice": "MonthlyPrice = expected_inference_cost + platform_cost + margin",
+    "expectedInferenceCost": "sessions_per_month * E[cost_per_session | intensity]",
+    "includedAllowance": "allowance = monthly_price * (1 - platform_cost_share - target_margin) = 0.60 * price under the model parameters",
+    "overage": "overage_billed = max(0, min(inference, 2*allowance) - allowance) * 1.30; usage beyond 2*allowance is hard-stopped",
+    "freeTier": "hard cap $5/month; no Boost",
+    "breakEvenSessions": "monthly_price / avg_session_cost",
+    "concurrency": "effective_concurrency = min(tier.maxAgents, earnedConcurrencyCapacity)   [governanceService.ts:1067-1073]",
+    "monthlyCostCeiling": "effective_concurrency * per_stream_monthly_budget",
+    "boostCostCap": "boost_24h_cap = min(boosted ceiling, earned execution-stage capacity) * $10 per stream",
+    "boostPrice": "proposed_monthly_price = full tier monthly price; automatically expires without charging; automaticBilling=false"
+  },
+
+  "telemetrySnapshot": {
+    "source": "~/.dsh/storages/session_projcache/sessions/*.json",
+    "generatedAt": "2026-12-31T05:18:07.641Z",
+    "cacheEntries": { "filesTotal": 2435, "json": 2433, "tmpExcluded": 2, "parseFailures": 0 },
+    "sessionsCounted": 2404,
+    "zeroUsageSessionsExcluded": 29,
+    "dateRange": { "from": "2026-10-31", "to": "2026-12-31", "calendarDays": 62, "activeDays": 49, "zeroSessionDays": 13 },
+    "rawTokens": 73651692500,
+    "usd": 920.122267,
+    "monthlyEquivalentUsd": 451.750352,
+    "monthlyEquivalentSessions": 1180.286452,
+    "monthlyEquivalentTokens": 36160605156
+  },
+
+  "tokenAndCostShares": {
+    "buckets": {
+      "input": { "tokens": 652582652, "tokenPct": 0.886039, "usd": 195.774796, "costPct": 21.277041, "ratePerMTok": 0.3 },
+      "output": { "tokens": 237897009, "tokenPct": 0.323003, "usd": 285.476411, "costPct": 31.025921, "ratePerMTok": 1.2 },
+      "cacheRead": { "tokens": 72753376840, "tokenPct": 98.780319, "usd": 436.520261, "costPct": 47.44155, "ratePerMTok": 0.006 },
+      "cacheWrite": { "tokens": 7835999, "tokenPct": 0.010639, "usd": 2.3508, "costPct": 0.255488, "ratePerMTok": 0.3 }
+    },
+    "costPerMillionRawTokensUsd": 0.012493,
+    "totalBillableEquivalentTokens": 3067074223.8,
+    "rawTokensPerBET": 24.0136,
+    "interpretation": "cacheRead is 98.78% of tokens but 47.44% of cost; input+output are 1.21% of tokens but 52.30% of cost. Raw token budgets are not cost budgets: the same 2M raw tokens cost $0.012 (all cacheRead) to $2.40 (all output), a 200x range.",
+    "extractionTrap": {
+      "correct": { "tokens": 73651692500, "usd": 920.122267, "sessions": 2404 },
+      "naive_tokenMeasurement_sum": { "tokens": 614343628, "usd": 13.73921, "sessions": 2220 },
+      "tokenRatio": 0.008341,
+      "costRatio": 0.014932,
+      "rule": "cumulative usage is record.rows.tokenUsage.val.totals; record.rows.tokenMeasurement.val.usage/.anchor.usage is only the last step/context usage"
+    }
+  },
+
+  "distributions": {
+    "perSessionUsd": { "n": 2404, "min": 0.0012, "mean": 0.382746, "p50": 0.137543, "p75": 0.225127, "p90": 0.528326, "p95": 1.503555, "p99": 5.822986, "max": 20.075663 },
+    "perSessionTotalTokens": { "n": 2404, "min": 13638, "mean": 30637143.302829, "p50": 7380818, "p75": 14451018, "p90": 40935823, "p95": 128744706, "p99": 538565428, "max": 1827078266 },
+    "dailyUsdActiveDaysOnly": { "n": 49, "min": 0.660631, "mean": 18.778005, "p50": 11.520076, "p75": 25.696198, "p90": 48.3657, "p95": 51.527768, "p99": 75.371552, "max": 75.371552 },
+    "dailyUsdAllCalendarDays": { "n": 62, "min": 0, "mean": 14.840682, "p50": 8.67349, "p75": 23.637226, "p90": 36.791204, "p95": 51.046857, "p99": 75.371552, "max": 75.371552 },
+    "concentration": {
+      "top1Sessions": { "sessions": 1, "costPct": 2.181847, "usd": 20.075663 },
+      "top10Sessions": { "sessions": 10, "costPct": 13.096873, "usd": 120.507242 },
+      "top1Pct": { "sessions": 24, "costPct": 23.248341, "usd": 213.913166 },
+      "top5Pct": { "sessions": 120, "costPct": 54.880516, "usd": 504.967852 },
+      "top10Pct": { "sessions": 240, "costPct": 65.494593, "usd": 602.630334 },
+      "sessionsGe1Usd": { "sessions": 146, "pctOfSessions": 6.073211, "costPct": 58.321683 },
+      "sessionsGe5Usd": { "sessions": 36, "pctOfSessions": 1.497504, "costPct": 30.49647 },
+      "sessionsGe10Usd": { "sessions": 7, "pctOfSessions": 0.291181, "costPct": 10.045385 }
+    },
+    "monthly": {
+      "2026-10": { "sessions": 3, "activeDays": 1, "usd": 4.590088 },
+      "2026-11": { "sessions": 794, "activeDays": 22, "usd": 369.503924 },
+      "2026-12": { "sessions": 1607, "activeDays": 26, "usd": 546.028255 }
+    },
+    "peaks": {
+      "peakCostDay": { "day": "2026-12-14", "sessions": 61, "usd": 75.371552, "inputTokens": 116721689, "outputTokens": 6381137, "cacheReadTokens": 5449613542, "inputCostUsd": 35.02, "outputCostUsd": 7.66, "cacheReadCostUsd": 32.70 },
+      "peakSessionDay": { "day": "2026-12-10", "sessions": 279, "usd": 51.527768 }
+    }
+  },
+
+  "modelMix": [
+    { "model": "deepseek-flash", "sessions": 2254, "tokenPct": 89.869732, "usdAtDeepSeekRates": 818.810166, "costPct": 88.989278 },
+    { "model": "mai-code-2", "sessions": 53, "tokenPct": 7.74613, "usdAtDeepSeekRates": 73.992576, "costPct": 8.041603 },
+    { "model": "mai-code-2-flash", "sessions": 8, "tokenPct": 2.000966, "usdAtDeepSeekRates": 18.030305, "costPct": 1.959555 },
+    { "model": "gemini-4-hydrogen", "sessions": 22, "tokenPct": 0.120197, "usdAtDeepSeekRates": 4.551619, "costPct": 0.494676 },
+    { "model": "deepseek-v4-pro", "sessions": 56, "tokenPct": 0.246389, "usdAtDeepSeekRates": 4.153446, "costPct": 0.451402 },
+    { "model": "anthropic/claude-sonnet-5", "sessions": 7, "tokenPct": 0.016508, "usdAtDeepSeekRates": 0.56688, "costPct": 0.061609 },
+    { "model": "anthropic/claude-opus-5.5", "sessions": 4, "tokenPct": 0.000078, "usdAtDeepSeekRates": 0.017275, "costPct": 0.001877 }
+  ],
+  "nonDeepSeekApproximation": {
+    "sessions": 94,
+    "tokens": 7279643990,
+    "tokenPct": 9.883879,
+    "usdAtDeepSeekRates": 97.158656,
+    "costPct": 10.55932,
+    "caveat": "Real provider invoices not available; model is lastUsed per session."
+  },
+
+  "sizeBands": [
+    { "band": "<100k", "sessions": 20, "costPct": 0.012684, "meanUsd": 0.005835, "p90Usd": 0.011234, "usdPerMRaw": 0.151841, "cacheReadPctOfTokens": 67.763021 },
+    { "band": "100k-<600k", "sessions": 85, "costPct": 0.245337, "meanUsd": 0.026558, "p90Usd": 0.050558, "p99Usd": 0.076437, "usdPerMRaw": 0.075024, "cacheReadPctOfTokens": 84.126775 },
+    { "band": "600k-<2M", "sessions": 235, "costPct": 1.315398, "meanUsd": 0.051503, "p90Usd": 0.08107, "p99Usd": 0.114597, "usdPerMRaw": 0.040251, "cacheReadPctOfTokens": 93.507597 },
+    { "band": "2M-<10M", "sessions": 1166, "costPct": 14.503392, "meanUsd": 0.11445, "p90Usd": 0.167497, "p99Usd": 0.226814, "usdPerMRaw": 0.020181, "cacheReadPctOfTokens": 97.633623 },
+    { "band": "10M-<100M", "sessions": 761, "costPct": 26.860991, "meanUsd": 0.324775, "p90Usd": 0.576158, "p99Usd": 1.019161, "usdPerMRaw": 0.013556, "cacheReadPctOfTokens": 98.760324 },
+    { "band": "100M-<1B", "sessions": 130, "costPct": 47.328496, "meanUsd": 3.349846, "p90Usd": 6.055351, "p99Usd": 9.444381, "usdPerMRaw": 0.010996, "cacheReadPctOfTokens": 98.939043 },
+    { "band": ">=1B", "sessions": 7, "costPct": 9.733701, "meanUsd": 12.794565, "p90Usd": 20.075663, "maxUsd": 20.075663, "usdPerMRaw": 0.010094, "cacheReadPctOfTokens": 99.198621 }
+  ],
+  "referenceMixes": {
+    "overall": { "costPerMRaw": 0.012493, "cacheReadPctOfTokens": 98.780319, "cacheReadPctOfCost": 47.44155 },
+    "flowgateScale_200k_2M": { "sessions": 309, "usd": 14.189913, "costPerMRaw": 0.04311, "tokenSharePct": { "input": 5.565471, "output": 1.73763, "cacheRead": 92.696899 }, "costSharePct": { "input": 38.729987, "output": 48.368501, "cacheRead": 12.901512 }, "meanSessionUsd": 0.045922, "medianSessionUsd": 0.042855, "p90SessionUsd": 0.077745 },
+    "agentic_100k_5M": { "sessions": 815, "costPerMRaw": 0.027359, "cacheReadPctOfTokens": 96.181903 },
+    "guidance": "Use the FlowGate-scale mix (200k-2M token sessions) for FlowGate budgets; use the overall mix only for machine-wide totals; use size-band means/p90 for expected cost of a work item of that size."
+  },
+
+  "flowgate": {
+    "verifiedSemantics": {
+      "budgetSource": "src/core/store/config.ts:55 and .flowgate/config.yaml:14-18",
+      "config": { "low": 200000, "medium": 600000, "high": 1200000, "ultra": 2000000 },
+      "whatIsCounted": "tokenUsageFromProjection sums uncachedInputTokens + outputTokens + cacheReadTokens + cacheWriteTokens (context.ts:86-105); readTokenUsage reads the main session's tokenUsage projection (context.ts:108-130, 157); runtime.emit passes it to engine.recordTokenUsage (runtime.ts:750-760); engine stores it on change.tokenUsage and compares with token_budget[change.complexity] (engine.ts:2858-2884).",
+      "scope": "SESSION-CUMULATIVE, not change-scoped: recordTokenUsage receives the whole main session's cumulative usage; a change created mid-session inherits all prior session tokens. There is no subtract-at-change-start offset.",
+      "unit": "raw total tokens including cacheRead (unweighted); no USD, no bucket weighting, no model price.",
+      "trigger": "when rounded total > budget and no open token-budget pending item: creates an RK risk pending item, appends ledger budget.exceeded, and blocks actions via R-BUDGET (engine.ts:2200-2216) until the owner approves.",
+      "retrigger": "existing = only OPEN token-budget pending; after owner approval the pending is no longer open, so the next emit with any changed usage > budget creates a new RK. A-001 produced RK-1/RK-2/RK-3 at 205,072 / 295,421 / 344,724 against one 200,000 budget.",
+      "changeBucketSplitPersisted": false,
+      "verifiedEvidence": [
+        ".flowgate/changes/A-001/status.json:58-99 and :197 (RK-1 205072, RK-2 295421, RK-3 344724, budget 200000, tokenUsage 396164)",
+        ".flowgate/state/ledger.jsonl seq 9/17/22 budget.exceeded, seq 10/12/23 R-BUDGET denials, seq 26-28 RK-3 approvals",
+        "docs/audits/aios-flowgate-in-place-2026-12-30.md:81-98 (F-FLOWGATE-05; read and flow_submit_analysis denied; retries not a fix)"
+      ]
+    },
+    "currentBudgetMapping": {
+      "note": "USD if a change consumed exactly the budget at the stated bucket mix. A-001 is the only observed FlowGate-governed change.",
+      "low": { "tokenBudget": 200000, "sessionsAtOrBelow": 31, "pctSessionsAtOrBelow": 1.289517, "usdAtOverallMix": 0.002499, "usdAtFlowGateScaleMix": 0.008622, "betAtFlowGateScaleMix": 28740, "usdAtAgenticMix": 0.005472 },
+      "medium": { "tokenBudget": 600000, "sessionsAtOrBelow": 105, "pctSessionsAtOrBelow": 4.36772, "usdAtOverallMix": 0.007496, "usdAtFlowGateScaleMix": 0.025866, "betAtFlowGateScaleMix": 86220, "usdAtAgenticMix": 0.016416 },
+      "high": { "tokenBudget": 1200000, "sessionsAtOrBelow": 206, "pctSessionsAtOrBelow": 8.569052, "usdAtOverallMix": 0.014991, "usdAtFlowGateScaleMix": 0.051732, "betAtFlowGateScaleMix": 172439, "usdAtAgenticMix": 0.032831 },
+      "ultra": { "tokenBudget": 2000000, "sessionsAtOrBelow": 340, "pctSessionsAtOrBelow": 14.143095, "usdAtOverallMix": 0.024986, "usdAtFlowGateScaleMix": 0.08622, "betAtFlowGateScaleMix": 287399, "usdAtAgenticMix": 0.054719 }
+    },
+    "a001ObservedExample": {
+      "changeId": "A-001",
+      "kind": "analysis",
+      "complexity": "low",
+      "risk": "normal",
+      "cumulativeTokenUsage": 396164,
+      "riskTriggers": [205072, 295421, 344724],
+      "lowBudget": 200000,
+      "ratioFinalUsageToLowBudget": 1.98082,
+      "usdAtOverallMix": 0.004949,
+      "usdAtFlowGateScaleMix": 0.017079,
+      "usdAtAgenticMix": 0.010839,
+      "observedBand100kTo600k": { "sessions": 85, "meanUsd": 0.026558, "medianUsd": 0.023969, "p90Usd": 0.050558, "maxUsd": 0.076437 },
+      "firstTriggerAt205072UsdAtFlowGateScaleMix": 0.008841,
+      "betAtFlowGateScaleMix": 56928,
+      "note": "396,164 is observed; its bucket split is not persisted. USD values are mix-based estimates ($0.005-$0.027 range across plausible mixes/band). The three approvals were spent on a change whose cumulative list-rate inference was on the order of cents."
+    },
+    "recommendedBudgets": {
+      "status": "PROPOSAL — low=600k is evidence-anchored to A-001; medium/high/ultra are estimates anchored to the session-size distribution and need validation once work-kind/change-duration telemetry exists",
+      "low": { "current": 200000, "recommended": 600000, "sessionsAtOrBelowCurrent": 31, "sessionsAtOrBelowRecommended": 105, "pctSessionsAtOrBelowRecommended": 4.36772, "sessionsInBand": 74, "usdAtFlowGateScaleMix": 0.025866, "betAtFlowGateScaleMix": 86220, "rationale": "A-001 final 396,164 = 1.98x current low; 600k covers it with 1.5x headroom and removes all three RK interruptions." },
+      "medium": { "current": 600000, "recommended": 2000000, "sessionsAtOrBelowRecommended": 340, "pctSessionsAtOrBelowRecommended": 14.143095, "sessionsInBand": 235, "usdAtFlowGateScaleMix": 0.08622, "betAtFlowGateScaleMix": 287399, "rationale": "~3.3x current; covers the 600k-2M band where FlowGate-scale sessions sit." },
+      "high": { "current": 1200000, "recommended": 6000000, "sessionsAtOrBelowRecommended": 997, "pctSessionsAtOrBelowRecommended": 41.472546, "sessionsInBand": 791, "usdAtFlowGateScaleMix": 0.258659, "betAtFlowGateScaleMix": 862196, "rationale": "~5x current; median observed session is 7.38M tokens, so 6M approaches median work volume." },
+      "ultra": { "current": 2000000, "recommended": 15000000, "sessionsAtOrBelowRecommended": 1821, "pctSessionsAtOrBelowRecommended": 75.748752, "sessionsInBand": 1481, "usdAtFlowGateScaleMix": 0.646647, "betAtFlowGateScaleMix": 2155489, "rationale": "~7.5x current; covers the 10M-100M build band; still a work-volume guard, not a cost cap." }
+    },
+    "workKindBudgets": [
+      { "workKind": "analysis_audit", "label": "FlowGate analysis/audit (read-only)", "flowgateComplexity": "low", "tokenBudgetTotal": 600000, "betAtFlowGateScaleMix": 86220, "usdAtBudgetEdgeAtFlowGateScaleMix": 0.025866, "observedBand": "100k-<600k", "observedBandMeanUsd": 0.026558, "observedBandP90Usd": 0.050558, "recommendedUsdSoftCap": 0.1, "recommendedUsdHardCap": 0.25, "riskTrigger": "token: R-BUDGET owner approval when session-cumulative tokenUsage > 600,000; USD: warn at $0.10, hard stop at $0.25 (new cost meter, not present in pinned 0.2.1)", "anchor": "A-001 396,164 tokens observed; band mean/p90 observed", "classification": "kind mapping PROPOSED; band cost MEASURED" },
+      { "workKind": "planning_research", "label": "Planning/research deliverable", "flowgateComplexity": "medium", "tokenBudgetTotal": 2000000, "betAtFlowGateScaleMix": 287399, "usdAtBudgetEdgeAtFlowGateScaleMix": 0.08622, "observedBand": "600k-<2M", "observedBandMeanUsd": 0.051503, "observedBandP90Usd": 0.08107, "recommendedUsdSoftCap": 0.2, "recommendedUsdHardCap": 0.5, "riskTrigger": "token: R-BUDGET at > 2,000,000; USD: warn $0.20, stop $0.50", "anchor": "no labeled sessions; anchored to 600k-2M band", "classification": "PROPOSED" },
+      { "workKind": "small_fix", "label": "Small fix (localized, tests)", "flowgateComplexity": "medium", "tokenBudgetTotal": 2000000, "betAtFlowGateScaleMix": 287399, "usdAtBudgetEdgeAtFlowGateScaleMix": 0.08622, "observedBand": "600k-<2M", "observedBandMeanUsd": 0.051503, "observedBandP90Usd": 0.08107, "recommendedUsdSoftCap": 0.2, "recommendedUsdHardCap": 0.5, "riskTrigger": "token: R-BUDGET at > 2,000,000; USD: warn $0.20, stop $0.50", "anchor": "no labeled sessions; anchored to 600k-2M band", "classification": "PROPOSED" },
+      { "workKind": "review_verification", "label": "Review/verification", "flowgateComplexity": "medium", "tokenBudgetTotal": 2000000, "betAtFlowGateScaleMix": 287399, "usdAtBudgetEdgeAtFlowGateScaleMix": 0.08622, "observedBand": "600k-<2M", "observedBandMeanUsd": 0.051503, "observedBandP90Usd": 0.08107, "recommendedUsdSoftCap": 0.2, "recommendedUsdHardCap": 0.5, "riskTrigger": "token: R-BUDGET at > 2,000,000; USD: warn $0.20, stop $0.50", "anchor": "no labeled sessions; anchored to 600k-2M band", "classification": "PROPOSED" },
+      { "workKind": "feature_change", "label": "Feature/change (multi-file)", "flowgateComplexity": "high", "tokenBudgetTotal": 6000000, "betAtFlowGateScaleMix": 862196, "usdAtBudgetEdgeAtFlowGateScaleMix": 0.258659, "observedBand": "2M-<10M", "observedBandMeanUsd": 0.11445, "observedBandP90Usd": 0.167497, "recommendedUsdSoftCap": 0.5, "recommendedUsdHardCap": 1.5, "riskTrigger": "token: R-BUDGET at > 6,000,000; USD: warn $0.50, stop $1.50", "anchor": "no labeled sessions; anchored to 2M-10M band", "classification": "PROPOSED" },
+      { "workKind": "large_build", "label": "Large/multi-repo build", "flowgateComplexity": "ultra", "tokenBudgetTotal": 15000000, "betAtFlowGateScaleMix": 2155489, "usdAtBudgetEdgeAtFlowGateScaleMix": 0.646647, "observedBand": "10M-<100M", "observedBandMeanUsd": 0.324775, "observedBandP90Usd": 0.576158, "recommendedUsdSoftCap": 2.0, "recommendedUsdHardCap": 5.0, "riskTrigger": "token: R-BUDGET at > 15,000,000; USD: warn $2.00, stop $5.00", "anchor": "no labeled sessions; anchored to 10M-100M band", "classification": "PROPOSED" }
+    ],
+    "riskTriggers": {
+      "today": "R-BUDGET deny on write/read actions while an open token-budget RK exists; owner approval clears until next emit changes tokenUsage.",
+      "recommended": [
+        "one owner approval per change: approval raises the budget watermark (e.g. to next tier or used + 50%) instead of re-creating an RK on every emit",
+        "separate work-volume guard (raw token budget ladder 600k/2M/6M/15M) from cost guard (USD soft/hard cap per change and per stream)",
+        "cost guard must be fed all four buckets or a USD value computed at the rate table, not raw token count",
+        "per-change usage = session cumulative at change start offset; record baseline on change creation"
+      ]
+    }
+  },
+
+  "pricing": {
+    "currentTiers": [
+      { "id": "base_intelligence", "name": "Personal Advisor", "monthlyPriceUsd": 0, "maxAgents": 1, "trialEligible": false, "billingModel": "free" },
+      { "id": "small_business_advisor", "name": "Small Business Advisor", "monthlyPriceUsd": 49, "maxAgents": 4, "trialEligible": true, "billingModel": "subscription" },
+      { "id": "enterprise_advisor", "name": "Enterprise Advisor", "monthlyPriceUsd": 199, "maxAgents": 8, "trialEligible": true, "billingModel": "subscription" },
+      { "id": "developer_intelligence", "name": "Developer Intelligence", "monthlyPriceUsd": 79, "maxAgents": 4, "trialEligible": false, "billingModel": "developer_enrollment" }
+    ],
+    "currentPricingBasis": "Flat monthly fee (or $0) for a concurrency ceiling + capability bundle. Effective concurrency = min(tier maxAgents, earned execution-stage capacity). Boost offers 24h of a higher ceiling/intelligence, proposed at the target tier's full monthly price ($49 / $199), expires automatically with no charge and automaticBilling=false. No template code references tokens, cost, usage or FlowGate. Source: template/server/governanceService.ts:94-99, 348-520, 933-971, 1067-1073, 1607-1618, 1676-1800, 1818-1875; pricingOverrides in template/data/governance-state.json:6-11.",
+    "costCoverageAtObservedSessionCost": {
+      "avgSessionUsd": 0.382746,
+      "p90SessionUsd": 0.528326,
+      "p99SessionUsd": 5.822986,
+      "maxSessionUsd": 20.075663,
+      "monthlyInferenceAtObservedCost": {
+        "20_sessions": { "avg": 7.65492, "p90": 10.56652, "p99": 116.45972 },
+        "100_sessions": { "avg": 38.2746, "p90": 52.8326, "p99": 582.2986 },
+        "500_sessions": { "avg": 191.373, "p90": 264.163, "p99": 2911.493 }
+      },
+      "breakEvenSessionsPerMonth": {
+        "base_intelligence": { "avg": 0, "p90": 0, "note": "free; no break-even, only loss" },
+        "small_business_advisor": { "avg": 128.022239, "p90": 92.745767 },
+        "enterprise_advisor": { "avg": 519.927053, "p90": 376.66138 },
+        "developer_intelligence": { "avg": 206.403202, "p90": 149.528889 }
+      },
+      "grossMarginAtListPriceBeforePlatformCost": {
+        "note": "margin = price - inference; BEFORE platform cost; negative means the flat fee loses money at that volume",
+        "small_business_advisor_49": { "20_avg": 41.34508, "100_avg": 10.7254, "100_p90": -3.8326, "500_avg": -142.373, "500_p90": -215.163 },
+        "enterprise_advisor_199": { "20_avg": 191.34508, "100_avg": 160.7254, "100_p90": 146.1674, "500_avg": 7.627, "500_p90": -65.163 },
+        "developer_intelligence_79": { "20_avg": 71.34508, "100_avg": 40.7254, "100_p90": 26.1674, "500_avg": -112.373, "500_p90": -185.163 }
+      },
+      "operatorRunRate": {
+        "observedMonthlyEquivalentUsd": 451.750352,
+        "observedSessionsPerMonth": 1180.286452,
+        "enterpriseIncludedAllowanceUsd": 119.4,
+        "enterpriseHardStopUsd": 238.8,
+        "enterpriseAllowanceCoversAvgSessions": 311.956232,
+        "observedIntensityVsEnterpriseAllowanceRatio": 3.783504,
+        "costBasedListPriceAt30PctMarginAnd10PctPlatform": 752.917253,
+        "currentEnterprisePriceAsPctOfCostBasedPrice": 26.430527,
+        "note": "Owner/agent-swarm build telemetry, not a paying-customer profile. At this intensity an Enterprise subscription priced to cover cost + 10% platform + 30% margin would be ~$753/month, not $199."
+      }
+    },
+
+    "recommendedModel": {
+      "status": "HYPOTHESIS / PROPOSAL — parameters explicit assumptions",
+      "parameters": {
+        "platformCostPctOfPrice": 0.1,
+        "targetGrossMarginPct": 0.3,
+        "includedAllowancePctOfPrice": 0.6,
+        "overageMarkupOnCost": 1.3,
+        "hardStopMultipleOfAllowance": 2.0,
+        "freeTierMonthlyCapUsd": 5.0
+      },
+      "tierSummary": [
+        { "tier": "base_intelligence", "monthlyPriceUsd": 0, "maxAgents": 1, "includedInferenceAllowanceUsd": 0, "freeTierHardCapUsd": 5, "hardStopUsd": 5, "avgSessionsWithinAllowance": 13.063494, "p90SessionsWithinAllowance": 9.463854, "avgSessionsAtHardStop": 13.063494, "breakEvenSessionsAtAvgCost": 0 },
+        { "tier": "small_business_advisor", "monthlyPriceUsd": 49, "maxAgents": 4, "includedInferenceAllowanceUsd": 29.4, "freeTierHardCapUsd": null, "hardStopUsd": 58.8, "avgSessionsWithinAllowance": 76.813344, "p90SessionsWithinAllowance": 55.64746, "avgSessionsAtHardStop": 153.626687, "p90SessionsAtHardStop": 111.29492, "breakEvenSessionsAtAvgCost": 128.022239, "breakEvenSessionsAtP90Cost": 92.745767 },
+        { "tier": "enterprise_advisor", "monthlyPriceUsd": 199, "maxAgents": 8, "includedInferenceAllowanceUsd": 119.4, "freeTierHardCapUsd": null, "hardStopUsd": 238.8, "avgSessionsWithinAllowance": 311.956232, "p90SessionsWithinAllowance": 225.996828, "avgSessionsAtHardStop": 623.912464, "p90SessionsAtHardStop": 451.993655, "breakEvenSessionsAtAvgCost": 519.927053, "breakEvenSessionsAtP90Cost": 376.66138 },
+        { "tier": "developer_intelligence", "monthlyPriceUsd": 79, "maxAgents": 4, "includedInferenceAllowanceUsd": 47.4, "freeTierHardCapUsd": null, "hardStopUsd": 94.8, "avgSessionsWithinAllowance": 123.841921, "p90SessionsWithinAllowance": 89.717334, "avgSessionsAtHardStop": 247.683843, "p90SessionsAtHardStop": 179.434667, "breakEvenSessionsAtAvgCost": 206.403202, "breakEvenSessionsAtP90Cost": 149.528889 }
+      ],
+      "workedExamples": [
+        { "tier": "base_intelligence", "sessionsPerMonth": 20, "basis": "avg_session", "inference": 7.65492, "allowance": 0, "hardStop": 5, "hardStopBinds": true, "cappedInference": 5, "revenue": 0, "margin": -5, "marginPct": null },
+        { "tier": "base_intelligence", "sessionsPerMonth": 100, "basis": "avg_session", "inference": 38.2746, "allowance": 0, "hardStop": 5, "hardStopBinds": true, "cappedInference": 5, "revenue": 0, "margin": -5, "marginPct": null },
+        { "tier": "small_business_advisor", "sessionsPerMonth": 20, "basis": "avg_session", "inference": 7.65492, "allowance": 29.4, "hardStop": 58.8, "hardStopBinds": false, "cappedInference": 7.65492, "overageBilled": 0, "revenue": 49, "platform": 4.9, "margin": 36.44508, "marginPct": 74.377714 },
+        { "tier": "small_business_advisor", "sessionsPerMonth": 100, "basis": "avg_session", "inference": 38.2746, "allowance": 29.4, "hardStop": 58.8, "hardStopBinds": false, "cappedInference": 38.2746, "overageBilled": 11.53698, "revenue": 60.53698, "platform": 4.9, "margin": 17.36238, "marginPct": 28.680618 },
+        { "tier": "small_business_advisor", "sessionsPerMonth": 100, "basis": "p90_session", "inference": 52.8326, "allowance": 29.4, "hardStop": 58.8, "hardStopBinds": false, "cappedInference": 52.8326, "overageBilled": 30.46238, "revenue": 79.46238, "platform": 4.9, "margin": 21.72978, "marginPct": 27.345997 },
+        { "tier": "small_business_advisor", "sessionsPerMonth": 500, "basis": "avg_session", "inference": 191.373, "allowance": 29.4, "hardStop": 58.8, "hardStopBinds": true, "cappedInference": 58.8, "overageBilled": 38.22, "revenue": 87.22, "platform": 4.9, "margin": 23.52, "marginPct": 26.966292, "note": "flat $49 cannot carry 500 avg sessions; hard stop binds and caps the month at $58.80 inference" },
+        { "tier": "enterprise_advisor", "sessionsPerMonth": 20, "basis": "avg_session", "inference": 7.65492, "allowance": 119.4, "hardStop": 238.8, "hardStopBinds": false, "cappedInference": 7.65492, "overageBilled": 0, "revenue": 199, "platform": 19.9, "margin": 171.44508, "marginPct": 86.153307 },
+        { "tier": "enterprise_advisor", "sessionsPerMonth": 100, "basis": "avg_session", "inference": 38.2746, "allowance": 119.4, "hardStop": 238.8, "hardStopBinds": false, "cappedInference": 38.2746, "overageBilled": 0, "revenue": 199, "platform": 19.9, "margin": 140.8254, "marginPct": 70.766533 },
+        { "tier": "enterprise_advisor", "sessionsPerMonth": 100, "basis": "p90_session", "inference": 52.8326, "allowance": 119.4, "hardStop": 238.8, "hardStopBinds": false, "cappedInference": 52.8326, "overageBilled": 0, "revenue": 199, "platform": 19.9, "margin": 126.2674, "marginPct": 63.450955 },
+        { "tier": "enterprise_advisor", "sessionsPerMonth": 500, "basis": "avg_session", "inference": 191.373, "allowance": 119.4, "hardStop": 238.8, "hardStopBinds": false, "cappedInference": 191.373, "overageBilled": 93.5649, "revenue": 292.5649, "platform": 19.9, "margin": 81.2919, "marginPct": 27.785937 },
+        { "tier": "enterprise_advisor", "sessionsPerMonth": 500, "basis": "p90_session", "inference": 264.163, "allowance": 119.4, "hardStop": 238.8, "hardStopBinds": true, "cappedInference": 238.8, "overageBilled": 155.22, "revenue": 354.22, "platform": 19.9, "margin": 95.52, "marginPct": 26.966292, "note": "hard stop caps month at $238.80 inference" },
+        { "tier": "developer_intelligence", "sessionsPerMonth": 100, "basis": "avg_session", "inference": 38.2746, "allowance": 47.4, "hardStop": 94.8, "hardStopBinds": false, "cappedInference": 38.2746, "overageBilled": 0, "revenue": 79, "platform": 7.9, "margin": 32.8254, "marginPct": 41.551139 },
+        { "tier": "developer_intelligence", "sessionsPerMonth": 100, "basis": "p90_session", "inference": 52.8326, "allowance": 47.4, "hardStop": 94.8, "hardStopBinds": false, "cappedInference": 52.8326, "overageBilled": 7.06238, "revenue": 86.06238, "platform": 7.9, "margin": 25.32978, "marginPct": 29.431884 }
+      ],
+      "fullWorkedExamples": "all 24 rows (4 tiers x 3 volumes x avg/p90) are in analysis-output.json -> pricing.recommendedModel.workedExamples",
+      "boost": {
+        "durationHours": 24,
+        "observedDaily": { "usdPerActiveDay": 18.778005, "peakDayUsd": 75.371552, "peakDaySessions": 61, "p95ActiveDayUsd": 51.527768 },
+        "perStream24hUsd": 10,
+        "capsAtFullCeiling": { "small_business_boost_4_streams": 40, "enterprise_boost_8_streams": 80 },
+        "capMatrixByEarnedStage": [
+          { "boostProduct": "small_business_advisor", "stage": 1, "effectiveStreams": 1, "capUsd24h": 10 },
+          { "boostProduct": "small_business_advisor", "stage": 2, "effectiveStreams": 2, "capUsd24h": 20 },
+          { "boostProduct": "small_business_advisor", "stage": 3, "effectiveStreams": 4, "capUsd24h": 40 },
+          { "boostProduct": "small_business_advisor", "stage": 4, "effectiveStreams": 4, "capUsd24h": 40 },
+          { "boostProduct": "enterprise_advisor", "stage": 1, "effectiveStreams": 1, "capUsd24h": 10 },
+          { "boostProduct": "enterprise_advisor", "stage": 2, "effectiveStreams": 2, "capUsd24h": 20 },
+          { "boostProduct": "enterprise_advisor", "stage": 3, "effectiveStreams": 4, "capUsd24h": 40 },
+          { "boostProduct": "enterprise_advisor", "stage": 4, "effectiveStreams": 8, "capUsd24h": 80 }
+        ],
+        "workedExample": {
+          "small_business_boost_4_streams_x_6_sessions": { "sessions": 24, "expectedUsdAtAvg": 9.185904, "p90Usd": 12.679824, "capUsd24h": 40, "headroomVsAvg": 4.354498 },
+          "enterprise_boost_8_streams_x_6_sessions": { "sessions": 48, "expectedUsdAtAvg": 18.371808, "p90Usd": 25.359648, "capUsd24h": 80, "headroomVsAvg": 4.354498 }
+        },
+        "unlimitedRepeatExposure": {
+          "small_business_boost_full_x_30_44_days": 1217.6,
+          "enterprise_boost_full_x_30_44_days": 2435.2,
+          "finding": "template code checks alreadyBoostedOrActive only for status active|converted (governanceService.ts:1607-1618) and offerTrial blocks only an existing active Boost for the same product (1694-1699); an expired Boost can be re-offered, so sequential free 24h Boosts have no lifetime limit",
+          "recommendation": "at most one Boost per tier per 30 days, or a paid Boost; always enforce the 24h hard cap"
+        }
+      },
+      "concurrencyAndRewards": {
+        "executionStages": [
+          { "stage": 1, "name": "Framing & Discovery", "earnedConcurrencyCapacity": 1 },
+          { "stage": 2, "name": "Model & Market Validated", "earnedConcurrencyCapacity": 2 },
+          { "stage": 3, "name": "Acquisition & Feedback Verified", "earnedConcurrencyCapacity": 4 },
+          { "stage": 4, "name": "Earned Scaled Execution", "earnedConcurrencyCapacity": 8 }
+        ],
+        "tierMaxAgents": { "base_intelligence": 1, "small_business_advisor": 4, "enterprise_advisor": 8, "developer_intelligence": 4 },
+        "effectiveConcurrencyByStage": {
+          "base_intelligence": [1, 1, 1, 1],
+          "small_business_advisor": [1, 2, 4, 4],
+          "enterprise_advisor": [1, 2, 4, 8],
+          "developer_intelligence": [1, 2, 4, 4]
+        },
+        "designRule": "Rewards (earned stage, readiness, preserved deliverables) gate quality and parallelism; pricing (tier/Boost/allowance) gates capacity and cost. Neither may raise the other without a budget envelope. effective_concurrency = min(tier maxAgents, earnedConcurrencyCapacity); the cost cap, Boost cap and FlowGate budget must be computed from effective_concurrency, not from the purchased ceiling."
+      },
+      "rewardsToFlowGateBudgetLink": {
+        "existsToday": false,
+        "evidence": "template/ has zero matches for token_budget|tokenBudget|flowgate|tokenUsage|cacheRead|usage_event|costUsd|inferenceCost|token-meter across all text files; reward strings are manifest metadata only: spec/developer-ui-action-manifests.sample.json:65,128,198,270 ('Consistent density...', 'Temporary capability & ceiling Boost with preserved work records', 'Higher earned execution stage and parallel agent eligibility', 'Fast single-click...'); template/docs/AI_OS_UI_SHELL_DEVELOPER_SPEC.md:129 ('Earned execution stage unlock', 'Preserved plan deliverable'); client.js embeds the sample and reads /token-monitor/usage only for the Project Manager Telemetry display (client.js:10644,10727-10745).",
+        "proposedLink": "Every effective concurrent stream carries a FlowGate token budget and a USD budget. Per-stream budgets: monthly soft $60 / hard $120; daily soft $10 / hard $25; monthly tokens soft 6B / hard 12B; daily tokens soft 250M / hard 500M. Tier ceiling x per-stream = worst-case ceiling. Boost raises agents only up to min(boosted ceiling, earned capacity) and opens a 24h cap = effective streams x $10; expiry closes the cap. FlowGate change budgets (token ladder 600k/2M/6M/15M + USD soft/hard caps) enforce the per-change envelope inside each stream.",
+        "rewardStringsVerified": [
+          "Earned execution stage unlock",
+          "Temporary capability & ceiling Boost with preserved work records",
+          "Higher earned execution stage and parallel agent eligibility",
+          "Preserved plan deliverable",
+          "Structured Outputs -> Preserved Workspace Work Records (template/docs/AI_OS_UI_SHELL_DEVELOPER_SPEC.md)"
+        ]
+      },
+      "perStreamBudgets": {
+        "derivation": {
+          "observedMonthlyEquivalentUsd": 451.750352,
+          "observedMonthlyEquivalentTokens": 36160605156,
+          "observedActiveDayUsd": 18.778005,
+          "observedActiveDayTokens": 1503095765,
+          "divideBy8Streams": { "usdPerStreamPerMonth": 56.468794, "tokensPerStreamPerMonth": 4520075645, "usdPerStreamPerActiveDay": 2.347251, "tokensPerStreamPerActiveDay": 187886971 },
+          "rounding": "monthly soft = round up(observed/8); hard = 2x soft; daily USD soft $10 = 4.3x observed/8 active-day mean $2.35; daily USD hard $25; daily token soft 250M, hard 500M; monthly token soft 6B, hard 12B"
+        },
+        "perStream": { "monthlySoftUsd": 60, "monthlyHardUsd": 120, "dailySoftUsd": 10, "dailyHardUsd": 25, "monthlyTokenSoft": 6000000000, "monthlyTokenHard": 12000000000, "dailyTokenSoft": 250000000, "dailyTokenHard": 500000000 },
+        "freeTierOverride": { "monthlyHardUsd": 5, "dailyHardUsd": 1, "monthlyTokenHard": 250000000, "dailyTokenHard": 50000000 }
+      },
+      "tierEnvelopes": [
+        { "tier": "base_intelligence", "monthlyPriceUsd": 0, "ceilingAgents": 1, "monthlyCostCeilingSoftUsd": 5, "monthlyCostCeilingHardUsd": 5, "dailyCostCeilingHardUsd": 1, "monthlyTokenCeilingHard": 250000000, "dailyTokenCeilingHard": 50000000, "note": "free tier override; no Boost" },
+        { "tier": "small_business_advisor", "monthlyPriceUsd": 49, "ceilingAgents": 4, "monthlyCostCeilingSoftUsd": 240, "monthlyCostCeilingHardUsd": 480, "dailyCostCeilingSoftUsd": 40, "dailyCostCeilingHardUsd": 100, "monthlyTokenCeilingSoft": 24000000000, "monthlyTokenCeilingHard": 48000000000, "dailyTokenCeilingSoft": 1000000000, "dailyTokenCeilingHard": 2000000000, "expectedMonthlyInferenceAtAvgCost100Sessions": 38.2746, "note": "ceiling = 4 x per-stream; worst-case liability bound, not expected usage" },
+        { "tier": "enterprise_advisor", "monthlyPriceUsd": 199, "ceilingAgents": 8, "monthlyCostCeilingSoftUsd": 480, "monthlyCostCeilingHardUsd": 960, "dailyCostCeilingSoftUsd": 80, "dailyCostCeilingHardUsd": 200, "monthlyTokenCeilingSoft": 48000000000, "monthlyTokenCeilingHard": 96000000000, "dailyTokenCeilingSoft": 2000000000, "dailyTokenCeilingHard": 4000000000, "expectedMonthlyInferenceAtAvgCost100Sessions": 38.2746, "note": "ceiling = 8 x per-stream; worst-case liability bound, not expected usage" },
+        { "tier": "developer_intelligence", "monthlyPriceUsd": 79, "ceilingAgents": 4, "monthlyCostCeilingSoftUsd": 240, "monthlyCostCeilingHardUsd": 480, "dailyCostCeilingSoftUsd": 40, "dailyCostCeilingHardUsd": 100, "monthlyTokenCeilingSoft": 24000000000, "monthlyTokenCeilingHard": 48000000000, "dailyTokenCeilingSoft": 1000000000, "dailyTokenCeilingHard": 2000000000, "expectedMonthlyInferenceAtAvgCost100Sessions": 38.2746, "note": "ceiling = 4 x per-stream; worst-case liability bound, not expected usage" }
+      ]
+    }
+  },
+
+  "assumptions": [
+    "Cost = DeepSeek V4.1 Flash peak list rates applied to all four token buckets for all models; off-peak is half; this is not invoice-verified.",
+    "One session = one projection-cache JSON entry with non-zero cumulative usage; 29 zero-usage entries excluded to match pm_token_usage.",
+    "Session day = UTC day of identity.createdAt (session start), not per-request time.",
+    "Percentiles are nearest-rank on ascending observed values.",
+    "Observed usage is one operator/agent-swarm build machine over 62 days; it is not a paying-customer distribution and includes the pilot's own heavy agent runs.",
+    "Work-kind budgets are proposals mapped from token-size bands because no work-kind label exists; only band cost is measured.",
+    "Pricing parameters (platform cost 10% of price, target margin 30%, allowance 60% of price, overage 1.3x cost, hard stop 2x allowance, free cap $5/month, per-stream budgets, Boost cap $10/stream/24h) are explicit hypotheses for owner decision, not observed facts.",
+    "Session cost distribution is assumed stationary for the 20/100/500-session scenarios; heavy-tail risk is addressed separately by hard stops and caps.",
+    "Boost cost assumes the same per-session cost distribution; no Boost has been run against paying customers (template state is a demo snapshot with trials=[])."
+  ],
+
+  "unknowns": [
+    "Platform cost per tenant/month (hosting, storage, egress, payments, support, observability) — unmeasured; margins are before platform cost.",
+    "Willingness to pay and plan mix — no customer/payment data in telemetry or template state.",
+    "Invoice-verified pricing: off-peak share, provider discounts, non-DeepSeek model rates; especially mai-code-2 (8.0% of modeled cost) and gemini/anthropic.",
+    "Per-work-kind and per-change actual cost: no work_kind, change_id, task_id, outcome label; FlowGate A-001 bucket split not persisted.",
+    "Per-project, per-agent, per-container cost: project usage_event store empty; no agent_id/stream_id in projection.",
+    "Benefit/cost of concurrency: incremental cost per extra stream is unmeasured; observed sessions are not tagged with concurrency.",
+    "Effect of Boost and earned stages on usage: no Boost was exercised on real customers; template state is demo-only.",
+    "Retry/rework cost and cost per accepted outcome: no per-request timeline, no outcome labels.",
+    "Effect of context-compaction / cache-hit policy changes on cost per session — the dominant cost lever (cacheRead share 98.8% of tokens).",
+    "Peak vs off-peak scheduling mix (if off-peak is half, actual invoice could be materially below the list estimate)."
+  ],
+
+  "decisionsNeededFromOwner": [
+    "Raise FlowGate limits.token_budget.low 200,000 -> 600,000 (or route A-001-type analysis to medium) and fix the approve->emit->new-RK retrigger (one approval per change or approval watermark).",
+    "Approve the token budget ladder 600k/2M/6M/15M and the per-work-kind USD soft/hard caps, or set different numbers.",
+    "Choose the pricing architecture: included allowance + metered overage at 1.3x cost + hard stop at 2x allowance, versus a pure flat fair-use cap.",
+    "Confirm/override the assumed parameters: platform cost 10% of price, target gross margin 30%, allowance 60% of price, free tier $5/month cap.",
+    "Boost policy: $10/stream/24h cap and one Boost per tier per 30 days (or paid Boost); decide whether unlimited sequential free Boosts are intentional.",
+    "Decide whether the observed operator run-rate ($451.75/mo; ~$753/mo cost-based Enterprise-equivalent price) is internal R&D or a tier that must be sold at that price.",
+    "Approve usage_event persistence per request with project/agent/container/change/work-kind/outcome/model/bucket/cost fields, and fix the Project Manager Telemetry tab to label global cache spend vs project ledger.",
+    "Approve per-stream budgets: monthly $60/$120, daily $10/$25, tokens 6B/12B monthly and 250M/500M daily."
+  ],
+
+  "citations": [
+    { "claim": "FlowGate default token budgets 200k/600k/1.2M/2M", "ref": "src/core/store/config.ts:55; .flowgate/config.yaml:14-18 (pinned C:/Users/jason/.dsh-pin-0.2.1/src/dsh-flowgate)" },
+    { "claim": "FlowGate counts all four buckets unweighted", "ref": "src/host/projection/context.ts:86-105 (tokenUsageFromProjection), :108-130 (readTokenUsage), :157 (setTokenUsageSource)" },
+    { "claim": "Host reports cumulative main-session usage on every emit", "ref": "src/host/runtime.ts:750-760; src/host/projection/context.ts:157" },
+    { "claim": "Over-budget raises RK; R-BUDGET denies until approval; retriggers on next emit", "ref": "src/core/engine.ts:2858-2884 (recordTokenUsage), :2200-2216 (R-BUDGET)" },
+    { "claim": "A-001 observed usage and approvals", "ref": ".flowgate/changes/A-001/status.json:58-99,197; .flowgate/state/ledger.jsonl seq 9,10,12,17,22,23,26,27,28; docs/audits/aios-flowgate-in-place-2026-12-30.md:81-98" },
+    { "claim": "Tier prices and maxAgents", "ref": "template/server/governanceService.ts:94-99 (DEFAULT_PRICES), :348-520 (buildCatalog; maxAgents at 358,401,451,501; trialEligible at 360,403,453,503); template/data/governance-state.json:6-11 (pricingOverrides)" },
+    { "claim": "Boost 24h, no auto charge; expiry", "ref": "template/server/governanceService.ts:33 (BOOST_DURATION_MS), :933-971 (enforceTrialExpirations), :1676-1738 (offerTrial), :1740-1800 (recordTrialConsentAndMaybeActivate), :1818-1875 (confirmPaidPurchase)" },
+    { "claim": "Repeatable Boost after expiry", "ref": "template/server/governanceService.ts:1607-1618 (alreadyBoostedOrActive checks active|converted), :1694-1699 (offerTrial blocks only existingActive)" },
+    { "claim": "Earned execution stage capacities 1/2/4/8 and effective concurrency = min", "ref": "template/server/governanceService.ts:974-1046 (computeExecutionStage; earnedConcurrencyCapacity at 990,1002,1014,1027,1039), :1067-1073 (effectiveConcurrencyLimit), :1116-1135 (getNextRecommendedProduct)" },
+    { "claim": "RULE 1 / RULE 2 upgrade logic", "ref": "template/server/governanceService.ts:1479, :1553" },
+    { "claim": "Rewards strings and no token/cost/FlowGate linkage in template", "ref": "spec/developer-ui-action-manifests.sample.json:65,128,198,270; template/docs/AI_OS_UI_SHELL_DEVELOPER_SPEC.md:129; grep over template text files for token_budget|tokenBudget|flowgate|tokenUsage|cacheRead|usage_event|costUsd|inferenceCost|token-meter returned 0 matches; bare 'budget' hits are cpuMsBudget/resourceBudget/design token/action/latency budgets; bare 'cost' hits are 'zero cost' capability text and retry-cost notes" },
+    { "claim": "Project usage_event empty", "ref": "mcp__board__project_usage_get(projectId='P-22', windowSeconds=7776000) at 2026-12-31T05:17:13.403Z: tracked=true, events=0, costUsd=null, byModel/byAgent/byDay/recent all empty" },
+    { "claim": "Project Manager Telemetry tab shows cache-global /token-monitor/usage", "ref": "client.js:10642-10659 (fetch /token-monitor/usage?period=; sums four buckets), client.js:10727-10745 (renders Actual, Sessions, Tokens, Comparison, daily bars), spec/desktop-shell-api.json:581-588, :734-738" },
+    { "claim": "Telemetry aggregate and rates", "ref": "pm_token_usage(period=all) at 2026-12-31T05:11:46.409Z: scanned 2433, sessions 2404, actual $919.805566968, ratesVersion/pricedAt 2026-12-07; briefing baseline 2026-12-31T05:09:15Z: 2403 sessions, $919.6582365; pinned snapshot analysis-output.json generatedAt 2026-12-31T05:18:07.641Z" }
+  ]
+}

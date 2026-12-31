@@ -1478,6 +1478,60 @@
           "REQ-012",
           "REQ-013"
         ]
+      },
+      {
+        "path": "docs/decisions/2026-12-30-budget-pricing-audit-proposal.md",
+        "action": "create",
+        "responsibility": "Budget/pricing/rewards audit findings and PROPOSED owner decisions D-BUDGET-01..11; no config, pricing, template or FlowGate change applied",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "research/budget-audit/audit-report.md",
+        "action": "create",
+        "responsibility": "Budget-auditor report: telemetry Q1-Q6, findings F-BUDGET-01..12, recommendations, owner decisions, limits, verdict; research artifact, not implementation",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "research/budget-audit/telemetry-review.md",
+        "action": "create",
+        "responsibility": "Telemetry review: sources, coverage, token buckets, distributions, anomalies, extraction trap, gaps",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "research/budget-audit/pricing-model.json",
+        "action": "create",
+        "responsibility": "Machine-readable model: rates, formulas, distributions, FlowGate budget mapping, pricing/Boost/concurrency worked examples, rewards linkage, assumptions, unknowns, decisions",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "research/budget-audit/analyze.mjs",
+        "action": "create",
+        "responsibility": "Deterministic read-only builtins-only auditor; recomputes aggregates from the session projection cache; no secrets or session content",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "research/budget-audit/analysis-output.json",
+        "action": "create",
+        "responsibility": "Pinned snapshot 2026-12-31T05:18:07.641Z of the auditor aggregate (2,404 sessions, 73.65B tokens, $920.12)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
       }
     ],
     "moduleMap": [

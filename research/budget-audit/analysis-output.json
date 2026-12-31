@@ -1,0 +1,3399 @@
+{
+  "schema": "budget-audit/analysis-output@1",
+  "generatedAt": "2026-12-31T05:18:07.641Z",
+  "rates": {
+    "label": "DeepSeek V4.1 Flash (peak list)",
+    "pricedAt": "2026-12-07",
+    "inputPerMTok": 0.3,
+    "cacheReadPerMTok": 0.006,
+    "cacheWritePerMTok": 0.3,
+    "outputPerMTok": 1.2
+  },
+  "methodology": {
+    "unit": "session (one projection-cache JSON entry with non-zero cumulative usage)",
+    "tokenTotal": "uncachedInputTokens + outputTokens + cacheReadTokens + cacheWriteTokens",
+    "costFormula": "USD = (input*0.30 + output*1.20 + cacheRead*0.006 + cacheWrite*0.30)/1e6",
+    "billableEquivalentTokens": "BET = input + 4*output + 0.02*cacheRead + 1*cacheWrite = USD / (0.30/1e6)",
+    "percentile": "nearest-rank on ascending values: sorted[ceil(q*n)-1]",
+    "dayAttribution": "UTC day of identity.createdAt (session start), not per-request time",
+    "costBasis": "all models priced at DeepSeek V4.1 Flash peak list rates; non-DeepSeek models are approximated, not their real price",
+    "noSessionContent": "only numeric aggregates and model/preset labels are emitted; titles, prompts, messages, ids and raw cwd are never printed"
+  },
+  "dataQuality": {
+    "cacheDir": "C:\\Users\\jason\\.dsh\\storages\\session_projcache\\sessions",
+    "scannedAt": "2026-12-31T05:18:07.641Z",
+    "cacheFilesTotal": 2435,
+    "jsonFiles": 2433,
+    "tmpFilesExcluded": 2,
+    "parseFailures": 0,
+    "missingTotalsOrRecord": 0,
+    "missingCreatedAt": 0,
+    "zeroUsageSessions": 29,
+    "zeroUsageModels": {
+      "<none>": 23,
+      "deepseek-flash": 3,
+      "anthropic/claude-sonnet-5": 2,
+      "qwen3.8:27b": 1
+    },
+    "zeroUsageBlankBreakdown": {
+      "blankTrue": 18,
+      "blankFalse": 8,
+      "blankMissing": 3
+    },
+    "countedSessions": 2404,
+    "tokenUsageVersions": {
+      "2": 2277,
+      "3": 156
+    },
+    "dateRange": {
+      "firstDay": "2026-10-31",
+      "lastDay": "2026-12-31",
+      "calendarDays": 62,
+      "activeDays": 49
+    },
+    "extractionTrap": "tokenMeasurement.val.usage (and .anchor.usage) is only the last step/context usage; cumulative usage lives in tokenUsage.val.totals. Using tokenMeasurement undercounts catastrophically (naive parse ≈ 614M raw tokens ≈ $13.74 vs 73.6B ≈ $919.8).",
+    "extractionTrapCheck": {
+      "filesWithTokenMeasurement": 2263,
+      "stepsWithUsage": 2220,
+      "naiveSum": {
+        "input": 5102322,
+        "output": 7161489,
+        "cacheRead": 602072173,
+        "cacheWrite": 7644,
+        "total": 614343628,
+        "usdAtDeepSeekFlashRates": 13.73921
+      },
+      "ratioNaiveToCorrectTotalTokens": 0.008341,
+      "ratioNaiveToCorrectUsd": 0.014932,
+      "note": "Summing the last-step usage across the sessions that carry it yields ~614.3M tokens / ~$13.74, i.e. 0.83% of the true ~73.65B tokens and 1.49% of the true ~$920. Any parser that reads tokenMeasurement instead of tokenUsage under-reports tokens by ~120× and cost by ~67×."
+    }
+  },
+  "reconciliation": {
+    "baseline": {
+      "generatedAt": "2026-12-31T05:09:15Z",
+      "scannedCacheEntries": 2432,
+      "sessions": 2403,
+      "tokens": {
+        "inputTokens": 652381144,
+        "outputTokens": 237733545,
+        "cacheReadTokens": 72718806600,
+        "cacheWriteTokens": 7835999
+      },
+      "actualUsd": 919.6582365,
+      "pricedAt": "2026-12-07",
+      "rates": {
+        "label": "DeepSeek V4.1 Flash (peak list)",
+        "pricedAt": "2026-12-07",
+        "inputPerMTok": 0.3,
+        "cacheReadPerMTok": 0.006,
+        "cacheWritePerMTok": 0.3,
+        "outputPerMTok": 1.2
+      }
+    },
+    "live": {
+      "generatedAt": "2026-12-31T05:18:07.641Z",
+      "jsonFiles": 2433,
+      "zeroUsageSessionsExcluded": 29,
+      "sessionsCounted": 2404,
+      "totals": {
+        "inputTokens": 652582652,
+        "outputTokens": 237897009,
+        "cacheReadTokens": 72753376840,
+        "cacheWriteTokens": 7835999,
+        "totalTokens": 73651692500,
+        "usd": 920.122267,
+        "tokenSharePct": {
+          "input": 0.886039,
+          "output": 0.323003,
+          "cacheRead": 98.780319,
+          "cacheWrite": 0.010639
+        },
+        "costSharePct": {
+          "input": 21.277041,
+          "output": 31.025921,
+          "cacheRead": 47.44155,
+          "cacheWrite": 0.255488
+        },
+        "costByBucketUsd": {
+          "input": 195.774796,
+          "output": 285.476411,
+          "cacheRead": 436.520261,
+          "cacheWrite": 2.3508
+        },
+        "costPerMillionRawTokens": 0.012493,
+        "billableEquivalentTokens": 3067074223.8,
+        "cacheReadShareOfTokensPct": 98.780319,
+        "cacheReadShareOfCostPct": 47.44155
+      }
+    },
+    "deltaLiveMinusBaseline": {
+      "input": 201508,
+      "output": 163464,
+      "cacheRead": 34570240,
+      "cacheWrite": 0,
+      "total": 34935212,
+      "usd": 0.464031,
+      "sessions": 1
+    },
+    "lateSessionsCreatedAfterBaseline": {
+      "count": 1,
+      "tokens": {
+        "input": 106020,
+        "output": 78250,
+        "cacheRead": 7089408,
+        "cacheWrite": 0,
+        "total": 7273678
+      },
+      "usd": 0.168242
+    },
+    "preExistingSessionsAtOrBeforeBaseline": {
+      "count": 2403,
+      "tokens": {
+        "input": 652476632,
+        "output": 237818759,
+        "cacheRead": 72746287432,
+        "cacheWrite": 7835999,
+        "total": 73644418822
+      },
+      "usd": 919.954025
+    },
+    "inferredInFlightGrowthOfPreExistingSessions": {
+      "input": 95488,
+      "output": 85214,
+      "cacheRead": 27480832,
+      "cacheWrite": 0,
+      "total": 27661534,
+      "usd": 0.295789,
+      "note": "Residual = (live − baseline) − (new sessions created after baseline). It is growth of sessions that already existed at the snapshot instant; the cache stores only current totals, so this is inferred, not per-session measured."
+    },
+    "countReconciliation": {
+      "baselineScannedCacheEntries": 2432,
+      "baselineZeroUsageExcluded": 29,
+      "liveJsonFiles": 2433,
+      "liveTmpFilesExcluded": 2,
+      "liveZeroUsageExcluded": 29,
+      "liveNonZeroSessions": 2404,
+      "lateNonZeroSessions": 1,
+      "check": "2403 baseline + 1 late − 0 = 2404 (live counted 2404)"
+    },
+    "notes": [
+      "Live cache is a moving target: our own audit sessions are in the cache and grow while scanning.",
+      "pm_token_usage calls at 05:09:15Z and 05:11:46Z already differed (2403 vs 2404 sessions, $919.6582365 vs $919.8055670); that is live growth, not disagreement.",
+      "Baseline `inputTokens` maps to uncachedInputTokens; `totalTokens` = input + output + cacheRead + cacheWrite."
+    ]
+  },
+  "totals": {
+    "sessions": 2404,
+    "inputTokens": 652582652,
+    "outputTokens": 237897009,
+    "cacheReadTokens": 72753376840,
+    "cacheWriteTokens": 7835999,
+    "totalTokens": 73651692500,
+    "usd": 920.122267,
+    "tokenSharePct": {
+      "input": 0.886039,
+      "output": 0.323003,
+      "cacheRead": 98.780319,
+      "cacheWrite": 0.010639
+    },
+    "costSharePct": {
+      "input": 21.277041,
+      "output": 31.025921,
+      "cacheRead": 47.44155,
+      "cacheWrite": 0.255488
+    },
+    "costByBucketUsd": {
+      "input": 195.774796,
+      "output": 285.476411,
+      "cacheRead": 436.520261,
+      "cacheWrite": 2.3508
+    },
+    "costPerMillionRawTokens": 0.012493,
+    "billableEquivalentTokens": 3067074223.8,
+    "cacheReadShareOfTokensPct": 98.780319,
+    "cacheReadShareOfCostPct": 47.44155,
+    "tokenDistributionPerSession": {
+      "n": 2404,
+      "min": 13638,
+      "mean": 30637143.302829,
+      "p50": 7380818,
+      "p75": 14451018,
+      "p90": 40935823,
+      "p95": 128744706,
+      "p99": 538565428,
+      "max": 1827078266
+    },
+    "costDistributionPerSessionUsd": {
+      "n": 2404,
+      "min": 0.0012,
+      "mean": 0.382746,
+      "p50": 0.137543,
+      "p75": 0.225127,
+      "p90": 0.528326,
+      "p95": 1.503555,
+      "p99": 5.822986,
+      "max": 20.075663
+    }
+  },
+  "concentration": {
+    "top1Sessions": {
+      "sessions": 1,
+      "pctOfSessions": 0.041597,
+      "usd": 20.075663,
+      "costSharePct": 2.181847,
+      "tokens": 1827078266,
+      "tokenSharePct": 2.480701
+    },
+    "top10Sessions": {
+      "sessions": 10,
+      "pctOfSessions": 0.415973,
+      "usd": 120.507242,
+      "costSharePct": 13.096873,
+      "tokens": 11638686923,
+      "tokenSharePct": 15.802335
+    },
+    "top24Sessions": {
+      "sessions": 24,
+      "pctOfSessions": 0.998336,
+      "usd": 213.913166,
+      "costSharePct": 23.248341,
+      "tokens": 20306136742,
+      "tokenSharePct": 27.570496
+    },
+    "top1Pct": {
+      "sessions": 24,
+      "pctOfSessions": 0.998336,
+      "usd": 213.913166,
+      "costSharePct": 23.248341,
+      "tokens": 20306136742,
+      "tokenSharePct": 27.570496
+    },
+    "top5Pct": {
+      "sessions": 120,
+      "pctOfSessions": 4.991681,
+      "usd": 504.967852,
+      "costSharePct": 54.880516,
+      "tokens": 46492256618,
+      "tokenSharePct": 63.124492
+    },
+    "top10Pct": {
+      "sessions": 240,
+      "pctOfSessions": 9.983361,
+      "usd": 602.630334,
+      "costSharePct": 65.494593,
+      "tokens": 54675631012,
+      "tokenSharePct": 74.235403
+    }
+  },
+  "heavySessionThresholds": {
+    "ge_0.5_usd": {
+      "sessions": 257,
+      "pctOfSessions": 10.690516,
+      "usd": 611.392625,
+      "costSharePct": 66.446889
+    },
+    "ge_1_usd": {
+      "sessions": 146,
+      "pctOfSessions": 6.073211,
+      "usd": 536.630792,
+      "costSharePct": 58.321683
+    },
+    "ge_2_usd": {
+      "sessions": 98,
+      "pctOfSessions": 4.076539,
+      "usd": 465.908084,
+      "costSharePct": 50.635454
+    },
+    "ge_5_usd": {
+      "sessions": 36,
+      "pctOfSessions": 1.497504,
+      "usd": 280.60481,
+      "costSharePct": 30.49647
+    },
+    "ge_10_usd": {
+      "sessions": 7,
+      "pctOfSessions": 0.291181,
+      "usd": 92.429826,
+      "costSharePct": 10.045385
+    },
+    "ge_20_usd": {
+      "sessions": 1,
+      "pctOfSessions": 0.041597,
+      "usd": 20.075663,
+      "costSharePct": 2.181847
+    }
+  },
+  "topSessionsByCost": [
+    {
+      "rank": 1,
+      "day": "2026-12-28",
+      "model": "deepseek-flash",
+      "tokens": 1827078266,
+      "inputTokens": 13170743,
+      "outputTokens": 4389443,
+      "cacheReadTokens": 1809518080,
+      "cacheWriteTokens": 0,
+      "usd": 20.075663,
+      "cacheReadShareOfTokensPct": 99.038893,
+      "turns": 129,
+      "steps": 3929
+    },
+    {
+      "rank": 2,
+      "day": "2026-11-02",
+      "model": "deepseek-flash",
+      "tokens": 1468383687,
+      "inputTokens": 9165138,
+      "outputTokens": 2836981,
+      "cacheReadTokens": 1456381568,
+      "cacheWriteTokens": 0,
+      "usd": 14.892208,
+      "cacheReadShareOfTokensPct": 99.182631,
+      "turns": 517,
+      "steps": 3267
+    },
+    {
+      "rank": 3,
+      "day": "2026-12-24",
+      "model": "deepseek-flash",
+      "tokens": 981207523,
+      "inputTokens": 10075580,
+      "outputTokens": 3290151,
+      "cacheReadTokens": 967841792,
+      "cacheWriteTokens": 0,
+      "usd": 12.777906,
+      "cacheReadShareOfTokensPct": 98.637828,
+      "turns": 131,
+      "steps": 1786
+    },
+    {
+      "rank": 4,
+      "day": "2026-11-09",
+      "model": "deepseek-flash",
+      "tokens": 1125701033,
+      "inputTokens": 6471346,
+      "outputTokens": 2299255,
+      "cacheReadTokens": 1116930432,
+      "cacheWriteTokens": 0,
+      "usd": 11.402092,
+      "cacheReadShareOfTokensPct": 99.220877,
+      "turns": 272,
+      "steps": 2467
+    },
+    {
+      "rank": 5,
+      "day": "2026-12-21",
+      "model": "deepseek-flash",
+      "tokens": 1010769623,
+      "inputTokens": 8428037,
+      "outputTokens": 2314066,
+      "cacheReadTokens": 1000027520,
+      "cacheWriteTokens": 0,
+      "usd": 11.305455,
+      "cacheReadShareOfTokensPct": 98.937235,
+      "turns": 169,
+      "steps": 1840
+    },
+    {
+      "rank": 6,
+      "day": "2026-11-05",
+      "model": "deepseek-flash",
+      "tokens": 1204577850,
+      "inputTokens": 5607707,
+      "outputTokens": 1799839,
+      "cacheReadTokens": 1197170304,
+      "cacheWriteTokens": 0,
+      "usd": 11.025141,
+      "cacheReadShareOfTokensPct": 99.38505,
+      "turns": 348,
+      "steps": 2637
+    },
+    {
+      "rank": 7,
+      "day": "2026-11-10",
+      "model": "deepseek-flash",
+      "tokens": 1195328404,
+      "inputTokens": 5593330,
+      "outputTokens": 1788066,
+      "cacheReadTokens": 1187947008,
+      "cacheWriteTokens": 0,
+      "usd": 10.95136,
+      "cacheReadShareOfTokensPct": 99.38248,
+      "turns": 345,
+      "steps": 2618
+    },
+    {
+      "rank": 8,
+      "day": "2026-11-07",
+      "model": "deepseek-flash",
+      "tokens": 1041155544,
+      "inputTokens": 5538045,
+      "outputTokens": 1704283,
+      "cacheReadTokens": 1033913216,
+      "cacheWriteTokens": 0,
+      "usd": 9.910032,
+      "cacheReadShareOfTokensPct": 99.304395,
+      "turns": 55,
+      "steps": 2176
+    },
+    {
+      "rank": 9,
+      "day": "2026-12-16",
+      "model": "deepseek-flash",
+      "tokens": 930409238,
+      "inputTokens": 6819038,
+      "outputTokens": 1555384,
+      "cacheReadTokens": 922034816,
+      "cacheWriteTokens": 0,
+      "usd": 9.444381,
+      "cacheReadShareOfTokensPct": 99.099921,
+      "turns": 22,
+      "steps": 1784
+    },
+    {
+      "rank": 10,
+      "day": "2026-11-03",
+      "model": "deepseek-flash",
+      "tokens": 854075755,
+      "inputTokens": 5024786,
+      "outputTokens": 1776601,
+      "cacheReadTokens": 847274368,
+      "cacheWriteTokens": 0,
+      "usd": 8.723003,
+      "cacheReadShareOfTokensPct": 99.203655,
+      "turns": 271,
+      "steps": 2000
+    }
+  ],
+  "modelMix": {
+    "deepseek-flash": {
+      "sessions": 2254,
+      "sessionSharePct": 93.760399,
+      "tokens": {
+        "input": 502963293,
+        "output": 227408337,
+        "cacheRead": 65452486330,
+        "cacheWrite": 7720851,
+        "total": 66190578811
+      },
+      "tokenSharePct": 89.869732,
+      "usdAtDeepSeekFlashRates": 818.810166,
+      "costSharePct": 88.989278,
+      "costPerMillionRawTokens": 0.01237,
+      "cacheReadShareOfTokensPct": 98.884898
+    },
+    "mai-code-2": {
+      "sessions": 53,
+      "sessionSharePct": 2.204659,
+      "tokens": {
+        "input": 110658310,
+        "output": 6053684,
+        "cacheRead": 5588443648,
+        "cacheWrite": 0,
+        "total": 5705155642
+      },
+      "tokenSharePct": 7.74613,
+      "usdAtDeepSeekFlashRates": 73.992576,
+      "costSharePct": 8.041603,
+      "costPerMillionRawTokens": 0.012969,
+      "cacheReadShareOfTokensPct": 97.954272
+    },
+    "mai-code-2-flash": {
+      "sessions": 8,
+      "sessionSharePct": 0.332779,
+      "tokens": {
+        "input": 21012585,
+        "output": 2521049,
+        "cacheRead": 1450211840,
+        "cacheWrite": 0,
+        "total": 1473745474
+      },
+      "tokenSharePct": 2.000966,
+      "usdAtDeepSeekFlashRates": 18.030305,
+      "costSharePct": 1.959555,
+      "costPerMillionRawTokens": 0.012234,
+      "cacheReadShareOfTokensPct": 98.403141
+    },
+    "gemini-4-hydrogen": {
+      "sessions": 22,
+      "sessionSharePct": 0.915141,
+      "tokens": {
+        "input": 11597208,
+        "output": 511624,
+        "cacheRead": 76418048,
+        "cacheWrite": 0,
+        "total": 88526880
+      },
+      "tokenSharePct": 0.120197,
+      "usdAtDeepSeekFlashRates": 4.551619,
+      "costSharePct": 0.494676,
+      "costPerMillionRawTokens": 0.051415,
+      "cacheReadShareOfTokensPct": 86.321858
+    },
+    "deepseek-v4-pro": {
+      "sessions": 56,
+      "sessionSharePct": 2.329451,
+      "tokens": {
+        "input": 4814541,
+        "output": 1381200,
+        "cacheRead": 175273958,
+        "cacheWrite": 0,
+        "total": 181469699
+      },
+      "tokenSharePct": 0.246389,
+      "usdAtDeepSeekFlashRates": 4.153446,
+      "costSharePct": 0.451402,
+      "costPerMillionRawTokens": 0.022888,
+      "cacheReadShareOfTokensPct": 96.585799
+    },
+    "anthropic/claude-sonnet-5": {
+      "sessions": 7,
+      "sessionSharePct": 0.291181,
+      "tokens": {
+        "input": 1479307,
+        "output": 21071,
+        "cacheRead": 10543016,
+        "cacheWrite": 115148,
+        "total": 12158542
+      },
+      "tokenSharePct": 0.016508,
+      "usdAtDeepSeekFlashRates": 0.56688,
+      "costSharePct": 0.061609,
+      "costPerMillionRawTokens": 0.046624,
+      "cacheReadShareOfTokensPct": 86.712831
+    },
+    "anthropic/claude-opus-5.5": {
+      "sessions": 4,
+      "sessionSharePct": 0.166389,
+      "tokens": {
+        "input": 57408,
+        "output": 44,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "total": 57452
+      },
+      "tokenSharePct": 0.000078,
+      "usdAtDeepSeekFlashRates": 0.017275,
+      "costSharePct": 0.001877,
+      "costPerMillionRawTokens": 0.300689,
+      "cacheReadShareOfTokensPct": 0
+    }
+  },
+  "nonDeepSeekShare": {
+    "sessions": 94,
+    "tokens": 7279643990,
+    "tokenSharePct": 9.883879,
+    "usdAtDeepSeekFlashRates": 97.158656,
+    "costSharePct": 10.55932,
+    "caveat": "Real provider invoices for mai-code-2, gemini-4-hydrogen, anthropic models are not available; this is the DeepSeek-rate approximation."
+  },
+  "dailySummary": {
+    "firstDay": "2026-10-31",
+    "lastDay": "2026-12-31",
+    "calendarDays": 62,
+    "activeDays": 49,
+    "zeroSessionDays": 13,
+    "sessionsPerCalendarDay": 38.774194,
+    "sessionsPerActiveDay": 49.061224,
+    "usdPerCalendarDay": 14.840682,
+    "usdPerActiveDay": 18.778005,
+    "tokensPerCalendarDay": 1187930524,
+    "tokensPerActiveDay": 1503095765,
+    "dailyUsdDistributionAllCalendarDays": {
+      "n": 62,
+      "min": 0,
+      "mean": 14.840682,
+      "p50": 8.67349,
+      "p75": 23.637226,
+      "p90": 36.791204,
+      "p95": 51.046857,
+      "p99": 75.371552,
+      "max": 75.371552
+    },
+    "dailyUsdDistributionActiveDaysOnly": {
+      "n": 49,
+      "min": 0.660631,
+      "mean": 18.778005,
+      "p50": 11.520076,
+      "p75": 25.696198,
+      "p90": 48.3657,
+      "p95": 51.527768,
+      "p99": 75.371552,
+      "max": 75.371552
+    },
+    "dailyTokensDistributionAllCalendarDays": {
+      "n": 62,
+      "min": 0,
+      "mean": 1187930524.193549,
+      "p50": 616470363,
+      "p75": 1778049920,
+      "p90": 3050372873,
+      "p95": 3613093534,
+      "p99": 5572716368,
+      "max": 5572716368
+    },
+    "dailySessionsDistributionAllCalendarDays": {
+      "n": 62,
+      "min": 0,
+      "mean": 38.774194,
+      "p50": 15,
+      "p75": 56,
+      "p90": 120,
+      "p95": 134,
+      "p99": 279,
+      "max": 279
+    },
+    "peakByCost": {
+      "day": "2026-12-14",
+      "sessions": 61,
+      "inputTokens": 116721689,
+      "outputTokens": 6381137,
+      "cacheReadTokens": 5449613542,
+      "cacheWriteTokens": 0,
+      "totalTokens": 5572716368,
+      "usd": 75.371552
+    },
+    "peakBySessions": {
+      "day": "2026-12-10",
+      "sessions": 279,
+      "inputTokens": 31324094,
+      "outputTokens": 17286368,
+      "cacheReadTokens": 3564483072,
+      "cacheWriteTokens": 0,
+      "totalTokens": 3613093534,
+      "usd": 51.527768
+    },
+    "peakByTokens": {
+      "day": "2026-12-14",
+      "sessions": 61,
+      "inputTokens": 116721689,
+      "outputTokens": 6381137,
+      "cacheReadTokens": 5449613542,
+      "cacheWriteTokens": 0,
+      "totalTokens": 5572716368,
+      "usd": 75.371552
+    },
+    "top5DaysByCost": [
+      {
+        "day": "2026-12-14",
+        "sessions": 61,
+        "inputTokens": 116721689,
+        "outputTokens": 6381137,
+        "cacheReadTokens": 5449613542,
+        "cacheWriteTokens": 0,
+        "totalTokens": 5572716368,
+        "usd": 75.371552
+      },
+      {
+        "day": "2026-11-02",
+        "sessions": 65,
+        "inputTokens": 33879305,
+        "outputTokens": 13486451,
+        "cacheReadTokens": 4789271680,
+        "cacheWriteTokens": 0,
+        "totalTokens": 4836637436,
+        "usd": 55.083163
+      },
+      {
+        "day": "2026-12-10",
+        "sessions": 279,
+        "inputTokens": 31324094,
+        "outputTokens": 17286368,
+        "cacheReadTokens": 3564483072,
+        "cacheWriteTokens": 0,
+        "totalTokens": 3613093534,
+        "usd": 51.527768
+      },
+      {
+        "day": "2026-11-10",
+        "sessions": 18,
+        "inputTokens": 29116909,
+        "outputTokens": 10074256,
+        "cacheReadTokens": 5037112832,
+        "cacheWriteTokens": 0,
+        "totalTokens": 5076303997,
+        "usd": 51.046857
+      },
+      {
+        "day": "2026-12-09",
+        "sessions": 269,
+        "inputTokens": 32226410,
+        "outputTokens": 15335957,
+        "cacheReadTokens": 3382438144,
+        "cacheWriteTokens": 0,
+        "totalTokens": 3430000511,
+        "usd": 48.3657
+      }
+    ]
+  },
+  "daily": [
+    {
+      "day": "2026-10-31",
+      "sessions": 3,
+      "inputTokens": 1816197,
+      "outputTokens": 1185687,
+      "cacheReadTokens": 437067392,
+      "cacheWriteTokens": 0,
+      "totalTokens": 440069276,
+      "usd": 4.590088
+    },
+    {
+      "day": "2026-11-01",
+      "sessions": 3,
+      "inputTokens": 1140746,
+      "outputTokens": 476381,
+      "cacheReadTokens": 212224768,
+      "cacheWriteTokens": 0,
+      "totalTokens": 213841895,
+      "usd": 2.18723
+    },
+    {
+      "day": "2026-11-02",
+      "sessions": 65,
+      "inputTokens": 33879305,
+      "outputTokens": 13486451,
+      "cacheReadTokens": 4789271680,
+      "cacheWriteTokens": 0,
+      "totalTokens": 4836637436,
+      "usd": 55.083163
+    },
+    {
+      "day": "2026-11-03",
+      "sessions": 2,
+      "inputTokens": 5043235,
+      "outputTokens": 1807570,
+      "cacheReadTokens": 847564928,
+      "cacheWriteTokens": 0,
+      "totalTokens": 854415733,
+      "usd": 8.767444
+    },
+    {
+      "day": "2026-11-04",
+      "sessions": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "totalTokens": 0,
+      "usd": 0
+    },
+    {
+      "day": "2026-11-05",
+      "sessions": 3,
+      "inputTokens": 11320629,
+      "outputTokens": 3733193,
+      "cacheReadTokens": 2224861568,
+      "cacheWriteTokens": 0,
+      "totalTokens": 2239915390,
+      "usd": 21.22519
+    },
+    {
+      "day": "2026-11-06",
+      "sessions": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "totalTokens": 0,
+      "usd": 0
+    },
+    {
+      "day": "2026-11-07",
+      "sessions": 17,
+      "inputTokens": 21908280,
+      "outputTokens": 8340002,
+      "cacheReadTokens": 3516889600,
+      "cacheWriteTokens": 0,
+      "totalTokens": 3547137882,
+      "usd": 37.681824
+    },
+    {
+      "day": "2026-11-08",
+      "sessions": 1,
+      "inputTokens": 3398358,
+      "outputTokens": 1168716,
+      "cacheReadTokens": 524134400,
+      "cacheWriteTokens": 0,
+      "totalTokens": 528701474,
+      "usd": 5.566773
+    },
+    {
+      "day": "2026-11-09",
+      "sessions": 13,
+      "inputTokens": 11382379,
+      "outputTokens": 4639048,
+      "cacheReadTokens": 2119244928,
+      "cacheWriteTokens": 0,
+      "totalTokens": 2135266355,
+      "usd": 21.697041
+    },
+    {
+      "day": "2026-11-10",
+      "sessions": 18,
+      "inputTokens": 29116909,
+      "outputTokens": 10074256,
+      "cacheReadTokens": 5037112832,
+      "cacheWriteTokens": 0,
+      "totalTokens": 5076303997,
+      "usd": 51.046857
+    },
+    {
+      "day": "2026-11-11",
+      "sessions": 3,
+      "inputTokens": 619195,
+      "outputTokens": 493433,
+      "cacheReadTokens": 113394688,
+      "cacheWriteTokens": 0,
+      "totalTokens": 114507316,
+      "usd": 1.458246
+    },
+    {
+      "day": "2026-11-12",
+      "sessions": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "totalTokens": 0,
+      "usd": 0
+    },
+    {
+      "day": "2026-11-13",
+      "sessions": 36,
+      "inputTokens": 4552341,
+      "outputTokens": 2793350,
+      "cacheReadTokens": 482498560,
+      "cacheWriteTokens": 0,
+      "totalTokens": 489844251,
+      "usd": 7.612714
+    },
+    {
+      "day": "2026-11-14",
+      "sessions": 23,
+      "inputTokens": 3452655,
+      "outputTokens": 2306881,
+      "cacheReadTokens": 424952576,
+      "cacheWriteTokens": 0,
+      "totalTokens": 430712112,
+      "usd": 6.353769
+    },
+    {
+      "day": "2026-11-15",
+      "sessions": 26,
+      "inputTokens": 5027120,
+      "outputTokens": 2928555,
+      "cacheReadTokens": 608514688,
+      "cacheWriteTokens": 0,
+      "totalTokens": 616470363,
+      "usd": 8.67349
+    },
+    {
+      "day": "2026-11-16",
+      "sessions": 103,
+      "inputTokens": 13292814,
+      "outputTokens": 8860647,
+      "cacheReadTokens": 2336057088,
+      "cacheWriteTokens": 0,
+      "totalTokens": 2358210549,
+      "usd": 28.636963
+    },
+    {
+      "day": "2026-11-17",
+      "sessions": 17,
+      "inputTokens": 2265990,
+      "outputTokens": 1563320,
+      "cacheReadTokens": 260626688,
+      "cacheWriteTokens": 0,
+      "totalTokens": 264455998,
+      "usd": 4.119541
+    },
+    {
+      "day": "2026-11-18",
+      "sessions": 61,
+      "inputTokens": 12635834,
+      "outputTokens": 4534640,
+      "cacheReadTokens": 1222824832,
+      "cacheWriteTokens": 0,
+      "totalTokens": 1239995306,
+      "usd": 16.569267
+    },
+    {
+      "day": "2026-11-19",
+      "sessions": 74,
+      "inputTokens": 9460895,
+      "outputTokens": 5909409,
+      "cacheReadTokens": 1044512128,
+      "cacheWriteTokens": 0,
+      "totalTokens": 1059882432,
+      "usd": 16.196632
+    },
+    {
+      "day": "2026-11-20",
+      "sessions": 134,
+      "inputTokens": 23520132,
+      "outputTokens": 10082160,
+      "cacheReadTokens": 2528315648,
+      "cacheWriteTokens": 0,
+      "totalTokens": 2561917940,
+      "usd": 34.324525
+    },
+    {
+      "day": "2026-11-21",
+      "sessions": 66,
+      "inputTokens": 4722511,
+      "outputTokens": 3363744,
+      "cacheReadTokens": 345717760,
+      "cacheWriteTokens": 0,
+      "totalTokens": 353804015,
+      "usd": 7.527553
+    },
+    {
+      "day": "2026-11-22",
+      "sessions": 17,
+      "inputTokens": 4319974,
+      "outputTokens": 2241789,
+      "cacheReadTokens": 830758784,
+      "cacheWriteTokens": 0,
+      "totalTokens": 837320547,
+      "usd": 8.970692
+    },
+    {
+      "day": "2026-11-23",
+      "sessions": 35,
+      "inputTokens": 4982660,
+      "outputTokens": 2595825,
+      "cacheReadTokens": 970319616,
+      "cacheWriteTokens": 0,
+      "totalTokens": 977898101,
+      "usd": 10.431706
+    },
+    {
+      "day": "2026-11-24",
+      "sessions": 52,
+      "inputTokens": 4970652,
+      "outputTokens": 3467839,
+      "cacheReadTokens": 810690048,
+      "cacheWriteTokens": 0,
+      "totalTokens": 819128539,
+      "usd": 10.516743
+    },
+    {
+      "day": "2026-11-25",
+      "sessions": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "totalTokens": 0,
+      "usd": 0
+    },
+    {
+      "day": "2026-11-26",
+      "sessions": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "totalTokens": 0,
+      "usd": 0
+    },
+    {
+      "day": "2026-11-27",
+      "sessions": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "totalTokens": 0,
+      "usd": 0
+    },
+    {
+      "day": "2026-11-28",
+      "sessions": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "totalTokens": 0,
+      "usd": 0
+    },
+    {
+      "day": "2026-11-29",
+      "sessions": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "totalTokens": 0,
+      "usd": 0
+    },
+    {
+      "day": "2026-11-30",
+      "sessions": 25,
+      "inputTokens": 2362041,
+      "outputTokens": 1410768,
+      "cacheReadTokens": 409171456,
+      "cacheWriteTokens": 0,
+      "totalTokens": 412944265,
+      "usd": 4.856563
+    },
+    {
+      "day": "2026-12-01",
+      "sessions": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "totalTokens": 0,
+      "usd": 0
+    },
+    {
+      "day": "2026-12-02",
+      "sessions": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "totalTokens": 0,
+      "usd": 0
+    },
+    {
+      "day": "2026-12-03",
+      "sessions": 1,
+      "inputTokens": 5797910,
+      "outputTokens": 752184,
+      "cacheReadTokens": 530165376,
+      "cacheWriteTokens": 0,
+      "totalTokens": 536715470,
+      "usd": 5.822986
+    },
+    {
+      "day": "2026-12-04",
+      "sessions": 25,
+      "inputTokens": 5581364,
+      "outputTokens": 2463836,
+      "cacheReadTokens": 731849216,
+      "cacheWriteTokens": 0,
+      "totalTokens": 739894416,
+      "usd": 9.022108
+    },
+    {
+      "day": "2026-12-05",
+      "sessions": 27,
+      "inputTokens": 2999900,
+      "outputTokens": 1671389,
+      "cacheReadTokens": 259796096,
+      "cacheWriteTokens": 0,
+      "totalTokens": 264467385,
+      "usd": 4.464413
+    },
+    {
+      "day": "2026-12-06",
+      "sessions": 15,
+      "inputTokens": 5156432,
+      "outputTokens": 1488817,
+      "cacheReadTokens": 466651008,
+      "cacheWriteTokens": 0,
+      "totalTokens": 473296257,
+      "usd": 6.133416
+    },
+    {
+      "day": "2026-12-07",
+      "sessions": 127,
+      "inputTokens": 12646815,
+      "outputTokens": 8345980,
+      "cacheReadTokens": 1638000896,
+      "cacheWriteTokens": 0,
+      "totalTokens": 1658993691,
+      "usd": 23.637226
+    },
+    {
+      "day": "2026-12-08",
+      "sessions": 120,
+      "inputTokens": 12505640,
+      "outputTokens": 6531666,
+      "cacheReadTokens": 1577159680,
+      "cacheWriteTokens": 0,
+      "totalTokens": 1596196986,
+      "usd": 21.052649
+    },
+    {
+      "day": "2026-12-09",
+      "sessions": 269,
+      "inputTokens": 32226410,
+      "outputTokens": 15335957,
+      "cacheReadTokens": 3382438144,
+      "cacheWriteTokens": 0,
+      "totalTokens": 3430000511,
+      "usd": 48.3657
+    },
+    {
+      "day": "2026-12-10",
+      "sessions": 279,
+      "inputTokens": 31324094,
+      "outputTokens": 17286368,
+      "cacheReadTokens": 3564483072,
+      "cacheWriteTokens": 0,
+      "totalTokens": 3613093534,
+      "usd": 51.527768
+    },
+    {
+      "day": "2026-12-11",
+      "sessions": 156,
+      "inputTokens": 23942902,
+      "outputTokens": 8815041,
+      "cacheReadTokens": 2473945442,
+      "cacheWriteTokens": 7835999,
+      "totalTokens": 2514539384,
+      "usd": 34.955392
+    },
+    {
+      "day": "2026-12-12",
+      "sessions": 113,
+      "inputTokens": 15633484,
+      "outputTokens": 8976511,
+      "cacheReadTokens": 1705723264,
+      "cacheWriteTokens": 0,
+      "totalTokens": 1730333259,
+      "usd": 25.696198
+    },
+    {
+      "day": "2026-12-13",
+      "sessions": 129,
+      "inputTokens": 26186931,
+      "outputTokens": 10896042,
+      "cacheReadTokens": 2643312384,
+      "cacheWriteTokens": 0,
+      "totalTokens": 2680395357,
+      "usd": 36.791204
+    },
+    {
+      "day": "2026-12-14",
+      "sessions": 61,
+      "inputTokens": 116721689,
+      "outputTokens": 6381137,
+      "cacheReadTokens": 5449613542,
+      "cacheWriteTokens": 0,
+      "totalTokens": 5572716368,
+      "usd": 75.371552
+    },
+    {
+      "day": "2026-12-15",
+      "sessions": 6,
+      "inputTokens": 7634381,
+      "outputTokens": 1832139,
+      "cacheReadTokens": 562660864,
+      "cacheWriteTokens": 0,
+      "totalTokens": 572127384,
+      "usd": 7.864846
+    },
+    {
+      "day": "2026-12-16",
+      "sessions": 11,
+      "inputTokens": 14710193,
+      "outputTokens": 5208358,
+      "cacheReadTokens": 2186243456,
+      "cacheWriteTokens": 0,
+      "totalTokens": 2206162007,
+      "usd": 23.780548
+    },
+    {
+      "day": "2026-12-17",
+      "sessions": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "totalTokens": 0,
+      "usd": 0
+    },
+    {
+      "day": "2026-12-18",
+      "sessions": 4,
+      "inputTokens": 2304080,
+      "outputTokens": 779119,
+      "cacheReadTokens": 302613504,
+      "cacheWriteTokens": 0,
+      "totalTokens": 305696703,
+      "usd": 3.441848
+    },
+    {
+      "day": "2026-12-19",
+      "sessions": 45,
+      "inputTokens": 14657610,
+      "outputTokens": 2798235,
+      "cacheReadTokens": 925304064,
+      "cacheWriteTokens": 0,
+      "totalTokens": 942759909,
+      "usd": 13.306989
+    },
+    {
+      "day": "2026-12-20",
+      "sessions": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "totalTokens": 0,
+      "usd": 0
+    },
+    {
+      "day": "2026-12-21",
+      "sessions": 3,
+      "inputTokens": 8738328,
+      "outputTokens": 2391591,
+      "cacheReadTokens": 1004778112,
+      "cacheWriteTokens": 0,
+      "totalTokens": 1015908031,
+      "usd": 11.520076
+    },
+    {
+      "day": "2026-12-22",
+      "sessions": 4,
+      "inputTokens": 574695,
+      "outputTokens": 169326,
+      "cacheReadTokens": 47505152,
+      "cacheWriteTokens": 0,
+      "totalTokens": 48249173,
+      "usd": 0.660631
+    },
+    {
+      "day": "2026-12-23",
+      "sessions": 11,
+      "inputTokens": 6692072,
+      "outputTokens": 2440568,
+      "cacheReadTokens": 423018112,
+      "cacheWriteTokens": 0,
+      "totalTokens": 432150752,
+      "usd": 7.474412
+    },
+    {
+      "day": "2026-12-24",
+      "sessions": 15,
+      "inputTokens": 21319890,
+      "outputTokens": 7197266,
+      "cacheReadTokens": 2517966464,
+      "cacheWriteTokens": 0,
+      "totalTokens": 2546483620,
+      "usd": 30.140485
+    },
+    {
+      "day": "2026-12-25",
+      "sessions": 14,
+      "inputTokens": 7870649,
+      "outputTokens": 2865683,
+      "cacheReadTokens": 831369600,
+      "cacheWriteTokens": 0,
+      "totalTokens": 842105932,
+      "usd": 10.788232
+    },
+    {
+      "day": "2026-12-26",
+      "sessions": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "totalTokens": 0,
+      "usd": 0
+    },
+    {
+      "day": "2026-12-27",
+      "sessions": 10,
+      "inputTokens": 8916578,
+      "outputTokens": 2826034,
+      "cacheReadTokens": 1227641856,
+      "cacheWriteTokens": 0,
+      "totalTokens": 1239384468,
+      "usd": 13.432065
+    },
+    {
+      "day": "2026-12-28",
+      "sessions": 20,
+      "inputTokens": 21264464,
+      "outputTokens": 7964857,
+      "cacheReadTokens": 3021143552,
+      "cacheWriteTokens": 0,
+      "totalTokens": 3050372873,
+      "usd": 34.064029
+    },
+    {
+      "day": "2026-12-29",
+      "sessions": 75,
+      "inputTokens": 15584068,
+      "outputTokens": 8695356,
+      "cacheReadTokens": 1753770496,
+      "cacheWriteTokens": 0,
+      "totalTokens": 1778049920,
+      "usd": 25.632271
+    },
+    {
+      "day": "2026-12-30",
+      "sessions": 56,
+      "inputTokens": 14811499,
+      "outputTokens": 5559548,
+      "cacheReadTokens": 1330850560,
+      "cacheWriteTokens": 0,
+      "totalTokens": 1351221607,
+      "usd": 19.100011
+    },
+    {
+      "day": "2026-12-31",
+      "sessions": 11,
+      "inputTokens": 1589722,
+      "outputTokens": 760337,
+      "cacheReadTokens": 98646272,
+      "cacheWriteTokens": 0,
+      "totalTokens": 100996331,
+      "usd": 1.981199
+    }
+  ],
+  "monthly": {
+    "2026-10": {
+      "sessions": 3,
+      "activeDays": 1,
+      "calendarDays": 31,
+      "totalTokens": 440069276,
+      "usd": 4.590088,
+      "usdPer30_44DayMonth": 4.50717,
+      "cacheReadShareOfTokensPct": 99.317861,
+      "cacheReadShareOfCostPct": 57.131899
+    },
+    "2026-11": {
+      "sessions": 794,
+      "activeDays": 22,
+      "calendarDays": 30,
+      "totalTokens": 31969311896,
+      "usd": 369.503924,
+      "usdPer30_44DayMonth": 374.923315,
+      "cacheReadShareOfTokensPct": 99.031407,
+      "cacheReadShareOfCostPct": 51.408914
+    },
+    "2026-12": {
+      "sessions": 1607,
+      "activeDays": 26,
+      "calendarDays": 31,
+      "totalTokens": 41242311328,
+      "usd": 546.028255,
+      "usdPer30_44DayMonth": 536.164519,
+      "cacheReadShareOfTokensPct": 98.579951,
+      "cacheReadShareOfCostPct": 44.675326
+    }
+  },
+  "monthlyEquivalent": {
+    "basis": "observed 62 calendar days (2026-10-31..2026-12-31)",
+    "per30_44DayMonthUsd": 451.750352,
+    "per30DayMonthUsd": 445.220452,
+    "sessionCountPer30_44DayMonth": 1180.286452
+  },
+  "sizeBands": [
+    {
+      "id": "lt_100k",
+      "label": "<100k tokens",
+      "sessions": 20,
+      "sessionSharePct": 0.831947,
+      "tokens": 768608,
+      "tokenSharePct": 0.001044,
+      "usd": 0.116706,
+      "costSharePct": 0.012684,
+      "minUsd": 0.0012,
+      "meanUsd": 0.005835,
+      "medianUsd": 0.004256,
+      "p90Usd": 0.011234,
+      "p95Usd": 0.01366,
+      "p99Usd": 0.024212,
+      "maxUsd": 0.024212,
+      "billableEquivalentTokens": 389020,
+      "costPerMillionRawTokens": 0.151841,
+      "cacheReadShareOfTokensPct": 67.763021,
+      "cacheReadShareOfCostPct": 2.677664,
+      "bucketShares": {
+        "inputTokens": 204167,
+        "outputTokens": 43609,
+        "cacheReadTokens": 520832,
+        "cacheWriteTokens": 0,
+        "totalTokens": 768608,
+        "usd": 0.116706,
+        "tokenSharePct": {
+          "input": 26.563216,
+          "output": 5.673763,
+          "cacheRead": 67.763021,
+          "cacheWrite": 0
+        },
+        "costSharePct": {
+          "input": 52.48244,
+          "output": 44.839895,
+          "cacheRead": 2.677664,
+          "cacheWrite": 0
+        },
+        "costByBucketUsd": {
+          "input": 0.06125,
+          "output": 0.052331,
+          "cacheRead": 0.003125,
+          "cacheWrite": 0
+        },
+        "costPerMillionRawTokens": 0.151841,
+        "billableEquivalentTokens": 389019.64,
+        "cacheReadShareOfTokensPct": 67.763021,
+        "cacheReadShareOfCostPct": 2.677664
+      }
+    },
+    {
+      "id": "100k_600k",
+      "label": "100k–<600k",
+      "sessions": 85,
+      "sessionSharePct": 3.535774,
+      "tokens": 30089003,
+      "tokenSharePct": 0.040853,
+      "usd": 2.257404,
+      "costSharePct": 0.245337,
+      "minUsd": 0.003213,
+      "meanUsd": 0.026558,
+      "medianUsd": 0.023969,
+      "p90Usd": 0.050558,
+      "p95Usd": 0.066681,
+      "p99Usd": 0.076437,
+      "maxUsd": 0.076437,
+      "billableEquivalentTokens": 7524679,
+      "costPerMillionRawTokens": 0.075024,
+      "cacheReadShareOfTokensPct": 84.126775,
+      "cacheReadShareOfCostPct": 6.72797,
+      "bucketShares": {
+        "inputTokens": 4028653,
+        "outputTokens": 747442,
+        "cacheReadTokens": 25312908,
+        "cacheWriteTokens": 0,
+        "totalTokens": 30089003,
+        "usd": 2.257404,
+        "tokenSharePct": {
+          "input": 13.389121,
+          "output": 2.484104,
+          "cacheRead": 84.126775,
+          "cacheWrite": 0
+        },
+        "costSharePct": {
+          "input": 53.5392,
+          "output": 39.73283,
+          "cacheRead": 6.72797,
+          "cacheWrite": 0
+        },
+        "costByBucketUsd": {
+          "input": 1.208596,
+          "output": 0.89693,
+          "cacheRead": 0.151877,
+          "cacheWrite": 0
+        },
+        "costPerMillionRawTokens": 0.075024,
+        "billableEquivalentTokens": 7524679.16,
+        "cacheReadShareOfTokensPct": 84.126775,
+        "cacheReadShareOfCostPct": 6.72797
+      }
+    },
+    {
+      "id": "600k_2M",
+      "label": "600k–<2M",
+      "sessions": 235,
+      "sessionSharePct": 9.775374,
+      "tokens": 300696046,
+      "tokenSharePct": 0.408268,
+      "usd": 12.10327,
+      "costSharePct": 1.315398,
+      "minUsd": 0.010201,
+      "meanUsd": 0.051503,
+      "medianUsd": 0.047102,
+      "p90Usd": 0.08107,
+      "p95Usd": 0.09159,
+      "p99Usd": 0.114597,
+      "maxUsd": 0.125706,
+      "billableEquivalentTokens": 40344233,
+      "costPerMillionRawTokens": 0.040251,
+      "cacheReadShareOfTokensPct": 93.507597,
+      "cacheReadShareOfCostPct": 13.938728,
+      "bucketShares": {
+        "inputTokens": 14456280,
+        "outputTokens": 5066120,
+        "cacheReadTokens": 281173646,
+        "cacheWriteTokens": 0,
+        "totalTokens": 300696046,
+        "usd": 12.10327,
+        "tokenSharePct": {
+          "input": 4.807606,
+          "output": 1.684798,
+          "cacheRead": 93.507597,
+          "cacheWrite": 0
+        },
+        "costSharePct": {
+          "input": 35.832333,
+          "output": 50.228939,
+          "cacheRead": 13.938728,
+          "cacheWrite": 0
+        },
+        "costByBucketUsd": {
+          "input": 4.336884,
+          "output": 6.079344,
+          "cacheRead": 1.687042,
+          "cacheWrite": 0
+        },
+        "costPerMillionRawTokens": 0.040251,
+        "billableEquivalentTokens": 40344232.92,
+        "cacheReadShareOfTokensPct": 93.507597,
+        "cacheReadShareOfCostPct": 13.938728
+      }
+    },
+    {
+      "id": "2M_10M",
+      "label": "2M–<10M",
+      "sessions": 1166,
+      "sessionSharePct": 48.502496,
+      "tokens": 6612696321,
+      "tokenSharePct": 8.978336,
+      "usd": 133.448941,
+      "costSharePct": 14.503392,
+      "minUsd": 0.023538,
+      "meanUsd": 0.11445,
+      "medianUsd": 0.11165,
+      "p90Usd": 0.167497,
+      "p95Usd": 0.184271,
+      "p99Usd": 0.226814,
+      "maxUsd": 0.475503,
+      "billableEquivalentTokens": 444829802,
+      "costPerMillionRawTokens": 0.020181,
+      "cacheReadShareOfTokensPct": 97.633623,
+      "cacheReadShareOfCostPct": 29.027799,
+      "bucketShares": {
+        "inputTokens": 103291434,
+        "outputTokens": 53074730,
+        "cacheReadTokens": 6456215009,
+        "cacheWriteTokens": 115148,
+        "totalTokens": 6612696321,
+        "usd": 133.448941,
+        "tokenSharePct": {
+          "input": 1.562017,
+          "output": 0.802619,
+          "cacheRead": 97.633623,
+          "cacheWrite": 0.001741
+        },
+        "costSharePct": {
+          "input": 23.220439,
+          "output": 47.725876,
+          "cacheRead": 29.027799,
+          "cacheWrite": 0.025886
+        },
+        "costByBucketUsd": {
+          "input": 30.98743,
+          "output": 63.689676,
+          "cacheRead": 38.73729,
+          "cacheWrite": 0.034544
+        },
+        "costPerMillionRawTokens": 0.020181,
+        "billableEquivalentTokens": 444829802.18,
+        "cacheReadShareOfTokensPct": 97.633623,
+        "cacheReadShareOfCostPct": 29.027799
+      }
+    },
+    {
+      "id": "10M_100M",
+      "label": "10M–<100M",
+      "sessions": 761,
+      "sessionSharePct": 31.655574,
+      "tokens": 18231421850,
+      "tokenSharePct": 24.753568,
+      "usd": 247.153962,
+      "costSharePct": 26.860991,
+      "minUsd": 0.115029,
+      "meanUsd": 0.324775,
+      "medianUsd": 0.246594,
+      "p90Usd": 0.576158,
+      "p95Usd": 0.761004,
+      "p99Usd": 1.019161,
+      "maxUsd": 2.155667,
+      "billableEquivalentTokens": 823846538,
+      "costPerMillionRawTokens": 0.013556,
+      "cacheReadShareOfTokensPct": 98.760324,
+      "cacheReadShareOfCostPct": 43.710595,
+      "bucketShares": {
+        "inputTokens": 146768070,
+        "outputTokens": 79242561,
+        "cacheReadTokens": 18005411219,
+        "cacheWriteTokens": 0,
+        "totalTokens": 18231421850,
+        "usd": 247.153962,
+        "tokenSharePct": {
+          "input": 0.805028,
+          "output": 0.434648,
+          "cacheRead": 98.760324,
+          "cacheWrite": 0
+        },
+        "costSharePct": {
+          "input": 17.814977,
+          "output": 38.474428,
+          "cacheRead": 43.710595,
+          "cacheWrite": 0
+        },
+        "costByBucketUsd": {
+          "input": 44.030421,
+          "output": 95.091073,
+          "cacheRead": 108.032467,
+          "cacheWrite": 0
+        },
+        "costPerMillionRawTokens": 0.013556,
+        "billableEquivalentTokens": 823846538.38,
+        "cacheReadShareOfTokensPct": 98.760324,
+        "cacheReadShareOfCostPct": 43.710595
+      }
+    },
+    {
+      "id": "100M_1B",
+      "label": "100M–<1B",
+      "sessions": 130,
+      "sessionSharePct": 5.407654,
+      "tokens": 39603026265,
+      "tokenSharePct": 53.770694,
+      "usd": 435.480033,
+      "costSharePct": 47.328496,
+      "minUsd": 1.018304,
+      "meanUsd": 3.349846,
+      "medianUsd": 2.923642,
+      "p90Usd": 6.055351,
+      "p95Usd": 6.872336,
+      "p99Usd": 9.444381,
+      "maxUsd": 12.777906,
+      "billableEquivalentTokens": 1451600111,
+      "costPerMillionRawTokens": 0.010996,
+      "cacheReadShareOfTokensPct": 98.939043,
+      "cacheReadShareOfCostPct": 53.985743,
+      "bucketShares": {
+        "inputTokens": 329859702,
+        "outputTokens": 82590614,
+        "cacheReadTokens": 39182855098,
+        "cacheWriteTokens": 7720851,
+        "totalTokens": 39603026265,
+        "usd": 435.480033,
+        "tokenSharePct": {
+          "input": 0.832915,
+          "output": 0.208546,
+          "cacheRead": 98.939043,
+          "cacheWrite": 0.019496
+        },
+        "costSharePct": {
+          "input": 22.723869,
+          "output": 22.758503,
+          "cacheRead": 53.985743,
+          "cacheWrite": 0.531886
+        },
+        "costByBucketUsd": {
+          "input": 98.957911,
+          "output": 99.108737,
+          "cacheRead": 235.097131,
+          "cacheWrite": 2.316255
+        },
+        "costPerMillionRawTokens": 0.010996,
+        "billableEquivalentTokens": 1451600110.96,
+        "cacheReadShareOfTokensPct": 98.939043,
+        "cacheReadShareOfCostPct": 53.985743
+      }
+    },
+    {
+      "id": "ge_1B",
+      "label": ">=1B",
+      "sessions": 7,
+      "sessionSharePct": 0.291181,
+      "tokens": 8872994407,
+      "tokenSharePct": 12.047238,
+      "usd": 89.561952,
+      "costSharePct": 9.733701,
+      "minUsd": 9.910032,
+      "meanUsd": 12.794565,
+      "medianUsd": 11.305455,
+      "p90Usd": 20.075663,
+      "p95Usd": 20.075663,
+      "p99Usd": 20.075663,
+      "maxUsd": 20.075663,
+      "billableEquivalentTokens": 298539841,
+      "costPerMillionRawTokens": 0.010094,
+      "cacheReadShareOfTokensPct": 99.198621,
+      "cacheReadShareOfCostPct": 58.966255,
+      "bucketShares": {
+        "inputTokens": 53974346,
+        "outputTokens": 17131933,
+        "cacheReadTokens": 8801888128,
+        "cacheWriteTokens": 0,
+        "totalTokens": 8872994407,
+        "usd": 89.561952,
+        "tokenSharePct": {
+          "input": 0.608299,
+          "output": 0.193079,
+          "cacheRead": 99.198621,
+          "cacheWrite": 0
+        },
+        "costSharePct": {
+          "input": 18.079445,
+          "output": 22.9543,
+          "cacheRead": 58.966255,
+          "cacheWrite": 0
+        },
+        "costByBucketUsd": {
+          "input": 16.192304,
+          "output": 20.55832,
+          "cacheRead": 52.811329,
+          "cacheWrite": 0
+        },
+        "costPerMillionRawTokens": 0.010094,
+        "billableEquivalentTokens": 298539840.56,
+        "cacheReadShareOfTokensPct": 99.198621,
+        "cacheReadShareOfCostPct": 58.966255
+      }
+    }
+  ],
+  "flowgateScaleMix": {
+    "definition": "sessions with cumulative total tokens in [200,000, 2,000,000] (the FlowGate low..ultra budget range)",
+    "sessions": 309,
+    "shareOfSessionsPct": 12.853577,
+    "inputTokens": 18319171,
+    "outputTokens": 5719540,
+    "cacheReadTokens": 305118874,
+    "cacheWriteTokens": 0,
+    "totalTokens": 329157585,
+    "usd": 14.189913,
+    "tokenSharePct": {
+      "input": 5.565471,
+      "output": 1.73763,
+      "cacheRead": 92.696899,
+      "cacheWrite": 0
+    },
+    "costSharePct": {
+      "input": 38.729987,
+      "output": 48.368501,
+      "cacheRead": 12.901512,
+      "cacheWrite": 0
+    },
+    "costByBucketUsd": {
+      "input": 5.495751,
+      "output": 6.863448,
+      "cacheRead": 1.830713,
+      "cacheWrite": 0
+    },
+    "costPerMillionRawTokens": 0.04311,
+    "billableEquivalentTokens": 47299708.48,
+    "cacheReadShareOfTokensPct": 92.696899,
+    "cacheReadShareOfCostPct": 12.901512,
+    "meanUsd": 0.045922,
+    "medianUsd": 0.042855,
+    "p90Usd": 0.077745
+  },
+  "agenticMix": {
+    "definition": "sessions with cumulative total tokens in [100,000, 5,000,000] (agentic work-loop scale)",
+    "sessions": 815,
+    "shareOfSessionsPct": 33.90183,
+    "inputTokens": 55231209,
+    "outputTokens": 23127702,
+    "cacheReadTokens": 1975520113,
+    "cacheWriteTokens": 62570,
+    "totalTokens": 2053941594,
+    "usd": 56.194497,
+    "tokenSharePct": {
+      "input": 2.689035,
+      "output": 1.126016,
+      "cacheRead": 96.181903,
+      "cacheWrite": 0.003046
+    },
+    "costSharePct": {
+      "input": 29.485739,
+      "output": 49.38783,
+      "cacheRead": 21.093028,
+      "cacheWrite": 0.033404
+    },
+    "costByBucketUsd": {
+      "input": 16.569363,
+      "output": 27.753242,
+      "cacheRead": 11.853121,
+      "cacheWrite": 0.018771
+    },
+    "costPerMillionRawTokens": 0.027359,
+    "billableEquivalentTokens": 187314989.26,
+    "cacheReadShareOfTokensPct": 96.181903,
+    "cacheReadShareOfCostPct": 21.093028,
+    "meanUsd": 0.06895
+  },
+  "overallMix": {
+    "tokenSharePct": {
+      "input": 0.886039,
+      "output": 0.323003,
+      "cacheRead": 98.780319,
+      "cacheWrite": 0.010639
+    },
+    "cacheReadShareOfTokensPct": 98.780319,
+    "costSharePct": {
+      "input": 21.277041,
+      "output": 31.025921,
+      "cacheRead": 47.44155,
+      "cacheWrite": 0.255488
+    },
+    "costPerMillionRawTokens": 0.012493
+  },
+  "flowgate": {
+    "currentBudgets": {
+      "low": 200000,
+      "medium": 600000,
+      "high": 1200000,
+      "ultra": 2000000
+    },
+    "budgetMappingCurrent": {
+      "low": {
+        "tokenBudgetTotal": 200000,
+        "sessionsAtOrBelowBudget": {
+          "sessions": 31,
+          "pctOfSessions": 1.289517
+        },
+        "usdAtOverallObservedMix": 0.002499,
+        "billableEquivalentTokensAtOverallMix": 8329,
+        "usdAtFlowGateScaleMix": 0.008622,
+        "billableEquivalentTokensAtFlowGateScaleMix": 28740,
+        "usdAtAgenticMix": 0.005472
+      },
+      "medium": {
+        "tokenBudgetTotal": 600000,
+        "sessionsAtOrBelowBudget": {
+          "sessions": 105,
+          "pctOfSessions": 4.36772
+        },
+        "usdAtOverallObservedMix": 0.007496,
+        "billableEquivalentTokensAtOverallMix": 24986,
+        "usdAtFlowGateScaleMix": 0.025866,
+        "billableEquivalentTokensAtFlowGateScaleMix": 86220,
+        "usdAtAgenticMix": 0.016416
+      },
+      "high": {
+        "tokenBudgetTotal": 1200000,
+        "sessionsAtOrBelowBudget": {
+          "sessions": 206,
+          "pctOfSessions": 8.569052
+        },
+        "usdAtOverallObservedMix": 0.014991,
+        "billableEquivalentTokensAtOverallMix": 49972,
+        "usdAtFlowGateScaleMix": 0.051732,
+        "billableEquivalentTokensAtFlowGateScaleMix": 172439,
+        "usdAtAgenticMix": 0.032831
+      },
+      "ultra": {
+        "tokenBudgetTotal": 2000000,
+        "sessionsAtOrBelowBudget": {
+          "sessions": 340,
+          "pctOfSessions": 14.143095
+        },
+        "usdAtOverallObservedMix": 0.024986,
+        "billableEquivalentTokensAtOverallMix": 83286,
+        "usdAtFlowGateScaleMix": 0.08622,
+        "billableEquivalentTokensAtFlowGateScaleMix": 287399,
+        "usdAtAgenticMix": 0.054719
+      }
+    },
+    "workKinds": [
+      {
+        "kind": "analysis_audit",
+        "label": "FlowGate analysis/audit (read-only)",
+        "flowgateComplexity": "low",
+        "tokenBudgetTotal": 600000,
+        "billableEquivalentTokensAtFlowGateScaleMix": 86220,
+        "usdAtBudgetAtFlowGateScaleMix": 0.025866,
+        "observedBand": {
+          "id": "100k_600k",
+          "label": "100k–<600k",
+          "sessions": 85,
+          "meanUsd": 0.026558,
+          "medianUsd": 0.023969,
+          "p90Usd": 0.050558,
+          "p95Usd": 0.066681,
+          "p99Usd": 0.076437,
+          "maxUsd": 0.076437
+        },
+        "recommendedUsdSoftCap": 0.1,
+        "recommendedUsdHardCap": 0.25,
+        "riskTrigger": "R-BUDGET (owner approval required) when session-cumulative tokenUsage > tokenBudgetTotal; USD soft cap warns, USD hard cap blocks until owner approval",
+        "anchor": "A-001 observed 396,164 cumulative tokens (low budget 200k, 3 risk approvals)",
+        "classificationStatus": "PROPOSED — no work-kind label exists in telemetry; band cost is observed, kind mapping is a hypothesis"
+      },
+      {
+        "kind": "planning_research",
+        "label": "Planning/research deliverable",
+        "flowgateComplexity": "medium",
+        "tokenBudgetTotal": 2000000,
+        "billableEquivalentTokensAtFlowGateScaleMix": 287399,
+        "usdAtBudgetAtFlowGateScaleMix": 0.08622,
+        "observedBand": {
+          "id": "600k_2M",
+          "label": "600k–<2M",
+          "sessions": 235,
+          "meanUsd": 0.051503,
+          "medianUsd": 0.047102,
+          "p90Usd": 0.08107,
+          "p95Usd": 0.09159,
+          "p99Usd": 0.114597,
+          "maxUsd": 0.125706
+        },
+        "recommendedUsdSoftCap": 0.2,
+        "recommendedUsdHardCap": 0.5,
+        "riskTrigger": "R-BUDGET (owner approval required) when session-cumulative tokenUsage > tokenBudgetTotal; USD soft cap warns, USD hard cap blocks until owner approval",
+        "anchor": "no labeled sessions; budget anchored to the 600k–2M token band",
+        "classificationStatus": "PROPOSED — no work-kind label exists in telemetry; band cost is observed, kind mapping is a hypothesis"
+      },
+      {
+        "kind": "small_fix",
+        "label": "Small fix (localized, tests)",
+        "flowgateComplexity": "medium",
+        "tokenBudgetTotal": 2000000,
+        "billableEquivalentTokensAtFlowGateScaleMix": 287399,
+        "usdAtBudgetAtFlowGateScaleMix": 0.08622,
+        "observedBand": {
+          "id": "600k_2M",
+          "label": "600k–<2M",
+          "sessions": 235,
+          "meanUsd": 0.051503,
+          "medianUsd": 0.047102,
+          "p90Usd": 0.08107,
+          "p95Usd": 0.09159,
+          "p99Usd": 0.114597,
+          "maxUsd": 0.125706
+        },
+        "recommendedUsdSoftCap": 0.2,
+        "recommendedUsdHardCap": 0.5,
+        "riskTrigger": "R-BUDGET (owner approval required) when session-cumulative tokenUsage > tokenBudgetTotal; USD soft cap warns, USD hard cap blocks until owner approval",
+        "anchor": "no labeled sessions; budget anchored to the 600k–2M token band",
+        "classificationStatus": "PROPOSED — no work-kind label exists in telemetry; band cost is observed, kind mapping is a hypothesis"
+      },
+      {
+        "kind": "review_verification",
+        "label": "Review/verification",
+        "flowgateComplexity": "medium",
+        "tokenBudgetTotal": 2000000,
+        "billableEquivalentTokensAtFlowGateScaleMix": 287399,
+        "usdAtBudgetAtFlowGateScaleMix": 0.08622,
+        "observedBand": {
+          "id": "600k_2M",
+          "label": "600k–<2M",
+          "sessions": 235,
+          "meanUsd": 0.051503,
+          "medianUsd": 0.047102,
+          "p90Usd": 0.08107,
+          "p95Usd": 0.09159,
+          "p99Usd": 0.114597,
+          "maxUsd": 0.125706
+        },
+        "recommendedUsdSoftCap": 0.2,
+        "recommendedUsdHardCap": 0.5,
+        "riskTrigger": "R-BUDGET (owner approval required) when session-cumulative tokenUsage > tokenBudgetTotal; USD soft cap warns, USD hard cap blocks until owner approval",
+        "anchor": "no labeled sessions; budget anchored to the 600k–2M token band",
+        "classificationStatus": "PROPOSED — no work-kind label exists in telemetry; band cost is observed, kind mapping is a hypothesis"
+      },
+      {
+        "kind": "feature_change",
+        "label": "Feature/change (multi-file)",
+        "flowgateComplexity": "high",
+        "tokenBudgetTotal": 6000000,
+        "billableEquivalentTokensAtFlowGateScaleMix": 862196,
+        "usdAtBudgetAtFlowGateScaleMix": 0.258659,
+        "observedBand": {
+          "id": "2M_10M",
+          "label": "2M–<10M",
+          "sessions": 1166,
+          "meanUsd": 0.11445,
+          "medianUsd": 0.11165,
+          "p90Usd": 0.167497,
+          "p95Usd": 0.184271,
+          "p99Usd": 0.226814,
+          "maxUsd": 0.475503
+        },
+        "recommendedUsdSoftCap": 0.5,
+        "recommendedUsdHardCap": 1.5,
+        "riskTrigger": "R-BUDGET (owner approval required) when session-cumulative tokenUsage > tokenBudgetTotal; USD soft cap warns, USD hard cap blocks until owner approval",
+        "anchor": "no labeled sessions; budget anchored to the 2M–10M token band",
+        "classificationStatus": "PROPOSED — no work-kind label exists in telemetry; band cost is observed, kind mapping is a hypothesis"
+      },
+      {
+        "kind": "large_build",
+        "label": "Large/multi-repo build",
+        "flowgateComplexity": "ultra",
+        "tokenBudgetTotal": 15000000,
+        "billableEquivalentTokensAtFlowGateScaleMix": 2155489,
+        "usdAtBudgetAtFlowGateScaleMix": 0.646647,
+        "observedBand": {
+          "id": "10M_100M",
+          "label": "10M–<100M",
+          "sessions": 761,
+          "meanUsd": 0.324775,
+          "medianUsd": 0.246594,
+          "p90Usd": 0.576158,
+          "p95Usd": 0.761004,
+          "p99Usd": 1.019161,
+          "maxUsd": 2.155667
+        },
+        "recommendedUsdSoftCap": 2,
+        "recommendedUsdHardCap": 5,
+        "riskTrigger": "R-BUDGET (owner approval required) when session-cumulative tokenUsage > tokenBudgetTotal; USD soft cap warns, USD hard cap blocks until owner approval",
+        "anchor": "no labeled sessions; budget anchored to the 10M–100M token band",
+        "classificationStatus": "PROPOSED — no work-kind label exists in telemetry; band cost is observed, kind mapping is a hypothesis"
+      }
+    ],
+    "a001": {
+      "observed": {
+        "changeId": "A-001",
+        "cumulativeTokenUsage": 396164,
+        "riskTriggers": [
+          205072,
+          295421,
+          344724
+        ],
+        "lowBudget": 200000
+      },
+      "observedBand": {
+        "id": "100k_600k",
+        "label": "100k–<600k",
+        "sessions": 85,
+        "meanUsd": 0.026558,
+        "medianUsd": 0.023969,
+        "p90Usd": 0.050558,
+        "p99Usd": 0.076437,
+        "maxUsd": 0.076437
+      },
+      "usdAtOverallObservedMix": 0.004949,
+      "usdAtFlowGateScaleMix": 0.017079,
+      "usdAtAgenticMix": 0.010839,
+      "billableEquivalentTokensAtFlowGateScaleMix": 56928,
+      "firstTriggerAt205072UsdAtFlowGateScaleMix": 0.008841,
+      "ratioFinalUsageToLowBudget": 1.98082,
+      "note": "A-001 bucket split is not persisted; USD values are mix-based estimates, not measured change cost."
+    },
+    "budgetMappingRecommended": {
+      "low": {
+        "currentTokenBudget": 200000,
+        "recommendedTokenBudget": 600000,
+        "sessionsAtOrBelowCurrent": {
+          "sessions": 31,
+          "pctOfSessions": 1.289517
+        },
+        "sessionsAtOrBelowRecommended": {
+          "sessions": 105,
+          "pctOfSessions": 4.36772
+        },
+        "usdAtFlowGateScaleMix": 0.025866,
+        "billableEquivalentTokensAtFlowGateScaleMix": 86220,
+        "sessionsInBand": 74
+      },
+      "medium": {
+        "currentTokenBudget": 600000,
+        "recommendedTokenBudget": 2000000,
+        "sessionsAtOrBelowCurrent": {
+          "sessions": 105,
+          "pctOfSessions": 4.36772
+        },
+        "sessionsAtOrBelowRecommended": {
+          "sessions": 340,
+          "pctOfSessions": 14.143095
+        },
+        "usdAtFlowGateScaleMix": 0.08622,
+        "billableEquivalentTokensAtFlowGateScaleMix": 287399,
+        "sessionsInBand": 235
+      },
+      "high": {
+        "currentTokenBudget": 1200000,
+        "recommendedTokenBudget": 6000000,
+        "sessionsAtOrBelowCurrent": {
+          "sessions": 206,
+          "pctOfSessions": 8.569052
+        },
+        "sessionsAtOrBelowRecommended": {
+          "sessions": 997,
+          "pctOfSessions": 41.472546
+        },
+        "usdAtFlowGateScaleMix": 0.258659,
+        "billableEquivalentTokensAtFlowGateScaleMix": 862196,
+        "sessionsInBand": 791
+      },
+      "ultra": {
+        "currentTokenBudget": 2000000,
+        "recommendedTokenBudget": 15000000,
+        "sessionsAtOrBelowCurrent": {
+          "sessions": 340,
+          "pctOfSessions": 14.143095
+        },
+        "sessionsAtOrBelowRecommended": {
+          "sessions": 1821,
+          "pctOfSessions": 75.748752
+        },
+        "usdAtFlowGateScaleMix": 0.646647,
+        "billableEquivalentTokensAtFlowGateScaleMix": 2155489,
+        "sessionsInBand": 1481
+      }
+    }
+  },
+  "pricing": {
+    "costBasis": {
+      "avgSessionUsd": 0.382746,
+      "p90SessionUsd": 0.528326,
+      "p99SessionUsd": 5.822986,
+      "maxSessionUsd": 20.075663,
+      "avgSessionTokens": 30637143.302829
+    },
+    "sessionsPerMonth": [
+      20,
+      100,
+      500
+    ],
+    "monthlyInferenceCost": {
+      "20_sessions": {
+        "atAvgSessionCostUsd": 7.65492,
+        "atP90SessionCostUsd": 10.56652,
+        "atP99SessionCostUsd": 116.45972
+      },
+      "100_sessions": {
+        "atAvgSessionCostUsd": 38.2746,
+        "atP90SessionCostUsd": 52.8326,
+        "atP99SessionCostUsd": 582.2986
+      },
+      "500_sessions": {
+        "atAvgSessionCostUsd": 191.373,
+        "atP90SessionCostUsd": 264.163,
+        "atP99SessionCostUsd": 2911.493
+      }
+    },
+    "tiers": [
+      {
+        "id": "base_intelligence",
+        "name": "Personal Advisor",
+        "monthlyPriceUsd": 0,
+        "maxAgents": 1,
+        "trialEligible": false,
+        "breakEvenSessionsAtAvgCost": 0,
+        "breakEvenSessionsAtP90Cost": 0,
+        "allowanceHypothesis": {
+          "assumptions": {
+            "platformCostPctOfPrice": 0.1,
+            "targetGrossMarginPct": 0.3
+          },
+          "monthlyInferenceAllowanceUsd": 0,
+          "note": "Zero for free tier; free tier is an explicit inference liability unless capped."
+        },
+        "scenarios": {
+          "20_sessions_at_avg": {
+            "inferenceCostUsd": 7.65492,
+            "grossMarginUsdBeforePlatformCost": -7.65492,
+            "grossMarginPctBeforePlatformCost": null
+          },
+          "20_sessions_at_p90": {
+            "inferenceCostUsd": 10.56652,
+            "grossMarginUsdBeforePlatformCost": -10.56652,
+            "grossMarginPctBeforePlatformCost": null
+          },
+          "20_sessions_at_p99": {
+            "inferenceCostUsd": 116.45972,
+            "grossMarginUsdBeforePlatformCost": -116.45972,
+            "grossMarginPctBeforePlatformCost": null
+          },
+          "100_sessions_at_avg": {
+            "inferenceCostUsd": 38.2746,
+            "grossMarginUsdBeforePlatformCost": -38.2746,
+            "grossMarginPctBeforePlatformCost": null
+          },
+          "100_sessions_at_p90": {
+            "inferenceCostUsd": 52.8326,
+            "grossMarginUsdBeforePlatformCost": -52.8326,
+            "grossMarginPctBeforePlatformCost": null
+          },
+          "100_sessions_at_p99": {
+            "inferenceCostUsd": 582.2986,
+            "grossMarginUsdBeforePlatformCost": -582.2986,
+            "grossMarginPctBeforePlatformCost": null
+          },
+          "500_sessions_at_avg": {
+            "inferenceCostUsd": 191.373,
+            "grossMarginUsdBeforePlatformCost": -191.373,
+            "grossMarginPctBeforePlatformCost": null
+          },
+          "500_sessions_at_p90": {
+            "inferenceCostUsd": 264.163,
+            "grossMarginUsdBeforePlatformCost": -264.163,
+            "grossMarginPctBeforePlatformCost": null
+          },
+          "500_sessions_at_p99": {
+            "inferenceCostUsd": 2911.493,
+            "grossMarginUsdBeforePlatformCost": -2911.493,
+            "grossMarginPctBeforePlatformCost": null
+          }
+        }
+      },
+      {
+        "id": "small_business_advisor",
+        "name": "Small Business Advisor",
+        "monthlyPriceUsd": 49,
+        "maxAgents": 4,
+        "trialEligible": true,
+        "breakEvenSessionsAtAvgCost": 128,
+        "breakEvenSessionsAtP90Cost": 92,
+        "allowanceHypothesis": {
+          "assumptions": {
+            "platformCostPctOfPrice": 0.1,
+            "targetGrossMarginPct": 0.3
+          },
+          "monthlyInferenceAllowanceUsd": 29.4,
+          "note": "Zero for free tier; free tier is an explicit inference liability unless capped."
+        },
+        "scenarios": {
+          "20_sessions_at_avg": {
+            "inferenceCostUsd": 7.65492,
+            "grossMarginUsdBeforePlatformCost": 41.34508,
+            "grossMarginPctBeforePlatformCost": 84.377714
+          },
+          "20_sessions_at_p90": {
+            "inferenceCostUsd": 10.56652,
+            "grossMarginUsdBeforePlatformCost": 38.43348,
+            "grossMarginPctBeforePlatformCost": 78.435673
+          },
+          "20_sessions_at_p99": {
+            "inferenceCostUsd": 116.45972,
+            "grossMarginUsdBeforePlatformCost": -67.45972,
+            "grossMarginPctBeforePlatformCost": -137.672898
+          },
+          "100_sessions_at_avg": {
+            "inferenceCostUsd": 38.2746,
+            "grossMarginUsdBeforePlatformCost": 10.7254,
+            "grossMarginPctBeforePlatformCost": 21.888571
+          },
+          "100_sessions_at_p90": {
+            "inferenceCostUsd": 52.8326,
+            "grossMarginUsdBeforePlatformCost": -3.8326,
+            "grossMarginPctBeforePlatformCost": -7.821633
+          },
+          "100_sessions_at_p99": {
+            "inferenceCostUsd": 582.2986,
+            "grossMarginUsdBeforePlatformCost": -533.2986,
+            "grossMarginPctBeforePlatformCost": -1088.36449
+          },
+          "500_sessions_at_avg": {
+            "inferenceCostUsd": 191.373,
+            "grossMarginUsdBeforePlatformCost": -142.373,
+            "grossMarginPctBeforePlatformCost": -290.557143
+          },
+          "500_sessions_at_p90": {
+            "inferenceCostUsd": 264.163,
+            "grossMarginUsdBeforePlatformCost": -215.163,
+            "grossMarginPctBeforePlatformCost": -439.108163
+          },
+          "500_sessions_at_p99": {
+            "inferenceCostUsd": 2911.493,
+            "grossMarginUsdBeforePlatformCost": -2862.493,
+            "grossMarginPctBeforePlatformCost": -5841.822449
+          }
+        }
+      },
+      {
+        "id": "enterprise_advisor",
+        "name": "Enterprise Advisor",
+        "monthlyPriceUsd": 199,
+        "maxAgents": 8,
+        "trialEligible": true,
+        "breakEvenSessionsAtAvgCost": 519,
+        "breakEvenSessionsAtP90Cost": 376,
+        "allowanceHypothesis": {
+          "assumptions": {
+            "platformCostPctOfPrice": 0.1,
+            "targetGrossMarginPct": 0.3
+          },
+          "monthlyInferenceAllowanceUsd": 119.4,
+          "note": "Zero for free tier; free tier is an explicit inference liability unless capped."
+        },
+        "scenarios": {
+          "20_sessions_at_avg": {
+            "inferenceCostUsd": 7.65492,
+            "grossMarginUsdBeforePlatformCost": 191.34508,
+            "grossMarginPctBeforePlatformCost": 96.153307
+          },
+          "20_sessions_at_p90": {
+            "inferenceCostUsd": 10.56652,
+            "grossMarginUsdBeforePlatformCost": 188.43348,
+            "grossMarginPctBeforePlatformCost": 94.690191
+          },
+          "20_sessions_at_p99": {
+            "inferenceCostUsd": 116.45972,
+            "grossMarginUsdBeforePlatformCost": 82.54028,
+            "grossMarginPctBeforePlatformCost": 41.477528
+          },
+          "100_sessions_at_avg": {
+            "inferenceCostUsd": 38.2746,
+            "grossMarginUsdBeforePlatformCost": 160.7254,
+            "grossMarginPctBeforePlatformCost": 80.766533
+          },
+          "100_sessions_at_p90": {
+            "inferenceCostUsd": 52.8326,
+            "grossMarginUsdBeforePlatformCost": 146.1674,
+            "grossMarginPctBeforePlatformCost": 73.450955
+          },
+          "100_sessions_at_p99": {
+            "inferenceCostUsd": 582.2986,
+            "grossMarginUsdBeforePlatformCost": -383.2986,
+            "grossMarginPctBeforePlatformCost": -192.612362
+          },
+          "500_sessions_at_avg": {
+            "inferenceCostUsd": 191.373,
+            "grossMarginUsdBeforePlatformCost": 7.627,
+            "grossMarginPctBeforePlatformCost": 3.832663
+          },
+          "500_sessions_at_p90": {
+            "inferenceCostUsd": 264.163,
+            "grossMarginUsdBeforePlatformCost": -65.163,
+            "grossMarginPctBeforePlatformCost": -32.745226
+          },
+          "500_sessions_at_p99": {
+            "inferenceCostUsd": 2911.493,
+            "grossMarginUsdBeforePlatformCost": -2712.493,
+            "grossMarginPctBeforePlatformCost": -1363.061809
+          }
+        }
+      },
+      {
+        "id": "developer_intelligence",
+        "name": "Developer Intelligence",
+        "monthlyPriceUsd": 79,
+        "maxAgents": 4,
+        "trialEligible": false,
+        "breakEvenSessionsAtAvgCost": 206,
+        "breakEvenSessionsAtP90Cost": 149,
+        "allowanceHypothesis": {
+          "assumptions": {
+            "platformCostPctOfPrice": 0.1,
+            "targetGrossMarginPct": 0.3
+          },
+          "monthlyInferenceAllowanceUsd": 47.4,
+          "note": "Zero for free tier; free tier is an explicit inference liability unless capped."
+        },
+        "scenarios": {
+          "20_sessions_at_avg": {
+            "inferenceCostUsd": 7.65492,
+            "grossMarginUsdBeforePlatformCost": 71.34508,
+            "grossMarginPctBeforePlatformCost": 90.310228
+          },
+          "20_sessions_at_p90": {
+            "inferenceCostUsd": 10.56652,
+            "grossMarginUsdBeforePlatformCost": 68.43348,
+            "grossMarginPctBeforePlatformCost": 86.624658
+          },
+          "20_sessions_at_p99": {
+            "inferenceCostUsd": 116.45972,
+            "grossMarginUsdBeforePlatformCost": -37.45972,
+            "grossMarginPctBeforePlatformCost": -47.417367
+          },
+          "100_sessions_at_avg": {
+            "inferenceCostUsd": 38.2746,
+            "grossMarginUsdBeforePlatformCost": 40.7254,
+            "grossMarginPctBeforePlatformCost": 51.551139
+          },
+          "100_sessions_at_p90": {
+            "inferenceCostUsd": 52.8326,
+            "grossMarginUsdBeforePlatformCost": 26.1674,
+            "grossMarginPctBeforePlatformCost": 33.123291
+          },
+          "100_sessions_at_p99": {
+            "inferenceCostUsd": 582.2986,
+            "grossMarginUsdBeforePlatformCost": -503.2986,
+            "grossMarginPctBeforePlatformCost": -637.086835
+          },
+          "500_sessions_at_avg": {
+            "inferenceCostUsd": 191.373,
+            "grossMarginUsdBeforePlatformCost": -112.373,
+            "grossMarginPctBeforePlatformCost": -142.244304
+          },
+          "500_sessions_at_p90": {
+            "inferenceCostUsd": 264.163,
+            "grossMarginUsdBeforePlatformCost": -185.163,
+            "grossMarginPctBeforePlatformCost": -234.383544
+          },
+          "500_sessions_at_p99": {
+            "inferenceCostUsd": 2911.493,
+            "grossMarginUsdBeforePlatformCost": -2832.493,
+            "grossMarginPctBeforePlatformCost": -3585.434177
+          }
+        }
+      }
+    ],
+    "boost": {
+      "durationHours": 24,
+      "observedDaily": {
+        "usdPerActiveDay": 18.778005,
+        "peakDayUsd": 75.371552,
+        "peakDaySessions": 61,
+        "p95ActiveDayUsd": 51.527768,
+        "p99ActiveDayUsd": 75.371552
+      },
+      "proposedCaps": {
+        "perStream24hUsd": 10,
+        "small_business_boost": {
+          "ceilingAgents": 4,
+          "capUsd24hAtFullCeiling": 40
+        },
+        "enterprise_boost": {
+          "ceilingAgents": 8,
+          "capUsd24hAtFullCeiling": 80
+        },
+        "note": "Hypothesis, not observed. Each Boost must still earn execution stage: effective streams = min(boosted ceiling, earned capacity); the 24h cap must be effective_streams × $10, not boosted ceiling × $10. Observed operator peak day was $75.37 (61 sessions), so the $80 Enterprise-Boost cap covers a peak operator-like day while $40 SMB cap is ~2.1× the observed active-day mean of $18.77."
+      },
+      "workedExample": {
+        "assumption": "6 sessions per stream per 24h at observed per-session cost; caps at $10/stream/day",
+        "small_business_boost": {
+          "streams": 4,
+          "sessions": 24,
+          "expectedUsdAtAvgSessionCost": 9.185904,
+          "p90Usd": 12.679824,
+          "capUsd24h": 40,
+          "headroomVsAvg": 4.354498,
+          "hardStopBindsAtAvgCost": false
+        },
+        "enterprise_boost": {
+          "streams": 8,
+          "sessions": 48,
+          "expectedUsdAtAvgSessionCost": 18.371808,
+          "p90Usd": 25.359648,
+          "capUsd24h": 80,
+          "headroomVsAvg": 4.354498,
+          "hardStopBindsAtAvgCost": false
+        }
+      }
+    },
+    "executionStages": [
+      {
+        "stage": 1,
+        "name": "Framing & Discovery",
+        "earnedConcurrencyCapacity": 1
+      },
+      {
+        "stage": 2,
+        "name": "Model & Market Validated",
+        "earnedConcurrencyCapacity": 2
+      },
+      {
+        "stage": 3,
+        "name": "Acquisition & Feedback Verified",
+        "earnedConcurrencyCapacity": 4
+      },
+      {
+        "stage": 4,
+        "name": "Earned Scaled Execution",
+        "earnedConcurrencyCapacity": 8
+      }
+    ],
+    "concurrencyMatrix": [
+      {
+        "tier": "base_intelligence",
+        "tierMaxAgents": 1,
+        "earnedStage": 1,
+        "readinessAllowedAgents": 1,
+        "effectiveConcurrencyLimit": 1,
+        "ceilingConstrained": false
+      },
+      {
+        "tier": "base_intelligence",
+        "tierMaxAgents": 1,
+        "earnedStage": 2,
+        "readinessAllowedAgents": 2,
+        "effectiveConcurrencyLimit": 1,
+        "ceilingConstrained": true
+      },
+      {
+        "tier": "base_intelligence",
+        "tierMaxAgents": 1,
+        "earnedStage": 3,
+        "readinessAllowedAgents": 4,
+        "effectiveConcurrencyLimit": 1,
+        "ceilingConstrained": true
+      },
+      {
+        "tier": "base_intelligence",
+        "tierMaxAgents": 1,
+        "earnedStage": 4,
+        "readinessAllowedAgents": 8,
+        "effectiveConcurrencyLimit": 1,
+        "ceilingConstrained": true
+      },
+      {
+        "tier": "small_business_advisor",
+        "tierMaxAgents": 4,
+        "earnedStage": 1,
+        "readinessAllowedAgents": 1,
+        "effectiveConcurrencyLimit": 1,
+        "ceilingConstrained": false
+      },
+      {
+        "tier": "small_business_advisor",
+        "tierMaxAgents": 4,
+        "earnedStage": 2,
+        "readinessAllowedAgents": 2,
+        "effectiveConcurrencyLimit": 2,
+        "ceilingConstrained": false
+      },
+      {
+        "tier": "small_business_advisor",
+        "tierMaxAgents": 4,
+        "earnedStage": 3,
+        "readinessAllowedAgents": 4,
+        "effectiveConcurrencyLimit": 4,
+        "ceilingConstrained": false
+      },
+      {
+        "tier": "small_business_advisor",
+        "tierMaxAgents": 4,
+        "earnedStage": 4,
+        "readinessAllowedAgents": 8,
+        "effectiveConcurrencyLimit": 4,
+        "ceilingConstrained": true
+      },
+      {
+        "tier": "enterprise_advisor",
+        "tierMaxAgents": 8,
+        "earnedStage": 1,
+        "readinessAllowedAgents": 1,
+        "effectiveConcurrencyLimit": 1,
+        "ceilingConstrained": false
+      },
+      {
+        "tier": "enterprise_advisor",
+        "tierMaxAgents": 8,
+        "earnedStage": 2,
+        "readinessAllowedAgents": 2,
+        "effectiveConcurrencyLimit": 2,
+        "ceilingConstrained": false
+      },
+      {
+        "tier": "enterprise_advisor",
+        "tierMaxAgents": 8,
+        "earnedStage": 3,
+        "readinessAllowedAgents": 4,
+        "effectiveConcurrencyLimit": 4,
+        "ceilingConstrained": false
+      },
+      {
+        "tier": "enterprise_advisor",
+        "tierMaxAgents": 8,
+        "earnedStage": 4,
+        "readinessAllowedAgents": 8,
+        "effectiveConcurrencyLimit": 8,
+        "ceilingConstrained": false
+      },
+      {
+        "tier": "developer_intelligence",
+        "tierMaxAgents": 4,
+        "earnedStage": 1,
+        "readinessAllowedAgents": 1,
+        "effectiveConcurrencyLimit": 1,
+        "ceilingConstrained": false
+      },
+      {
+        "tier": "developer_intelligence",
+        "tierMaxAgents": 4,
+        "earnedStage": 2,
+        "readinessAllowedAgents": 2,
+        "effectiveConcurrencyLimit": 2,
+        "ceilingConstrained": false
+      },
+      {
+        "tier": "developer_intelligence",
+        "tierMaxAgents": 4,
+        "earnedStage": 3,
+        "readinessAllowedAgents": 4,
+        "effectiveConcurrencyLimit": 4,
+        "ceilingConstrained": false
+      },
+      {
+        "tier": "developer_intelligence",
+        "tierMaxAgents": 4,
+        "earnedStage": 4,
+        "readinessAllowedAgents": 8,
+        "effectiveConcurrencyLimit": 4,
+        "ceilingConstrained": true
+      }
+    ],
+    "perStreamBudget": {
+      "assumptions": [
+        "Per-stream soft USD budget/day = observed active-day mean USD / observed mean concurrent streams, rounded up.",
+        "Observed mean concurrent streams is unknown; we use 1 stream = one active session at a time as the unit and scale by effective concurrency.",
+        "Token budget per stream/day uses observed active-day mean tokens / 8 (Enterprise ceiling) rounded up."
+      ],
+      "usdSoftPerStreamPerDay": 10,
+      "usdHardPerStreamPerDay": 25,
+      "tokenSoftPerStreamPerDay": 250000000,
+      "tokenHardPerStreamPerDay": 500000000
+    },
+    "tierBudgetEnvelope": [
+      {
+        "tier": "base_intelligence",
+        "monthlyPriceUsd": 0,
+        "ceilingAgents": 1,
+        "dailyUsdCeilingAtSoftPerStream": 10,
+        "dailyUsdCeilingAtHardPerStream": 25,
+        "monthlyUsdCeilingAtSoftPerStream_x30_44": 304.4,
+        "dailyTokenCeilingAtSoftPerStream": 250000000,
+        "breakEvenSessionsAtAvgCostPerStreamPerDay": "26.1"
+      },
+      {
+        "tier": "small_business_advisor",
+        "monthlyPriceUsd": 49,
+        "ceilingAgents": 4,
+        "dailyUsdCeilingAtSoftPerStream": 40,
+        "dailyUsdCeilingAtHardPerStream": 100,
+        "monthlyUsdCeilingAtSoftPerStream_x30_44": 1217.6,
+        "dailyTokenCeilingAtSoftPerStream": 1000000000,
+        "breakEvenSessionsAtAvgCostPerStreamPerDay": "26.1"
+      },
+      {
+        "tier": "enterprise_advisor",
+        "monthlyPriceUsd": 199,
+        "ceilingAgents": 8,
+        "dailyUsdCeilingAtSoftPerStream": 80,
+        "dailyUsdCeilingAtHardPerStream": 200,
+        "monthlyUsdCeilingAtSoftPerStream_x30_44": 2435.2,
+        "dailyTokenCeilingAtSoftPerStream": 2000000000,
+        "breakEvenSessionsAtAvgCostPerStreamPerDay": "26.1"
+      },
+      {
+        "tier": "developer_intelligence",
+        "monthlyPriceUsd": 79,
+        "ceilingAgents": 4,
+        "dailyUsdCeilingAtSoftPerStream": 40,
+        "dailyUsdCeilingAtHardPerStream": 100,
+        "monthlyUsdCeilingAtSoftPerStream_x30_44": 1217.6,
+        "dailyTokenCeilingAtSoftPerStream": 1000000000,
+        "breakEvenSessionsAtAvgCostPerStreamPerDay": "26.1"
+      }
+    ],
+    "recommendedModel": {
+      "status": "HYPOTHESIS / PROPOSAL — parameters are explicit assumptions, not measured facts",
+      "parameters": {
+        "platformCostPctOfPrice": 0.1,
+        "targetGrossMarginPct": 0.3,
+        "includedAllowancePctOfPrice": 0.6,
+        "overageMarkupOnCost": 1.3,
+        "hardStopMultipleOfAllowance": 2,
+        "freeTierMonthlyCapUsd": 5
+      },
+      "formulas": {
+        "monthlyPrice": "MonthlyPrice = expected_inference_cost + platform_cost + margin",
+        "expectedInferenceCost": "sessions_per_month × E[cost_per_session | intensity]",
+        "includedAllowance": "allowance = monthly_price × (1 − platform_cost_share − target_margin) = 0.60 × price",
+        "overage": "overage_billed = max(0, min(inference, 2×allowance) − allowance) × 1.30; beyond 2× allowance usage is hard-stopped",
+        "freeTier": "free tier hard cap = $5/month; no Boost",
+        "effectiveConcurrency": "effective_concurrency = min(tier.maxAgents, earnedConcurrencyCapacity)",
+        "monthlyCostCeiling": "effective_concurrency × per-stream monthly budget",
+        "boostCap": "boost_24h_cap = min(boosted ceiling, earned capacity) × $10 per stream",
+        "breakEvenSessions": "monthly_price / avg_session_cost"
+      },
+      "tiers": [
+        {
+          "tier": "base_intelligence",
+          "name": "Personal Advisor",
+          "monthlyPriceUsd": 0,
+          "maxAgents": 1,
+          "includedInferenceAllowanceUsd": 0,
+          "freeTierHardCapUsd": 5,
+          "hardStopUsd": 5,
+          "avgSessionsWithinAllowance": 13.063494,
+          "p90SessionsWithinAllowance": 9.463854,
+          "avgSessionsAtHardStop": 13.063494,
+          "p90SessionsAtHardStop": 9.463854,
+          "breakEvenSessionsAtAvgCost": 0,
+          "breakEvenSessionsAtP90Cost": 0
+        },
+        {
+          "tier": "small_business_advisor",
+          "name": "Small Business Advisor",
+          "monthlyPriceUsd": 49,
+          "maxAgents": 4,
+          "includedInferenceAllowanceUsd": 29.4,
+          "freeTierHardCapUsd": null,
+          "hardStopUsd": 58.8,
+          "avgSessionsWithinAllowance": 76.813344,
+          "p90SessionsWithinAllowance": 55.64746,
+          "avgSessionsAtHardStop": 153.626687,
+          "p90SessionsAtHardStop": 111.29492,
+          "breakEvenSessionsAtAvgCost": 128.022239,
+          "breakEvenSessionsAtP90Cost": 92.745767
+        },
+        {
+          "tier": "enterprise_advisor",
+          "name": "Enterprise Advisor",
+          "monthlyPriceUsd": 199,
+          "maxAgents": 8,
+          "includedInferenceAllowanceUsd": 119.4,
+          "freeTierHardCapUsd": null,
+          "hardStopUsd": 238.8,
+          "avgSessionsWithinAllowance": 311.956232,
+          "p90SessionsWithinAllowance": 225.996828,
+          "avgSessionsAtHardStop": 623.912464,
+          "p90SessionsAtHardStop": 451.993655,
+          "breakEvenSessionsAtAvgCost": 519.927053,
+          "breakEvenSessionsAtP90Cost": 376.66138
+        },
+        {
+          "tier": "developer_intelligence",
+          "name": "Developer Intelligence",
+          "monthlyPriceUsd": 79,
+          "maxAgents": 4,
+          "includedInferenceAllowanceUsd": 47.4,
+          "freeTierHardCapUsd": null,
+          "hardStopUsd": 94.8,
+          "avgSessionsWithinAllowance": 123.841921,
+          "p90SessionsWithinAllowance": 89.717334,
+          "avgSessionsAtHardStop": 247.683843,
+          "p90SessionsAtHardStop": 179.434667,
+          "breakEvenSessionsAtAvgCost": 206.403202,
+          "breakEvenSessionsAtP90Cost": 149.528889
+        }
+      ],
+      "workedExamples": [
+        {
+          "tier": "base_intelligence",
+          "sessionsPerMonth": 20,
+          "unitCostBasis": "avg_session",
+          "inferenceCostAtListRatesUsd": 7.65492,
+          "freeTier": true,
+          "includedAllowanceUsd": 0,
+          "hardStopUsd": 5,
+          "hardStopBinds": true,
+          "cappedInferenceUsd": 5,
+          "overageCostUsd": 0,
+          "overageBilledToCustomerUsd": 0,
+          "revenueUsd": 0,
+          "platformCostUsd": 0,
+          "grossMarginUsd": -5,
+          "grossMarginPct": null
+        },
+        {
+          "tier": "base_intelligence",
+          "sessionsPerMonth": 20,
+          "unitCostBasis": "p90_session",
+          "inferenceCostAtListRatesUsd": 10.56652,
+          "freeTier": true,
+          "includedAllowanceUsd": 0,
+          "hardStopUsd": 5,
+          "hardStopBinds": true,
+          "cappedInferenceUsd": 5,
+          "overageCostUsd": 0,
+          "overageBilledToCustomerUsd": 0,
+          "revenueUsd": 0,
+          "platformCostUsd": 0,
+          "grossMarginUsd": -5,
+          "grossMarginPct": null
+        },
+        {
+          "tier": "base_intelligence",
+          "sessionsPerMonth": 100,
+          "unitCostBasis": "avg_session",
+          "inferenceCostAtListRatesUsd": 38.2746,
+          "freeTier": true,
+          "includedAllowanceUsd": 0,
+          "hardStopUsd": 5,
+          "hardStopBinds": true,
+          "cappedInferenceUsd": 5,
+          "overageCostUsd": 0,
+          "overageBilledToCustomerUsd": 0,
+          "revenueUsd": 0,
+          "platformCostUsd": 0,
+          "grossMarginUsd": -5,
+          "grossMarginPct": null
+        },
+        {
+          "tier": "base_intelligence",
+          "sessionsPerMonth": 100,
+          "unitCostBasis": "p90_session",
+          "inferenceCostAtListRatesUsd": 52.8326,
+          "freeTier": true,
+          "includedAllowanceUsd": 0,
+          "hardStopUsd": 5,
+          "hardStopBinds": true,
+          "cappedInferenceUsd": 5,
+          "overageCostUsd": 0,
+          "overageBilledToCustomerUsd": 0,
+          "revenueUsd": 0,
+          "platformCostUsd": 0,
+          "grossMarginUsd": -5,
+          "grossMarginPct": null
+        },
+        {
+          "tier": "base_intelligence",
+          "sessionsPerMonth": 500,
+          "unitCostBasis": "avg_session",
+          "inferenceCostAtListRatesUsd": 191.373,
+          "freeTier": true,
+          "includedAllowanceUsd": 0,
+          "hardStopUsd": 5,
+          "hardStopBinds": true,
+          "cappedInferenceUsd": 5,
+          "overageCostUsd": 0,
+          "overageBilledToCustomerUsd": 0,
+          "revenueUsd": 0,
+          "platformCostUsd": 0,
+          "grossMarginUsd": -5,
+          "grossMarginPct": null
+        },
+        {
+          "tier": "base_intelligence",
+          "sessionsPerMonth": 500,
+          "unitCostBasis": "p90_session",
+          "inferenceCostAtListRatesUsd": 264.163,
+          "freeTier": true,
+          "includedAllowanceUsd": 0,
+          "hardStopUsd": 5,
+          "hardStopBinds": true,
+          "cappedInferenceUsd": 5,
+          "overageCostUsd": 0,
+          "overageBilledToCustomerUsd": 0,
+          "revenueUsd": 0,
+          "platformCostUsd": 0,
+          "grossMarginUsd": -5,
+          "grossMarginPct": null
+        },
+        {
+          "tier": "small_business_advisor",
+          "sessionsPerMonth": 20,
+          "unitCostBasis": "avg_session",
+          "inferenceCostAtListRatesUsd": 7.65492,
+          "freeTier": false,
+          "includedAllowanceUsd": 29.4,
+          "hardStopUsd": 58.8,
+          "hardStopBinds": false,
+          "cappedInferenceUsd": 7.65492,
+          "overageCostUsd": 0,
+          "overageBilledToCustomerUsd": 0,
+          "revenueUsd": 49,
+          "platformCostUsd": 4.9,
+          "grossMarginUsd": 36.44508,
+          "grossMarginPct": 74.377714
+        },
+        {
+          "tier": "small_business_advisor",
+          "sessionsPerMonth": 20,
+          "unitCostBasis": "p90_session",
+          "inferenceCostAtListRatesUsd": 10.56652,
+          "freeTier": false,
+          "includedAllowanceUsd": 29.4,
+          "hardStopUsd": 58.8,
+          "hardStopBinds": false,
+          "cappedInferenceUsd": 10.56652,
+          "overageCostUsd": 0,
+          "overageBilledToCustomerUsd": 0,
+          "revenueUsd": 49,
+          "platformCostUsd": 4.9,
+          "grossMarginUsd": 33.53348,
+          "grossMarginPct": 68.435673
+        },
+        {
+          "tier": "small_business_advisor",
+          "sessionsPerMonth": 100,
+          "unitCostBasis": "avg_session",
+          "inferenceCostAtListRatesUsd": 38.2746,
+          "freeTier": false,
+          "includedAllowanceUsd": 29.4,
+          "hardStopUsd": 58.8,
+          "hardStopBinds": false,
+          "cappedInferenceUsd": 38.2746,
+          "overageCostUsd": 8.8746,
+          "overageBilledToCustomerUsd": 11.53698,
+          "revenueUsd": 60.53698,
+          "platformCostUsd": 4.9,
+          "grossMarginUsd": 17.36238,
+          "grossMarginPct": 28.680618
+        },
+        {
+          "tier": "small_business_advisor",
+          "sessionsPerMonth": 100,
+          "unitCostBasis": "p90_session",
+          "inferenceCostAtListRatesUsd": 52.8326,
+          "freeTier": false,
+          "includedAllowanceUsd": 29.4,
+          "hardStopUsd": 58.8,
+          "hardStopBinds": false,
+          "cappedInferenceUsd": 52.8326,
+          "overageCostUsd": 23.4326,
+          "overageBilledToCustomerUsd": 30.46238,
+          "revenueUsd": 79.46238,
+          "platformCostUsd": 4.9,
+          "grossMarginUsd": 21.72978,
+          "grossMarginPct": 27.345997
+        },
+        {
+          "tier": "small_business_advisor",
+          "sessionsPerMonth": 500,
+          "unitCostBasis": "avg_session",
+          "inferenceCostAtListRatesUsd": 191.373,
+          "freeTier": false,
+          "includedAllowanceUsd": 29.4,
+          "hardStopUsd": 58.8,
+          "hardStopBinds": true,
+          "cappedInferenceUsd": 58.8,
+          "overageCostUsd": 29.4,
+          "overageBilledToCustomerUsd": 38.22,
+          "revenueUsd": 87.22,
+          "platformCostUsd": 4.9,
+          "grossMarginUsd": 23.52,
+          "grossMarginPct": 26.966292
+        },
+        {
+          "tier": "small_business_advisor",
+          "sessionsPerMonth": 500,
+          "unitCostBasis": "p90_session",
+          "inferenceCostAtListRatesUsd": 264.163,
+          "freeTier": false,
+          "includedAllowanceUsd": 29.4,
+          "hardStopUsd": 58.8,
+          "hardStopBinds": true,
+          "cappedInferenceUsd": 58.8,
+          "overageCostUsd": 29.4,
+          "overageBilledToCustomerUsd": 38.22,
+          "revenueUsd": 87.22,
+          "platformCostUsd": 4.9,
+          "grossMarginUsd": 23.52,
+          "grossMarginPct": 26.966292
+        },
+        {
+          "tier": "enterprise_advisor",
+          "sessionsPerMonth": 20,
+          "unitCostBasis": "avg_session",
+          "inferenceCostAtListRatesUsd": 7.65492,
+          "freeTier": false,
+          "includedAllowanceUsd": 119.4,
+          "hardStopUsd": 238.8,
+          "hardStopBinds": false,
+          "cappedInferenceUsd": 7.65492,
+          "overageCostUsd": 0,
+          "overageBilledToCustomerUsd": 0,
+          "revenueUsd": 199,
+          "platformCostUsd": 19.9,
+          "grossMarginUsd": 171.44508,
+          "grossMarginPct": 86.153307
+        },
+        {
+          "tier": "enterprise_advisor",
+          "sessionsPerMonth": 20,
+          "unitCostBasis": "p90_session",
+          "inferenceCostAtListRatesUsd": 10.56652,
+          "freeTier": false,
+          "includedAllowanceUsd": 119.4,
+          "hardStopUsd": 238.8,
+          "hardStopBinds": false,
+          "cappedInferenceUsd": 10.56652,
+          "overageCostUsd": 0,
+          "overageBilledToCustomerUsd": 0,
+          "revenueUsd": 199,
+          "platformCostUsd": 19.9,
+          "grossMarginUsd": 168.53348,
+          "grossMarginPct": 84.690191
+        },
+        {
+          "tier": "enterprise_advisor",
+          "sessionsPerMonth": 100,
+          "unitCostBasis": "avg_session",
+          "inferenceCostAtListRatesUsd": 38.2746,
+          "freeTier": false,
+          "includedAllowanceUsd": 119.4,
+          "hardStopUsd": 238.8,
+          "hardStopBinds": false,
+          "cappedInferenceUsd": 38.2746,
+          "overageCostUsd": 0,
+          "overageBilledToCustomerUsd": 0,
+          "revenueUsd": 199,
+          "platformCostUsd": 19.9,
+          "grossMarginUsd": 140.8254,
+          "grossMarginPct": 70.766533
+        },
+        {
+          "tier": "enterprise_advisor",
+          "sessionsPerMonth": 100,
+          "unitCostBasis": "p90_session",
+          "inferenceCostAtListRatesUsd": 52.8326,
+          "freeTier": false,
+          "includedAllowanceUsd": 119.4,
+          "hardStopUsd": 238.8,
+          "hardStopBinds": false,
+          "cappedInferenceUsd": 52.8326,
+          "overageCostUsd": 0,
+          "overageBilledToCustomerUsd": 0,
+          "revenueUsd": 199,
+          "platformCostUsd": 19.9,
+          "grossMarginUsd": 126.2674,
+          "grossMarginPct": 63.450955
+        },
+        {
+          "tier": "enterprise_advisor",
+          "sessionsPerMonth": 500,
+          "unitCostBasis": "avg_session",
+          "inferenceCostAtListRatesUsd": 191.373,
+          "freeTier": false,
+          "includedAllowanceUsd": 119.4,
+          "hardStopUsd": 238.8,
+          "hardStopBinds": false,
+          "cappedInferenceUsd": 191.373,
+          "overageCostUsd": 71.973,
+          "overageBilledToCustomerUsd": 93.5649,
+          "revenueUsd": 292.5649,
+          "platformCostUsd": 19.9,
+          "grossMarginUsd": 81.2919,
+          "grossMarginPct": 27.785937
+        },
+        {
+          "tier": "enterprise_advisor",
+          "sessionsPerMonth": 500,
+          "unitCostBasis": "p90_session",
+          "inferenceCostAtListRatesUsd": 264.163,
+          "freeTier": false,
+          "includedAllowanceUsd": 119.4,
+          "hardStopUsd": 238.8,
+          "hardStopBinds": true,
+          "cappedInferenceUsd": 238.8,
+          "overageCostUsd": 119.4,
+          "overageBilledToCustomerUsd": 155.22,
+          "revenueUsd": 354.22,
+          "platformCostUsd": 19.9,
+          "grossMarginUsd": 95.52,
+          "grossMarginPct": 26.966292
+        },
+        {
+          "tier": "developer_intelligence",
+          "sessionsPerMonth": 20,
+          "unitCostBasis": "avg_session",
+          "inferenceCostAtListRatesUsd": 7.65492,
+          "freeTier": false,
+          "includedAllowanceUsd": 47.4,
+          "hardStopUsd": 94.8,
+          "hardStopBinds": false,
+          "cappedInferenceUsd": 7.65492,
+          "overageCostUsd": 0,
+          "overageBilledToCustomerUsd": 0,
+          "revenueUsd": 79,
+          "platformCostUsd": 7.9,
+          "grossMarginUsd": 63.44508,
+          "grossMarginPct": 80.310228
+        },
+        {
+          "tier": "developer_intelligence",
+          "sessionsPerMonth": 20,
+          "unitCostBasis": "p90_session",
+          "inferenceCostAtListRatesUsd": 10.56652,
+          "freeTier": false,
+          "includedAllowanceUsd": 47.4,
+          "hardStopUsd": 94.8,
+          "hardStopBinds": false,
+          "cappedInferenceUsd": 10.56652,
+          "overageCostUsd": 0,
+          "overageBilledToCustomerUsd": 0,
+          "revenueUsd": 79,
+          "platformCostUsd": 7.9,
+          "grossMarginUsd": 60.53348,
+          "grossMarginPct": 76.624658
+        },
+        {
+          "tier": "developer_intelligence",
+          "sessionsPerMonth": 100,
+          "unitCostBasis": "avg_session",
+          "inferenceCostAtListRatesUsd": 38.2746,
+          "freeTier": false,
+          "includedAllowanceUsd": 47.4,
+          "hardStopUsd": 94.8,
+          "hardStopBinds": false,
+          "cappedInferenceUsd": 38.2746,
+          "overageCostUsd": 0,
+          "overageBilledToCustomerUsd": 0,
+          "revenueUsd": 79,
+          "platformCostUsd": 7.9,
+          "grossMarginUsd": 32.8254,
+          "grossMarginPct": 41.551139
+        },
+        {
+          "tier": "developer_intelligence",
+          "sessionsPerMonth": 100,
+          "unitCostBasis": "p90_session",
+          "inferenceCostAtListRatesUsd": 52.8326,
+          "freeTier": false,
+          "includedAllowanceUsd": 47.4,
+          "hardStopUsd": 94.8,
+          "hardStopBinds": false,
+          "cappedInferenceUsd": 52.8326,
+          "overageCostUsd": 5.4326,
+          "overageBilledToCustomerUsd": 7.06238,
+          "revenueUsd": 86.06238,
+          "platformCostUsd": 7.9,
+          "grossMarginUsd": 25.32978,
+          "grossMarginPct": 29.431884
+        },
+        {
+          "tier": "developer_intelligence",
+          "sessionsPerMonth": 500,
+          "unitCostBasis": "avg_session",
+          "inferenceCostAtListRatesUsd": 191.373,
+          "freeTier": false,
+          "includedAllowanceUsd": 47.4,
+          "hardStopUsd": 94.8,
+          "hardStopBinds": true,
+          "cappedInferenceUsd": 94.8,
+          "overageCostUsd": 47.4,
+          "overageBilledToCustomerUsd": 61.62,
+          "revenueUsd": 140.62,
+          "platformCostUsd": 7.9,
+          "grossMarginUsd": 37.92,
+          "grossMarginPct": 26.966292
+        },
+        {
+          "tier": "developer_intelligence",
+          "sessionsPerMonth": 500,
+          "unitCostBasis": "p90_session",
+          "inferenceCostAtListRatesUsd": 264.163,
+          "freeTier": false,
+          "includedAllowanceUsd": 47.4,
+          "hardStopUsd": 94.8,
+          "hardStopBinds": true,
+          "cappedInferenceUsd": 94.8,
+          "overageCostUsd": 47.4,
+          "overageBilledToCustomerUsd": 61.62,
+          "revenueUsd": 140.62,
+          "platformCostUsd": 7.9,
+          "grossMarginUsd": 37.92,
+          "grossMarginPct": 26.966292
+        }
+      ],
+      "operatorRunRate": {
+        "observedMonthlyEquivalentUsd": 451.750352,
+        "observedSessionsPerMonth": 1180.286452,
+        "enterpriseIncludedAllowanceUsd": 119.4,
+        "enterpriseHardStopUsd": 238.8,
+        "enterpriseAllowanceCoversAvgSessions": 311.956232,
+        "observedIntensityVsEnterpriseAllowanceRatio": 3.783504,
+        "costBasedListPriceAt30PctMarginAnd10PctPlatform": 752.917253,
+        "currentEnterprisePriceAsPctOfCostBasedPrice": 26.430527,
+        "note": "The observed run-rate is the operator/agent-swarm build telemetry, not a paying-customer profile. If the owner wanted an Enterprise subscription to include this intensity, the cost-based list price at 30% margin and 10% platform cost is ≈ $753/month, not $199."
+      },
+      "boostCaps": {
+        "perStream24hUsd": 10,
+        "formula": "boost_24h_cap = min(boosted ceiling, earned execution-stage capacity) × $10 per stream",
+        "matrix": [
+          {
+            "boostProduct": "small_business_advisor",
+            "proposedMonthlyPriceAfterBoostUsd": 49,
+            "boostedCeilingAgents": 4,
+            "earnedStage": 1,
+            "earnedCapacity": 1,
+            "effectiveStreamsDuringBoost": 1,
+            "capUsd24h": 10
+          },
+          {
+            "boostProduct": "small_business_advisor",
+            "proposedMonthlyPriceAfterBoostUsd": 49,
+            "boostedCeilingAgents": 4,
+            "earnedStage": 2,
+            "earnedCapacity": 2,
+            "effectiveStreamsDuringBoost": 2,
+            "capUsd24h": 20
+          },
+          {
+            "boostProduct": "small_business_advisor",
+            "proposedMonthlyPriceAfterBoostUsd": 49,
+            "boostedCeilingAgents": 4,
+            "earnedStage": 3,
+            "earnedCapacity": 4,
+            "effectiveStreamsDuringBoost": 4,
+            "capUsd24h": 40
+          },
+          {
+            "boostProduct": "small_business_advisor",
+            "proposedMonthlyPriceAfterBoostUsd": 49,
+            "boostedCeilingAgents": 4,
+            "earnedStage": 4,
+            "earnedCapacity": 8,
+            "effectiveStreamsDuringBoost": 4,
+            "capUsd24h": 40
+          },
+          {
+            "boostProduct": "enterprise_advisor",
+            "proposedMonthlyPriceAfterBoostUsd": 199,
+            "boostedCeilingAgents": 8,
+            "earnedStage": 1,
+            "earnedCapacity": 1,
+            "effectiveStreamsDuringBoost": 1,
+            "capUsd24h": 10
+          },
+          {
+            "boostProduct": "enterprise_advisor",
+            "proposedMonthlyPriceAfterBoostUsd": 199,
+            "boostedCeilingAgents": 8,
+            "earnedStage": 2,
+            "earnedCapacity": 2,
+            "effectiveStreamsDuringBoost": 2,
+            "capUsd24h": 20
+          },
+          {
+            "boostProduct": "enterprise_advisor",
+            "proposedMonthlyPriceAfterBoostUsd": 199,
+            "boostedCeilingAgents": 8,
+            "earnedStage": 3,
+            "earnedCapacity": 4,
+            "effectiveStreamsDuringBoost": 4,
+            "capUsd24h": 40
+          },
+          {
+            "boostProduct": "enterprise_advisor",
+            "proposedMonthlyPriceAfterBoostUsd": 199,
+            "boostedCeilingAgents": 8,
+            "earnedStage": 4,
+            "earnedCapacity": 8,
+            "effectiveStreamsDuringBoost": 8,
+            "capUsd24h": 80
+          }
+        ],
+        "repeatedDailyExposure30_44d": {
+          "small_business_boost_full": 1217.6,
+          "enterprise_boost_full": 2435.2,
+          "note": "Current template code allows a new Boost after the previous one expires (alreadyBoostedOrActive only checks active|converted), so unlimited sequential free Boosts would create unbounded liability. Recommend at most one Boost per tier per 30 days or a paid Boost."
+        }
+      },
+      "streamBudgets": {
+        "perStream": {
+          "monthlySoftUsd": 60,
+          "monthlyHardUsd": 120,
+          "dailySoftUsd": 10,
+          "dailyHardUsd": 25,
+          "monthlyTokenSoft": 6000000000,
+          "monthlyTokenHard": 12000000000,
+          "dailyTokenSoft": 250000000,
+          "dailyTokenHard": 500000000
+        },
+        "freeTierOverride": {
+          "monthlyHardUsd": 5,
+          "dailyHardUsd": 1,
+          "monthlyTokenHard": 250000000,
+          "dailyTokenHard": 50000000,
+          "note": "Free tier has no earned allowance; without a hard cap, every free session is pure inference liability (avg $0.38, p99 $5.82, max $20.08 per session observed)."
+        },
+        "derivation": {
+          "observedMonthlyEquivalentUsd": 451.750352,
+          "observedMonthlyEquivalentTokens": 36160605156,
+          "observedActiveDayUsd": 18.778005,
+          "observedActiveDayTokens": 1503095765,
+          "divideBy8Streams": {
+            "usdPerStreamPerMonth": 56.468794,
+            "tokensPerStreamPerMonth": 4520075645,
+            "usdPerStreamPerActiveDay": 2.347251,
+            "tokensPerStreamPerActiveDay": 187886971
+          },
+          "rounding": "soft = round up of observed/8; hard = 2× soft for monthly and tokens; daily USD soft $10 (4.3× observed/8 active-day mean $2.35), daily USD hard $25"
+        }
+      },
+      "tierEnvelopes": [
+        {
+          "tier": "base_intelligence",
+          "monthlyPriceUsd": 0,
+          "ceilingAgents": 1,
+          "expectedMonthlyInferenceAtAvgCost_20sessions": 7.65492,
+          "expectedMonthlyInferenceAtAvgCost_100sessions": 38.2746,
+          "expectedMonthlyInferenceAtAvgCost_500sessions": 191.373,
+          "monthlyCostCeilingSoftUsd": 5,
+          "monthlyCostCeilingHardUsd": 5,
+          "dailyCostCeilingSoftUsd": 1,
+          "dailyCostCeilingHardUsd": 1,
+          "monthlyTokenCeilingSoft": 250000000,
+          "monthlyTokenCeilingHard": 250000000,
+          "dailyTokenCeilingSoft": 50000000,
+          "dailyTokenCeilingHard": 50000000,
+          "notes": "Free tier overridden to $5/month hard cap; no Boost."
+        },
+        {
+          "tier": "small_business_advisor",
+          "monthlyPriceUsd": 49,
+          "ceilingAgents": 4,
+          "expectedMonthlyInferenceAtAvgCost_20sessions": 7.65492,
+          "expectedMonthlyInferenceAtAvgCost_100sessions": 38.2746,
+          "expectedMonthlyInferenceAtAvgCost_500sessions": 191.373,
+          "monthlyCostCeilingSoftUsd": 240,
+          "monthlyCostCeilingHardUsd": 480,
+          "dailyCostCeilingSoftUsd": 40,
+          "dailyCostCeilingHardUsd": 100,
+          "monthlyTokenCeilingSoft": 24000000000,
+          "monthlyTokenCeilingHard": 48000000000,
+          "dailyTokenCeilingSoft": 1000000000,
+          "dailyTokenCeilingHard": 2000000000,
+          "notes": "Ceiling = 4 streams × per-stream budget; this is a worst-case liability bound, not expected usage. Expected cost at 100 avg sessions is $38.2746, far below the ceiling."
+        },
+        {
+          "tier": "enterprise_advisor",
+          "monthlyPriceUsd": 199,
+          "ceilingAgents": 8,
+          "expectedMonthlyInferenceAtAvgCost_20sessions": 7.65492,
+          "expectedMonthlyInferenceAtAvgCost_100sessions": 38.2746,
+          "expectedMonthlyInferenceAtAvgCost_500sessions": 191.373,
+          "monthlyCostCeilingSoftUsd": 480,
+          "monthlyCostCeilingHardUsd": 960,
+          "dailyCostCeilingSoftUsd": 80,
+          "dailyCostCeilingHardUsd": 200,
+          "monthlyTokenCeilingSoft": 48000000000,
+          "monthlyTokenCeilingHard": 96000000000,
+          "dailyTokenCeilingSoft": 2000000000,
+          "dailyTokenCeilingHard": 4000000000,
+          "notes": "Ceiling = 8 streams × per-stream budget; this is a worst-case liability bound, not expected usage. Expected cost at 100 avg sessions is $38.2746, far below the ceiling."
+        },
+        {
+          "tier": "developer_intelligence",
+          "monthlyPriceUsd": 79,
+          "ceilingAgents": 4,
+          "expectedMonthlyInferenceAtAvgCost_20sessions": 7.65492,
+          "expectedMonthlyInferenceAtAvgCost_100sessions": 38.2746,
+          "expectedMonthlyInferenceAtAvgCost_500sessions": 191.373,
+          "monthlyCostCeilingSoftUsd": 240,
+          "monthlyCostCeilingHardUsd": 480,
+          "dailyCostCeilingSoftUsd": 40,
+          "dailyCostCeilingHardUsd": 100,
+          "monthlyTokenCeilingSoft": 24000000000,
+          "monthlyTokenCeilingHard": 48000000000,
+          "dailyTokenCeilingSoft": 1000000000,
+          "dailyTokenCeilingHard": 2000000000,
+          "notes": "Ceiling = 4 streams × per-stream budget; this is a worst-case liability bound, not expected usage. Expected cost at 100 avg sessions is $38.2746, far below the ceiling."
+        }
+      ]
+    },
+    "formula": {
+      "monthlyPrice": "MonthlyPrice = expected_inference_cost + platform_cost + margin",
+      "expectedInferenceCost": "sessions_per_month × E[cost_per_session | intensity]",
+      "allowance": "monthly_inference_allowance = monthly_price × (1 − platform_cost_share − target_margin)",
+      "concurrency": "effective_concurrency = min(tier.maxAgents, earnedConcurrencyCapacity)",
+      "monthlyCostCeiling": "tier ceiling × per-stream monthly budget (or active_days × per-stream daily budget)",
+      "boostCostCap": "boost_24h_cap = min(boosted_ceiling, earnedCapacity) × per-stream daily budget",
+      "breakEvenSessions": "monthly_price / avg_session_cost"
+    },
+    "notes": [
+      "All prices are USD list values from template/server/governanceService.ts DEFAULT_PRICES (lines 94–99) and catalog maxAgents (357/401/451/501).",
+      "Platform cost (hosting, storage, egress, payments, support) is not measured anywhere; margin rows are before platform cost.",
+      "Observed cost is the owner/operator build telemetry, not a paying-customer mix."
+    ]
+  },
+  "labels": {
+    "workKindFieldPresent": false,
+    "taskIdFieldPresent": false,
+    "projectIdFieldPresent": false,
+    "outcomeFieldPresent": false,
+    "note": "Projection rows inspected contain no work-kind, task/change id, project/container/agent id or outcome field. Only cwd, agentPreset, model, turns/steps and token buckets exist.",
+    "distinctCwd": 32,
+    "cwdMissing": 0,
+    "topCwdSharePct": 28.785358,
+    "thisWorkspaceSessions": 131,
+    "thisWorkspaceSharePct": 5.449251,
+    "agentPresetCounts": {
+      "standard": 2152,
+      "cordis": 216,
+      "director-lead": 24,
+      "<none>": 10,
+      "ptc": 2
+    }
+  },
+  "unknownFieldsRequired": [
+    "work_kind (enum: analysis/audit, planning/research, small_fix, feature/change, large_build, review/verification, other)",
+    "task_id / FlowGate change_id (ties usage to a governed work item)",
+    "project_id, container_id, agent_id / worker stream id, session_id (per-agent and per-tenant billing)",
+    "model per request (not just lastUsed), provider, pricing version",
+    "per-request usage rows with timestamp and all four token buckets (input, output, cacheRead, cacheWrite), optionally reasoning tokens",
+    "outcome (accepted, rework, rejected, abandoned) and retry count",
+    "tier, Boost/trial id, concurrency ceiling, earned execution stage, budget outcome (within/exceeded/approved)",
+    "invoice-verified cost per provider/model; off-peak vs peak flag"
+  ]
+}
