@@ -19,7 +19,7 @@ FlowGate（npm 包名 `dsh-flowgate`）的重要变更记录在这里。格式�
 
 - **DSH 0.4.0-rc.1 移植（B1–B5）**：`appendPluginRecord` 改从 `@deepseek-ai/dsh-session-store` 动态加载；subagent provider 发现改 `getProvider('spawn'|'local'|'fork')`；4 处 `startActivation` 扁平化；`outputSchema`/`structured` 移除后的替代为「提示词携带 JSON Schema + 最终文本 JSON 提取 + 代码侧校验」，畸形/缺字段一律 fail-closed（review → `changes-required`，executor → 任务失败）；移除 `presentAs`/`schemas`，`run_code` 不进 `restrict` deny（0.4 会抛错）但 R-DELEGATE 仍在调用时拒绝，守卫/`tools/pre-execute` 对含 PTC 嵌套调用仍生效。
 - `engines.dsh` → `>=0.4.0-rc.1 <0.5.0-0`；dev/peer 依赖与 `pnpm-workspace.yaml` 对齐 0.4.0-rc.1。
-- `scripts/smoke-host.mjs`：支持 JS CLI 入口（`--dsh`/`DSH`）、Windows `HOME`/`USERPROFILE`/`HOMEDRIVE`/`HOMEPATH` 隔离、`--plugin <tgz>`（`file:` 安装）、`--flowgate <dir>` fixture（默认仍要求仓库 `.flowgate/`）；`verify-dsh-compat.mjs` 要求显式 `DSH_HOME` 并新增运行时版本在 `engines.dsh` 范围内的检查；`verify-package.mjs` / `measure-startup.mjs` 适配 Windows。
+- `scripts/smoke-host.mjs`：支持 JS CLI 入口（`--dsh`/`DSH`）、Windows `HOME`/`USERPROFILE`/`HOMEDRIVE`/`HOMEPATH` 隔离、`--plugin <tgz>`（`file:` 安装）、`--flowgate <dir>` fixture（默认仍要求仓库 `.flowgate/`）、`plugin add -w`（DSH profile 的 pnpm workspace 根校验）、`--ledger-key`/`FLOWGATE_LEDGER_KEY`（临时宿主复用源 home 的 ledger key，已初始化账本不会因随机 key 被误判锁定）；`verify-dsh-compat.mjs` 要求显式 `DSH_HOME` 并新增运行时版本在 `engines.dsh` 范围内的检查；`verify-package.mjs` / `measure-startup.mjs` 适配 Windows。
 - `src/dev/admin.ts`（tools/admin.js，不发布）：新增 `init` 命令（调用与 `/flow init` 相同的 `engine.init()`）；ledger key 首次使用时自动创建并与宿主同路径；插件版本读 `package.json`。
 
 ### Verified at 0.2.0-rc.1

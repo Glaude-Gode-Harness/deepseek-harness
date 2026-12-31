@@ -50,7 +50,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { homedir, tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -101,6 +101,8 @@ const HELP = `FlowGate verify:host —— 真机宿主冒烟（新建会话不�
   --dsh <path>        指定 DSH CLI 可执行文件或 JS 入口（默认：$DSH 或 macOS 桌面端路径）
   --flowgate <dir>    复制进临时 workspace 的 .flowgate 初始化工件目录（默认：仓库 .flowgate/；
                       仓库尚未 /flow init 时用 --workspace 指向已初始化的临时项目）
+  --ledger-key <path> 已初始化账本的源 ledger key（默认：$FLOWGATE_LEDGER_KEY 或当前 home 的
+                      ~/.dsh/flowgate/ledger.key；存在时临时宿主复用它，避免 HMAC 误锁）
   --profile <name>    隔离 profile 名（默认 flowgate-smoke；每次在全新 DSH_HOME 里创建）
   --timeout <ms>      等待宿主就绪与请求的总超时（默认 180000 = 3 分钟）
   --port <n>          宿主端口（默认 0 = 让操作系统选空闲端口）
@@ -134,6 +136,12 @@ const TIMEOUT = Number(flagValue('--timeout') ?? 180_000)
 const PORT = Number(flagValue('--port') ?? 0)
 const SESSIONS = Number(flagValue('--sessions') ?? 3)
 const WORKSPACE_ARG = flagValue('--workspace')
+// The copied .flowgate ledger is HMAC-signed with the source home's FlowGate key.
+// The temp host must read that same key (read-only; isolated HOME still prevents
+// writing to the daily profile). Override with --ledger-key / FLOWGATE_LEDGER_KEY.
+const LEDGER_KEY = resolve(
+  flagValue('--ledger-key') ?? process.env.FLOWGATE_LEDGER_KEY ?? join(homedir(), '.dsh', 'flowgate', 'ledger.key'),
+)
 const DSH_ENV_NAME = flagValue('--dsh') ? '--dsh' : process.env.DSH ? '$DSH' : '默认桌面端 CLI'
 
 if (!Number.isFinite(TIMEOUT) || TIMEOUT < 10_000) {
@@ -262,7 +270,20 @@ try {
 
   // ---- 3) 安装本仓库构建（目录 link: / 打包产物 file:）----
   const installSpec = PLUGIN_IS_TARBALL ? `file:${PLUGIN}` : `link:${PLUGIN}`
-  const install = runDsh(['plugin', '--profile', PROFILE, 'add', installSpec], 300_000)
+  // `-w` is required by pnpm 9 when the profile workspace root is the target
+  // (DSH creates pnpm-workspace.yaml with `packages: [.]`; without -w the add is
+  // rejected with ERR_PNPM_ADDING_TO_ROOT).
+  const install = runDsh(['plugin', '--profile', PROFILE, 'add', '-w', installSpec], 300_000)
+  // Point the temp host at the source ledger key when it exists so an already
+  // initialized .flowgate ledger verifies cleanly instead of entering locked mode
+  // (a fresh random key would fail HMAC verification of the copied ledger).
+  if (existsSync(LEDGER_KEY)) {
+    const profilePatch = join(dshHome, 'profiles', PROFILE, 'cordis.patch.yml')
+    if (existsSync(profilePatch)) {
+      writeFileSync(profilePatch, `- id: dsh-flowgate\n  config:\n    ledgerKeyPath: ${LEDGER_KEY.replaceAll('\\', '/')}\n`, 'utf8')
+      check('隔离宿主复用源 ledger key（账本 HMAC 校验不因随机 key 误锁定）', true, LEDGER_KEY)
+    }
+  }
   const dump = runDsh(['--profile', PROFILE, '--dump-config'], 180_000)
   check('插件已安装且组合树包含 dsh-flowgate', /dsh-flowgate/.test(dump), `${installSpec}；plugin add 输出 ${install.trim().split('\n').length} 行`)
 
