@@ -50,6 +50,14 @@ import {
   validateProfilesDocument,
 } from './lib/profiles.js'
 import { createResourceGateRuntime, redactResourceReport } from './lib/resource-gate.js'
+import {
+  REVIEW_ARTIFACTS_DOMAIN_NAME,
+  REVIEW_ARTIFACT_DECISION_ACTIONS,
+  REVIEW_ARTIFACT_KINDS,
+  REVIEW_ARTIFACT_VERDICTS,
+  createReviewArtifactStore,
+  handleReviewArtifactAction,
+} from './lib/review-artifacts.js'
 import { IDENTITY_MCP_SERVER_NAME, createIdentityMcpVerifier, createIdentityTools, startIdentityMcpServer } from './lib/identity-mcp.js'
 import { applyDecision, renderMarkdown, validateArtifact, SCHEMA as UPDATE_ARTIFACT_SCHEMA } from './scripts/update-artifact.mjs'
 import {
@@ -74,7 +82,7 @@ import {
 } from './lib/containers.js'
 
 const execFileAsync = promisify(execFile)
-const ROUTE_PREFIXES = ['/aios-watchdog', '/aios-browser', '/aios-chat', '/api/aios-chat', '/api/aios-containers', '/aios-video-reviewer']
+const ROUTE_PREFIXES = ['/aios-watchdog', '/aios-browser', '/aios-chat', '/api/aios-chat', '/api/aios-containers', '/aios-video-reviewer', '/api/aios-review-artifacts']
 const SECURITY_ROUTE = '/aios-watchdog/security'
 const VAULT_ROUTE = '/aios-watchdog/credentials'
 const CONNECTIONS_ROUTE = '/api/aios-watchdog/connections'
@@ -89,6 +97,7 @@ const VIDEO_REVIEWER_ROUTE = '/api/aios-video-reviewer'
 const VIDEO_REVIEWER_MEDIA_ROUTE = '/aios-video-reviewer/media'
 const VIDEO_REVIEWER_DIR = join(dirname(fileURLToPath(import.meta.url)), 'artifacts', 'video-reviewer')
 const VIDEO_REVIEWS_DOMAIN_NAME = 'aios_video_reviews'
+const REVIEW_ARTIFACTS_ROUTE = '/api/aios-review-artifacts'
 const PROFILE_WORKSPACE_DIRNAME = 'aios-profiles'
 const DECISIONS_DIR = join(dirname(fileURLToPath(import.meta.url)), 'docs', 'updates')
 
@@ -2941,6 +2950,7 @@ export function apply(ctx) {
   const containerServiceRuntime = createContainerServiceRuntime()
   const videoReviewerRuntime = createVideoReviewerRuntime()
   const videoReviewStore = createVideoReviewStore()
+  const reviewArtifactStore = createReviewArtifactStore()
   const profileRuntime = createProfilesRuntime()
   const resourceGateRuntime = createResourceGateRuntime()
   const resourceGateLoadPromise = Promise.resolve(resourceGateRuntime.refresh()).then((report) => {
@@ -2960,6 +2970,9 @@ export function apply(ctx) {
     })
     void videoReviewStore.open(scope).catch((error) => {
       videoReviewStore.error = 'Could not open the Watchdog review ledger: ' + (error instanceof Error ? error.message : String(error))
+    })
+    void reviewArtifactStore.open(hostService(scope, 'storageDomain')).catch((error) => {
+      reviewArtifactStore.error = 'Could not open the Watchdog review artifacts ledger: ' + (error instanceof Error ? error.message : String(error))
     })
     void Promise.all([
       containerRuntime.open(scope).catch((error) => {
@@ -3067,6 +3080,7 @@ export function apply(ctx) {
   ctx.effect(() => () => { void containerServiceRuntime.close() }, 'aios-desktop-native.containers-store')
   ctx.effect(() => () => { void videoReviewerRuntime.cleanup() }, 'aios-desktop-native.video-reviewer-process')
   ctx.effect(() => () => { void videoReviewStore.close() }, 'aios-desktop-native.video-review-store')
+  ctx.effect(() => () => { void reviewArtifactStore.close() }, 'aios-desktop-native.review-artifacts-store')
   ctx.effect(() => () => { void profileRuntime.close() }, 'aios-desktop-native.profile-store')
 
   ctx.inject(['webServer'], () => {
@@ -3383,6 +3397,40 @@ export function apply(ctx) {
       },
     }), 'aios-desktop-native.video-reviewer-route')
     scope.effect(() => connection.fetch.register({
+      path: REVIEW_ARTIFACTS_ROUTE,
+      methods: ['GET', 'HEAD', 'POST'],
+      requestBody: 'streaming',
+      fetch: async (request) => {
+        const method = request && typeof request.method === 'string' ? request.method.toUpperCase() : 'GET'
+        if (method === 'GET' || method === 'HEAD') {
+          const document = reviewArtifactStore.document()
+          return jsonResponse(200, {
+            ok: true,
+            artifacts: reviewArtifactStore.list().slice().reverse(),
+            available: Boolean(document),
+            revision: document ? document.revision : null,
+            decisions: REVIEW_ARTIFACT_DECISION_ACTIONS,
+            kinds: REVIEW_ARTIFACT_KINDS,
+            verdicts: REVIEW_ARTIFACT_VERDICTS,
+            error: document ? undefined : (reviewArtifactStore.error || undefined),
+          })
+        }
+        if (method !== 'POST') return jsonResponse(405, { ok: false, error: 'The review artifacts route supports GET and POST.' })
+        let body
+        try { body = await request.json() } catch (error) { return jsonResponse(400, { ok: false, error: 'Invalid JSON body.' }) }
+        if (!body || typeof body !== 'object' || Array.isArray(body)) return jsonResponse(400, { ok: false, error: 'A JSON object body is required.' })
+        // The route is the owner surface (Watchdog → Reviews). Agents record and
+        // read through the review_artifact tool; explicit agent calls stay agent
+        // calls so owner-only decision actions are refused.
+        const recordedBy = body.recordedBy === 'desktop-agent' || body.recordedBy === 'agent' ? 'desktop-agent' : 'owner'
+        try {
+          return jsonResponse(200, await handleReviewArtifactAction(reviewArtifactStore, Object.assign({}, body, { recordedBy })))
+        } catch (error) {
+          return jsonResponse(error && error.status ? error.status : 500, { ok: false, error: error instanceof Error ? error.message : String(error) })
+        }
+      },
+    }), 'aios-desktop-native.review-artifacts-route')
+    scope.effect(() => connection.fetch.register({
       path: PROFILE_ROUTE,
       methods: ['GET', 'HEAD', 'POST'],
       requestBody: 'streaming',
@@ -3433,6 +3481,67 @@ export function apply(ctx) {
         return await videoReviewerRuntime.execute(input)
       },
     }), 'aios-desktop-native.video-reviewer-tool')
+  })
+
+  // Watchdog → Reviews: review artifacts (completed work, plan, security,
+  // research, verification, other). Complements — never replaces — the
+  // independent review gate and review ledger.
+  ctx.inject(['tools'], (scope) => {
+    const tools = scope.tools || hostService(scope, 'tools')
+    if (!tools || typeof tools.register !== 'function') return
+    scope.effect(() => tools.register({
+      name: 'review_artifact',
+      description: 'Record and read review artifacts shown under Watchdog → Reviews (alongside video reviews): completed-work, plan, security, research, verification or other reviews. Use this interface for every review/verification step. Record action fields: kind, title, verdict, reviewer, summary, findings, targetRevision, baseRevision, planId, subject, counts, blockingIds, evidenceRefs, artifactPath, artifactSha256, source. A review that finds a blocker may set blocker (what blocks, why it matters) and reasoning, and propose options (the recommended option plus at least two alternatives) so the owner can accept, decline, defer or comment in Watchdog → Reviews. Rules: options require a blocker, a blocker requires a source (evidenceRefs, artifactPath, or blockingIds); never invent a blocker and never ask the owner to decide when nothing blocks — omit blocker and options for a clean record. The artifact supplements but never replaces the independent review gate/checklist/ledger and never records a pass the gate did not give. Owner decision actions (accept, decline, defer, comment) are owner-only and are not available through this tool. Actions: record (default), list, get, update, delete.',
+      parameters: {
+        type: 'object',
+        properties: {
+          action: { type: 'string', enum: ['record', 'list', 'get', 'update', 'delete'], description: 'Review artifact action.' },
+          id: { type: 'string', description: 'Artifact id for get, update and delete.' },
+          kind: { type: 'string', enum: Array.from(REVIEW_ARTIFACT_KINDS), description: 'Review kind.' },
+          title: { type: 'string', description: 'Short artifact title (max 200 characters).' },
+          verdict: { type: 'string', enum: Array.from(REVIEW_ARTIFACT_VERDICTS), description: 'Review verdict.' },
+          reviewer: { type: 'string', description: 'Reviewer label (max 80 characters; defaults to desktop-agent).' },
+          summary: { type: 'string', description: 'One-paragraph summary (max 4000 characters).' },
+          findings: { type: 'string', description: 'Review findings (max 20000 characters).' },
+          blocker: { type: 'string', description: 'What blocks progress and why it matters (max 4000 characters). Required to be non-empty for any options; must cite a source (evidenceRefs, artifactPath or blockingIds). Omit when nothing blocks.' },
+          reasoning: { type: 'string', description: 'Why the blocker matters and why the recommended option is the best (max 8000 characters).' },
+          options: {
+            type: 'array',
+            description: 'Owner decision options when a blocker is cited: the recommended option plus at least two alternatives (3-6 entries), exactly one recommended. Each option {id, label, description, tradeoffs, recommended}.',
+            items: {
+              type: 'object',
+              properties: {
+                id: { type: 'string', description: 'Short lowercase option id (defaults to option-1, option-2, ...).' },
+                label: { type: 'string', description: 'Option label (max 160 characters).' },
+                description: { type: 'string', description: 'What this option does (max 2000 characters).' },
+                tradeoffs: { type: 'string', description: 'Costs, risks or consequences of this option (max 2000 characters).' },
+                recommended: { type: 'boolean', description: 'True for exactly one option: the reviewer’s recommended option.' },
+              },
+              required: ['label'],
+              additionalProperties: false,
+            },
+          },
+          targetRevision: { type: 'string', description: 'Revision reviewed (commit or target label).' },
+          baseRevision: { type: 'string', description: 'Base revision the review compares against.' },
+          planId: { type: 'string', description: 'Plan id, when the review is against a plan.' },
+          subject: { type: 'string', description: 'Short subject of the review (max 200 characters).' },
+          counts: { type: 'object', additionalProperties: true, description: 'Optional numeric counts map (for example total, pass, fail, blocking).' },
+          blockingIds: { type: 'array', items: { type: 'string' }, description: 'Ids of blocking findings from the review gate or ledger. Counts as a source for a blocker.' },
+          evidenceRefs: { type: 'array', items: { type: 'string' }, description: 'Repo-relative paths or http(s) URLs of the evidence.' },
+          artifactPath: { type: 'string', description: 'Repo-relative path of the recorded artifact (for example a gate-result JSON).' },
+          artifactSha256: { type: 'string', description: '64-character hex SHA-256 digest of the recorded artifact.' },
+          source: { type: 'string', description: 'Where the review came from (for example review-gate, watch-dog-chat, manual).' },
+          expectedRevision: { type: 'number', description: 'Optional ledger revision for record/update/delete optimistic checking; stale revisions return 409.' },
+        },
+        required: ['action'],
+        additionalProperties: false,
+      },
+      output: { schema: { type: 'object', additionalProperties: true }, render: (_args, value) => [{ type: 'text', text: JSON.stringify(value, null, 2) }] },
+      async execute(args) {
+        const input = Object.assign({}, args && typeof args === 'object' ? args : {}, { recordedBy: 'desktop-agent' })
+        return await handleReviewArtifactAction(reviewArtifactStore, input)
+      },
+    }), 'aios-desktop-native.review-artifact-tool')
   })
 
   // Kernel Container introspection: every agent can ask which container it is in,

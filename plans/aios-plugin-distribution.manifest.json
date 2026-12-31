@@ -1632,6 +1632,32 @@
         ]
       },
       {
+        "path": "lib/review-artifacts.js",
+        "action": "create",
+        "responsibility": "Watchdog Reviews review artifacts: single-document aios_review_artifacts ledger, artifact validation (blocker requires a source; options require a blocker with a source; recommended option plus 2-5 alternatives), owner-only accept/decline/defer/comment with appended comments and pinned decisions, optimistic revisions, review_artifact action handler",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "test/review-artifacts.test.mjs",
+        "action": "create",
+        "responsibility": "8 review-artifact tests: kinds/verdicts/defaults, unsafe-path rejection, update pinning and duplicate ids, store record/list/update/delete/CAS/404, blocker+reasoning+options validation, owner-only decisions with comments, no fabricated blockers or unsourced asks, unavailable store fail-closed",
+        "requirements": [
+          "REQ-012"
+        ]
+      },
+      {
+        "path": "docs/decisions/2026-12-30-watchdog-review-artifacts.md",
+        "action": "create",
+        "responsibility": "Owner-directed Watchdog Reviews review artifacts: D-REVIEW-01..10 (Reviews holds artifacts and video reviews; ledger/route/tool; artifact shape; blocker/reasoning/recommended+two options; no fabricated blockers or unjustified owner prompts; owner-only decisions; review-step rule; interim chat; first artifacts; host reload), acceptance checks, files and limits",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
         "path": "lib/profiles.js",
         "action": "modify",
         "responsibility": "Machine profile record for the load-time resource gate: machine field in initial/validated profiles document, buildMachineProfile, machine validation/bounds, preserved across profile writes",

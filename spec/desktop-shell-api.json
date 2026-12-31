@@ -759,7 +759,7 @@
         "browser",
         "desktop"
       ],
-      "watchdogLedger": "Watchdog app adds a Reviews menu button that reads GET /api/aios-video-reviewer and shows saved title, verdict, surface, reviewer, recording file and findings, with Open Video Reviewer. Edit review and Delete review (confirmed; the recording file is kept) live in the Video Reviewer app.",
+      "watchdogLedger": "Watchdog app adds a Reviews menu button whose Video reviews section reads GET /api/aios-video-reviewer and shows saved title, verdict, surface, reviewer, recording file and findings, with Open Video Reviewer. Edit review and Delete review (confirmed; the recording file is kept) live in the Video Reviewer app. Review artifacts appear above it in the same Reviews destination.",
       "reviewer": {
         "values": [
           "owner",
@@ -770,6 +770,15 @@
         "note": "Legacy records without a reviewer validate as owner."
       },
       "delete": "Removes the review record only; the recording MP4 and its sidecar stay on disk."
+    },
+    "reviewArtifacts": {
+      "title": "Review artifacts (Watchdog → Reviews)",
+      "route": "/api/aios-review-artifacts (GET/HEAD returns artifacts, available, revision, decisions, kinds, verdicts; POST actions record, update, delete, get, accept, decline, defer, comment; owner route, explicit agent-recorded bodies stay desktop-agent so owner decision actions are refused)",
+      "storage": "DSH storage domain aios_review_artifacts: single {version: 1, revision, artifacts[]}. Each artifact stores id (ra-...), kind (completed_work|plan|security|research|verification|other), title, verdict (pass|fail|blocked|changes|info), reviewer (default desktop-agent), recordedBy (owner|desktop-agent), summary, findings, blocker, reasoning, options (recommended option plus 2-5 alternatives; 3-6 entries, exactly one recommended; each {id, label, description, tradeoffs, recommended}), decisionRequested (derived: options present), decision {status: pending|accepted|declined|deferred, choice, decidedBy, decidedAt, comment, comments[]}, targetRevision, baseRevision, planId, subject, counts, blockingIds, evidenceRefs, artifactPath, artifactSha256, source, createdAt, updatedAt.",
+      "decisionRules": "No fabricated blockers and no unjustified owner prompts: options require a blocker; a blocker requires a source (evidenceRefs, artifactPath or blockingIds); an artifact with no blocker/source/options records no owner decision request and owner accept/decline/defer/comment are refused with 409. Owner decisions are owner-only: the review_artifact agent tool sets desktop-agent and accept/decline/defer/comment are refused with 403. accept chooses a specific option (optionId; defaults to the recommended option) and records choice; decline/defer clear the choice; comment appends to the thread without changing the decision; comments are appended to decision.comments. Content updates pin decision; removing the accepted option is refused with 409. The owner route sets recordedBy owner unless the body explicitly marks desktop-agent.",
+      "agentTool": "review_artifact: record (default), list, get, update, delete. Exposes kind, title, verdict, reviewer, summary, findings, blocker, reasoning, options[], targetRevision, baseRevision, planId, subject, counts, blockingIds, evidenceRefs, artifactPath, artifactSha256, source, expectedRevision. RecordedBy is always desktop-agent; owner decision actions are not available through the tool.",
+      "watchdogUi": "Watchdog → Reviews renders Review artifacts above Video reviews with independent loaders and errors. Each card shows title, verdict, kind, reviewer, target/base/plan/revision metadata, summary, blocker, reasoning, findings, options (Recommended badge and Accept this option per option), counts, blocking ids, evidence and artifact digest. Owner decision panel (status pill, accepted option, decision comment, comment thread, comment box, Decline, Defer, Comment) appears only when decisionRequested is true; a plain record shows no owner prompt and a blocker without options notes that no decision is requested. A Refresh reviews button reloads both lists.",
+      "reviewStepRule": "Every review/verification step is recorded through the Watchdog review interface (review_artifact tool or /api/aios-review-artifacts route) so it appears under Watchdog → Reviews. The artifact supplements — never replaces — the independent review-gate checklist, review ledger and evidence. Watchdog chat may be used as an interim place for review notes; the durable record belongs in Reviews."
     },
     "onboarding": {
       "entry": "A centered overlay over the AI OS Desktop shell shown while the profile store has no active account or the active account has not completed onboarding (onboardedAt is null).",

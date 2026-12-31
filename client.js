@@ -1459,10 +1459,48 @@ window.__ModuleLoader__.load({
       'watchdog.menuPasswords': 'Vault',
       'watchdog.menuConnections': 'Connections',
       'watchdog.menuReviews': 'Reviews',
-      'watchdog.reviewsNote': 'Video Reviewer reviews saved to the Watchdog ledger (owner or desktop-agent), with the recording file and findings as the source of truth.',
-      'watchdog.reviewsNone': 'No video reviews saved yet.',
+      'watchdog.reviewsNote': 'Review artifacts recorded through the Watchdog review interface, plus Video Reviewer reviews saved to the Watchdog ledger. Review artifacts supplement — never replace — the independent review gate.',
+      'watchdog.reviewsNone': 'No reviews saved yet.',
       'watchdog.reviewsOpen': 'Open Video Reviewer',
       'watchdog.reviewsError': 'Reviews unavailable: {message}',
+      'watchdog.reviewArtifactsTitle': 'Review artifacts',
+      'watchdog.reviewArtifactsHint': 'Recorded review and verification outcomes (completed work, plan, security, research, verification, other). An artifact asks for your decision only when it cites a blocker and a source and proposes options — otherwise it is a plain record.',
+      'watchdog.reviewArtifactsNone': 'No review artifacts recorded yet.',
+      'watchdog.reviewArtifactsError': 'Review artifacts unavailable: {message}',
+      'watchdog.reviewArtifactsUnavailable': 'Review artifacts storage is not open yet. If this persists after a host reload, check the Watchdog host log.',
+      'watchdog.reviewArtifactsRefresh': 'Refresh reviews',
+      'watchdog.reviewVideosTitle': 'Video reviews',
+      'watchdog.reviewVideosNote': 'Video Reviewer reviews saved to the Watchdog ledger (owner or desktop-agent), with the recording file and findings as the source of truth.',
+      'watchdog.reviewArtifactKind': 'Kind',
+      'watchdog.reviewArtifactBlocker': 'Blocker',
+      'watchdog.reviewArtifactReasoning': 'Reasoning',
+      'watchdog.reviewArtifactFindings': 'Findings',
+      'watchdog.reviewArtifactOptions': 'Options — recommended and alternatives',
+      'watchdog.reviewArtifactRecommended': 'Recommended',
+      'watchdog.reviewArtifactTradeoffs': 'Tradeoffs',
+      'watchdog.reviewArtifactCounts': 'Counts',
+      'watchdog.reviewArtifactBlockingIds': 'Blocking ids',
+      'watchdog.reviewArtifactEvidence': 'Evidence',
+      'watchdog.reviewArtifactArtifact': 'Artifact',
+      'watchdog.reviewArtifactOwnerDecision': 'Owner decision',
+      'watchdog.reviewArtifactDecisionPending': 'Awaiting owner decision',
+      'watchdog.reviewArtifactDecisionAccepted': 'Accepted',
+      'watchdog.reviewArtifactDecisionDeclined': 'Declined',
+      'watchdog.reviewArtifactDecisionDeferred': 'Deferred',
+      'watchdog.reviewArtifactChoice': 'Accepted option: {option}',
+      'watchdog.reviewArtifactDecided': 'Recorded by {who} · {when}',
+      'watchdog.reviewArtifactDecisionComment': 'Decision comment',
+      'watchdog.reviewArtifactComments': 'Comments',
+      'watchdog.reviewArtifactCommentPlaceholder': 'Comment for the record (optional for accept/decline/defer, required to comment)…',
+      'watchdog.reviewArtifactAcceptOption': 'Accept this option',
+      'watchdog.reviewArtifactDecline': 'Decline',
+      'watchdog.reviewArtifactDefer': 'Defer',
+      'watchdog.reviewArtifactComment': 'Comment',
+      'watchdog.reviewArtifactDecisionBusy': 'Recording…',
+      'watchdog.reviewArtifactDecisionError': 'Could not record the owner decision: {message}',
+      'watchdog.reviewArtifactDecisionDone': 'Owner decision recorded.',
+      'watchdog.reviewArtifactNoDecision': 'No owner decision requested: this record cites no blocker with a source and proposes no options.',
+      'watchdog.reviewArtifactBlockedNoOptions': 'Blocker recorded without proposed options — no owner decision is requested.',
       'watchdog.menuPermissions': 'Permissions',
       'watchdog.activationHeading': 'Activation',
       'watchdog.activationRunner': 'Runner',
@@ -5544,6 +5582,31 @@ window.__ModuleLoader__.load({
 .aiosn-video-review { border-top: 1px solid var(--aios-border-subtle); padding-top: 8px; display: flex; flex-direction: column; gap: 5px; }
 .aiosn-video-review-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .aiosn-video-review-head strong { font-size: 12px; }
+.aiosn-watchdog-reviews { display: flex; flex-direction: column; gap: 8px; }
+.aiosn-review-section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.aiosn-review-section-head .aiosn-secondary-btn { min-height: 28px; padding: 0 10px; font-size: 11.5px; }
+.aiosn-review-section-title { margin: 0; font-size: 12.5px; font-weight: 660; letter-spacing: 0.01em; color: var(--aios-text-primary); }
+.aiosn-review-videos-title { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--aios-border-subtle); }
+.aiosn-review-artifact { border: 1px solid var(--aios-border-subtle); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 7px; background: var(--aios-surface-subtle); }
+.aiosn-review-artifact strong { font-size: 12px; }
+.aiosn-review-blocker, .aiosn-review-reasoning, .aiosn-review-findings { display: flex; flex-direction: column; gap: 3px; font-size: 12px; line-height: 1.5; }
+.aiosn-review-blocker { padding: 8px 10px; border-radius: 9px; border: 1px solid color-mix(in srgb, #f59e0b 38%, var(--aios-border-subtle)); background: color-mix(in srgb, #f59e0b 9%, transparent); }
+.aiosn-review-options { display: flex; flex-direction: column; gap: 6px; }
+.aiosn-review-option { border: 1px solid var(--aios-border-subtle); border-radius: 9px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; background: var(--aios-surface-shell); }
+.aiosn-review-option.is-recommended { border-color: color-mix(in srgb, var(--aios-accent) 46%, var(--aios-border-strong)); background: color-mix(in srgb, var(--aios-accent) 6%, var(--aios-surface-shell)); }
+.aiosn-review-option-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.aiosn-review-option .aiosn-primary-btn, .aiosn-review-option .aiosn-secondary-btn { align-self: flex-start; min-height: 28px; padding: 0 10px; font-size: 11.5px; }
+.aiosn-review-owner-decision { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px dashed var(--aios-border-subtle); }
+.aiosn-review-decision-status { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.aiosn-review-decision-pill.is-accepted { color: #10b981; border-color: color-mix(in srgb, #10b981 46%, var(--aios-border-strong)); }
+.aiosn-review-decision-pill.is-declined { color: #f87171; border-color: color-mix(in srgb, #f87171 46%, var(--aios-border-strong)); }
+.aiosn-review-decision-pill.is-deferred { color: #fbbf24; border-color: color-mix(in srgb, #fbbf24 46%, var(--aios-border-strong)); }
+.aiosn-review-comment-input { width: 100%; min-height: 46px; resize: vertical; font: inherit; font-size: 12px; padding: 7px 9px; border-radius: 9px; border: 1px solid var(--aios-border-subtle); background: var(--aios-surface-shell); color: var(--aios-text-primary); }
+.aiosn-review-decision-actions { margin-top: 0; }
+.aiosn-review-comments { display: flex; flex-direction: column; gap: 5px; }
+.aiosn-review-comment { border-left: 2px solid var(--aios-border-strong); padding-left: 8px; display: flex; flex-direction: column; gap: 2px; font-size: 12px; line-height: 1.5; }
+.aiosn-review-decision-comment { font-size: 12px; line-height: 1.5; display: flex; flex-direction: column; gap: 2px; }
+.aiosn-review-evidence { display: flex; flex-direction: column; gap: 2px; }
 .aiosn-onboarding { position: absolute; inset: 0; z-index: 9600; display: flex; align-items: center; justify-content: center; padding: 24px; background: color-mix(in srgb, var(--aios-canvas-bg) 72%, #000); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .aiosn-onboarding-card { width: min(460px, 100%); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: clamp(22px, 4vw, 34px) clamp(20px, 4vw, 34px) clamp(18px, 3vw, 26px); text-align: center; border-radius: 22px; border: 1px solid color-mix(in srgb, var(--aios-accent) 22%, var(--aios-border-strong)); background: var(--aios-surface-elevated); box-shadow: 0 32px 90px color-mix(in srgb, #000 55%, transparent); }
 .aiosn-onboarding-mark { width: 56px; height: 56px; margin: 0 auto; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: var(--aios-accent); background: color-mix(in srgb, var(--aios-accent) 14%, var(--aios-surface-subtle)); border: 1px solid color-mix(in srgb, var(--aios-accent) 38%, var(--aios-border-strong)); }
@@ -10831,6 +10894,8 @@ window.__ModuleLoader__.load({
       const [permissionNotice, setPermissionNotice] = useState('')
       const [permissionError, setPermissionError] = useState('')
       const [videoReviewsState, setVideoReviewsState] = useState({ status: 'idle', error: '', reviews: [] })
+      const [reviewArtifactsState, setReviewArtifactsState] = useState({ status: 'idle', error: '', artifacts: [], available: false, revision: null })
+      const [reviewDecisionDraft, setReviewDecisionDraft] = useState({})
       const inFlightRef = useRef(false)
 
       const load = useCallback(async () => {
@@ -11367,13 +11432,75 @@ window.__ModuleLoader__.load({
         }
       }, [t])
 
+      const loadReviewArtifacts = useCallback(async () => {
+        setReviewArtifactsState((current) => ({ ...current, status: current.artifacts.length ? 'refreshing' : 'loading', error: '' }))
+        try {
+          const response = await fetch('/api/aios-review-artifacts', { credentials: 'same-origin', headers: { accept: 'application/json' } })
+          const payload = await response.json().catch(() => null)
+          if (!response.ok || !payload || payload.ok === false) throw new Error(payload && payload.error ? payload.error : 'HTTP ' + response.status)
+          setReviewArtifactsState({
+            status: 'ready',
+            error: payload.available === false ? (payload.error || t('watchdog.reviewArtifactsUnavailable')) : '',
+            artifacts: Array.isArray(payload.artifacts) ? payload.artifacts : [],
+            available: payload.available !== false,
+            revision: payload.revision == null ? null : payload.revision,
+          })
+        } catch (problem) {
+          setReviewArtifactsState((current) => ({ ...current, status: 'error', error: t('watchdog.reviewArtifactsError', { message: problem instanceof Error ? problem.message : String(problem) }) }))
+        }
+      }, [t])
+
+      const updateReviewDraft = (id, patch) => {
+        setReviewDecisionDraft((current) => ({
+          ...current,
+          [id]: { comment: '', busy: '', error: '', notice: '', ...(current[id] || {}), ...patch },
+        }))
+      }
+
+      // Owner decision actions post to the Watchdog route (recordedBy owner).
+      // The agent tool cannot accept, decline, defer or comment.
+      const submitReviewDecision = async (artifact, action, optionId) => {
+        const draft = reviewDecisionDraft[artifact.id] || { comment: '' }
+        updateReviewDraft(artifact.id, { busy: action, error: '', notice: '' })
+        try {
+          const response = await fetch('/api/aios-review-artifacts', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'content-type': 'application/json', accept: 'application/json' },
+            body: JSON.stringify({
+              action,
+              id: artifact.id,
+              expectedRevision: reviewArtifactsState.revision,
+              comment: draft.comment || undefined,
+              optionId,
+            }),
+          })
+          const payload = await response.json().catch(() => null)
+          if (!response.ok || !payload || payload.ok === false) throw new Error(payload && payload.error ? payload.error : 'HTTP ' + response.status)
+          setReviewArtifactsState((current) => ({
+            ...current,
+            status: 'ready',
+            error: '',
+            artifacts: Array.isArray(payload.artifacts) ? payload.artifacts : current.artifacts,
+            revision: payload.revision == null ? current.revision : payload.revision,
+          }))
+          setReviewDecisionDraft((current) => ({ ...current, [artifact.id]: { comment: '', busy: '', error: '', notice: t('watchdog.reviewArtifactDecisionDone') } }))
+        } catch (problem) {
+          updateReviewDraft(artifact.id, {
+            busy: '',
+            notice: '',
+            error: t('watchdog.reviewArtifactDecisionError', { message: problem instanceof Error ? problem.message : String(problem) }),
+          })
+        }
+      }
+
       useEffect(() => {
         if (section === 'passwords') { void loadVault(); void loadSweep() }
         else if (section === 'agents') { void loadAccess(); void load() }
         else if (section === 'connections') void loadConnections()
         else if (section === 'permissions') void loadPermissions()
-        else if (section === 'reviews') void loadVideoReviews()
-      }, [section, loadVideoReviews])
+        else if (section === 'reviews') { void loadVideoReviews(); void loadReviewArtifacts() }
+      }, [section, loadVideoReviews, loadReviewArtifacts])
 
       useEffect(() => {
         if (section !== 'permissions' || !permissionsState.data || permissionDirty) return
@@ -12368,13 +12495,150 @@ window.__ModuleLoader__.load({
         )
       }
 
+      const renderReviewArtifactCard = (artifact) => {
+        const decision = artifact.decision && typeof artifact.decision === 'object'
+          ? artifact.decision
+          : { status: 'pending', choice: null, decidedBy: null, decidedAt: null, comment: null, comments: [] }
+        const draft = reviewDecisionDraft[artifact.id] || { comment: '', busy: '', error: '', notice: '' }
+        const options = Array.isArray(artifact.options) ? artifact.options : []
+        const comments = Array.isArray(decision.comments) ? decision.comments : []
+        const canDecide = artifact.decisionRequested === true && options.length > 0
+        const chosen = options.find((option) => option.id === decision.choice) || null
+        const statusLabel = decision.status === 'accepted'
+          ? t('watchdog.reviewArtifactDecisionAccepted')
+          : decision.status === 'declined'
+            ? t('watchdog.reviewArtifactDecisionDeclined')
+            : decision.status === 'deferred'
+              ? t('watchdog.reviewArtifactDecisionDeferred')
+              : t('watchdog.reviewArtifactDecisionPending')
+        const statusClass = decision.status === 'accepted'
+          ? 'is-accepted'
+          : decision.status === 'declined'
+            ? 'is-declined'
+            : decision.status === 'deferred'
+              ? 'is-deferred'
+              : 'is-pending'
+        const metaParts = []
+        if (artifact.targetRevision) metaParts.push('target ' + artifact.targetRevision)
+        if (artifact.baseRevision) metaParts.push('base ' + artifact.baseRevision)
+        if (artifact.planId) metaParts.push('plan ' + artifact.planId)
+        metaParts.push((artifact.recordedBy === 'owner' ? 'owner' : 'desktop-agent') + ' · ' + (artifact.createdAt || ''))
+        const countKeys = artifact.counts && typeof artifact.counts === 'object' ? Object.keys(artifact.counts) : []
+        const evidence = Array.isArray(artifact.evidenceRefs) ? artifact.evidenceRefs : []
+        const blockingIds = Array.isArray(artifact.blockingIds) ? artifact.blockingIds : []
+        const busy = Boolean(draft.busy)
+        return h('div', { key: artifact.id, className: 'aiosn-review-artifact' },
+          h('div', { className: 'aiosn-video-review-head' },
+            h('strong', null, artifact.title),
+            h('span', { className: 'aiosn-pill' }, artifact.verdict),
+            h('span', { className: 'aiosn-pill' }, String(artifact.kind || '').replace(/_/g, ' ')),
+            h('span', { className: 'aiosn-pill' }, artifact.reviewer || 'desktop-agent'),
+            canDecide && h('span', { className: 'aiosn-pill aiosn-review-decision-pill ' + statusClass }, statusLabel),
+          ),
+          h('div', { className: 'aiosn-project-meta' }, metaParts.join(' · ')),
+          artifact.subject && h('div', { className: 'aiosn-project-meta' }, artifact.subject),
+          artifact.summary && h('p', { className: 'aiosn-note' }, artifact.summary),
+          artifact.blocker && h('div', { className: 'aiosn-review-blocker' },
+            h('strong', null, t('watchdog.reviewArtifactBlocker')),
+            h(FormattedChatText, { text: artifact.blocker }),
+          ),
+          artifact.reasoning && h('div', { className: 'aiosn-review-reasoning' },
+            h('strong', null, t('watchdog.reviewArtifactReasoning')),
+            h(FormattedChatText, { text: artifact.reasoning }),
+          ),
+          artifact.findings && h('div', { className: 'aiosn-review-findings' },
+            h('strong', null, t('watchdog.reviewArtifactFindings')),
+            h(FormattedChatText, { text: artifact.findings }),
+          ),
+          options.length > 0 && h('div', { className: 'aiosn-review-options' },
+            h('strong', null, t('watchdog.reviewArtifactOptions')),
+            options.map((option) => h('div', { key: option.id, className: 'aiosn-review-option' + (option.recommended ? ' is-recommended' : '') },
+              h('div', { className: 'aiosn-review-option-head' },
+                h('strong', null, option.label),
+                option.recommended && h('span', { className: 'aiosn-pill is-accent' }, t('watchdog.reviewArtifactRecommended')),
+                decision.choice === option.id && h('span', { className: 'aiosn-pill ' + statusClass }, statusLabel),
+              ),
+              option.description && h(FormattedChatText, { text: option.description }),
+              option.tradeoffs && h('div', { className: 'aiosn-project-meta' }, t('watchdog.reviewArtifactTradeoffs') + ': ' + option.tradeoffs),
+              canDecide && h('button', {
+                type: 'button',
+                className: option.recommended ? 'aiosn-primary-btn' : 'aiosn-secondary-btn',
+                disabled: busy,
+                onClick: () => { void submitReviewDecision(artifact, 'accept', option.id) },
+              }, draft.busy === 'accept' ? t('watchdog.reviewArtifactDecisionBusy') : t('watchdog.reviewArtifactAcceptOption')),
+            )),
+          ),
+          blockingIds.length > 0 && h('div', { className: 'aiosn-project-meta' }, t('watchdog.reviewArtifactBlockingIds') + ': ' + blockingIds.join(', ')),
+          countKeys.length > 0 && h('div', { className: 'aiosn-project-meta' }, t('watchdog.reviewArtifactCounts') + ': ' + countKeys.map((key) => key + ' ' + artifact.counts[key]).join(' · ')),
+          evidence.length > 0 && h('div', { className: 'aiosn-review-evidence' },
+            h('strong', null, t('watchdog.reviewArtifactEvidence')),
+            h('div', { className: 'aiosn-project-meta' }, evidence.join(' · ')),
+          ),
+          artifact.artifactPath && h('div', { className: 'aiosn-project-meta' }, t('watchdog.reviewArtifactArtifact') + ': ' + artifact.artifactPath + (artifact.artifactSha256 ? ' · sha256 ' + String(artifact.artifactSha256).slice(0, 12) + '…' : '')),
+          !canDecide && artifact.blocker && h('div', { className: 'aiosn-project-meta' }, t('watchdog.reviewArtifactBlockedNoOptions')),
+          canDecide && h('div', { className: 'aiosn-review-owner-decision' },
+            h('strong', null, t('watchdog.reviewArtifactOwnerDecision')),
+            h('div', { className: 'aiosn-review-decision-status' },
+              h('span', { className: 'aiosn-pill ' + statusClass }, statusLabel),
+              chosen && h('span', { className: 'aiosn-project-meta' }, t('watchdog.reviewArtifactChoice', { option: chosen.label })),
+            ),
+            decision.status !== 'pending' && decision.decidedAt && h('div', { className: 'aiosn-project-meta' }, t('watchdog.reviewArtifactDecided', { who: decision.decidedBy === 'owner' ? 'owner' : (decision.decidedBy || 'owner'), when: decision.decidedAt })),
+            decision.comment && h('div', { className: 'aiosn-review-decision-comment' },
+              h('strong', null, t('watchdog.reviewArtifactDecisionComment')),
+              h(FormattedChatText, { text: decision.comment }),
+            ),
+            comments.length > 0 && h('div', { className: 'aiosn-review-comments' },
+              h('strong', null, t('watchdog.reviewArtifactComments')),
+              comments.map((comment) => h('div', { key: comment.id, className: 'aiosn-review-comment' },
+                h('div', { className: 'aiosn-project-meta' }, (comment.author === 'owner' ? 'owner' : (comment.author || 'owner')) + ' · ' + comment.createdAt),
+                h(FormattedChatText, { text: comment.body }),
+              )),
+            ),
+            h('textarea', {
+              className: 'aiosn-textarea aiosn-review-comment-input',
+              rows: 2,
+              placeholder: t('watchdog.reviewArtifactCommentPlaceholder'),
+              value: draft.comment || '',
+              disabled: busy,
+              onChange: (event) => { updateReviewDraft(artifact.id, { comment: event && event.target ? event.target.value : '', error: '', notice: '' }) },
+            }),
+            h('div', { className: 'aiosn-watchdog-actions aiosn-review-decision-actions' },
+              h('button', { type: 'button', className: 'aiosn-secondary-btn', disabled: busy, onClick: () => { void submitReviewDecision(artifact, 'decline') } }, draft.busy === 'decline' ? t('watchdog.reviewArtifactDecisionBusy') : t('watchdog.reviewArtifactDecline')),
+              h('button', { type: 'button', className: 'aiosn-secondary-btn', disabled: busy, onClick: () => { void submitReviewDecision(artifact, 'defer') } }, draft.busy === 'defer' ? t('watchdog.reviewArtifactDecisionBusy') : t('watchdog.reviewArtifactDefer')),
+              h('button', { type: 'button', className: 'aiosn-secondary-btn', disabled: busy || !String(draft.comment || '').trim(), onClick: () => { void submitReviewDecision(artifact, 'comment') } }, draft.busy === 'comment' ? t('watchdog.reviewArtifactDecisionBusy') : t('watchdog.reviewArtifactComment')),
+            ),
+            draft.error && h('div', { className: 'aiosn-status is-error', role: 'alert' }, draft.error),
+            draft.notice && h('div', { className: 'aiosn-note' }, draft.notice),
+          ),
+        )
+      }
+
       const renderReviewsBody = () => {
+        const artifacts = reviewArtifactsState.artifacts
         const reviews = videoReviewsState.reviews
-        return h('div', { className: 'aiosn-video-saved' },
+        const artifactsLoading = reviewArtifactsState.status === 'idle' || reviewArtifactsState.status === 'loading' || reviewArtifactsState.status === 'refreshing'
+        const reviewsLoading = videoReviewsState.status === 'idle' || videoReviewsState.status === 'loading' || videoReviewsState.status === 'refreshing'
+        return h('div', { className: 'aiosn-video-saved aiosn-watchdog-reviews' },
           h('p', { className: 'aiosn-note' }, t('watchdog.reviewsNote')),
+          h('div', { className: 'aiosn-review-section-head' },
+            h('h3', { className: 'aiosn-review-section-title' }, t('watchdog.reviewArtifactsTitle')),
+            h('button', {
+              type: 'button',
+              className: 'aiosn-secondary-btn',
+              disabled: artifactsLoading || reviewsLoading,
+              onClick: () => { void loadReviewArtifacts(); void loadVideoReviews() },
+            }, t('watchdog.reviewArtifactsRefresh')),
+          ),
+          h('p', { className: 'aiosn-note' }, t('watchdog.reviewArtifactsHint')),
+          reviewArtifactsState.error && h('div', { className: 'aiosn-status is-error', role: 'alert' }, reviewArtifactsState.error),
+          artifactsLoading && artifacts.length === 0 && h('div', { className: 'aiosn-card' }, h('p', null, t('watchdog.loading'))),
+          artifacts.length === 0 && reviewArtifactsState.status === 'ready' && !reviewArtifactsState.error && h('div', { className: 'aiosn-card' }, h('p', null, t('watchdog.reviewArtifactsNone'))),
+          artifacts.map(renderReviewArtifactCard),
+          h('h3', { className: 'aiosn-review-section-title aiosn-review-videos-title' }, t('watchdog.reviewVideosTitle')),
+          h('p', { className: 'aiosn-note' }, t('watchdog.reviewVideosNote')),
           videoReviewsState.status === 'error' && h('div', { className: 'aiosn-status is-error', role: 'alert' }, videoReviewsState.error),
           reviews.length === 0
-            ? h('div', { className: 'aiosn-card' }, h('p', null, t('watchdog.reviewsNone')))
+            ? videoReviewsState.status !== 'error' && h('div', { className: 'aiosn-card' }, h('p', null, t('watchdog.reviewsNone')))
             : reviews.map((review) => h('div', { key: review.id, className: 'aiosn-video-review' },
                 h('div', { className: 'aiosn-video-review-head' },
                   h('strong', null, review.title),

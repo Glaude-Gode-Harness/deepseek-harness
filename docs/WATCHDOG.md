@@ -268,11 +268,14 @@ cannot approve its own request; approval, hold and denial are recorded by the Ho
 Per-agent tool and connection permissions are edited in the separate **Permissions**
 view and enforced by the Host tool guard.
 
-### 1.6 Reviews — saved Video Reviewer findings
+### 1.6 Reviews — review artifacts and saved Video Reviewer findings
 
-Watchdog's **Reviews** section reads `GET /api/aios-video-reviewer` and lists reviews saved by the Video Reviewer app (`reviewer: owner`) or its `video_reviewer` agent tool (`reviewer: desktop-agent`). Each review shows its title, verdict (`pass`, `changes`, `blocked`), surface (`code`, `browser`, `desktop`), reviewer pill, recording file, findings, and timed findings (`seconds · note`). Reviews can be edited or deleted (with confirmation) in the Video Reviewer app; deleting a record keeps the MP4 on disk. **Open Video Reviewer** launches the app.
+Watchdog's **Reviews** section has two parts, each with its own loader and error state:
 
-The ledger is the DSH storage domain `aios_video_reviews`; the recording file remains under `artifacts/video-reviewer/`. The recording + findings + timings are the source of truth; see [VIDEO_REVIEWER.md](VIDEO_REVIEWER.md) for the rationale, record shape and tool actions.
+- **Review artifacts** read `GET /api/aios-review-artifacts` (ledger `aios_review_artifacts`) and list review/verification records of kind `completed_work`, `plan`, `security`, `research`, `verification` or `other`. Each card shows the title, verdict (`pass`, `fail`, `blocked`, `changes`, `info`), kind, reviewer, target/base/plan and timestamps, summary, findings, counts, blocking ids, evidence references and artifact path + digest. Reviewers record artifacts through the `review_artifact` agent tool (`record`, `list`, `get`, `update`, `delete`) or the owner route (POST `record`, `update`, `delete`, `get`). An artifact may explain a **blocker**, give the reviewer's **reasoning**, and propose **options** — the recommended option plus at least two alternatives — so the owner can **accept** an option, **decline**, **defer**, or **comment** directly in Reviews. The owner decision panel appears only when the artifact cites a blocker and a source and proposes options (`decisionRequested`); a plain record shows no owner prompt, and a blocker without options notes that no decision is requested. **No fabricated blockers and no unjustified asks:** options require a blocker, a blocker requires a source (`evidenceRefs`, `artifactPath` or `blockingIds`), and owner decision actions on an artifact without a justified request are refused (409). Accept/decline/defer/comment are owner-only: agent calls are refused (403), content updates pin the owner's decision, and removing the accepted option is refused (409). Comments append to the thread; decline and defer clear the choice. Review artifacts **supplement — never replace —** the independent review gate/checklist and review ledger; an artifact never records a pass the gate did not give. Watchdog chat may be used as an interim place for review notes; the durable record belongs in Reviews.
+- **Video reviews** read `GET /api/aios-video-reviewer` and list reviews saved by the Video Reviewer app (`reviewer: owner`) or its `video_reviewer` agent tool (`reviewer: desktop-agent`). Each review shows its title, verdict (`pass`, `changes`, `blocked`), surface (`code`, `browser`, `desktop`), reviewer pill, recording file, findings, and timed findings (`seconds · note`). Reviews can be edited or deleted (with confirmation) in the Video Reviewer app; deleting a record keeps the MP4 on disk. **Open Video Reviewer** launches the app.
+
+The video-review ledger is the DSH storage domain `aios_video_reviews`; the recording file remains under `artifacts/video-reviewer/`. The recording + findings + timings are the source of truth; see [VIDEO_REVIEWER.md](VIDEO_REVIEWER.md) for the rationale, record shape and tool actions. The review-artifact ledger is `aios_review_artifacts`; see [the review-artifacts decision record](decisions/2026-12-30-watchdog-review-artifacts.md) for the record shape, validation rules and owner-decision semantics.
 
 ### 1.7 Connections — staged MCP connections and providers
 
@@ -307,7 +310,7 @@ peers before the handler). It shows three things:
 - **MCP status** — live MCP servers from the DSH MCP manager merged with `mcp__*`
   tool groups, showing server name, state, and tool count.
 
-The menu also includes **Reviews** (§1.6): the saved Video Reviewer review ledger.
+The menu also includes **Reviews** (§1.6): review artifacts recorded through the Watchdog review interface, and the saved Video Reviewer review ledger.
 
 The staged connection document is a DSH storage domain
 (`aios_watchdog_connections`, one global document with a revision and a connections

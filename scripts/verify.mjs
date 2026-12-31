@@ -18,6 +18,7 @@ import {
   validateVideoReviewsDocument,
 } from '../index.js'
 import { WATCHDOG_MCP_TOOL_NAMES, startWatchdogMcpServer } from '../lib/watchdog-mcp.js'
+import { createReviewArtifactStore, handleReviewArtifactAction } from '../lib/review-artifacts.js'
 import {
   applyPolicyRuleChange,
   evaluateToolAccess,
@@ -1062,7 +1063,7 @@ assert.ok(!client.includes("menuButton('governance'"))
 for (const key of ['/api/watchdog-admin/credentials', '/api/watchdog-admin/approvals', '/project-office/agents', '/api/aios-watchdog/connections', '/api/aios-watchdog/permissions']) {
   assert.ok(client.includes("'" + key + "'"), 'missing Watchdog route: ' + key)
 }
-for (const key of ['watchdog.menuPasswords', 'watchdog.menuConnections', 'watchdog.menuReviews', 'watchdog.reviewsNote', 'watchdog.reviewsNone', 'watchdog.reviewsOpen', 'watchdog.vaultNewSecret', 'watchdog.vaultSecretName', 'watchdog.passwordValue', 'watchdog.accessRequests', 'watchdog.accessLiveAgents', 'watchdog.approve', 'watchdog.deny', 'watchdog.activationRunner', 'watchdog.mcpTools', 'watchdog.connectionsProviders', 'watchdog.connectionsMcp', 'watchdog.openVault']) {
+for (const key of ['watchdog.menuPasswords', 'watchdog.menuConnections', 'watchdog.menuReviews', 'watchdog.reviewsNote', 'watchdog.reviewsNone', 'watchdog.reviewsOpen', 'watchdog.reviewArtifactsTitle', 'watchdog.reviewArtifactsHint', 'watchdog.reviewArtifactsNone', 'watchdog.reviewArtifactsError', 'watchdog.reviewArtifactsUnavailable', 'watchdog.reviewArtifactsRefresh', 'watchdog.reviewVideosTitle', 'watchdog.reviewVideosNote', 'watchdog.reviewArtifactBlocker', 'watchdog.reviewArtifactReasoning', 'watchdog.reviewArtifactOptions', 'watchdog.reviewArtifactRecommended', 'watchdog.reviewArtifactOwnerDecision', 'watchdog.reviewArtifactAcceptOption', 'watchdog.reviewArtifactDecline', 'watchdog.reviewArtifactDefer', 'watchdog.reviewArtifactComment', 'watchdog.reviewArtifactBlockedNoOptions', 'watchdog.vaultNewSecret', 'watchdog.vaultSecretName', 'watchdog.passwordValue', 'watchdog.accessRequests', 'watchdog.accessLiveAgents', 'watchdog.approve', 'watchdog.deny', 'watchdog.activationRunner', 'watchdog.mcpTools', 'watchdog.connectionsProviders', 'watchdog.connectionsMcp', 'watchdog.openVault']) {
   assert.ok(client.includes("'" + key + "':"), 'missing Watchdog vault/access key: ' + key)
 }
 assert.ok(client.includes("const CUSTOM_VAULT_REFS_KEY = 'aios_native_watchdog_custom_credential_refs_v1'"), 'vault must remember custom secret names only')
@@ -1149,7 +1150,7 @@ assert.equal(providerForRepository('https://gitlab.com/org/repo'), 'GitLab')
 assert.ok(host.includes("const VIDEO_REVIEWER_ROUTE = '/api/aios-video-reviewer'"), 'Host must register the Video Reviewer owner route')
 assert.ok(host.includes("const VIDEO_REVIEWER_MEDIA_ROUTE = '/aios-video-reviewer/media'"), 'Host must register the Video Reviewer media route')
 assert.ok(host.includes("const VIDEO_REVIEWS_DOMAIN_NAME = 'aios_video_reviews'"), 'Video reviews need a durable DSH storage domain')
-assert.ok(host.includes("'/aios-video-reviewer']"), 'Video Reviewer prefix must be cleared with the other owned routes')
+assert.ok(host.includes("'/aios-video-reviewer', '/api/aios-review-artifacts']"), 'Video Reviewer and review artifacts prefixes must be cleared with the other owned routes')
 assert.ok(host.includes('function createVideoReviewerRuntime'), 'Video Reviewer runtime must exist')
 assert.ok(host.includes('function createVideoReviewStore'), 'Video review ledger runtime must exist')
 assert.ok(host.includes('async function saveVideoReview'), 'Host must persist review findings')
@@ -1258,6 +1259,87 @@ assert.equal(firstRemoved.reviews.length, 0)
 assert.equal(videoStoreState.doc.revision, 3)
 await videoStore.close()
 assert.equal(videoStoreState.closed, true)
+// Watchdog → Reviews: review artifacts alongside video reviews.
+assert.ok(host.includes("const REVIEW_ARTIFACTS_ROUTE = '/api/aios-review-artifacts'"), 'Host must register the review artifacts route')
+assert.ok(host.includes("'/api/aios-review-artifacts']"), 'Review artifacts route must be cleared with the other owned routes')
+assert.ok(host.includes('createReviewArtifactStore'), 'Host must create the review artifacts store')
+assert.ok(host.includes('handleReviewArtifactAction(reviewArtifactStore'), 'Host must route review artifact actions through the ledger')
+assert.ok(host.includes("'aios-desktop-native.review-artifacts-route'"), 'Review artifacts route must be registered with cleanup')
+assert.ok(host.includes("'aios-desktop-native.review-artifacts-store'"), 'Review artifact store must close with the plugin')
+assert.ok(host.includes("name: 'review_artifact'"), 'Review artifacts must be an agent-callable tool')
+assert.ok(host.includes("'aios-desktop-native.review-artifact-tool'"), 'Review artifact tool must be registered with cleanup')
+assert.ok(host.includes("blocker: { type: 'string'"), 'review_artifact tool schema must expose blocker')
+assert.ok(host.includes("reasoning: { type: 'string'"), 'review_artifact tool schema must expose reasoning')
+assert.ok(host.includes('options: {') && host.includes('recommended: { type: \'boolean\''), 'review_artifact tool schema must expose decision options with a recommended flag')
+assert.ok(host.includes("{ recordedBy: 'desktop-agent' }"), 'review_artifact tool must record desktop-agent as the recorder')
+assert.ok(host.includes("recordedBy === 'desktop-agent' || body.recordedBy === 'agent'"), 'Owner route must honour an explicit agent recorder so owner-only decision actions stay refused')
+assert.ok(client.includes("'/api/aios-review-artifacts'"), 'Watchdog Reviews must load review artifacts from their route')
+assert.ok(client.includes('const renderReviewArtifactCard = (artifact) =>'), 'Watchdog Reviews must render review artifacts')
+assert.ok(client.includes('const submitReviewDecision = async (artifact, action, optionId) =>'), 'Watchdog Reviews must submit owner decisions')
+assert.ok(client.includes("renderReviewsBody = () =>") && client.includes('artifacts.map(renderReviewArtifactCard)'), 'Watchdog Reviews must show review artifacts alongside video reviews')
+assert.ok(client.includes("t('watchdog.reviewVideosTitle')"), 'Watchdog Reviews must keep the Video reviews section')
+assert.ok(client.includes("t('watchdog.reviewArtifactRecommended')") && client.includes("t('watchdog.reviewArtifactAcceptOption')"), 'Review artifacts must show the recommended option and accept controls')
+assert.ok(client.includes("submitReviewDecision(artifact, 'decline')") && client.includes("submitReviewDecision(artifact, 'defer')") && client.includes("submitReviewDecision(artifact, 'comment')"), 'Review artifacts must offer decline, defer and comment')
+assert.ok(client.includes('artifact.decisionRequested === true && options.length > 0'), 'Owner decision controls must only render for an artifact that asks for a decision')
+const reviewState = { doc: { version: 1, revision: 0, artifacts: [] }, closed: false }
+const reviewFakeDomain = {
+  async open(spec) {
+    reviewState.doc = JSON.parse(JSON.stringify(spec.global.initial))
+    return {
+      global: {
+        get: () => JSON.parse(JSON.stringify(reviewState.doc)),
+        set: async (next) => { reviewState.doc = JSON.parse(JSON.stringify(next)) },
+      },
+      close: async () => { reviewState.closed = true },
+    }
+  },
+}
+const reviewStore = createReviewArtifactStore()
+await reviewStore.open({ get: (name) => (name === 'storageDomain' ? reviewFakeDomain : null) })
+assert.equal(reviewState.doc.revision, 0)
+const reviewOptions = [
+  { id: 'remediate', label: 'Remediate and re-review', description: 'Fix the ledger findings, then re-review.', tradeoffs: 'Takes longer; clean ledger.', recommended: true },
+  { id: 'waive', label: 'Owner-approved waiver', description: 'Re-baseline with an explicit waiver.', tradeoffs: 'Fast; leaves history open.' },
+  { id: 'defer', label: 'Defer', description: 'Keep the gate failing for now.', tradeoffs: 'Blocks clean reviews.' },
+]
+const blockedRecord = await handleReviewArtifactAction(reviewStore, {
+  action: 'record', kind: 'completed_work', title: 'Review ledger blocker', verdict: 'blocked',
+  findings: 'The review-ledger gate fails with four findings.', blocker: 'The ledger gate fails, so a clean completed-work review cannot be recorded.',
+  reasoning: 'Remediating the findings is the smallest path to a passing ledger.', options: reviewOptions,
+  evidenceRefs: ['.review/review-ledger.jsonl'], recordedBy: 'desktop-agent',
+})
+assert.equal(blockedRecord.artifact.decisionRequested, true)
+assert.equal(blockedRecord.artifact.options.filter((option) => option.recommended).length, 1)
+assert.equal(blockedRecord.artifact.decision.status, 'pending')
+await assert.rejects(
+  () => handleReviewArtifactAction(reviewStore, { action: 'accept', id: blockedRecord.artifact.id, recordedBy: 'desktop-agent' }),
+  (error) => error.status === 403 && /owner-only/i.test(error.message),
+)
+const ownerAccepted = await handleReviewArtifactAction(reviewStore, { action: 'accept', id: blockedRecord.artifact.id, comment: 'Proceed with remediation.', recordedBy: 'owner' })
+assert.equal(ownerAccepted.artifact.decision.status, 'accepted')
+assert.equal(ownerAccepted.artifact.decision.choice, 'remediate')
+assert.equal(ownerAccepted.artifact.decision.comments.length, 1)
+assert.equal(ownerAccepted.artifact.decision.decidedBy, 'owner')
+const ownerCommented = await handleReviewArtifactAction(reviewStore, { action: 'comment', id: blockedRecord.artifact.id, comment: 'Please attach the fix commit.', recordedBy: 'owner' })
+assert.equal(ownerCommented.artifact.decision.comments.length, 2)
+assert.equal(ownerCommented.artifact.decision.choice, 'remediate')
+const cleanRecord = await handleReviewArtifactAction(reviewStore, { action: 'record', kind: 'verification', title: 'Clean verification', verdict: 'info', findings: 'Observed.', recordedBy: 'desktop-agent' })
+assert.equal(cleanRecord.artifact.decisionRequested, false)
+assert.equal(cleanRecord.artifact.blocker, null)
+await assert.rejects(
+  () => handleReviewArtifactAction(reviewStore, { action: 'comment', id: cleanRecord.artifact.id, comment: 'Not justified.', recordedBy: 'owner' }),
+  (error) => error.status === 409 && /no owner decision request/i.test(error.message),
+)
+await assert.rejects(
+  () => handleReviewArtifactAction(reviewStore, { action: 'record', kind: 'completed_work', title: 'Fabricated blocker', verdict: 'blocked', findings: 'x', options: reviewOptions, recordedBy: 'desktop-agent' }),
+  (error) => error.status === 400 && /options require a blocker/i.test(error.message),
+)
+await assert.rejects(
+  () => handleReviewArtifactAction(reviewStore, { action: 'record', kind: 'completed_work', title: 'Unsourced blocker', verdict: 'blocked', findings: 'x', blocker: 'Feels wrong.', recordedBy: 'desktop-agent' }),
+  (error) => error.status === 400 && /blocker requires a source/i.test(error.message),
+)
+await reviewStore.close()
+assert.equal(reviewState.closed, true)
 // Front door profiles: phone normalization, contact validation, preview keys and ledger schema.
 assert.deepEqual({ ...normalizeUsPhone('(415) 555-0123') }, { ok: true, e164: '+14155550123', formatted: '(415) 555-0123' })
 assert.equal(normalizeUsPhone('4155550123').e164, '+14155550123')
