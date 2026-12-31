@@ -24,6 +24,25 @@
 
 The Governed Velocity paper does not mention Ollama/local models either; it treats model substitution as experiment arm G (smaller context/model where eligible) and Pingora/AI Gateway as network/model routing.
 
+### 1.1 Observed local runtime on this machine (2026-12-30, read-only check)
+
+The earlier governance reading only saw Ollama in the standard and in the local boundary rule; the host was not checked until the owner asked. Direct read-only checks now confirm:
+
+| Item | Observed |
+|---|---|
+| Binary / PATH | `C:\Users\jason\AppData\Local\Programs\Ollama\ollama.exe` exists and is on PATH |
+| Running | `ollama` server and `ollama app` processes running (since 2026-12-18); port `127.0.0.1:11434` listening |
+| API | `GET /api/version` → **0.40.24**; `/api/ps` → **no model currently loaded** |
+| Hardware | NVIDIA GeForce RTX 4060, **8,188 MiB** VRAM total (3,141 MiB already used at check, ~5 GiB free); Intel i7-14700F (20 cores / 28 threads); **31.8 GB RAM** |
+| Installed models (all Q4_K_M) | `qwen3.8:27b` (16.52 GB, qwen35 27.3B); `qwen3:8b` (4.87 GB, qwen3 8.2B); `jt_authoring_agent:latest` (4.87 GB, qwen3 8.2B); `gurubot/self-after-dark:latest` (4.58 GB, llama 8B); `fluffy/l3-8b-stheno-v3.2:latest` (4.58 GB, llama 8B); `llama3.2:latest` (1.88 GB, llama 3.2B) |
+| Operator workspace | `C:\Apps\github_repos\Ollama` exists and contains only `README_LOCAL.md`; per the boundary rule it is local operator-side content, not governed repo content, and was not added to manifests or peer-review exports |
+
+**What this means for the local-worker option:**
+- The runtime prerequisite is already met on this host: Ollama is installed, running, and listening on the standard loopback endpoint. No model is loaded at rest.
+- **Model fit matters for local compute:** the 8B-class models (~4.6–4.9 GB) and `llama3.2:latest` (1.88 GB) fit within the ~5 GiB of free RTX 4060 VRAM (with room depending on other GPU use). `qwen3.8:27b` at 16.5 GB exceeds 8 GB VRAM and will partially offload to CPU/RAM; 32 GB system RAM is enough capacity, but latency, throughput and energy draw will differ from a fully GPU-resident 8B model. No inference smoke test or throughput measurement was run for this note, and no model was loaded.
+- **Budget implication:** if the operator hosts Ollama on this class of machine, local compute is an **infrastructure** cost (electricity + hardware amortization), not zero. Illustratively, a 250–400 W workstation at $0.20/kWh is about **$0.05–$0.08 per active hour** before amortization and maintenance — a placeholder-band estimate only, not measured; actual wall draw, utilization and amortization must be recorded. If the customer hosts Ollama on their own machine, that cost is customer-side and provider API inference is $0 for offloaded work (as modeled in §3).
+- The standard's readiness/endpoint requirements are satisfied by the observed loopback setup; the remaining questions are capability registration, model choice/tag, readiness disclosure, fallback audit and measured cost per accepted outcome.
+
 ---
 
 ## 2. What the ratified standard actually requires
