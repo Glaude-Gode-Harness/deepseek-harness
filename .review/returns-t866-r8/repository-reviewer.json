@@ -1,0 +1,355 @@
+{
+  "agent": "repository-reviewer",
+  "checks": [
+    {
+      "id": "REP-001",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Gate run at T4: syntax, verify, plan-gate and harness-grounding-gate pass; review-ledger stops only at the expected pre-record state (prior e37507a fail and P-22-01 acks, cleared once this pass is recorded and the r8 returns acknowledged); reference:verify passes 16/16 with AIOS_REFERENCE_CACHE; all other components pass individually.",
+      "evidence": [
+        "npm run check at d4bf299 -> exit 1 at node scripts/review-ledger.mjs check: expected pre-record items (prior completed_work pass at e37507a is fail; P-22-01 acks uncovered) plus a transient ORPHAN for peer .review/returns-t866-r8 return files written concurrently in the working tree; node --check, scripts/verify.mjs, scripts/plan-gate.mjs and scripts/harness-grounding-gate.mjs PASS before it",
+        "AIOS_REFERENCE_CACHE=<outside-cache> node scripts/reference-cache.mjs --check at T4 -> referenced 16, checked 16, verified 16, unverified 0, globalErrors 0, exit 0; without env -> exit 1 REFERENCE-CACHE-ROOT-REQUIRED (environment only)",
+        "scripts/review-ledger.mjs:229-237,469-514 -> a pass recorded at this HEAD covers acknowledged governance files unchanged since target and supersedes the prior fail; the r8 returns clear the transient ORPHAN when acknowledged",
+        "all other components pass individually: verify-baseline 424/424; bundle gate 4 local PASS; registry self-test; inventory --check; update-artifact 6 PASS; all repo tests 287 (286 pass, 1 optional skip); container 36/36; grounding 22 pass/1 skip; security gate workspace-blocking 0; game 50/50; account 12/12; deploy 19/19; engine proofs exit 0"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-002",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No new runtime dependency: package.json diff adds only scripts and test/syntax wiring; root, example and pilot manifests declare no dependencies/devDependencies/peerDependencies/bundleDependencies; scripts/harness-grounding-gate.mjs imports only node:fs, node:child_process, node:path and node:url; no link:/file: specifiers.",
+      "evidence": [
+        "git diff c80ad987 264030c -- package.json -> scripts.check adds harness-grounding-gate and test files; adds harness:grounding and container:test scripts; no dependency fields; T4 delta touches no package.json",
+        "node -e inspect package.json -> dependencies, devDependencies, peerDependencies absent; examples and pilot manifests unchanged/no deps",
+        "git show d4bf299:scripts/harness-grounding-gate.mjs imports -> node:fs, node:child_process, node:path, node:url only",
+        "Select-String package.json, examples/*/package.json, pilot/dsh-aios-artifact-inspector/package.json for link: or file: -> 0 matches"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-003",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Contract-first gap is closed: spec/desktop-shell-api.json now has shellExperience.resourceGate (gate id HOST-RESOURCE-GATE, schema aios.resource-gate/2, tool resource_status, redaction, machine record, CLI, limits) and profileManager.machine; verify.mjs asserts both; plan section 7 lists delivered operations/tools/CLIs and docs/DEVELOPER_API.md is updated; verify PASS.",
+      "evidence": [
+        "node -e spec/desktop-shell-api.json -> resourceGate keys title, gateId, schema, loadBehavior, tool, report, featureGates, redaction, profileMachine, profileSnapshot, cli, honestLimits; resource_status=true; profileManager.machine present; containers.lifecycle admin-only text present",
+        "git diff c80ad987 264030c -- scripts/verify.mjs -> adds assertions for resourceGate gateId/schema, resource_status tool inputs/defaultRedaction, profileMachine, CLI, profileManager.machine and container admin-only attach/detach; node scripts/verify.mjs at T4 -> PASS exit 0",
+        "plans/aios-plugin-distribution.plan.md section 7 lines 276-290 -> delivered operations/agent tools/CLIs table covers resource_status, resource-gate CLI, profile machine field, review artifacts, governance graph, container artifact, pilot /aios-artifacts, content-first and harness grounding gate",
+        "docs/DEVELOPER_API.md diff -> adds Host resource gate/resource_status/machine profile, review artifacts, eight owner-only routes, delivered operations/CLIs table, grounding gate and updated index.js row"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-004",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Generated evidence is check-clean at T4: the duplicate REF-DSH-040-GROUNDING pin was removed while the EXT-DSH-040 dependency row remains; referencePins is 16 with no duplicate sourceRepo; AIOS_REFERENCE_CACHE=<outside-cache> node scripts/reference-cache.mjs --check exits 0 with 16/16 verified; committed verification/baseline reports match 16; update-artifact, baseline and plan-gate pass.",
+      "evidence": [
+        "AIOS_REFERENCE_CACHE=<outside-cache> node scripts/reference-cache.mjs --check at d4bf299 -> summary referenced 16, checked 16, verified 16, unverified 0, globalErrors 0; exit 0",
+        "git show d4bf299:research/aios-plugin-distribution/external-dependencies.json -> referencePins 16 with no duplicate sourceRepo; EXT-DSH-040 dependency row retained (deepseek-ai/deepseek-harness a27af8b2726eccfcbdbffc1c79b5100248bb81bc); reference-baseline-manifest references 16; reference-cache-verification summary 16/16",
+        "node scripts/update-artifact.mjs check -> 6 PASS exit 0; node scripts/verify-baseline-manifest.mjs -> 424/424 mismatchCount 0 exit 0; node scripts/plan-gate.mjs -> PASS exit 0",
+        "git diff 264030c d4bf299 -> only research/aios-plugin-distribution/external-dependencies.json (-9 duplicate pin lines), .review/evidence-acknowledgements.json and .review/returns-t866-r7/*; no generated report drift"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-005",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No credential, token or key appears in the candidate diff or artifacts: added-line secret scan found only prior-review prose; no secret-like file path changed; security gate reports workspace-blocking 0; grounding map/pinned doc contain DSH source excerpts and real citations with no credential values.",
+      "evidence": [
+        "git diff c80ad987 264030c --unified=0 added-line scan for ghp_/github_pat_/sk-/xox/AKIA/PRIVATE KEY/sbp_/Bearer <value>/BEGIN -> 1 hit, prior-review prose describing the scan; no credential value; T4 delta only removes the duplicate pin row, updates acks and archives round-2 returns",
+        "git diff --name-only 4944dbf d4bf299 filtered for .env/.pem/.key/token.json/credentials/vault -> 0 paths",
+        "node scripts/security-structure-check.mjs --gate -> RESULT PASS workspace-blocking 0, 15 pre-existing owner/host-blocked profile-link findings; exit 0",
+        "research/aios-plugin-distribution/container-dsh-grounding.json and pinned/dsh-0.4.0-rc.1-container-grounding.md -> schema-path grounding map and DSH source excerpts only; no tokens/credentials"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-006",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No file under .staging/app-patch is tracked or changed; the round-2 additions (grounding gate, test, grounding map, pinned DSH snapshot, evidence) and all prior changes are application/source/docs/test files under the approved repository tree, not a patch bundle.",
+      "evidence": [
+        "git ls-files | Select-String '^\\.staging' -> 0 paths; git diff --name-status 4944dbf d4bf299 -> 0 paths under .staging/",
+        "git diff --name-status c80ad987 264030c -> 22 paths under .review, docs, plans, research, scripts, spec and test; T4 delta is external-dependencies.json plus .review acks/returns; no .staging/app-patch"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-007",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Behaviour changes carry tests that run and pass at T4: the SEC-001 admin-only session test brings container/OAuth to 36/36; the DSH grounding gate adds 23 tests (22 pass, 1 optional skip); review-ledger 14/14, resource 12/12, review 8/8, governance 5/5, container-artifact 4/4, pilot 15/15; full suite 368 tests (367 pass, 1 skip) plus game 50/50.",
+      "evidence": [
+        "git diff c80ad987 264030c -- test/container-acceptance.test.mjs -> adds SEC-001 test 'a user cannot create an unattached container and then attach another principal's session; session attach/detach is admin-only'; node --test four container/OAuth suites at T4 -> tests 36 pass 36 fail 0 exit 0",
+        "git diff c80ad987 264030c -- scripts/harness-grounding-gate.mjs test/harness-grounding-gate.test.mjs -> new gate and 23 tests; node --test test/harness-grounding-gate.test.mjs at T4 -> tests 23 pass 22 fail 0 skipped 1 exit 0",
+        "node --test test/*.test.mjs scripts/security-structure-check.test.mjs pilot/dsh-aios-artifact-inspector/test/plugin.test.mjs at T4 -> tests 287, pass 286, fail 0, skipped 1; npm run game:test 50 pass; npm run account:test 12 pass; deploy test 19 pass",
+        "node --test test/review-ledger.test.mjs -> 14 pass; resource-gate 12 pass; review-artifacts 8 pass; governance-graph 5 pass; container-artifact 4 pass; pilot 15 pass"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-008",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Figures reproduce at T4: reference:verify 16/16 verified exit 0 with AIOS_REFERENCE_CACHE (16 pins, no duplicate), container/OAuth 36/36, grounding 22 pass/1 skip, review-ledger 14/14, resource 12/12, review 8/8, governance 5/5, container-artifact 4/4, pilot 15/15, 368 tests (367 pass, 1 optional skip); minor stale: plan section 17 item 11 still says review-ledger 12/12.",
+      "evidence": [
+        "AIOS_REFERENCE_CACHE=<outside-cache> node scripts/reference-cache.mjs --check -> referenced 16, checked 16, verified 16, unverified 0, globalErrors 0, exit 0; matches plan section 17 line 1556 '16/16 verified and committed report matches; exit 0' and committed reference-cache-verification.json 16/16",
+        "plans/aios-plugin-distribution.plan.md:1577 still says review-ledger 12/12 while node --test test/review-ledger.test.mjs -> 14 pass; line 1555 correctly says 14/14",
+        "test counts reproduce: container/OAuth 36/36; grounding 23 tests (22 pass, 1 skipped optional strict checkout); resource 12/12; review 8/8; governance 5/5; container-artifact 4/4; pilot 15/15; review-ledger 14/14",
+        "full tally: 287 test/scripts/pilot tests (286 pass, 1 skip) + game 50 + account 12 + deploy 19 = 368 tests (367 pass, 1 skip, 0 fail); plan sections 17/21/23 counts match manifest (135 files, 13 workflows/17 diagrams, 25 B-specs, 16 journeys, 8 gates, 21 citations, 54 provenance entries)"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-010",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No publication, deployment or install ran: package.json adds only grounding/container scripts with no publish/deploy/install; no changed path matches publish/deploy/release/install/.github; the bundle publish-mode dry gate exits 1 with BUNDLE-PUBLISH on all four bundles; target commits record no release, deploy or OAuth provider sign-in.",
+      "evidence": [
+        "node -e package.json scripts scan for publish|deploy|install -> 0 matches; git diff --name-only 4944dbf d4bf299 filtered for publish|deploy|release|install|.github -> 0 paths",
+        "node scripts/bundle-manifest-gate.mjs --all --publish -> 4 FAIL BUNDLE-PUBLISH exit 1; --all local -> exit 0",
+        "plans/aios-plugin-distribution.manifest.json deploymentAccess -> no deployment/publish/install/repo creation/profile mutation in Phase 1; securityHold active; completionValidation requires publish mode non-zero",
+        "git diff c80ad987 264030c --stat plus 264030c..d4bf299 -> docs, plan/manifest, scripts, tests, research, spec, audit evidence, external-dependencies and .review records only; no release/deploy/publish artifact"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-011",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Actual identities are recorded and agree: plan section 15 names owner/release operator human:Jason Trindade, planner/builder/gate-lead lead session-b6fac82c..., researchers and independent reviewers; live board maps the eight tasks as documented; owner accepted remediation via Watchdog Reviews; this review is by independent bucket subagents.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:1420-1428 -> identities: owner/release operator human:Jason Trindade; planner/builder lead session-b6fac82c-6dce-4433-bde1-ae58b046916b; gate lead lead; researchers/reviewers named",
+        "pm_board P-22 -> T-837 goalId G-192; T-866 goalId G-199 in_progress; T-881 G-207; T-882 G-208; T-883 G-209; T-872/T-874/T-875 G-205, all owner lead; T-866 detail records owner decision on artifact ra-myb7vpyr-b656e643 choice remediate decidedBy owner",
+        "git log -1 d4bf299 -> author/committer Jason Trindade; docs/decisions/2026-12-30-container-first-class.md -> owner authority human:Jason Trindade",
+        "this completed-work review -> delegated to independent bucket subagents (repository-reviewer, mechanics, security); lead only merges; .review/returns-t866-r6/ and .review/returns-t866-r7/ prior returns preserved"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-012",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "The author/repairer lead is not the identity returning this verdict: frozen d4bf299 was implemented/remediated by lead (board tasks owner lead; commits authored under Jason Trindade), while this completed-work verdict comes from independent bucket subagents; prior r5, schema-gate and completed passes were by distinct named reviewers.",
+      "evidence": [
+        "git log -1 --format='%h %an %cn' d4bf299 -> Jason Trindade; pm_board T-866/T-881/T-882/T-883/T-872/T-874/T-875 owner lead; plans/aios-plugin-distribution.plan.md:1422-1425 -> planner/builder/gate lead is lead",
+        ".review/gate-result-aios-plugin-distribution-r5.json -> decision pass, 48 checks, reviewers mechanics-r5-recheck, mechanics-final, model:repository-final, model:security-final; plan section 18 states team:lead is merge coordinator only",
+        ".review/gate-result-aios-plugin-distribution-schema-t866.json -> reviewer schema-gate-reviewer independent; .review/returns-t866-r6/ and r7 prior independent bucket returns preserved",
+        "this repository-reviewer return -> independent subagent verdict on frozen d4bf299; no repository implementation or existing review evidence modified; only .review/returns-t866-r8/repository-reviewer.json written"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-013",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Acceptance criteria were tightened, not narrowed: the SEC-001 fix adds admin-only session attach/detach to B-15/B-18/B-19 with a new SEC-001 test, and DSH grounding is required for B-14/B-16/B-17; REQ-001..REQ-014 and prior gate conditions remain under the owner-accepted remediate direction; PC-01 goalId restored and PC-02..PC-08 omit goalId for the single-goal gate (mapping documented).",
+      "evidence": [
+        "node compare manifest behaviourSpecs at c80ad987 vs 264030c -> B-15/B-18/B-19 tightened with admin-only session attach/detach and SEC-001 wording; no spec relaxed or removed; REQ/B-01..B-14 unchanged; T4 changes no manifest",
+        "git diff c80ad987 264030c -- plans/aios-plugin-distribution.plan.md -> adds sections 8.15-8.20, B-20-B-25, J-11-J-16, PC-03-PC-08, SEC-001 note and DSH grounding; prior REQ and gate conditions remain",
+        "pm_board T-866 detail -> owner accepted remediate on artifact ra-myb7vpyr-b656e643 2026-12-31T07:22:59.534Z decidedBy owner; docs/decisions/2026-12-30-container-role-matrix.md remains OPEN",
+        "taskGates -> PC-01 goalId G-192 restored; PC-02..PC-08 omit goalId; plan section 16 maps each card to its live goal; no acceptance gate condition narrowed or relaxed"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-014",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Quality verdict is separate from release authority: no deployment, publish or install occurred; deploymentAccess forbids release in Phase 1 and securityHold is active; publish mode exits 1; owner acceptance of T-837/T-866 and the later tasks plus policy/role-matrix decisions remain pending; this review returns only a quality verdict.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json deploymentAccess -> no deployment/publish/install/repository creation/profile mutation in Phase 1; securityHold active accepted false",
+        "node scripts/bundle-manifest-gate.mjs --all --publish -> 4 FAIL BUNDLE-PUBLISH exit 1; package.json -> no publish/deploy/install scripts",
+        "pm_board P-22 -> T-866 in_progress, T-837/T-881/T-882/T-883/T-872/T-874/T-875 review, no task done; plan section 23 records fresh review and owner acceptance still required",
+        "git diff --name-status c80ad987 264030c plus 264030c..d4bf299 -> no release record, deployment result or publish/install artifact"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-015",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Combined duties are named and no self-approval occurs: plan section 15 names lead as planner/builder and gate-lead coordinator only, with human:Jason Trindade as owner/release operator and the independence statement; r5, schema-gate and this review are returned by separate reviewers, and the owner chose remediate rather than waiving a failed gate.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:1420-1428,1439 -> role table and independence statement: lead authored plan/contracts; formal reviewer must differ from author; author does not self-approve; team:lead merge coordinator only",
+        "plans/aios-plugin-distribution.plan.md:1623-1630 -> r5 reviewers mechanics-r5-recheck, mechanics-final, model:repository-final, model:security-final; team:lead merge coordinator only",
+        "pm_board T-866 detail -> owner decision on artifact ra-myb7vpyr-b656e643 chose remediate, not a waiver or re-baseline",
+        "this review -> repository bucket returned by independent subagent repository-reviewer; lead returned no verdict; no failed gate waived"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-016",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Host-path scrub holds: 250 changed files scanned; new docs/audits, grounding map and pinned snapshot have no literal host paths; remaining matches are <user-home>/<workspace> placeholders, synthetic fixtures, generic OS defaults and example placeholders; archived .review round-1/round-2 returns keep literal cache-path lines as preserved review evidence.",
+      "evidence": [
+        "changed-file scan of git diff --name-only 4944dbf d4bf299 (excluding .review) for drive-letter user/app paths, UNC/WSL and OneDrive/AppData literals -> only <user-home>/<workspace> placeholders in controlled-bundle/package-breakdown/resource-gate evidence, synthetic test/update-artifact.test.mjs:197 fixture and generic OS default in lib/resource-gate.js:95; 0 literal user/host paths in added docs/audits",
+        "docs/audits/aios-container-dsh-grounding-2026-12-30.md, research/aios-plugin-distribution/container-dsh-grounding.json, research/aios-plugin-distribution/pinned/dsh-0.4.0-rc.1-container-grounding.md, scripts/harness-grounding-gate.mjs, test/harness-grounding-gate.test.mjs -> host-path scan 0 matches",
+        "plans/aios-plugin-distribution.plan.md:1711 -> no host absolute paths in plan/manifest; approvedRoots ['.']; scripts resolve via env/CLI",
+        "docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md:28-31 -> REP-016 applies to newly written evidence; recovered/existing .review records preserved verbatim and disclosed; .review/returns-t866-r6 * and r7 * are archived independent review returns with quoted tool paths"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-017",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No in-repo out-of-path dependency or link was added: all 250 changed paths are repository-relative under approved root '.'; git ls-tree at d4bf299 has 0 symlink entries; changed files have 0 ReparsePoint attributes; root/example/pilot manifests contain no link:/file: specifiers; the 15 profile-link findings are pre-existing owner/host items.",
+      "evidence": [
+        "git diff --name-only 4944dbf d4bf299 -> 250 paths all repository-relative under approved root '.'; no ReparsePoint among changed files",
+        "git ls-tree -r d4bf299 | Select-String '^120000' -> 0 symlink entries; git ls-files | Select-String '^\\.staging' -> 0",
+        "Select-String package.json, examples/*/package.json, pilot/dsh-aios-artifact-inspector/package.json for link: or file: -> 0 matches; dependency fields absent",
+        "node scripts/security-structure-check.mjs --gate -> workspace-blocking 0; 15 owner/host OUT-OF-TREE-LINK findings are pre-existing desktop profile links outside this repo diff"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-018",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "plan:check passes at d4bf299 on schemaVersion 2.0 (5 plans; aios manifest 135 files, 13 workflows/17 diagrams, 25 behaviour specs/16 journeys, 5 entities, 2 migrations, 9 skills, 8 task gates, 17 apiDocs 4 external/13 contracts, 21/21 citations) and all required blocks exist with planReview r5 pass, status in_review; post-r5 owner-directed deltas are not covered by r5 (not rewritten).",
+      "evidence": [
+        "node scripts/plan-gate.mjs at T4 -> PASS: plan manifest gate — 5 plans validated; aios-plugin-distribution PASS schema 2.0, API docs 17 (4 external, 13 contracts), 5 entity schemas, 2 migrations, 13 workflows/17 diagrams, 135 files, 25 behaviour specs/16 journey steps, 9 skills, 8 task gates, citation 21/21; exit 0",
+        "plans/aios-plugin-distribution.manifest.json -> schemaVersion 2.0, planType implementation, status in_review; research, schemaRefs, design, behaviourSpecs, journeyMap, skills, taskGates, citationAppendix, relatedBoard, applicationStructure, secretsAndCredentials, deploymentAccess present; all apiDocs paths exist",
+        ".review/gate-result-aios-plugin-distribution-r5.json -> decision pass, 48 checks; documentation and schema gate records decision pass; schema-t866 record pass with reviewer/checkedAt/existing resultPath",
+        "git show 264030c -- plans/aios-plugin-distribution.plan.md -> post-r5 owner-directed deltas appended; T4 changes no plan/manifest; r5 remains the formal revision-1.2 pass and is not rewritten"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-020",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "T-866 schema integration: authoritative schemas for ContainerRecord, ContainersDocument and ConnectionOAuth; schemaRefs 5 entities/2 migrations with non-empty rollback and resolving researchEntries/pointers; migration 0002 creates the 3 tables; node:sqlite engine proof re-run exits 0; independent schemaGate record is pass with reviewer/checkedAt/existing resultPath; provenance 54/54 VERIFIED.",
+      "evidence": [
+        "node research/aios-plugin-distribution/engine-proof-containers.mjs at T4 -> exit 0; engine-proof.mjs -> C-03 exit 0; counts container_records 1/container_documents 1/connection_records 3, schemaValidation 32 cases (7 positive passed, 25 negative rejected), runtimeAlignment 13/13, sqlGuardChecks 9/9, tablesAfterRollback 0",
+        ".review/gate-result-aios-plugin-distribution-schema-t866.json -> decision pass, reviewer schema-gate-reviewer, checkedAt 2026-12-30, checks SCH-T866-01..08 all pass; resultPath exists; candidate 9 artifact sha256 digests match disk",
+        "plans/aios-plugin-distribution.manifest.json schemaRefs -> entities InventoryRecord, GateRun, ContainerRecord, ContainersDocument, ConnectionOAuth; migrations 0001+0002 with rollbackPath; researchEntries resolve; provenance 54 entries all VERIFIED with sourceRef",
+        "spec/schemas/aios-plugin-distribution/container-record.schema.json, containers-document.schema.json, connection-oauth.schema.json and migrations/0002_container_store.sql + rollback exist; all apiDocs paths exist"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-021",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Later delivered slices are modelled in the plan: sections 8.15-8.20 give sequence/flow/state views, error and failure paths and invariants for resource gate, review artifacts, governance graph, container artifact, Watchdog content-first and pilot plugin, tied to B-20-B-25 and tests; W8-W13 and D-12-D-17 resolve; Container/OAuth model W5-W7/D-9-D-11 remains in 8.11-8.14.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md -> sections 8.15-8.20: D-12 resource gate sequence, D-13 review artifacts sequence, D-14 governance graph flowchart, D-15 container artifact state, D-16 content-first flowchart, D-17 pilot sequence; each has model/errors/invariants tied to B-20-B-25 and tests",
+        "plans/aios-plugin-distribution.manifest.json design.workflows -> W1-W13; design.diagrams -> D-1-D-17; workflow.diagramIds and diagram.workflowIds all resolve",
+        "pm_board T-866 detail -> fresh review must cover T-866 delta and later commits 131bfe7, d18c765, a9b7d1b, 6e3869f and remediation; all are modelled in sections 8.15-8.20 and B-20-B-25",
+        "git log --oneline 4944dbf..d4bf299 -> later code commits d0ce736, 7f41677, 73ddc37, 131bfe7, d18c765, a9b7d1b, 6e3869f correspond to W8-W13/B-20-B-25; lib/resource-gate.js, lib/review-artifacts.js, lib/governance-graph.js, lib/container-artifact.js, client.js, pilot plugin covered"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-022",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Every key workflow is covered by a machine-renderable Mermaid diagram: 17 blocks D-1..D-17 under headings matching manifest anchors, including D-12 resource gate, D-13 review artifacts, D-14 governance graph, D-15 container artifact, D-16 content-first, D-17 pilot; 13 workflows W1-W13 each resolve to diagramIds; kinds include context, dataflow, sequence, state and flowchart.",
+      "evidence": [
+        "node parse plans/aios-plugin-distribution.plan.md -> 17 fenced mermaid blocks tagged D-1..D-17, all headings match manifest design.diagrams anchors (0 mismatches); D-12..D-17 present at 8.15-8.20",
+        "plans/aios-plugin-distribution.manifest.json design.workflows -> W1-W13 (7 original + W8 resource gate, W9 review artifacts, W10 governance graph, W11 container artifact, W12 content-first, W13 pilot); every workflow has resolving diagramIds and every diagram has resolving workflowIds",
+        "diagram kinds tally -> context 1, dataflow 1, sequence 8, state 3, flowchart 4; plan section 21 records 13 workflows/17 diagrams matching manifest",
+        "git diff c80ad987 264030c -- plans/aios-plugin-distribution.plan.md -> adds sections 8.15-8.20 with D-12-D-17 Mermaid blocks; prior D-1-D-11 remain; T4 changes no plan"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-023",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Diff matches declared structure: 250 changed = 135 fileStructure (103 create/32 modify) + 115 acknowledged, 0 orphan, 0 action mismatch; plan section 9 tree 135/135, module table 50/50, requirements trace names all 135; approved root '.', mirrors agree, no symlink; new grounding files declared or acknowledged and moduleMap now includes later modules/tests.",
+      "evidence": [
+        "node compare manifest design.fileStructure (135: 103 create, 32 modify) and .review/evidence-acknowledgements.json (115) against git diff --name-status 4944dbf..d4bf299 (250) -> declared 135 all changed, ack 115 all changed, orphan 0, action mismatches 0",
+        "node parse plan section 9 -> tree 135 = manifest 135; module rows 50 = moduleMap 50; declared paths missing from requirements trace 0; every fileStructure entry has REQ-nnn or EVIDENCE trace",
+        "plans/aios-plugin-distribution.manifest.json moduleMap -> 50 entries include lib/resource-gate.js, lib/governance-graph.js, lib/container-artifact.js, scripts/harness-grounding-gate.mjs, test/harness-grounding-gate.test.mjs, research/.../container-dsh-grounding.json and pilot plugin",
+        "plans/aios-plugin-distribution.plan.md:1703 -> 135 base-relative fileStructure entries (103 create + 32 modify), 50 moduleMap entries; approvedRoots ['.']; parameterSource/credentialRefs mirrors equal; no symlink",
+        "new files scripts/harness-grounding-gate.mjs, test/harness-grounding-gate.test.mjs, research/aios-plugin-distribution/container-dsh-grounding.json, research/aios-plugin-distribution/pinned/dsh-0.4.0-rc.1-container-grounding.md are declared create; docs/audits/aios-container-dsh-grounding-2026-12-30.md is acknowledged evidence; T4 acknowledges the round-2 .review/returns-t866-r7 files and external-dependencies.json is declared modify"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-025",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "All 25 behaviour specs map to existing tests and declared commands: B-20-B-25 cover resource gate, review artifacts, content-first, governance graph, container artifact and pilot; grounding gate is gated via section 7/17 C-21, commands 30-31 and PC-02; every B-spec is covered by a task gate; named suites pass (36/36, 12/12, 8/8, 5/5, 4/4, 15/15, grounding 22 pass/1 skip).",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json behaviourSpecs -> 25 entries B-01-B-25, each with inputs, outputs, errors, boundaries, testRef and command; every testRef exists; every command is in validationMethod/completionValidation; no uncovered B-spec or unknown gate id",
+        "node --test test/containers.test.mjs test/connections.test.mjs test/container-guard.test.mjs test/container-acceptance.test.mjs at T4 -> 36 pass; resource-gate 12 pass; review-artifacts 8 pass; governance-graph 5 pass; container-artifact 4 pass; pilot 15 pass",
+        "node scripts/harness-grounding-gate.mjs at T4 -> exit 0 pass:true 93/93 paths, 18 dsh-contract + 75 aios-extension, 8 components, 6 runtime bindings, 51 checks 0 failures; node --test test/harness-grounding-gate.test.mjs -> 23 tests, 22 pass, 1 skipped optional strict checkout",
+        "validationMethod/completionValidation -> 31 commands include plan-gate, verify, resource/review/governance/container-artifact/pilot/grounding tests, engine proofs and grounding gate; package.json check includes all new test files and grounding gate",
+        "minor: grounding gate is tied to B-14/B-16/B-17 grounding in sections 7/8.11 and C-21/PC-02/validation commands 30-31 rather than a separate B-20+ row; nothing unexecuted or unmapped"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-026",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Journey map serves later surfaces: J-11-J-16 cover review artifacts/owner decisions, resource_status/resource-gate CLI/machine profile, governance-graph build/query, container-artifact record/verify, pilot /aios-artifacts and content-first/footer Chat; all servedBy evidence paths exist; section 14 orphan check covers T-866 and later surfaces; grounding CLI runs under J-04 npm run check.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json journeyMap -> 16 steps J-01-J-16; J-11 review artifacts, J-12 resource_status/resource-gate/machine profile, J-13 governance graph, J-14 container artifact, J-15 pilot plugin, J-16 content-first/footer Chat",
+        "node journey servedBy check -> every evidence path in J-01-J-16 exists on disk (client.js, index.js, lib/*.js, scripts/*, settings/*, spec, pilot files, research files); no missing evidence",
+        "plans/aios-plugin-distribution.plan.md:1410 -> orphan check maps J-06-J-10 T-866 surfaces and J-11-J-16 later surfaces; no delivered page/HTTP endpoint/agent tool/CLI unserved; docs/.review are not user surfaces",
+        "spec/desktop-shell-api.json shellExperience.reviewArtifacts + resourceGate/profileManager.machine; index.js tools video_reviewer/review_artifact/container_status/resource_status; scripts/governance-graph.mjs, scripts/container-artifact.mjs, scripts/harness-grounding-gate.mjs and pilot README /aios-artifacts -> mapped or exercised via J-04 npm run check"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-027",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Skills resolve and identities agree: every repo SKILL.md entry exists with matching frontmatter name; @local/dsh-review-gate 1.3.0 is installed and the live contract returns schemaVersion 1.1/55 items; manifest declares all required roles; plan sections 15/18, board owners and review records agree; this review is by independent subagents.",
+      "evidence": [
+        ".dsh/skills/planning-runbook/SKILL.md, .dsh/skills/schema-first/SKILL.md, .dsh/skills/critical-security-audit/SKILL.md, .dsh/skills/cloudflare-deploy-access/SKILL.md -> exist; frontmatter name matches manifest skills entries",
+        "@local/dsh-review-gate package.json -> @local/dsh-review-gate 1.3.0; live review_gate_contract -> schemaVersion 1.1, total 55 items",
+        "plans/aios-plugin-distribution.manifest.json skills -> 9 entries cover planner, researcher, schema-reviewer, builder, plan-reviewer, completed-work-reviewer, gate-lead and release-operator; plan sections 15/18 record actual identities",
+        "pm_board P-22 -> eight tasks owner lead mapped to G-192/G-199/G-205/G-207/G-208/G-209; docs/decisions owner human:Jason Trindade; this review by independent repository-reviewer/mechanics/security subagents; no repository file modified"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-028",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Task cards/gates cover all delivered units: PC-01..PC-08 (T-837, T-866, T-881, T-882, T-883, T-872, T-874, T-875) with unique gates and conditions; all 25 B-specs covered exactly once; boardTaskIds set-equal relatedBoard.taskIds; PC-01 goalId G-192 equals relatedBoard.goalId and section 16 maps each task to its verified live goal; builder-executed gate evidence recorded in section 16.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json taskGates -> 8 cards PC-01..PC-08 with unique gateIds GATE-AIOS-PLUGIN-PH1, GATE-AIOS-CONTAINER-T866, GATE-AIOS-RESOURCE-T881, GATE-AIOS-REVIEW-T882, GATE-AIOS-CONTENTFIRST-T883, GATE-AIOS-GOVGRAPH-T872, GATE-AIOS-ARTIFACT-T874, GATE-AIOS-PILOT-T875; behaviourSpecIds cover B-01..B-25 exactly once",
+        "boardTaskIds [T-837,T-866,T-881,T-882,T-883,T-872,T-874,T-875] set-equal relatedBoard.taskIds; relatedBoard.goalId G-192 equals PC-01.goalId; plan section 16 mapping table documents live goals",
+        "pm_board P-22 -> T-837/G-192, T-866/G-199, T-872/T-874/T-875/G-205, T-881/G-207, T-882/G-208, T-883/G-209 all exist with status in_progress or review; mapping table matches",
+        "plans/aios-plugin-distribution.plan.md section 16 lines 1491-1504 -> builder-executed completion-gate evidence table for all 8 gates (36/36 container, grounding pass 93/93 + 22 tests, resource 12/12, review 8/8, governance 5/5, container-artifact 4/4, pilot 15/15 + 18/18) and honest state that independent review/owner acceptance remain; this review is that independent review"
+      ],
+      "reviewer": "model:repository-reviewer"
+    }
+  ]
+}

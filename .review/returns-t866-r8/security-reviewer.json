@@ -1,0 +1,109 @@
+{
+  "agent": "security-reviewer",
+  "checks": [
+    {
+      "id": "SEC-001",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Pass: the round-2 fix closes the two-step attach bypass. Host handleContainersAction requires admin for attach_session/detach_session after requireManage; the model also rejects non-admin attach/detach and create+attach; admin moves detach the session from its prior container; the new regression test and probe confirm denial and no session move.",
+      "evidence": [
+        "Target 264030c1dd1fa4cc258944c9a254e2a392cd8f71 includes the round-2 fix: index.js:1457-1464 requires requireManage then principal.role==='admin' for attach_session/detach_session; index.js:1444 admin-only create+attach; lib/containers.js:456,526,556 enforce actor.role==='admin' at model layer; lib/containers.js:460-463 removes an admin-attached session from prior containers; client.js hides Attach/Detach for non-admins in both Open Chat and the Containers UI.",
+        "Re-run probe (node --input-type=module): non-owner legacy write DENIED 403; non-owner snapshot container=null pin=null; non-owner list count=0; use-grantee attach/detach DENIED 403; direct user create+attach DENIED 403; USER_CREATE_UNATTACHED allowed, then USER_TWO_STEP_ATTACH DENIED 403 'Only an administrator can attach or detach sessions until Host session ownership verification is available'; MODEL_ATTACH_AS_USER DENIED; AFTER_TWO_STEP adminContainer=['sess-admin'] userContainer=[].",
+        "Admin path probe: ADMIN_CREATE_ATTACH_MOVE -> old container [] and new container ['sess-admin']; ADMIN_ATTACH_SESSION ok=true; guard unavailable store -> CONTAINER-STORE-UNAVAILABLE; unresolved principal -> CONTAINER-PRINCIPAL-UNRESOLVED; resolveActingPrincipal(no profile)=null.",
+        "New regression test test/container-acceptance.test.mjs:271 covers create unattached, blocked user attach, model-layer rejection, admin attach, blocked owner detach/move and admin cross-container move; node --test test/containers.test.mjs test/connections.test.mjs test/container-guard.test.mjs test/container-acceptance.test.mjs -> tests 36, pass 36, fail 0.",
+        "Prior SEC-001 coverage retained: test/container-acceptance.test.mjs:214-269 (private read/list filters, legacy write, direct attach/detach denial, fail-closed guard); node scripts/verify.mjs -> PASS; node scripts/security-structure-check.mjs --gate -> workspace-blocking 0."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-002",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No sandbox, approval or policy widening: cordis.patch.yml and sandbox/approval configuration are unchanged; the container guard remains restriction-only and fails closed; resource_status diagnostic exemption is documented in the resource-gate decision; connections default disabled, OAuth starts only on explicit authorize; the new grounding gate is read-only and no upstream escalation is forwarded.",
+      "evidence": [
+        "git diff --name-status 4944dbf 264030c -- cordis.patch.yml settings -> no cordis change; only metadata settings files (container-artifact-pipeline, governance-graph, plugin-inventory-scope) from earlier commits; no sandbox or approval policy change.",
+        "index.js:1492,1499-1510 guard fails closed on unavailable store/unresolved principal and returns undefined (allow) or ToolGuardDenial (deny); never an approval or escalation. lib/containers.js:31 diagnostic list is container_status + resource_status; docs/decisions/2026-12-30-load-resource-gate.md records resource_status as a read-only container-diagnostic tool.",
+        "index.js:585-609 buildStoredConnection sets enabled:false; connections register only on explicit enable/save; index.js:2270-2295 authorize/sign_out/probe are explicit actions; OAuth entry index.js:636-643; no auto-enable or escalation forwarding.",
+        "Round-2 commit 264030c adds only scripts/harness-grounding-gate.mjs (read-only: readFileSync/existsSync/statSync plus fixed git rev-parse/diff execFileSync), docs/plan/research/spec updates and the admin-only attach fix; no approval/sandbox change; node scripts/verify.mjs -> PASS; node scripts/harness-grounding-gate.mjs -> PASS; security-structure gate workspace-blocking 0."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-003",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Untrusted data stays data: review-artifact fields render as React text/markdown with only https/mailto links and https images; evidenceRefs are plain text; OAuth authorizationUrl is DSH-validated https/loopback and opens with target=_blank/rel=noopener noreferrer; connection/docs URLs reject credentials/query; new grounding and resource probes run fixed commands and repo-relative paths only.",
+      "evidence": [
+        "client.js:12509-12625 review artifact card renders fields as React text or FormattedChatText; evidenceRefs are joined as plain text at client.js:12586; markdown renderer limits links to http(s)/mailto at client.js:2670 and images to http(s) at client.js:2869; added lines contain no innerHTML, dangerouslySetInnerHTML, eval or new Function.",
+        "client.js:12340 OAuth link uses server.authorization.authorizationUrl with target=_blank rel=noopener noreferrer; installed DSH mcp-client/src/oauth-credentials.ts:63-68 assertOAuthUrl requires https or loopback http and oauth.ts:283-287 validates before publishing.",
+        "URL/path validation: index.js:523-568 normalizeStoredConnection rejects userinfo/query/hash; index.js:949-960 normalizeDocsRepo rejects credentials and strips query/hash; index.js:1127-1138 checkGitRemoteReachable uses execFile('git',['-c','credential.helper=','ls-remote','--',url,'HEAD']); scripts/harness-grounding-gate.mjs:76-93 enforces repo-relative paths under root and :693-724 runs only fixed git rev-parse/diff args.",
+        "New runtime probes execute only fixed commands: lib/resource-gate.js:106-128,373-407,437-445,576-600 (where/which, nvidia-smi, python/git/docker --version, constant PowerShell Get-NetRoute, loopback Ollama fetch); lib/review-artifacts.js:95-106 rejects absolute/local evidence paths and parent segments; governance-graph parses repository/plan content as data into parameterized SQLite; pilot plugin only formats JSONL text.",
+        "Guard decisions still read the persisted container record, not prompt text (test/container-acceptance.test.mjs:97-108); node --test container suites -> 36 pass; node --test resource-gate/review-artifacts/container-artifact/governance-graph -> 29 pass; node --test test/harness-grounding-gate.test.mjs -> 22 pass, 1 skipped (DSH_PINNED_SOURCE unset)."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-004",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No credential value enters output, logs or URLs: connection docs still hold only Vault tokenRef names and OAuth credentialKey/clientId/scope; DSH OAuth attempt view excludes tokens/secrets/PKCE verifier; new resource-gate/profile code reads only path/port env vars and stores/redacts network identifiers locally; a secret-pattern scan of all changed files found only synthetic fixtures.",
+      "evidence": [
+        "Secret-pattern scan of every file changed in 4944dbf..264030c (GitHub/Slack/AWS/JWT/sk-/private-key/Bearer/secret-assignment regexes) -> only synthetic fixtures: scripts/verify.mjs:1447 'sk-live-real-cloudflare' profile-rejection fixture, test/plugin-inventory.test.mjs:522-523 fake token/Bearer sanitizer fixtures, and prior review evidence quoting them; no real credential value found.",
+        "index.js:523-568,636-643 store only tokenRef name / oauth credentialKey, clientId, scope and emit ${credential:<ref>} or entry.oauth; installed DSH mcp-client/src/types.ts:117-131 McpOAuthAttemptView excludes tokens, client secrets and PKCE verifier; DSH diagnostics redact known secrets; index.js:858-865,891-904 whitelist only view fields; no new logging in added runtime lines.",
+        "New code reads only path/port env values and records/redacts network identifiers: lib/resource-gate.js:74-91 (LOCALAPPDATA, ProgramFiles, AIOS_COMPANION_PORT), lib/resource-gate.js:912-952 redactResourceReport; lib/profiles.js machine record is stored in the local profile and the profile snapshot exposes metadata/booleans only; scan of changed docs/research/plan evidence -> 0 raw MAC/private-IP matches.",
+        "scripts/resource-gate.mjs:110-126 redacts network identifiers by default and writes JSON only to an explicit --out path; docs/audits/aios-resource-gate-2026-12-30.json and the post-restart refresh contain no raw MAC/IP/gateway values; new CLIs/scripts and the round-2 grounding gate contain no credential reads or values.",
+        "No added URL query string carries credentials: container GET uses sessionId/workspaceId/cwd; OAuth authorize posts the connection id in the JSON body; node scripts/verify.mjs -> PASS; node --test new suites -> 29 pass and grounding tests -> 22 pass."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-005",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No new destructive operation acts on an unconfirmed target: governance-graph and resource-gate remove/rename only operator-configured dbPath/--profile-file/DSH_HOME paths with backup/validation; container-artifact appends to explicit --file/env/default; container delete still resolves by id and requires closed; temp fixtures use mkdtemp and clean only themselves.",
+      "evidence": [
+        "Added filesystem mutation scan base..264030c: lib/governance-graph.js:829-899 removes/renames only `${dbPath}.tmp-${pid}` and `${dbPath}.bak` for the operator-configured dbPath; scripts/resource-gate.mjs:47-87 backs up and atomically renames the explicit --profile-file or DSH_HOME profile store after validating; scripts/container-artifact.mjs:65-93 appends to explicit --file/env/default ledger; no untrusted content selects a delete/move target.",
+        "Round-2 commit adds scripts/harness-grounding-gate.mjs using only readFileSync/existsSync/statSync and fixed git rev-parse/diff execFileSync calls; it performs no write, rename, rm or unlink operation.",
+        "Container delete remains safe: lib/containers.js:469-475 resolves the record by containerId and requires status==='closed'; index.js:1444-1463 gates create-attach and requireManage actions; no filesystem path is derived from request input.",
+        "pilot/dsh-aios-artifact-inspector/scripts/probe-cordis.mjs:48-52,124 uses fs.mkdtempSync(os.tmpdir()) and removes only that fixtureDir in finally; review-artifact delete (lib/review-artifacts.js:436-439) removes only an in-memory record; git status after tests/verify -> clean."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-007",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Credentials remain vault/Host-seam by reference: OAuth/token connections store only credentialKey/tokenRef and DSH resolves the value; this change adds no secret-file read or credential acquisition; new resource-gate/profile and grounding code reads only path/port env vars and repo files; the workspace gate is clean; three Cordis token files are owner-ignore-listed under D-SEC008.",
+      "evidence": [
+        "OAuth/token paths remain reference-only: index.js:523-568 normalizeStoredConnection stores Vault tokenRef name / oauth {credentialKey, clientId, scope}; index.js:636-643 emits ${credential:<ref>} header or entry.oauth; installed DSH mcp-client/src/oauth-credentials.ts:33-37,86-96 stores tokens in the DSH credential record; no value in connection/container docs or tool output.",
+        "git diff --name-status 4944dbf 264030c -> no vault, .credentials, token, profile or parameter file changed; secrets.sweep is value-free (88 bindings plus ignore list); scan of added code for secret-file reads found no read of .secrets.env, token files or .credentials; new scripts read only explicit profile/ledger/db paths and path/port env vars.",
+        "New resource-gate profile read is the local aios_profiles store authorized by D-RESOURCE-04, not a credential file: scripts/resource-gate.mjs:47-87 validates the profiles document, writes a backup under storages/backups and rejects a missing/invalid store; node scripts/verify.mjs -> PASS; node scripts/security-structure-check.mjs --gate -> workspace-blocking 0.",
+        "Round-2 scripts/harness-grounding-gate.mjs has no process.env, token, secret or credential reads; it reads repo-relative schema/snapshot/provenance/manifest docs and runs read-only git checks; node scripts/harness-grounding-gate.mjs -> PASS.",
+        "Adjacent evidence in this commit: docs/audits/aios-p22-g192-remote-after-import-2026-12-30.json brief records an owner-provided credential minting a 15-minute D1 Read+Write token, revoked immediately (HTTP 200, revoked=true), token id only; no secret value recorded."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-008",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Pass under the recorded owner scope decision D-SEC008-01..04 (commit 7868f52): the three ~/.dsh MCP token files are Cordis installation/runtime tokens, not Vault-owned, stay in place and are ignore-listed; secrets.sweep is value-free with ignore.sources set; no token file is tracked, .gitignore baseline holds, and no other stray secret file or real secret value appears in the change.",
+      "evidence": [
+        "Owner decision docs/decisions/2026-12-30-sec-008-cordis-runtime-tokens.md (commit 7868f52; authority human owner 2026-12-30) D-SEC008-01..04: token-cloudflare-mcp/token-findings-mcp/token-board-mcp are Cordis installation/manager runtime tokens tied to package manifest/boot sequence, not Vault-owned; they stay in place and are ignore-listed; the Phase 1 exception is superseded for these three files; other SEC-008 requirements remain; unchanged at 264030c.",
+        "secrets.sweep parses as JSON; sources inventory all seven sources; ignore.sources at secrets.sweep:75-77 = ['token-cloudflare-mcp','token-findings-mcp','token-board-mcp']; 88 bindings; value-free refs/key names only; scripts/verify.mjs:70-77 asserts the three ids stay in ignore.sources.",
+        "plans/aios-plugin-distribution.plan.md and plans/aios-plugin-distribution.manifest.json declare secrets.sweep and the owner D-SEC008 decision; round-2 commit 264030c adds no secret or parameter file.",
+        "git ls-files token/secret scan -> only template/.env.example; no *.token/.env/.credentials/.pem/.key/.p12/.pfx/bak files tracked; .gitignore covers .env, .secrets.env, *.token, .credentials.yaml, vault/* (with watchdog-schema exception), extensions/aios-companion/config.js and sidecar/bridge-token.txt.",
+        "Secret-pattern scan of every changed file base..264030c -> only synthetic fixtures (scripts/verify.mjs:1447; test/plugin-inventory.test.mjs:522-523) and prior review evidence quoting them; docs/audits/disposal-record-2026-12-29-vault-sweep.md records env files held as ${VAULT:...} references and 3 vault backups deleted; network-identifier scan of changed docs found 0 raw MAC/private-IP values.",
+        "node scripts/security-structure-check.mjs --gate -> workspace-blocking 0, 15 owner/host-blocked pre-existing profile links; node scripts/verify.mjs -> PASS; git status --short at the target before this return -> clean."
+      ],
+      "reviewer": "model:security-reviewer"
+    }
+  ]
+}
