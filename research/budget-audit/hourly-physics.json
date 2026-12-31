@@ -1,0 +1,715 @@
+{
+  "schema": "budget-audit/hourly-physics@1",
+  "generatedAt": "2026-12-31T05:37:29.877Z",
+  "status": "ESTIMATE from observed session metadata; active agent time = sessionStats.llmMs + sessionStats.toolMs; no per-request timestamps; not an enforced cap",
+  "rates": {
+    "label": "DeepSeek V4.1 Flash (peak list)",
+    "input": 0.3,
+    "output": 1.2,
+    "cacheRead": 0.006,
+    "cacheWrite": 0.3,
+    "perMillion": true,
+    "pricedAt": "2026-12-07"
+  },
+  "methodology": {
+    "activeTime": "sessionStats.val.llmMs + sessionStats.val.toolMs (model time + tool time)",
+    "costFormula": "USD = (uncachedInput*0.30 + output*1.20 + cacheRead*0.006 + cacheWrite*0.30) / 1e6",
+    "sessionRate": "USD / activeHours (average burn rate over a session; not a peak instantaneous rate)",
+    "deepseekFlashFilter": "modelSelection.val.lastUsed.model === \"deepseek-flash\" (last-used model label, not per-request model)",
+    "wallClockExcluded": "timeContext.lastMessageTime - identity.createdAt is inconsistent with sessionStats active time for some sessions (e.g. active > wall), so wall-clock rates are not reported",
+    "noContent": "numeric aggregates and model labels only; no prompts, responses, titles, ids or cwd are emitted",
+    "drift": "live projection cache read at generatedAt; totals may differ slightly from the pinned 2026-12-31T05:18:07.641Z snapshot because sessions continue to update"
+  },
+  "source": {
+    "cacheFilesScanned": 2433,
+    "nonZeroUsageSessions": 2404,
+    "zeroUsageFiles": 29,
+    "missingTotalsOrRecord": 0,
+    "parseFailures": 0,
+    "sessionsWithoutTiming": 10,
+    "modelCounts": {
+      "deepseek-flash": 2254,
+      "mai-code-2": 53,
+      "deepseek-v4-pro": 56,
+      "gemini-4-hydrogen": 22,
+      "anthropic/claude-sonnet-5": 7,
+      "mai-code-2-flash": 8,
+      "anthropic/claude-opus-5.5": 4
+    },
+    "deepseekFlashSessions": 2249
+  },
+  "allModels": {
+    "label": "all non-zero sessions priced at DeepSeek V4.1 Flash rates",
+    "sessions": 2394,
+    "costUsd": 920.34,
+    "tokens": 73662996707,
+    "activeHours": 900.65,
+    "llmHours": 508.29,
+    "toolHours": 392.36,
+    "weightedUsdPerActiveHour": 1.0219,
+    "unweightedMeanUsdPerActiveHour": 1.5367,
+    "sessionRateQuantilesUsdPerActiveHour": {
+      "1": 63.6854,
+      "0.1": 0.863,
+      "0.25": 1.127,
+      "0.5": 1.4627,
+      "0.75": 1.739,
+      "0.9": 2.0555,
+      "0.95": 2.2387,
+      "0.99": 3.308
+    },
+    "medianActiveMinutes": 5.801,
+    "meanActiveMinutes": 22.57,
+    "maxActiveMinutes": 1366.3,
+    "byActiveMinutes": {
+      "all": {
+        "filterMinutes": ">= 0",
+        "sessions": 2394,
+        "costUsd": 920.34,
+        "activeHours": 900.65,
+        "weightedUsdPerHour": 1.0219,
+        "sessionRateQuantiles": {
+          "1": 63.6854,
+          "0.1": 0.863,
+          "0.25": 1.127,
+          "0.5": 1.4627,
+          "0.75": 1.739,
+          "0.9": 2.0555,
+          "0.95": 2.2387,
+          "0.99": 3.308
+        }
+      },
+      "lt_1": {
+        "filterMinutes": "< 1",
+        "sessions": 87,
+        "costUsd": 2.13,
+        "activeHours": 0.88,
+        "weightedUsdPerHour": 2.4301,
+        "sessionRateQuantiles": {
+          "1": 63.6854,
+          "0.1": 1.1235,
+          "0.25": 1.4886,
+          "0.5": 1.9698,
+          "0.75": 2.9484,
+          "0.9": 5.7377,
+          "0.95": 8.4387,
+          "0.99": 63.6854
+        }
+      },
+      "lt_5": {
+        "filterMinutes": "< 5",
+        "sessions": 999,
+        "costUsd": 77.87,
+        "activeHours": 49.48,
+        "weightedUsdPerHour": 1.5738,
+        "sessionRateQuantiles": {
+          "1": 63.6854,
+          "0.1": 1.0163,
+          "0.25": 1.2978,
+          "0.5": 1.586,
+          "0.75": 1.8634,
+          "0.9": 2.177,
+          "0.95": 2.4397,
+          "0.99": 5.708
+        }
+      },
+      "ge_5": {
+        "filterMinutes": ">= 5",
+        "sessions": 1395,
+        "costUsd": 842.46,
+        "activeHours": 851.17,
+        "weightedUsdPerHour": 0.9898,
+        "sessionRateQuantiles": {
+          "1": 3.3556,
+          "0.1": 0.7682,
+          "0.25": 1.0552,
+          "0.5": 1.3369,
+          "0.75": 1.6391,
+          "0.9": 1.9452,
+          "0.95": 2.1287,
+          "0.99": 2.4402
+        }
+      },
+      "ge_10": {
+        "filterMinutes": ">= 10",
+        "sessions": 613,
+        "costUsd": 712.39,
+        "activeHours": 760.04,
+        "weightedUsdPerHour": 0.9373,
+        "sessionRateQuantiles": {
+          "1": 3.3556,
+          "0.1": 0.5548,
+          "0.25": 0.8744,
+          "0.5": 1.209,
+          "0.75": 1.5633,
+          "0.9": 1.964,
+          "0.95": 2.1646,
+          "0.99": 2.5078
+        }
+      },
+      "ge_30": {
+        "filterMinutes": ">= 30",
+        "sessions": 200,
+        "costUsd": 569.36,
+        "activeHours": 651.57,
+        "weightedUsdPerHour": 0.8738,
+        "sessionRateQuantiles": {
+          "1": 2.7861,
+          "0.1": 0.2948,
+          "0.25": 0.5569,
+          "0.5": 1.0107,
+          "0.75": 1.4878,
+          "0.9": 1.9141,
+          "0.95": 2.2094,
+          "0.99": 2.516
+        }
+      },
+      "ge_60": {
+        "filterMinutes": ">= 60",
+        "sessions": 150,
+        "costUsd": 521.57,
+        "activeHours": 616.82,
+        "weightedUsdPerHour": 0.8456,
+        "sessionRateQuantiles": {
+          "1": 2.7414,
+          "0.1": 0.2416,
+          "0.25": 0.5478,
+          "0.5": 0.8335,
+          "0.75": 1.3883,
+          "0.9": 1.6707,
+          "0.95": 1.9412,
+          "0.99": 2.516
+        }
+      },
+      "ge_120": {
+        "filterMinutes": ">= 120",
+        "sessions": 107,
+        "costUsd": 453.58,
+        "activeHours": 558.58,
+        "weightedUsdPerHour": 0.812,
+        "sessionRateQuantiles": {
+          "1": 2.2094,
+          "0.1": 0.2416,
+          "0.25": 0.5445,
+          "0.5": 0.7689,
+          "0.75": 1.2568,
+          "0.9": 1.5599,
+          "0.95": 1.6552,
+          "0.99": 1.9412
+        }
+      }
+    },
+    "rateBands": [
+      {
+        "band": "0-0.5",
+        "sessions": 53,
+        "costUsd": 37.32,
+        "activeHours": 136.31
+      },
+      {
+        "band": "0.5-1",
+        "sessions": 341,
+        "costUsd": 226.71,
+        "activeHours": 323.94
+      },
+      {
+        "band": "1-1.5",
+        "sessions": 900,
+        "costUsd": 323.81,
+        "activeHours": 257.89
+      },
+      {
+        "band": "1.5-2",
+        "sessions": 816,
+        "costUsd": 240.03,
+        "activeHours": 141.93
+      },
+      {
+        "band": "2-3",
+        "sessions": 252,
+        "costUsd": 88.39,
+        "activeHours": 39.5
+      },
+      {
+        "band": "3-5",
+        "sessions": 21,
+        "costUsd": 3.53,
+        "activeHours": 1.03
+      },
+      {
+        "band": "5-10",
+        "sessions": 8,
+        "costUsd": 0.34,
+        "activeHours": 0.04
+      },
+      {
+        "band": "10+",
+        "sessions": 3,
+        "costUsd": 0.22,
+        "activeHours": 0
+      }
+    ],
+    "topByCost": [
+      {
+        "costUsd": 20.0757,
+        "activeMinutes": 900.1,
+        "tokensM": 1827.1,
+        "steps": 3929,
+        "turns": 129,
+        "usdPerActiveHour": 1.34
+      },
+      {
+        "costUsd": 14.8922,
+        "activeMinutes": 1366.3,
+        "tokensM": 1468.4,
+        "steps": 3267,
+        "turns": 517,
+        "usdPerActiveHour": 0.65
+      },
+      {
+        "costUsd": 12.7779,
+        "activeMinutes": 616.6,
+        "tokensM": 981.2,
+        "steps": 1786,
+        "turns": 131,
+        "usdPerActiveHour": 1.24
+      },
+      {
+        "costUsd": 11.4021,
+        "activeMinutes": 637.9,
+        "tokensM": 1125.7,
+        "steps": 2467,
+        "turns": 272,
+        "usdPerActiveHour": 1.07
+      },
+      {
+        "costUsd": 11.3055,
+        "activeMinutes": 558.4,
+        "tokensM": 1010.8,
+        "steps": 1840,
+        "turns": 169,
+        "usdPerActiveHour": 1.21
+      },
+      {
+        "costUsd": 11.0251,
+        "activeMinutes": 766.5,
+        "tokensM": 1204.6,
+        "steps": 2637,
+        "turns": 348,
+        "usdPerActiveHour": 0.86
+      },
+      {
+        "costUsd": 10.9514,
+        "activeMinutes": 763.6,
+        "tokensM": 1195.3,
+        "steps": 2618,
+        "turns": 345,
+        "usdPerActiveHour": 0.86
+      },
+      {
+        "costUsd": 9.91,
+        "activeMinutes": 453.6,
+        "tokensM": 1041.2,
+        "steps": 2176,
+        "turns": 55,
+        "usdPerActiveHour": 1.31
+      },
+      {
+        "costUsd": 9.4444,
+        "activeMinutes": 256.5,
+        "tokensM": 930.4,
+        "steps": 1784,
+        "turns": 22,
+        "usdPerActiveHour": 2.21
+      },
+      {
+        "costUsd": 8.723,
+        "activeMinutes": 554.1,
+        "tokensM": 854.1,
+        "steps": 2000,
+        "turns": 271,
+        "usdPerActiveHour": 0.94
+      }
+    ],
+    "oneHourCostAt25": {
+      "listPriceUsd": 25,
+      "assumedPlatformUsd": 2.5,
+      "weighted": {
+        "usdPerHour": 1.0219,
+        "inferenceMarginPct": 95.91,
+        "afterAssumedPlatformPct": 85.91
+      },
+      "unweightedMean": {
+        "usdPerHour": 1.5367,
+        "inferenceMarginPct": 93.85,
+        "afterAssumedPlatformPct": 83.85
+      },
+      "medianSession": {
+        "usdPerHour": 1.4627,
+        "inferenceMarginPct": 94.15,
+        "afterAssumedPlatformPct": 84.15
+      },
+      "p90": {
+        "usdPerHour": 2.0555,
+        "inferenceMarginPct": 91.78,
+        "afterAssumedPlatformPct": 81.78
+      },
+      "p95": {
+        "usdPerHour": 2.2387,
+        "inferenceMarginPct": 91.05,
+        "afterAssumedPlatformPct": 81.05
+      },
+      "p99": {
+        "usdPerHour": 3.308,
+        "inferenceMarginPct": 86.77,
+        "afterAssumedPlatformPct": 76.77
+      },
+      "maxObserved": {
+        "usdPerHour": 63.6854,
+        "inferenceMarginPct": -154.74,
+        "afterAssumedPlatformPct": -164.74
+      }
+    }
+  },
+  "deepseekFlash": {
+    "label": "sessions whose lastUsed model is deepseek-flash",
+    "sessions": 2249,
+    "costUsd": 819.05,
+    "tokens": 66201954622,
+    "activeHours": 752.53,
+    "llmHours": 401.89,
+    "toolHours": 350.64,
+    "weightedUsdPerActiveHour": 1.0884,
+    "unweightedMeanUsdPerActiveHour": 1.47,
+    "sessionRateQuantilesUsdPerActiveHour": {
+      "1": 8.4047,
+      "0.1": 0.8958,
+      "0.25": 1.1454,
+      "0.5": 1.4685,
+      "0.75": 1.7377,
+      "0.9": 2.0265,
+      "0.95": 2.202,
+      "0.99": 2.7414
+    },
+    "medianActiveMinutes": 5.9018,
+    "meanActiveMinutes": 20.08,
+    "maxActiveMinutes": 1366.3,
+    "byActiveMinutes": {
+      "all": {
+        "filterMinutes": ">= 0",
+        "sessions": 2249,
+        "costUsd": 819.05,
+        "activeHours": 752.53,
+        "weightedUsdPerHour": 1.0884,
+        "sessionRateQuantiles": {
+          "1": 8.4047,
+          "0.1": 0.8958,
+          "0.25": 1.1454,
+          "0.5": 1.4685,
+          "0.75": 1.7377,
+          "0.9": 2.0265,
+          "0.95": 2.202,
+          "0.99": 2.7414
+        }
+      },
+      "lt_1": {
+        "filterMinutes": "< 1",
+        "sessions": 61,
+        "costUsd": 1.2,
+        "activeHours": 0.6,
+        "weightedUsdPerHour": 2.0047,
+        "sessionRateQuantiles": {
+          "1": 8.4047,
+          "0.1": 1.1235,
+          "0.25": 1.5056,
+          "0.5": 1.8209,
+          "0.75": 2.2986,
+          "0.9": 4.0756,
+          "0.95": 5.7377,
+          "0.99": 8.4047
+        }
+      },
+      "lt_5": {
+        "filterMinutes": "< 5",
+        "sessions": 910,
+        "costUsd": 73.14,
+        "activeHours": 46.77,
+        "weightedUsdPerHour": 1.5638,
+        "sessionRateQuantiles": {
+          "1": 8.4047,
+          "0.1": 1.0397,
+          "0.25": 1.3165,
+          "0.5": 1.5883,
+          "0.75": 1.8559,
+          "0.9": 2.1269,
+          "0.95": 2.3195,
+          "0.99": 3.4935
+        }
+      },
+      "ge_5": {
+        "filterMinutes": ">= 5",
+        "sessions": 1339,
+        "costUsd": 745.9,
+        "activeHours": 705.76,
+        "weightedUsdPerHour": 1.0569,
+        "sessionRateQuantiles": {
+          "1": 3.3556,
+          "0.1": 0.8071,
+          "0.25": 1.0795,
+          "0.5": 1.3506,
+          "0.75": 1.6429,
+          "0.9": 1.9452,
+          "0.95": 2.1275,
+          "0.99": 2.4194
+        }
+      },
+      "ge_10": {
+        "filterMinutes": ">= 10",
+        "sessions": 568,
+        "costUsd": 617.28,
+        "activeHours": 615.81,
+        "weightedUsdPerHour": 1.0024,
+        "sessionRateQuantiles": {
+          "1": 3.3556,
+          "0.1": 0.586,
+          "0.25": 0.9299,
+          "0.5": 1.2231,
+          "0.75": 1.5842,
+          "0.9": 1.9689,
+          "0.95": 2.1442,
+          "0.99": 2.5078
+        }
+      },
+      "ge_30": {
+        "filterMinutes": ">= 30",
+        "sessions": 171,
+        "costUsd": 481.06,
+        "activeHours": 512.7,
+        "weightedUsdPerHour": 0.9383,
+        "sessionRateQuantiles": {
+          "1": 2.7414,
+          "0.1": 0.2878,
+          "0.25": 0.6182,
+          "0.5": 1.1181,
+          "0.75": 1.5259,
+          "0.9": 1.9282,
+          "0.95": 2.2094,
+          "0.99": 2.516
+        }
+      },
+      "ge_60": {
+        "filterMinutes": ">= 60",
+        "sessions": 124,
+        "costUsd": 436.59,
+        "activeHours": 479.85,
+        "weightedUsdPerHour": 0.9099,
+        "sessionRateQuantiles": {
+          "1": 2.7414,
+          "0.1": 0.2356,
+          "0.25": 0.527,
+          "0.5": 0.9772,
+          "0.75": 1.4845,
+          "0.9": 1.7353,
+          "0.95": 1.9439,
+          "0.99": 2.516
+        }
+      },
+      "ge_120": {
+        "filterMinutes": ">= 120",
+        "sessions": 82,
+        "costUsd": 370.8,
+        "activeHours": 423.27,
+        "weightedUsdPerHour": 0.876,
+        "sessionRateQuantiles": {
+          "1": 2.2094,
+          "0.1": 0.2356,
+          "0.25": 0.4439,
+          "0.5": 0.8863,
+          "0.75": 1.3599,
+          "0.9": 1.6145,
+          "0.95": 1.6552,
+          "0.99": 2.2094
+        }
+      }
+    },
+    "rateBands": [
+      {
+        "band": "0-0.5",
+        "sessions": 50,
+        "costUsd": 37.2,
+        "activeHours": 135.92
+      },
+      {
+        "band": "0.5-1",
+        "sessions": 288,
+        "costUsd": 149.28,
+        "activeHours": 189.62
+      },
+      {
+        "band": "1-1.5",
+        "sessions": 869,
+        "costUsd": 318.74,
+        "activeHours": 253.94
+      },
+      {
+        "band": "1.5-2",
+        "sessions": 794,
+        "costUsd": 228.45,
+        "activeHours": 135.14
+      },
+      {
+        "band": "2-3",
+        "sessions": 232,
+        "costUsd": 82.81,
+        "activeHours": 37.16
+      },
+      {
+        "band": "3-5",
+        "sessions": 10,
+        "costUsd": 2.43,
+        "activeHours": 0.72
+      },
+      {
+        "band": "5-10",
+        "sessions": 6,
+        "costUsd": 0.15,
+        "activeHours": 0.02
+      },
+      {
+        "band": "10+",
+        "sessions": 0,
+        "costUsd": 0,
+        "activeHours": 0
+      }
+    ],
+    "topByCost": [
+      {
+        "costUsd": 20.0757,
+        "activeMinutes": 900.1,
+        "tokensM": 1827.1,
+        "steps": 3929,
+        "turns": 129,
+        "usdPerActiveHour": 1.34
+      },
+      {
+        "costUsd": 14.8922,
+        "activeMinutes": 1366.3,
+        "tokensM": 1468.4,
+        "steps": 3267,
+        "turns": 517,
+        "usdPerActiveHour": 0.65
+      },
+      {
+        "costUsd": 12.7779,
+        "activeMinutes": 616.6,
+        "tokensM": 981.2,
+        "steps": 1786,
+        "turns": 131,
+        "usdPerActiveHour": 1.24
+      },
+      {
+        "costUsd": 11.4021,
+        "activeMinutes": 637.9,
+        "tokensM": 1125.7,
+        "steps": 2467,
+        "turns": 272,
+        "usdPerActiveHour": 1.07
+      },
+      {
+        "costUsd": 11.3055,
+        "activeMinutes": 558.4,
+        "tokensM": 1010.8,
+        "steps": 1840,
+        "turns": 169,
+        "usdPerActiveHour": 1.21
+      },
+      {
+        "costUsd": 11.0251,
+        "activeMinutes": 766.5,
+        "tokensM": 1204.6,
+        "steps": 2637,
+        "turns": 348,
+        "usdPerActiveHour": 0.86
+      },
+      {
+        "costUsd": 10.9514,
+        "activeMinutes": 763.6,
+        "tokensM": 1195.3,
+        "steps": 2618,
+        "turns": 345,
+        "usdPerActiveHour": 0.86
+      },
+      {
+        "costUsd": 9.91,
+        "activeMinutes": 453.6,
+        "tokensM": 1041.2,
+        "steps": 2176,
+        "turns": 55,
+        "usdPerActiveHour": 1.31
+      },
+      {
+        "costUsd": 9.4444,
+        "activeMinutes": 256.5,
+        "tokensM": 930.4,
+        "steps": 1784,
+        "turns": 22,
+        "usdPerActiveHour": 2.21
+      },
+      {
+        "costUsd": 8.723,
+        "activeMinutes": 554.1,
+        "tokensM": 854.1,
+        "steps": 2000,
+        "turns": 271,
+        "usdPerActiveHour": 0.94
+      }
+    ],
+    "oneHourCostAt25": {
+      "listPriceUsd": 25,
+      "assumedPlatformUsd": 2.5,
+      "weighted": {
+        "usdPerHour": 1.0884,
+        "inferenceMarginPct": 95.65,
+        "afterAssumedPlatformPct": 85.65
+      },
+      "unweightedMean": {
+        "usdPerHour": 1.47,
+        "inferenceMarginPct": 94.12,
+        "afterAssumedPlatformPct": 84.12
+      },
+      "medianSession": {
+        "usdPerHour": 1.4685,
+        "inferenceMarginPct": 94.13,
+        "afterAssumedPlatformPct": 84.13
+      },
+      "p90": {
+        "usdPerHour": 2.0265,
+        "inferenceMarginPct": 91.89,
+        "afterAssumedPlatformPct": 81.89
+      },
+      "p95": {
+        "usdPerHour": 2.202,
+        "inferenceMarginPct": 91.19,
+        "afterAssumedPlatformPct": 81.19
+      },
+      "p99": {
+        "usdPerHour": 2.7414,
+        "inferenceMarginPct": 89.03,
+        "afterAssumedPlatformPct": 79.03
+      },
+      "maxObserved": {
+        "usdPerHour": 8.4047,
+        "inferenceMarginPct": 66.38,
+        "afterAssumedPlatformPct": 56.38
+      }
+    }
+  },
+  "proposedEnforcedHourlyCap": {
+    "status": "PROPOSED, not applied; see docs/decisions/2026-12-30-budget-pricing-audit-proposal.md D-BUDGET-12",
+    "includedAllowanceUsdPerAccountHour": 15,
+    "overageMarkupOnCost": 1.3,
+    "hardStopUsdPerAccountHour": 30,
+    "tighterFlatOptionUsdPerAccountHour": 7.5,
+    "note": "Account-level envelope shared by all sessions/workers; requires usage_event timestamps and USD/BET metering. FlowGate per-change raw-token budgets do not enforce an hourly USD cap today."
+  }
+}

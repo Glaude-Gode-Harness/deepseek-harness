@@ -1532,6 +1532,33 @@
           "REQ-012",
           "REQ-013"
         ]
+      },
+      {
+        "path": "research/budget-audit/hourly-pricing-peer-review.md",
+        "action": "create",
+        "responsibility": "ChatGPT SkyDive $25/hour peer review verified and corrected: arithmetic check, single-$/M and gross-margin corrections, FlowGate hourly-cap gap, break-even/concurrency scenarios, DeepSeek Flash hourly physics, proposed D-BUDGET-12 hourly envelope",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "research/budget-audit/hourly-physics.mjs",
+        "action": "create",
+        "responsibility": "Deterministic builtins-only read-only analyzer of cost per active agent-hour from sessionStats llmMs+toolMs; aggregate output only, no session content",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "research/budget-audit/hourly-physics.json",
+        "action": "create",
+        "responsibility": "Pinned hourly physics output (generatedAt 2026-12-31T05:37:29.877Z): DeepSeek Flash weighted $1.0884/active h, median $1.4685, p99 $2.74, max observed $8.40; by-duration buckets and $25/h margins",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
       }
     ],
     "moduleMap": [
