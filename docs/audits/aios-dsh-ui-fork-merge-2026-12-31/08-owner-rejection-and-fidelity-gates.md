@@ -1,5 +1,7 @@
 # 08 — Owner rejection of the T-891 prototypes and the corrected mirror-first delivery gates
 
+> **SUPERSEDED IN PART (owner correction 2026-12-31):** the owner clarified: "Those prototypes looked dark, they did not look familiar to people, they did not promote apps and super containers. My desktop UI is not the problem. I did not even ask for a design. I asked for you to tie the components into my UI." The existing AI OS Desktop UI is the starting point; **no mirror prototype is needed** (T-894 superseded by T-895). This document remains the record of the rejection, the preserved-look/token facts and the DSH component mapping; the active scope is integration-only in [`09-integration-not-design.md`](09-integration-not-design.md) (gates I0–I5).
+
 **Audit:** `aios-dsh-ui-fork-merge-2026-12-31` · **Goal:** G-210 · **Tasks:** T-891 (rejected), T-892 (layout direction, corrected), T-894 (corrected assignment) · **Date:** 2026-12-31
 **Status:** Owner decision recorded. The T-891 prototypes are withdrawn. This is the corrected visual contract and gate set for the recreation/merge; no code or fork change has been made.
 

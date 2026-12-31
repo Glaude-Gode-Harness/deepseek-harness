@@ -1,7 +1,7 @@
 {
   "schema": "aios.evidence-acknowledgements/1",
   "planId": "aios-plugin-distribution",
-  "recordedAt": "2026-12-31T09:51:54.982Z",
+  "recordedAt": "2026-12-31T09:53:28.844Z",
   "policy": "Changed files since design.baseCommit that are not declared in design.fileStructure must be acknowledged here. Only review/audit evidence under the review-evidence roots may be acknowledged as evidence. Owner-facing governance artifacts under docs/updates/ and docs/decisions/ are NOT evidence-only: they must be acknowledged with kind \"governance-artifact\", and each must be an owner-approved decision or be covered by the latest completed-work review pass. Code, tests, specs, plans, scripts, package/config and docs outside those roots must be declared in design.fileStructure instead of being acknowledged here.",
   "allowedEvidenceRoots": [
     ".review/",
@@ -1197,6 +1197,13 @@
       "action": "create",
       "reason": "Owner rejection 2026-12-31 of the T-891 creative prototypes (\"failure in assignment, not output\") and the corrected mirror-first delivery gates F0-F6: target design of the current AI OS Desktop (from owner screenshots + client.js/spec/--aios-* tokens), DSH component merge map, required evidence and sign-off; corrected task T-894; prototypes withdrawn.",
       "acknowledgedIn": "T-891/T-892/T-894; G-210; K-811; 07/06 banners"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-ui-fork-merge-2026-12-31/09-integration-not-design.md",
+      "action": "create",
+      "reason": "Owner correction 2026-12-31: no design was requested; the existing AI OS Desktop UI is not the problem; tie DSH UI components into the existing UI. Records T-891 rejected, T-892 parked, T-894 superseded, T-895 integration-only task, integration map (Open Chat/DSH components, apps + super containers promotion), gates I0-I5, first slice and technical path.",
+      "acknowledgedIn": "T-895; T-888; G-210; K-812; 08/06/07/top-level plan banners"
     }
   ],
   "governanceArtifactRoots": [
