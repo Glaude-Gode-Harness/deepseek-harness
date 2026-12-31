@@ -32,6 +32,7 @@ Store identifiers as `super-admin`, `admin`, `user`, `host`, `agent`, `worker`. 
 4. **Workers are reusable, authority is not standing.** Reusing a Worker identity across tasks never carries standing access; each deployment gets a fresh task-scoped delegation with expiry, budget, permitted operations, named targets and revocation state. Revocation/detachment/expiry stops the next queued call and any external action.
 5. **Ownership and management never pass to a machine.** When an Agent creates a Container under explicit delegation, the Host assigns ownership to the authorized human custodian; an Agent or Worker cannot own, administer or approve a Container.
 6. **Administrative titles alone confer no access to private content.** Admin of one organization/agency adds no authority in another; group membership roles and profile roles are separate, paired memberships must match together.
+7. **Super Container product bundle.** A product is shipped as a Super Container; each repository gets its own child Container with pinned resources, and those Containers are part of the Super Container. Containment is recorded but grants no implicit access; Workers are scoped to the repository Container they are deployed into. Recorded in [2026-12-30-super-container-product-bundle.md](2026-12-30-super-container-product-bundle.md) (D-SUPERCONTAINER-01..07, D-CONTAINER-13). Implementation not yet coded.
 
 ## Access levels
 
@@ -94,6 +95,7 @@ Container identity, resource grants and restrictions survive closing Open Chat, 
 ## Implementation slices (proposed, pending plan review)
 
 1. **Schema/contracts + migration:** role identifiers, access levels, policy modes, membership pairs, machine identities, delegation, execution event, Container worker attachments, Kernel/Shell Container types; migration of existing accounts/groups/containers; deny-all/blank semantics.
+1a. **Super Container / repository children:** Container kind (including `super-container`), parent/member relation, repository child Containers, product-level resources and release/export; standalone Containers remain valid (D-SUPERCONTAINER-01..07).
 2. **Profiles + org scopes:** explicit Super Admin bootstrap/recovery, org admin scopes, group presets/relationships, migration of legacy roles.
 3. **Container service authorization:** six-role/access-level checks for create/attach/use/manage/owner/close/delete/transfer/policy/bind; positive scoped grants; paired membership matching; Kernel/Shell platform Containers owned by Super Admin.
 4. **Host Container + reusable Workers:** machine identities, deployment in a Container, task delegations (targets/expiry/budget/revocation), dispatch, worker termination/cancellation on detach/revoke, execution events.
@@ -107,3 +109,4 @@ Container identity, resource grants and restrictions survive closing Open Chat, 
 - **Implementation:** not started in this turn; T-866's existing review failures (SEC-001 fix pending review, REP plan/schema/workflow/diagram/spec/journey/task-gate integration, policy signoffs) remain. The six-role work is a new slice T-868; it should be planned/reviewed before code changes, and it needs the already-requested plan/schema integration.
 - **Prior role-matrix options draft:** superseded, retained for history.
 - **Open implementation choices (not owner policy):** exact organization/relationship schema, migration mapping of legacy admins/customers, Worker runtime implementation details (existing subagent/Agent Teams vs new worker service), and the first Kernel/Shell Container resource set. These should be settled in the plan/schema review, not invented in this record.
+- **Super Container addition (owner, 2026-12-30):** recorded in [2026-12-30-super-container-product-bundle.md](2026-12-30-super-container-product-bundle.md); `lib/containers.js` has no `kind`, parent/member relation or product/release fields yet, so schema/migration/implementation remain open in the slices above.

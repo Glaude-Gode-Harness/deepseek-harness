@@ -43,6 +43,14 @@
       "path": "research/aios-plugin-distribution/owner-direction-2026-12-29.md",
       "version": "owner instruction 2026-12-29",
       "readAt": "2026-12-29"
+    },
+    {
+      "id": "SRC-FLOWGATE",
+      "type": "source-repo",
+      "title": "FlowGate main (0ac2d48) package metadata and DSH compatibility claims",
+      "path": "research/aios-plugin-distribution/pinned/flowgate-compat-0.1.0.md",
+      "version": "commit 0ac2d48f3dedbc655e29f9f9ffadc449fcea5384; version 0.1.0",
+      "readAt": "2026-12-30"
     }
   ],
   "entries": [
@@ -54,7 +62,9 @@
       "sourceRef": "SRC-DSH",
       "locator": "Pinned DSH contract §1; dsh-package-manifest/src/types.ts:70-78; dsh-plugin-manager/src/operations.ts:81-85,106-112; dsh-app-boot/src/profile.ts:41-46,776-803",
       "evidenceRef": "research/aios-plugin-distribution/pinned/dsh-bundle-market-contract.md",
-      "registerIds": ["EXT-DSH"]
+      "registerIds": [
+        "EXT-DSH"
+      ]
     },
     {
       "id": "CAP-ENGINES",
@@ -64,7 +74,9 @@
       "sourceRef": "SRC-DSH",
       "locator": "Pinned DSH contract §2; dsh-app-boot/src/plugin-compatibility.ts:44-73; dsh-app-boot/package.json",
       "evidenceRef": "research/aios-plugin-distribution/pinned/dsh-bundle-market-contract.md",
-      "registerIds": ["EXT-DSH"],
+      "registerIds": [
+        "EXT-DSH"
+      ],
       "verificationCommand": "installed semver satisfies matrix with includePrerelease:true for range >=0.4.0-rc.1 <0.5.0-0",
       "verificationOutput": "0.4.0-rc.1 true; 0.4.0-rc.2 true; 0.4.0 true; 0.4.99 true; 0.4.0-beta.1 false; 0.5.0-0 false; 0.5.0-alpha.1 false; 0.5.0-rc.1 false; 0.5.0 false; old >=0.4.0-rc.1 <0.5.0 gives 0.5.0-rc.1 true"
     },
@@ -76,7 +88,9 @@
       "sourceRef": "SRC-DSH",
       "locator": "Pinned DSH contract §3; dsh-app-boot/src/package-meta.ts:15-64,104-199; dsh-plugin-detail/src/document.ts:16-110; dsh-plugin-manager/src/index.ts:342-345,401-402",
       "evidenceRef": "research/aios-plugin-distribution/pinned/dsh-bundle-market-contract.md",
-      "registerIds": ["EXT-DSH"]
+      "registerIds": [
+        "EXT-DSH"
+      ]
     },
     {
       "id": "CAP-MARKET-INDEX",
@@ -86,7 +100,9 @@
       "sourceRef": "SRC-DSH",
       "locator": "Pinned DSH contract §4; dsh-plugin-market-index/src/index.ts:28-42,162-335; dsh-plugin-market-index/README.md:71-72",
       "evidenceRef": "research/aios-plugin-distribution/pinned/dsh-bundle-market-contract.md",
-      "registerIds": ["EXT-DSH"]
+      "registerIds": [
+        "EXT-DSH"
+      ]
     },
     {
       "id": "CAP-PACKAGING-POLICY",
@@ -96,7 +112,9 @@
       "sourceRef": "SRC-DSH",
       "locator": "Pinned DSH contract §3/§5; dsh-app-boot/src/package-meta.ts:124-137,179-185; dsh-doc references host-plugin.md:47 and plugin-details.md:21",
       "evidenceRef": "research/aios-plugin-distribution/pinned/dsh-bundle-market-contract.md",
-      "registerIds": ["EXT-DSH"]
+      "registerIds": [
+        "EXT-DSH"
+      ]
     },
     {
       "id": "CAP-REGISTRY-PATTERN",
@@ -106,7 +124,9 @@
       "sourceRef": "SRC-DSH-BUNDLES",
       "locator": "Pinned dsh-bundles pattern; README.md:15-35; local market/index.json; local package versions",
       "evidenceRef": "research/aios-plugin-distribution/pinned/dsh-bundles-pattern.md",
-      "registerIds": ["EXT-DSH-BUNDLES"]
+      "registerIds": [
+        "EXT-DSH-BUNDLES"
+      ]
     },
     {
       "id": "CAP-CURRENT-BUNDLE-GAPS",
@@ -334,6 +354,18 @@
       "sourceRef": "SRC-OWNER",
       "locator": "owner-direction-2026-12-29.md: classification",
       "evidenceRef": "research/aios-plugin-distribution/owner-direction-2026-12-29.md"
+    },
+    {
+      "id": "CAP-FLOWGATE-COMPAT",
+      "kind": "capability",
+      "claim": "FlowGate 0.1.0 (npm and repository main 0ac2d48) declares engines.dsh >=0.2.1-rc.5 <0.3.0 and a DSH session peer range of the same series. DSH 0.4.0-rc.1 rejects installing it with no version exemption; main is not yet a 0.4 build, so integration requires a real port.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-FLOWGATE",
+      "locator": "Pinned snapshot: package version/engines/peer range, README compatibility line, install rejection on DSH 0.4.0-rc.1",
+      "evidenceRef": "research/aios-plugin-distribution/pinned/flowgate-compat-0.1.0.md",
+      "registerIds": [
+        "EXT-FLOWGATE"
+      ]
     }
   ]
 }

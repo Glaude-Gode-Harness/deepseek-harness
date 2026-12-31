@@ -43,6 +43,25 @@
       "aliases": [
         "dsh-bundles"
       ]
+    },
+    {
+      "registerId": "EXT-FLOWGATE",
+      "sourceRepo": "ChthollyWn/dsh-flowgate",
+      "commitSha": "0ac2d48f3dedbc655e29f9f9ffadc449fcea5384",
+      "artifactPath": "research/aios-plugin-distribution/pinned/flowgate-compat-0.1.0.md",
+      "sourceRef": "research/aios-plugin-distribution/pinned/flowgate-compat-0.1.0.md",
+      "localPath": "research/aios-plugin-distribution/pinned/flowgate-compat-0.1.0.md",
+      "title": "FlowGate DSH 0.4 compatibility snapshot",
+      "versionPin": "commit 0ac2d48f3dedbc655e29f9f9ffadc449fcea5384; version 0.1.0; engines.dsh >=0.2.1-rc.5 <0.3.0",
+      "retrievedAt": "2026-12-30",
+      "capabilityIds": [
+        "CAP-FLOWGATE-COMPAT"
+      ],
+      "status": "VERIFIED",
+      "aliases": [
+        "FlowGate",
+        "dsh-flowgate"
+      ]
     }
   ],
   "referencePins": [

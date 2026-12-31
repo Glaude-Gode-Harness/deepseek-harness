@@ -1,0 +1,80 @@
+# Base platform assembly — fresh-profile boot and FlowGate compatibility evidence
+
+- **Recorded:** 2026-12-30 (working date)
+- **Authority:** human owner (Jason Trindade), 2026-12-30:
+  > "we needed to re-organize the current system so that it was built on the DSH Shell and utilized the existing code base and also integrated the flowgate plugin for gating into the base platform ... Defining the account and user management systems as well as the gating, shell UI, Container, apps (Built With Containers), and app marketplace is the critical group ... my goal is to assemble this bundle from a fresh install on a new profile along with the recommended dog food and dev profiles from flowgate. If this base wont build, nothing will work."
+  >
+  > "And you can create the container that houses it. We should probably support a super container now that I think about it. So you create the containers for each repo and they are part of the super container which is the product we ship."
+- **Status note only — not scope authority:** this is execution evidence for the owner-directed base build. It does not approve a plan or close T-866. The Super Container direction is recorded in [2026-12-30-super-container-product-bundle.md](../decisions/2026-12-30-super-container-product-bundle.md).
+- **Task:** P-22 / G-202 / T-869 (base platform assembly); G-201/T-868 (six-role/Workers/Super Container model).
+- **Environment:** DSH `0.4.0-rc.1`; workspace baseline `0affd53`; daily `desktop` profile untouched.
+
+## 1. Fresh profiles created
+
+Created from the shipped `web` template with `dsh --profile <name> --from-default-profile web --dump-config` (exit 0). Each profile initially contained only the `@deepseek-ai/dsh-base` and `@deepseek-ai/dsh-web-app` bundles, no added dependencies.
+
+| Profile | Template source | Current bundle state | Purpose |
+|---|---|---|---|
+| `aios-base` | shipped `web` template | `dsh-base`, `dsh-web-app`, plus linked existing native plugin `@local/dsh-aios-desktop-native` | Base platform assembly under test |
+| `flowgate-dev` | shipped `web` template | `dsh-base`, `dsh-web-app` only; FlowGate install rejected | FlowGate development profile |
+| `flowgate-dogfood` | shipped `web` template | `dsh-base`, `dsh-web-app` only; FlowGate not attempted | FlowGate dogfood profile |
+| `desktop` (daily) | — | Unchanged | Daily use; never linked to scratch source |
+
+## 2. Boot test 1 — bare fresh base (`aios-base`, before native plugin)
+
+- Launched `dsh --profile aios-base --no-open --port 0` as a managed background process.
+- Host printed its local Web UI URL on an ephemeral loopback port; unauthenticated GET returned **401 Unauthorized** (expected), authenticated GET returned **200**, `text/html; charset=utf-8`, **52,213 bytes**.
+- No startup error lines were logged. Process stopped; boot log (which contained the access URL) deleted; port verified closed.
+- **Result:** the fresh DSH base + web-app profile **boots**. This proves the upstream shell, not the AI OS accounts/Container/apps/marketplace features (which are not yet split out as bundles).
+
+## 3. Boot test 2 — fresh base + existing native codebase (`aios-base`)
+
+- Added the existing plugin to the isolated profile only: `dsh plugin --profile aios-base add link:<workspace repo>`. Result exit 0; `aios-base/package.json` gained `"@local/dsh-aios-desktop-native": "link:<workspace repo>"` and the bundle list gained `@local/dsh-aios-desktop-native`. `desktop` was not modified.
+- Launched `dsh --profile aios-base --no-open --port 0`. Authenticated GET returned **200**, `text/html; charset=utf-8`, **52,720 bytes**; page title `DeepSeek Harness`; unauthenticated GET 401.
+- The served HTML contained `aios`, `aios-desktop` and `dsh-aios-desktop-native` markers (5 occurrences each), confirming the native plugin's client surface is injected into the base shell. No startup error lines were logged. Process stopped; boot log deleted.
+- **Result:** the existing native plugin links into the fresh profile and the combined profile **boots and serves the web shell**. This is a boot/load proof only: interactive verification of accounts, Shell UI, Containers, “Built With Containers” apps, marketplace and gate enforcement on this fresh profile has **not** yet been performed, and no claim is made that they are fully functional on the fresh base.
+
+## 4. FlowGate compatibility — blocked at install
+
+### Published package
+
+Command attempted in the isolated profile:
+
+```
+dsh plugin --profile flowgate-dev add dsh-flowgate@0.1.0
+```
+
+Result: **exit 1, nothing installed**; `flowgate-dev/package.json` remained unchanged (no dependencies, bundles `dsh-base` + `dsh-web-app`). Host diagnostic:
+
+> `installation rejected: Plugin dsh-flowgate@0.1.0 is incompatible with dsh 0.4.0-rc.1: requirements {"engines.dsh":">=0.2.1-rc.5 <0.3.0"}. Running it may cause crashes or data loss. Update the plugin or install a plugin version compatible with this dsh runtime. ... Exact-version exemption: not active. ... nothing was installed.`
+
+The 0.4.0-rc.1 host also offers an exact-version exemption (`allow-version ... --accept-risk`). **No exemption was requested or applied**: accepting a risk of crashes/data loss is not a base build fix.
+
+### Repository `main` (read-only clone inspection)
+
+- `dsh-flowgate` on npm has only `0.0.0-stage` and `0.1.0`; repo `main` HEAD at inspection `0ac2d48` still declares version `0.1.0`, `engines.dsh ">=0.2.1-rc.5 <0.3.0"`, peer `@deepseek-ai/dsh-session ">=0.2.1-rc.5 <0.3.0"`, devDeps on DSH `0.2.1-rc.5`.
+- The repo README and compatibility docs state Host compatibility as DSH `>=0.2.1-rc.5 <0.3.0`; the source has extensive 0.2/0.3-era surface (149 source files per README).
+- **Conclusion:** FlowGate is not installable on the 0.4.0-rc.1 base as published, and `main` is not yet a 0.4 build. A real port (engine/peer ranges plus any host/client API changes, then build and verification) is required before FlowGate can be used for gating in the base platform. `flowgate-dev` and `flowgate-dogfood` therefore exist as fresh empty base profiles, not yet FlowGate-enabled.
+
+## 5. Super Container direction (recorded, not implemented)
+
+Owner clarified that per-repository Containers are parts of a product-level **Super Container** that is the shipped product. Decision **D-SUPERCONTAINER-01..07** / **D-CONTAINER-13** in [2026-12-30-super-container-product-bundle.md](../decisions/2026-12-30-super-container-product-bundle.md) records: product Super Container is first-class; each repo gets a child Container with pinned resources; the product ships as the Super Container (member Containers + pinned resources + product manifest); containment grants no implicit access; ownership/management stay human; Kernel/Shell platform Containers remain Super-Admin-owned; existing standalone Containers stay valid. Current `lib/containers.js` still lacks `kind`, parent/member relation and product/release fields, so this is design-only until the T-868/base slice implements it.
+
+## 6. What is proven vs not proven
+
+| Claim | Status |
+|---|---|
+| Fresh `aios-base` profile from shipped template boots and serves Web UI on DSH 0.4.0-rc.1 | **Proven** (200 authenticated GET; 401 unauthenticated; log clean) |
+| Existing native plugin links into `aios-base` and its client surface is served | **Proven at boot/load level** (bundle listed, HTML markers, HTTP 200); feature interaction not yet exercised |
+| `flowgate-dev` / `flowgate-dogfood` profiles created from shipped template | **Proven** (package.json / bundles inspected) |
+| FlowGate installed and gating in the fresh base | **Not achieved** — install rejected; real 0.4 port required |
+| Accounts, gating, Shell UI, Container, apps, marketplace split into base bundles and verified | **Not achieved** — currently the existing native plugin is linked whole into the fresh profile; extraction/split not done |
+| Super Container schema/implementation | **Not achieved** — direction recorded; no code/schema yet |
+| Daily `desktop` profile unchanged | **Maintained** — no edits to its package.json/cordis.yml; test used only `aios-base` |
+
+## 7. Next steps
+
+1. Port FlowGate to DSH 0.4.0-rc.1 (or obtain a 0.4-compatible release), then install into `flowgate-dev` and verify the gating tools/host actually load; only then promote through `flowgate-dogfood`.
+2. Turn the fresh profile's linked monolith into the declared base bundle set (accounts/roles, FlowGate gating integration, Shell UI, Container service with Super Container, “Built With Containers” apps, marketplace) and prove each loads with automated plus live checks.
+3. Implement the Super Container + six-role/Worker schema and migrations before claiming product ship capability.
+4. Record review for the base-assembly plan; do not report T-866 closed.
