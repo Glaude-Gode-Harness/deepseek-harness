@@ -1226,6 +1226,15 @@
           "REQ-012",
           "REQ-013"
         ]
+      },
+      {
+        "path": "docs/decisions/2026-12-30-approved-governance-adoption.md",
+        "action": "create",
+        "responsibility": "Owner-directed D-GOV-01..07: adopt approved governance systems (AIOS Governing Documents, AGAF v2.2 + DEK, TRACE, Agent Governance Foundation AAP, Agile AI Foundation v1.1) instead of bespoke governance; Governance Container pinning associations/repos/docs at exact commits/digests; mapping and container-model gap",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
       }
     ],
     "moduleMap": [

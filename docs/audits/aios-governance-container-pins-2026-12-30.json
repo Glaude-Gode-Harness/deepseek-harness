@@ -1,0 +1,241 @@
+{
+  "schema": "aios.governance-container-pin/1",
+  "recordedAt": "2026-12-30",
+  "status": "declared-not-written",
+  "container": {
+    "name": "AIOS Governance",
+    "kind": "governance",
+    "role": "Source-of-truth Container for approved governance systems: associations, pinned repos and pinned docs.",
+    "owner": "Super Admin / owner",
+    "status": "not yet a live aios_containers record",
+    "whyNotWritten": [
+      "The only live container (cnt_ac9da952e2f2, \"Containers\") has resources.docs = null and no pinned repos/associations.",
+      "The pinned DSH 0.2.1-rc.5 base has no Container service: @local/dsh-aios-desktop-native declares engines.dsh >=0.4.0-rc.1 <0.5.0-0 and was not installed on the pinned base.",
+      "aios.container/1 resources.docs is a single {repo, required, pinnedAt} object with no commit; resources.repo has no commit; there is no associations[] or multi-repo pin list. A governance Container needs multiple associations, multiple committed repos and sha256 document pins."
+    ],
+    "requiredRecordShape": {
+      "name": "AIOS Governance",
+      "kind": "governance",
+      "status": "active",
+      "associations": [
+        {
+          "id": "string",
+          "name": "string",
+          "url": "https://...",
+          "kind": "standard-body|foundation|publication",
+          "standards": [
+            "..."
+          ]
+        }
+      ],
+      "repos": [
+        {
+          "id": "string",
+          "repo": "https://github.com/owner/name",
+          "commit": "40-hex",
+          "tree": "40-hex",
+          "license": "SPDX",
+          "role": "string",
+          "required": true
+        }
+      ],
+      "docs": [
+        {
+          "id": "string",
+          "sourceRepo": "https://github.com/owner/name",
+          "commit": "40-hex",
+          "path": "string",
+          "sha256": "64-hex",
+          "bytes": "number",
+          "required": true
+        }
+      ],
+      "policy": {
+        "required": true,
+        "failClosedOnMissingPin": true
+      }
+    }
+  },
+  "associations": [
+    {
+      "id": "ASSOC-AIOS-GOVERNING-DOCS",
+      "name": "AIOS Governing Documents (Gateway Global AIOS)",
+      "url": "https://github.com/gateway-global-ai/aios-governing-docs",
+      "kind": "governance-authority",
+      "role": "Internal constitutional kernel of AIOS. Ratified documents bind implementations; implementations MUST conform and do not invent substitute rules at runtime.",
+      "repoId": "GOV-AIOS-GOVERNING-DOCS"
+    },
+    {
+      "id": "ASSOC-AGILE-AI-FOUNDATION",
+      "name": "Agile AI Foundation",
+      "url": "https://agileai.foundation",
+      "kind": "standards-body",
+      "role": "Canonical standards authority for Agile AI. Current standard: Agile AI Functional Elements v1.1 (canonical reference AAF-FAE-1.1-2026; canonical URL https://agileai.foundation/standards/current/). Structural reference model: Adaptive Execution + Machine Intelligence + Accountable Human Judgment. No official GitHub repository was found on the foundation site (GitHub user agileai is unrelated); the site and the versioned standard are the pin.",
+      "repoId": null
+    },
+    {
+      "id": "ASSOC-AGENT-GOVERNANCE-FOUNDATION",
+      "name": "Agent Governance Foundation (AGF)",
+      "url": "https://agentgovernancefoundation.com/docs",
+      "kind": "standards-initiative",
+      "role": "Open standards initiative for the Agent Authorization Protocol (AAP): agent identity, trust, lifecycle, authorization, delegation, revocation, audit trail, policy model, conformance. Maintained by INTREXA Technologies (OPC) Private Limited; not a separately incorporated foundation. Specifications are working drafts under Apache-2.0; the open repository is the authoritative source.",
+      "repoId": "GOV-AGF-STANDARDS"
+    },
+    {
+      "id": "ASSOC-AGAF",
+      "name": "AGAF v2.2 (Governance-as-Substrate Control Plane)",
+      "url": "https://zenodo.org/records/19200231",
+      "kind": "publication-standard",
+      "role": "Control-plane architecture for tool-enabled agentic AI: model treated as untrusted execution; trusted mediation layer gates all world-affecting actions; governance as prerequisite for capability issuance (short-lived scoped Capability Ticket issued by a Deterministic Enforcement Kernel, DEK). DEK appendix: labeled transition system, assumptions, invariants, proof sketches, deception capability parameter D0-D4, capability threshold C0-C4, evidence maturity, Safety Telemetry Exchange (STE). Claims are fail-closed and explicitly bounded.",
+      "publication": {
+        "title": "AGAF v2.2: Governance-as-Substrate Control Plane for Tool-Enabled Agentic AI Systems",
+        "version": "2.2",
+        "date": "2026-03-24",
+        "doi": "10.5281/zenodo.19200231",
+        "license": "CC-BY-4.0",
+        "author": "Prasada Venkata Sanku Lakshmi (Prasad Sanku)"
+      },
+      "repoId": null
+    },
+    {
+      "id": "ASSOC-TRACE",
+      "name": "TRACE (Trusted Runtime for Autonomous Containment and Evidence)",
+      "url": "https://ieeexplore.ieee.org/abstract/document/11690582",
+      "kind": "publication-reference-implementation",
+      "role": "Runtime governance, containment and cryptographic evidence for autonomous AI agent operations. Approved Bundle validation, gateway mediation, tamper-evident evidence chain with terminal seal and offline verifier, tripwires/watcher, containment policy. Research-grade skeleton reference implementation; not production-hardened.",
+      "publication": {
+        "title": "TRACE: Runtime Governance, Containment, and Evidence for Autonomous AI Agent Operations",
+        "venue": "IEEE Access, Volume 14, pages 142574-142594",
+        "published": "2026-09-14",
+        "document": "11690582",
+        "author": "Elias Calboreanu, Capitol Technology University"
+      },
+      "repoId": "GOV-TRACE"
+    }
+  ],
+  "repos": [
+    {
+      "id": "GOV-AIOS-GOVERNING-DOCS",
+      "repo": "https://github.com/gateway-global-ai/aios-governing-docs",
+      "commit": "c09b2dff65617ffbbc6fc03dc85b55c920fccaa1",
+      "tree": "514ff95c5f8d96bca411b3542354e1f71f5d4b5a",
+      "license": "not checked",
+      "role": "AIOS constitutional governance authority (README, DOCUMENT_REGISTRY, core constitution and manifesto, specifications, amendments)",
+      "localPin": "~/.dsh-pin-0.2.1/refs/governance/aios-governing-docs",
+      "files": 2137,
+      "note": "Pinned at the current origin/main HEAD observed 2026-12-30. The pre-existing local checkout at C:/Apps/governing_docs is at d94023f038c9950a55d2cdee666bca1ffc977ea2 and is behind this pin; it was not modified."
+    },
+    {
+      "id": "GOV-AGF-STANDARDS",
+      "repo": "https://github.com/agent-governance-foundation/agf-standards",
+      "commit": "277bde7130c2aef3bb2150fd4c02d06562592e14",
+      "tree": "522d677197d47314357623d5285a4909e12b9dd4",
+      "license": "Apache-2.0",
+      "role": "Agent Governance Foundation AAP working drafts: 31 specification files (specs/00-aap-core.md through specs/30-execution-time-authorization-validation.md), schemas, conformance, RFCs",
+      "localPin": "~/.dsh-pin-0.2.1/refs/governance/agf-standards",
+      "files": 215,
+      "note": "Commit 277bde7 \"Spec 06: policy review workflow, diff and record names\" (2026-12-29). Working drafts, not a ratified standard."
+    },
+    {
+      "id": "GOV-TRACE",
+      "repo": "https://github.com/calboreanu/TRACE",
+      "commit": "e3a70d0e3f9008cc413f4072d13aab4ede0471c5",
+      "tree": "43480754fc473277c35b185cc7562e5d2b3ad4ad",
+      "license": "Apache-2.0",
+      "role": "TRACE reference implementation (research-grade skeleton): runtime control plane, gateway mediation, evidence chain, containment, tripwires, offline verifier",
+      "localPin": "~/.dsh-pin-0.2.1/refs/governance/trace",
+      "files": 234,
+      "release": "V2.1.0",
+      "readmeSha256": "021239cfa7412d1e4718d33c1ed2ea7d5907f45ec679d2d65f4d4e4d2f6554e5",
+      "note": "Commit e3a70d0 \"TRACE 2.1.0\" (2026-08-04), main HEAD and tag V2.1.0. The README calls the code intentionally minimal, a research-grade skeleton, not a production-hardened agent platform."
+    },
+    {
+      "id": "GOV-INTERNAL-AI-OS-GOVERNANCE",
+      "repo": "https://github.com/Glaude-Gode-Harness/AI-OS-Governance",
+      "commit": "5bef95c22961d100ad7f972595095f89507a86ff",
+      "tree": null,
+      "license": "not checked",
+      "role": "Existing internal AI OS governance library (rules, roles, runbooks, policies, schemas, decisions, source traceability); related internal authority referenced by the existing reference cache",
+      "localPin": "C:/Apps/ai-os-references/Glaude-Gode-Harness__AI-OS-Governance (existing pin; not cloned into the governance refs)",
+      "note": "Recorded as a related governance repo at the existing reference pin; adoption/conformance against it is not yet assessed."
+    }
+  ],
+  "docsPins": [
+    {
+      "id": "AGAF-V2.2-SPEC",
+      "source": "https://zenodo.org/records/19200231",
+      "path": "AGAF_v2_2_Spec_Consolidated_Final.pdf",
+      "bytes": 273442,
+      "md5": "dcb04e5fa650313f2f8810dfc469de31",
+      "sha256": "929b727835c98bb8da4d7f52f70558e1880907f4c659b2a1aa7cc4f4562854ec",
+      "localPin": "~/.dsh-pin-0.2.1/refs/governance/agaf/AGAF_v2_2_Spec_Consolidated_Final.pdf"
+    },
+    {
+      "id": "AGAF-DEK-APPENDIX-V1.13",
+      "source": "https://zenodo.org/records/19200231",
+      "path": "DEK_Appendix_v1_13_Final.pdf",
+      "bytes": 199228,
+      "md5": "6bf501e6477a11937670609b6ca8470f",
+      "sha256": "cc8e2f6fa22d9572d6f24a4b2129776892f08393b5b839f11b20eae6de6d4b81",
+      "localPin": "~/.dsh-pin-0.2.1/refs/governance/agaf/DEK_Appendix_v1_13_Final.pdf"
+    },
+    {
+      "id": "GOV-GOVERNING-DOCS-README",
+      "source": "GOV-AIOS-GOVERNING-DOCS",
+      "path": "README.md",
+      "bytes": 10694,
+      "sha256": "247c064fcab90796a9a01169091c892b2f78148f1e7187d7054e45e44665afd8"
+    },
+    {
+      "id": "GOV-GOVERNING-DOCS-DOCUMENT-REGISTRY",
+      "source": "GOV-AIOS-GOVERNING-DOCS",
+      "path": "DOCUMENT_REGISTRY.json",
+      "bytes": 136449,
+      "sha256": "b505455a55211e1e235748a84f15163d27296db59617ba3d3ba8abb47cf61908"
+    },
+    {
+      "id": "GOV-GOVERNING-DOCS-CONSTITUTION",
+      "source": "GOV-AIOS-GOVERNING-DOCS",
+      "path": "core/governance_constitution.md",
+      "bytes": 9402,
+      "sha256": "92168f6d692ce3f14f650117445a79f3a1302cd7ed93a20ac3783a155fa7f1e9"
+    },
+    {
+      "id": "GOV-GOVERNING-DOCS-MANIFESTO",
+      "source": "GOV-AIOS-GOVERNING-DOCS",
+      "path": "core/technical_manifesto.md",
+      "bytes": 12045,
+      "sha256": "a3823097222af08a2a8674f3c9a145473d23de103c234fc76ac75ab33b11bf1"
+    }
+  ],
+  "relatedSourcePins": {
+    "dshSourceDocs": {
+      "repo": "https://github.com/deepseek-ai/deepseek-harness",
+      "tag": "dsh-v0.2.1-rc.5",
+      "commit": "b830ec950faba0a46dda564be3e2d854afed94f1",
+      "docsTree": "4dcce419ef3a4a37dc2841bcab9ed16f010ae664",
+      "websiteTree": "912b7115eb6055fb71b3914b1aea58fac5d1a2ef",
+      "localPin": "~/.dsh-pin-0.2.1/refs/deepseek-harness",
+      "note": "DSH docs/ and website/ are in the source repo at the same commit; no separate public DSH docs repo was found in the deepseek-ai org. The existing ai-os-bundle docs/pins.json pins DSH docs at a27af8b2 (0.4.0-rc.1) and is stale for the rolled-back base."
+    },
+    "flowgate": {
+      "repo": "https://github.com/ChthollyWn/dsh-flowgate",
+      "commit": "0ac2d48f3dedbc655e29f9f9ffadc449fcea5384",
+      "docsTree": "328f82905632b86ef35509484ccb449a6eb3e4f6",
+      "skillsTree": "b498227ab054c082b15479a65b834b4f2f09ea16",
+      "srcTree": "30301617205ef836d704d85797453df3abef19ff",
+      "localPin": "~/.dsh-pin-0.2.1/src/dsh-flowgate",
+      "note": "All three pinned profiles (aios-base, flowgate-dev, flowgate-dogfood) now install this commit; published npm 0.1.0 (tag commit c193e9806bd8ded202086395582acd98e239f5b2) is older and was replaced in aios-base."
+    },
+    "aiOsDocsRepo": {
+      "repo": "https://github.com/Glaude-Gode-Harness/ai-os-merge-docs",
+      "commit": "fc0bdadcf510c20fff249b8e9db9462c9ddf9dfc",
+      "note": "Pinned AI OS docs/planning reference set; the workspace repo is a separate local root, not that commit."
+    }
+  },
+  "verification": {
+    "verifiedAt": "2026-12-30",
+    "method": "Cloned/fetched at exact commits; tree hashes via git rev-parse; document hashes via SHA-256/MD5; PDF hashes matched Zenodo API MD5; GitHub API metadata for repos/commits.",
+    "evidence": "docs/audits/aios-agent-loop-parity-2026-12-30.md; docs/decisions/2026-12-30-approved-governance-adoption.md"
+  }
+}
