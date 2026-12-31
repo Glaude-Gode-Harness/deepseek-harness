@@ -1,0 +1,39 @@
+{
+  "schema": "aios.governance-graph-settings/1",
+  "toolVersion": "0.1.0",
+  "node": ">=22.19.0",
+  "pins": "docs/audits/aios-governance-container-pins-2026-12-30.json",
+  "sources": {
+    "governingDocs": "governance/aios-governing-docs",
+    "agf": "governance/agf-standards",
+    "trace": "governance/trace",
+    "agaf": "governance/agaf"
+  },
+  "expectedCounts": {
+    "aiosGoverningDocs": {
+      "documents": 150,
+      "crossReferences": 771,
+      "typedCrossReferences": 200,
+      "untypedCrossReferences": 571,
+      "documentsWithOutgoingReferences": 124
+    },
+    "agf": {
+      "specs": 31,
+      "schemas": 11,
+      "kernelSchemas": 6,
+      "fixtures": 145
+    },
+    "trace": {
+      "schemas": 5
+    },
+    "flowgate": {
+      "stages": 9,
+      "gates": 9,
+      "gateChecks": 52,
+      "eventTypes": 96,
+      "artifacts": 22
+    }
+  },
+  "statusVocabulary": ["VERIFIED", "UNVERIFIED", "PLANNED", "DESIGN", "source-only"],
+  "notes": "Derived, rebuildable, read-mostly governance graph settings. Systems of record stay pinned sources + FlowGate/DSH/AIOS records. No secret values or host paths belong in this file. Status vocabulary is normative for graph nodes: VERIFIED (pinned source or observed record; not a conformance claim), UNVERIFIED (working draft/unverified claim), PLANNED, DESIGN (design-only), source-only (FlowGate process model, not runtime-bound)."
+}

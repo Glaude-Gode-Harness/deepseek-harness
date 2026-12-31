@@ -1253,6 +1253,78 @@
           "REQ-012",
           "REQ-013"
         ]
+      },
+      {
+        "path": "settings/governance-graph.json",
+        "action": "create",
+        "responsibility": "Phase-1 governance graph settings: expected pinned source counts, pins manifest path, status vocabulary; no secrets or host paths",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "lib/governance-graph.js",
+        "action": "create",
+        "responsibility": "Single-writer governance graph builder and read-only queries over node:sqlite; projects pinned AIOS governing documents, AGF, TRACE, AGAF, FlowGate source-only model and AIOS enforcement evidence; emits integrity checks and recorded gaps",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "scripts/governance-graph.mjs",
+        "action": "create",
+        "responsibility": "Read-only governance graph CLI: build, status, parity, get, neighbors, find, coverage, sql",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "research/governance-graph/engine-proof.mjs",
+        "action": "create",
+        "responsibility": "node:sqlite engine proof for the governance graph: foreign keys, recursive CTE traversal, deterministic digest, read-only open refusal",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "test/governance-graph.test.mjs",
+        "action": "create",
+        "responsibility": "Governance graph fixture tests: evidence-inclusive build with DESIGN and source-only labels, deterministic fail-closed rebuild, read-only SQL refusal, engine proof",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "docs/audits/aios-governance-graph-mvp-2026-12-30.md",
+        "action": "create",
+        "responsibility": "Phase-1 implementation evidence: approved decisions, build metadata, node/edge counts, parity and integrity checks, 16 recorded gaps, engine proof, tests, sample queries, limitations",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "research/aios-plugin-distribution/provenance.json",
+        "action": "modify",
+        "responsibility": "Research provenance register for the aios-plugin-distribution slice, updated with governance source pins; plan research artifact",
+        "requirements": [
+          "REQ-001",
+          "REQ-002"
+        ]
+      },
+      {
+        "path": "research/aios-plugin-distribution/pinned/flowgate-compat-0.1.0.md",
+        "action": "create",
+        "responsibility": "Pinned FlowGate 0.1.0 compatibility snapshot (engines.dsh >=0.2.1-rc.5 <0.3.0; source commit 0ac2d48f; npm candidate c193e98) used by the base/FlowGate evidence",
+        "requirements": [
+          "REQ-001",
+          "REQ-002"
+        ]
       }
     ],
     "moduleMap": [

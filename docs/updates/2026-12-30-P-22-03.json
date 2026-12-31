@@ -4,15 +4,20 @@
   "project": "P-22",
   "generatedAt": "2026-12-31T03:53:17.634Z",
   "author": "lead",
-  "status": "open-decisions",
-  "summary": "Governance knowledge-graph research is complete (six auditor reports and peer review). Peer review accepted the result and the \"derived, rebuildable, read-mostly projection; never authority\" boundary, and required six pre-Phase-1 corrections. Eleven owner decisions D1-D11 were presented in Watchdog; D10 is recorded (FlowGate source-only; containers complete the loop) and D11 is recorded (ratified registry-hygiene amendment first). D1-D9 remain open: vocabulary/crosswalk ownership and standards authority ranking (D1), semantic formalism (D2), runtime topology (D3), board D1 role (D4), enforcement-evidence-inclusive v1 scope (D5), HMAC key custody and evidence anchoring (D6), external OSS policy (D7), FlowGate contract change (D8), retention/privacy (D9), FlowGate base-pin split/source-only labels (D10), and governing-docs registry hygiene (D11). Recommended defaults are option A in each decision. D1, D2, D3 and D5 remain the key decisions that unblock Phase 1; D10 and D11 are recorded. No implementation is committed; the uncommitted builder draft was removed.",
+  "status": "in-progress",
+  "summary": "Governance knowledge-graph research is complete (six auditor reports and peer review). Owner approved the decision slate: all eleven decisions D1-D11 are recorded (option A, recommended defaults), including D10 (FlowGate source-only; Container model completes the loop end-to-end; no FlowGate 0.4 port required) and D11 (ratified governing-docs registry-hygiene amendment first). Phase-1 build is authorized under the peer-review-corrected contract: derived, rebuildable, read-mostly SQLite property-graph projection (node:sqlite), enforcement-evidence-inclusive v1 scope, single-writer builder, read-only CLI/MCP, source-only FlowGate labels and DESIGN labels for unimplemented container-loop entities. No conformance claim.",
   "gates": [
     {
       "id": "GATE-GRAPH-PHASE1",
       "title": "Phase-1 governance graph build authorization",
-      "status": "open",
-      "closesWhen": "Owner records the remaining decisions D1-D9 in this artifact (D10 and D11 recorded) and authorizes Phase-1 build task T-872.",
-      "ownerAction": "Review the governance-graph proposal and record D1-D9 in the Watchdog decision queue; D10 (source-only FlowGate; containers complete the loop) and D11 (registry-hygiene amendment first) are recorded."
+      "status": "pass",
+      "checks": [
+        {
+          "id": "owner-approval",
+          "status": "pass",
+          "evidence": "Owner approved all decisions 2026-12-30 (\"approved decisions\"): D1-D9=A recorded via this card; D10=A and D11=A previously recorded. Phase-1 build T-872 authorized under the peer-review-corrected contract."
+        }
+      ]
     },
     {
       "id": "GATE-COMMS",
@@ -44,58 +49,98 @@
     {
       "id": "GATE-GRAPH-D1",
       "title": "Owner decision D1 — vocabulary and crosswalk ownership",
-      "status": "open",
-      "closesWhen": "Owner records D1 in the Watchdog decision card.",
-      "ownerAction": "Select option A, B or C for D1 in the Watchdog decision queue; the lead records the choice in this artifact and updates the Phase-1 proposal."
+      "status": "pass",
+      "checks": [
+        {
+          "id": "owner-decision",
+          "status": "pass",
+          "evidence": "decision: D1=A recorded by owner at 2026-12-31T04:06:39.960Z — Owner approved decisions 2026-12-30 (approved"
+        }
+      ]
     },
     {
       "id": "GATE-GRAPH-D2",
       "title": "Owner decision D2 — semantic formalism",
-      "status": "open",
-      "closesWhen": "Owner records D2 in the Watchdog decision card.",
-      "ownerAction": "Select option A, B or C for D2 in the Watchdog decision queue; the lead records the choice in this artifact and updates the Phase-1 proposal."
+      "status": "pass",
+      "checks": [
+        {
+          "id": "owner-decision",
+          "status": "pass",
+          "evidence": "decision: D2=A recorded by owner at 2026-12-31T04:06:40.042Z — Owner approved decisions 2026-12-30 (approved"
+        }
+      ]
     },
     {
       "id": "GATE-GRAPH-D3",
       "title": "Owner decision D3 — runtime topology",
-      "status": "open",
-      "closesWhen": "Owner records D3 in the Watchdog decision card.",
-      "ownerAction": "Select option A, B or C for D3 in the Watchdog decision queue; the lead records the choice in this artifact and updates the Phase-1 proposal."
+      "status": "pass",
+      "checks": [
+        {
+          "id": "owner-decision",
+          "status": "pass",
+          "evidence": "decision: D3=A recorded by owner at 2026-12-31T04:06:40.120Z — Owner approved decisions 2026-12-30 (approved"
+        }
+      ]
     },
     {
       "id": "GATE-GRAPH-D4",
       "title": "Owner decision D4 — board D1 role",
-      "status": "open",
-      "closesWhen": "Owner records D4 in the Watchdog decision card.",
-      "ownerAction": "Select option A, B or C for D4 in the Watchdog decision queue; the lead records the choice in this artifact and updates the Phase-1 proposal."
+      "status": "pass",
+      "checks": [
+        {
+          "id": "owner-decision",
+          "status": "pass",
+          "evidence": "decision: D4=A recorded by owner at 2026-12-31T04:06:40.197Z — Owner approved decisions 2026-12-30 (approved"
+        }
+      ]
     },
     {
       "id": "GATE-GRAPH-D5",
       "title": "Owner decision D5 — v1 source scope",
-      "status": "open",
-      "closesWhen": "Owner records D5 in the Watchdog decision card.",
-      "ownerAction": "Select option A, B or C for D5 in the Watchdog decision queue; the lead records the choice in this artifact and updates the Phase-1 proposal."
+      "status": "pass",
+      "checks": [
+        {
+          "id": "owner-decision",
+          "status": "pass",
+          "evidence": "decision: D5=A recorded by owner at 2026-12-31T04:06:40.273Z — Owner approved decisions 2026-12-30 (approved"
+        }
+      ]
     },
     {
       "id": "GATE-GRAPH-D6",
       "title": "Owner decision D6 — evidence anchoring and key custody",
-      "status": "open",
-      "closesWhen": "Owner records D6 in the Watchdog decision card.",
-      "ownerAction": "Select option A, B or C for D6 in the Watchdog decision queue; the lead records the choice in this artifact and updates the Phase-1 proposal."
+      "status": "pass",
+      "checks": [
+        {
+          "id": "owner-decision",
+          "status": "pass",
+          "evidence": "decision: D6=A recorded by owner at 2026-12-31T04:06:40.354Z — Owner approved decisions 2026-12-30 (approved"
+        }
+      ]
     },
     {
       "id": "GATE-GRAPH-D7",
       "title": "Owner decision D7 — external OSS dependency policy",
-      "status": "open",
-      "closesWhen": "Owner records D7 in the Watchdog decision card.",
-      "ownerAction": "Select option A, B or C for D7 in the Watchdog decision queue; the lead records the choice in this artifact and updates the Phase-1 proposal."
+      "status": "pass",
+      "checks": [
+        {
+          "id": "owner-decision",
+          "status": "pass",
+          "evidence": "decision: D7=A recorded by owner at 2026-12-31T04:06:40.427Z — Owner approved decisions 2026-12-30 (approved"
+        }
+      ]
     },
     {
       "id": "GATE-GRAPH-D8",
       "title": "Owner decision D8 — FlowGate contract change",
-      "status": "open",
-      "closesWhen": "Owner records D8 in the Watchdog decision card.",
-      "ownerAction": "Select option A, B or C for D8 in the Watchdog decision queue; the lead records the choice in this artifact and updates the Phase-1 proposal."
+      "status": "pass",
+      "checks": [
+        {
+          "id": "owner-decision",
+          "status": "pass",
+          "evidence": "decision: D8=A recorded by owner at 2026-12-31T04:06:40.493Z — Owner approved decisions 2026-12-30 (approved"
+        }
+      ]
     },
     {
       "id": "GATE-GRAPH-D9",
@@ -105,7 +150,7 @@
         {
           "id": "owner-decision",
           "status": "pass",
-          "evidence": "decision: D9=A recorded by owner at 2026-12-31T04:02:57.414Z"
+          "evidence": "decision: D9=A recorded by owner at 2026-12-31T04:06:40.572Z — Owner approved decisions 2026-12-30 (approved"
         }
       ]
     },
@@ -137,15 +182,14 @@
   "updates": [
     {
       "id": "U-GRAPH-01",
-      "title": "Governance graph research complete; Phase-1 build blocked on remaining owner decisions D1-D9",
-      "state": "blocked",
+      "title": "Owner approved D1-D11; Phase-1 governance graph build authorized and in progress",
+      "state": "in-progress",
       "gate": {
         "id": "GATE-GRAPH-PHASE1",
-        "status": "open"
+        "status": "pass"
       },
-      "logic": "Six governance auditors mapped the approved standards, AIOS Governing Documents, DSH structure/agent loop, FlowGate gates/artifacts/validation and AIOS Kernel/Shell/containers/apps/agents/workers. Verdict: no FlowGate or approved-governance-org source ships a governance database or knowledge graph; a derived, rebuildable, read-mostly SQLite projection over the pinned systems of record is recommended. Peer review accepted the boundary and required six corrections: include AIOS enforcement evidence (containers, guard denials, review ledger/gate results, baseline/reference manifests) in v1; label FlowGate edges source-only or port/test on 0.4; settle HMAC key custody; ratified crosswalks + primary-source-per-concept standards ranking; fix governing-docs hygiene via amendment path; separate governance graph from RuleGraph. All 11 decisions are open in this artifact. No product code is committed. Owner direction 2026-12-30: FlowGate is source-only; the Container model completes the loop end-to-end; D10 is recorded as A (no FlowGate 0.4 port required for this path). Recorded: D10=A (FlowGate source-only; containers complete the loop; no FlowGate 0.4 port required for this path) and D11=A (ratified registry-hygiene amendment first).",
-      "blockedBy": "Owner decisions D1-D9 in this artifact (D10 and D11 recorded).",
-      "next": "Owner records D1-D9; on approval build schema v0 -> deterministic builder including the AIOS enforcement-evidence family and the container/worker/execution-event nodes (DESIGN until implemented) -> parity run -> read-only CLI/MCP -> commit + fresh completed-work review; in parallel the governing-docs registry-hygiene amendment.",
+      "logic": "Six governance auditors mapped the approved standards, AIOS Governing Documents, DSH structure/agent loop, FlowGate gates/artifacts/validation and AIOS Kernel/Shell/containers/apps/agents/workers. Verdict: no FlowGate or approved-governance-org source ships a governance database or knowledge graph; a derived, rebuildable, read-mostly SQLite projection over the pinned systems of record is recommended. Peer review accepted the boundary and required six corrections: include AIOS enforcement evidence (containers, guard denials, review ledger/gate results, baseline/reference manifests) in v1; label FlowGate edges source-only or port/test on 0.4; settle HMAC key custody; ratified crosswalks + primary-source-per-concept standards ranking; fix governing-docs hygiene via amendment path; separate governance graph from RuleGraph. All 11 decisions are open in this artifact. No product code is committed. Owner direction 2026-12-30: FlowGate is source-only; the Container model completes the loop end-to-end; D10 is recorded as A (no FlowGate 0.4 port required for this path). Recorded: D10=A (FlowGate source-only; containers complete the loop; no FlowGate 0.4 port required for this path) and D11=A (ratified registry-hygiene amendment first). Owner approved the decisions 2026-12-30 (\"approved decisions\"): D1-D11 recorded as A; D10 (FlowGate source-only; containers complete loop) and D11 (registry-hygiene amendment first) recorded. Build T-872 authorized.",
+      "next": "Build schema v0 -> deterministic builder with enforcement-evidence family and DESIGN container-loop nodes -> parity run -> read-only CLI/MCP -> commit + fresh completed-work review; D11 registry-hygiene amendment tracked in T-873.",
       "deliverables": [
         {
           "path": "docs/audits/aios-governance-knowledge-graph-research-2026-12-30.md",
@@ -164,14 +208,13 @@
     {
       "id": "U-GRAPH-02",
       "title": "Enforcement-evidence gap: Host guard denials are not persisted",
-      "state": "blocked",
+      "state": "in-progress",
       "gate": {
         "id": "GATE-GRAPH-PHASE1",
         "status": "open"
       },
       "logic": "Peer review requires the actual enforcement evidence in v1. The audit found the host guard returns denials with info.code ruleId and info.reason unlock, but does not persist them; container changes and guard denials are not audited today. A graph cannot project what the implementation does not record. This is recorded as a first-class finding and a D5 evidence-persistence requirement.",
-      "blockedBy": "Owner decisions D5/D6 and approval of an evidence-persistence change for guard denials.",
-      "next": "After D5 approval, add guard-denial evidence persistence/ingest as part of the AIOS enforcement-evidence family."
+      "next": "Persist guard denials (ruleId + reason unlock) as execution events in the approved AIOS enforcement-evidence work; the graph records the current absence as a first-class gap."
     }
   ],
   "decisions": [
@@ -218,10 +261,11 @@
         "closesWhen": "Owner records D1 in the Watchdog decision card.",
         "evidenceRequired": "D1 status decided with decidedBy owner, chosen option and decidedAt timestamp in this artifact."
       },
-      "status": "open",
-      "decision": null,
-      "decidedBy": null,
-      "decidedAt": null
+      "status": "decided",
+      "decision": "A",
+      "decidedBy": "owner",
+      "decidedAt": "2026-12-31T04:06:39.960Z",
+      "decisionNote": "Owner approved decisions 2026-12-30 (approved"
     },
     {
       "id": "D2",
@@ -266,10 +310,11 @@
         "closesWhen": "Owner records D2 in the Watchdog decision card.",
         "evidenceRequired": "D2 status decided with decidedBy owner, chosen option and decidedAt timestamp in this artifact."
       },
-      "status": "open",
-      "decision": null,
-      "decidedBy": null,
-      "decidedAt": null
+      "status": "decided",
+      "decision": "A",
+      "decidedBy": "owner",
+      "decidedAt": "2026-12-31T04:06:40.042Z",
+      "decisionNote": "Owner approved decisions 2026-12-30 (approved"
     },
     {
       "id": "D3",
@@ -314,10 +359,11 @@
         "closesWhen": "Owner records D3 in the Watchdog decision card.",
         "evidenceRequired": "D3 status decided with decidedBy owner, chosen option and decidedAt timestamp in this artifact."
       },
-      "status": "open",
-      "decision": null,
-      "decidedBy": null,
-      "decidedAt": null
+      "status": "decided",
+      "decision": "A",
+      "decidedBy": "owner",
+      "decidedAt": "2026-12-31T04:06:40.120Z",
+      "decisionNote": "Owner approved decisions 2026-12-30 (approved"
     },
     {
       "id": "D4",
@@ -362,10 +408,11 @@
         "closesWhen": "Owner records D4 in the Watchdog decision card.",
         "evidenceRequired": "D4 status decided with decidedBy owner, chosen option and decidedAt timestamp in this artifact."
       },
-      "status": "open",
-      "decision": null,
-      "decidedBy": null,
-      "decidedAt": null
+      "status": "decided",
+      "decision": "A",
+      "decidedBy": "owner",
+      "decidedAt": "2026-12-31T04:06:40.197Z",
+      "decisionNote": "Owner approved decisions 2026-12-30 (approved"
     },
     {
       "id": "D5",
@@ -410,10 +457,11 @@
         "closesWhen": "Owner records D5 in the Watchdog decision card.",
         "evidenceRequired": "D5 status decided with decidedBy owner, chosen option and decidedAt timestamp in this artifact."
       },
-      "status": "open",
-      "decision": null,
-      "decidedBy": null,
-      "decidedAt": null
+      "status": "decided",
+      "decision": "A",
+      "decidedBy": "owner",
+      "decidedAt": "2026-12-31T04:06:40.273Z",
+      "decisionNote": "Owner approved decisions 2026-12-30 (approved"
     },
     {
       "id": "D6",
@@ -458,10 +506,11 @@
         "closesWhen": "Owner records D6 in the Watchdog decision card.",
         "evidenceRequired": "D6 status decided with decidedBy owner, chosen option and decidedAt timestamp in this artifact."
       },
-      "status": "open",
-      "decision": null,
-      "decidedBy": null,
-      "decidedAt": null
+      "status": "decided",
+      "decision": "A",
+      "decidedBy": "owner",
+      "decidedAt": "2026-12-31T04:06:40.354Z",
+      "decisionNote": "Owner approved decisions 2026-12-30 (approved"
     },
     {
       "id": "D7",
@@ -506,10 +555,11 @@
         "closesWhen": "Owner records D7 in the Watchdog decision card.",
         "evidenceRequired": "D7 status decided with decidedBy owner, chosen option and decidedAt timestamp in this artifact."
       },
-      "status": "open",
-      "decision": null,
-      "decidedBy": null,
-      "decidedAt": null
+      "status": "decided",
+      "decision": "A",
+      "decidedBy": "owner",
+      "decidedAt": "2026-12-31T04:06:40.427Z",
+      "decisionNote": "Owner approved decisions 2026-12-30 (approved"
     },
     {
       "id": "D8",
@@ -544,10 +594,11 @@
         "closesWhen": "Owner records D8 in the Watchdog decision card.",
         "evidenceRequired": "D8 status decided with decidedBy owner, chosen option and decidedAt timestamp in this artifact."
       },
-      "status": "open",
-      "decision": null,
-      "decidedBy": null,
-      "decidedAt": null
+      "status": "decided",
+      "decision": "A",
+      "decidedBy": "owner",
+      "decidedAt": "2026-12-31T04:06:40.493Z",
+      "decisionNote": "Owner approved decisions 2026-12-30 (approved"
     },
     {
       "id": "D9",
@@ -595,7 +646,8 @@
       "status": "decided",
       "decision": "A",
       "decidedBy": "owner",
-      "decidedAt": "2026-12-31T04:02:57.414Z"
+      "decidedAt": "2026-12-31T04:06:40.572Z",
+      "decisionNote": "Owner approved decisions 2026-12-30 (approved"
     },
     {
       "id": "D10",
@@ -712,7 +764,7 @@
       {
         "id": "owner-visible",
         "status": "pass",
-        "evidence": "This is the latest P-22 docs/updates artifact by generatedAt; /api/aios-chat/decisions serves it and the Watchdog decision queue presents 9 open decisions (D1-D9) plus recorded D10 and D11."
+        "evidence": "This is the latest P-22 docs/updates artifact by generatedAt; /api/aios-chat/decisions serves it with all 11 decisions recorded (D1-D11=A) and no open decision remaining."
       },
       {
         "id": "value-free",
@@ -723,7 +775,7 @@
     "failedExamples": []
   },
   "definitionOfDone": {
-    "scope": "Owner decision slate D1-D11 for governance graph Phase 1 (G-205/T-872); D10 (source-only FlowGate; containers complete the loop) and D11 (registry-hygiene amendment first) are recorded; remaining decisions D1-D9 authorize the build.",
+    "scope": "Owner-approved governance graph Phase-1 decisions D1-D11 and the authorized Phase-1 build (G-205/T-872).",
     "doneWhen": [
       {
         "id": "DOD-D1",
@@ -793,19 +845,19 @@
       },
       {
         "id": "DOD-PHASE1",
-        "condition": "Owner records the remaining decisions D1-D9 (D10 and D11 recorded) and authorizes Phase-1 governance graph build under the peer-review-corrected contract.",
+        "condition": "Owner records D1-D11 (all approved 2026-12-30) and Phase-1 governance graph build is completed under the peer-review-corrected contract with tests, parity run, read-only CLI/MCP and fresh review.",
         "gate": "GATE-GRAPH-PHASE1",
         "evidence": "This artifact shows all decisions decided; T-872 moves to in_progress; commit and completed-work review record."
       }
     ],
     "notDoneUntil": [
-      "No Phase-1 implementation is authorized until the owner records the remaining decisions D1-D9 (D10 and D11 recorded); no product code is committed (the uncommitted builder draft was removed).",
+      "Phase-1 implementation is authorized; build evidence must be committed and reviewed before any completion claim.",
       "No conformance claim is made against AGAF, TRACE, AGF AAP or Agile AI Foundation.",
-      "The governing-docs registry is not modified by this artifact; remediation follows the ratified amendment path.",
+      "The governing-docs registry is not modified on this branch; remediation follows the ratified amendment path (T-873).",
       "The governance graph remains separate from RuleGraph; no runtime tool-call graph is merged or duplicated.",
-      "No external OSS dependency, FlowGate source change, profile/pin change or secret handling is authorized by this artifact."
+      "No external OSS dependency, FlowGate source change or secret handling is authorized by this artifact."
     ],
     "acceptedBy": "human:Jason Trindade (owner)"
   },
-  "updatedAt": "2026-12-31T04:02:57.414Z"
+  "updatedAt": "2026-12-31T04:06:40.654Z"
 }

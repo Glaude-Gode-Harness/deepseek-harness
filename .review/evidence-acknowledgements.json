@@ -1,7 +1,7 @@
 {
   "schema": "aios.evidence-acknowledgements/1",
   "planId": "aios-plugin-distribution",
-  "recordedAt": "2026-12-30T22:15:47.650Z",
+  "recordedAt": "2026-12-31T04:13:06.547Z",
   "policy": "Changed files since design.baseCommit that are not declared in design.fileStructure must be acknowledged here. Only review/audit evidence under the review-evidence roots may be acknowledged as evidence. Owner-facing governance artifacts under docs/updates/ and docs/decisions/ are NOT evidence-only: they must be acknowledged with kind \"governance-artifact\", and each must be an owner-approved decision or be covered by the latest completed-work review pass. Code, tests, specs, plans, scripts, package/config and docs outside those roots must be declared in design.fileStructure instead of being acknowledged here.",
   "allowedEvidenceRoots": [
     ".review/",
@@ -336,6 +336,132 @@
       "action": "create",
       "reason": "Implementation and live-test evidence for T-866: first-class Container service (lib/containers.js, aios_containers, /api/aios-containers, container_status), container/role/scope guard with structured ruleId+unlock, OAuth-capable Watchdog connections, and Containers/Watchdog UI. Records the live container/session IDs, the real CONTAINER-MCP-UNBOUND denial and restore, test totals (100 pass incl. 25 new), plan-gate/verify/security/bundle results, and the expected review-ledger STALE+ORPHAN status for an unreviewed non-evidence change.",
       "acknowledgedIn": "board G-199/T-866; knowledge K-779"
+    },
+    {
+      "kind": "review-record",
+      "path": ".review/gate-result-aios-plugin-distribution-t866.json",
+      "action": "create",
+      "reason": "Recorded T-866 completed-work gate result (fail) at commit e37507a; preserved as review history and not claimed closed.",
+      "acknowledgedIn": "plans/aios-plugin-distribution.plan.md §23; .review/review-ledger.jsonl seq 6"
+    },
+    {
+      "kind": "review-return",
+      "path": ".review/returns-t866/mechanics-reviewer.json",
+      "action": "create",
+      "reason": "T-866 reviewer return (mechanics) retained as review evidence for the failed T-866 pass; not a pass.",
+      "acknowledgedIn": "plans/aios-plugin-distribution.plan.md §23; .review/gate-result-aios-plugin-distribution-t866.json"
+    },
+    {
+      "kind": "review-return",
+      "path": ".review/returns-t866/policy-router.json",
+      "action": "create",
+      "reason": "T-866 reviewer return (policy route) retained as review evidence for the failed T-866 pass; not a pass.",
+      "acknowledgedIn": "plans/aios-plugin-distribution.plan.md §23; .review/gate-result-aios-plugin-distribution-t866.json"
+    },
+    {
+      "kind": "review-return",
+      "path": ".review/returns-t866/repository-reviewer.json",
+      "action": "create",
+      "reason": "T-866 reviewer return (repository) retained as review evidence for the failed T-866 pass; not a pass.",
+      "acknowledgedIn": "plans/aios-plugin-distribution.plan.md §23; .review/gate-result-aios-plugin-distribution-t866.json"
+    },
+    {
+      "kind": "review-return",
+      "path": ".review/returns-t866/security-reviewer.json",
+      "action": "create",
+      "reason": "T-866 reviewer return (security) retained as review evidence for the failed T-866 pass; not a pass.",
+      "acknowledgedIn": "plans/aios-plugin-distribution.plan.md §23; .review/gate-result-aios-plugin-distribution-t866.json"
+    },
+    {
+      "kind": "analysis-evidence",
+      "path": "docs/audits/aios-agent-loop-parity-2026-12-30.md",
+      "action": "create",
+      "reason": "Parity check for the approved governance adoption: FlowGate installed but not initialized, downstream files not projected, no parity or conformance claim.",
+      "acknowledgedIn": "plans/aios-plugin-distribution.plan.md §23; board G-203/T-870"
+    },
+    {
+      "kind": "implementation-evidence",
+      "path": "docs/audits/aios-base-platform-assembly-2026-12-30.md",
+      "action": "create",
+      "reason": "Recorded base-platform assembly evidence: isolated pinned DSH 0.2.1-rc.5 home and aios-base/flowgate-dev/flowgate-dogfood boot results; daily desktop untouched.",
+      "acknowledgedIn": "plans/aios-plugin-distribution.plan.md §23; board G-202/T-869"
+    },
+    {
+      "kind": "analysis-evidence",
+      "path": "docs/audits/aios-flowgate-0.4-port-probe-2026-12-30.md",
+      "action": "create",
+      "reason": "Read-only FlowGate 0.4 port-feasibility probe; retained as upgrade evidence only, no port was made under the approved D-10 direction.",
+      "acknowledgedIn": "plans/aios-plugin-distribution.plan.md §23; docs/decisions/2026-12-30-container-completed-agent-loop.md"
+    },
+    {
+      "kind": "governance-pin-manifest",
+      "path": "docs/audits/aios-governance-container-pins-2026-12-30.json",
+      "action": "create",
+      "reason": "Pin manifest for the declared Governance Container: approved associations, repositories at exact commits, document hashes and AGAF digests; input to the Phase-1 governance graph.",
+      "acknowledgedIn": "plans/aios-plugin-distribution.plan.md §23; docs/audits/aios-governance-graph-mvp-2026-12-30.md"
+    },
+    {
+      "kind": "analysis-evidence",
+      "path": "docs/audits/aios-governance-knowledge-graph-research-2026-12-30.md",
+      "action": "create",
+      "reason": "Research synthesis of six auditor reports with peer-review corrections (§10); basis for the owner-approved governance-graph decision slate.",
+      "acknowledgedIn": "plans/aios-plugin-distribution.plan.md §23; docs/decisions/2026-12-30-governance-graph-phase1-proposal.md"
+    },
+    {
+      "kind": "auditor-report",
+      "path": "docs/audits/governance-graph/01-governing-docs.md",
+      "action": "create",
+      "reason": "Auditor report 01: AIOS Governing Documents registry, G-3 validation and hygiene defects.",
+      "acknowledgedIn": "docs/audits/aios-governance-knowledge-graph-research-2026-12-30.md; docs/audits/aios-governance-graph-mvp-2026-12-30.md"
+    },
+    {
+      "kind": "auditor-report",
+      "path": "docs/audits/governance-graph/02-standards.md",
+      "action": "create",
+      "reason": "Auditor report 02: AGF/Trace/AGAF/Agile AI standards capability and authority ranking.",
+      "acknowledgedIn": "docs/audits/aios-governance-knowledge-graph-research-2026-12-30.md; docs/audits/aios-governance-graph-mvp-2026-12-30.md"
+    },
+    {
+      "kind": "auditor-report",
+      "path": "docs/audits/governance-graph/03-dsh.md",
+      "action": "create",
+      "reason": "Auditor report 03: DeepSeek Harness structure, runtime, agent loop and session evidence at the pinned commit.",
+      "acknowledgedIn": "docs/audits/aios-governance-knowledge-graph-research-2026-12-30.md; docs/audits/aios-governance-graph-mvp-2026-12-30.md"
+    },
+    {
+      "kind": "auditor-report",
+      "path": "docs/audits/governance-graph/04-flowgate.md",
+      "action": "create",
+      "reason": "Auditor report 04: FlowGate gates, artifacts, validation and ledger at pinned 0ac2d48f.",
+      "acknowledgedIn": "docs/audits/aios-governance-knowledge-graph-research-2026-12-30.md; docs/audits/aios-governance-graph-mvp-2026-12-30.md"
+    },
+    {
+      "kind": "auditor-report",
+      "path": "docs/audits/governance-graph/05-aios-surfaces.md",
+      "action": "create",
+      "reason": "Auditor report 05: AIOS Kernel/Shell/containers/apps/agents/workers surfaces and implementation coverage.",
+      "acknowledgedIn": "docs/audits/aios-governance-knowledge-graph-research-2026-12-30.md; docs/audits/aios-governance-graph-mvp-2026-12-30.md"
+    },
+    {
+      "kind": "auditor-report",
+      "path": "docs/audits/governance-graph/06-graph-database-support.md",
+      "action": "create",
+      "reason": "Auditor report 06: graph database support and parity requirements; basis for SQLite property-graph v1 recommendation.",
+      "acknowledgedIn": "docs/audits/aios-governance-knowledge-graph-research-2026-12-30.md; docs/audits/aios-governance-graph-mvp-2026-12-30.md"
+    },
+    {
+      "kind": "governance-artifact",
+      "path": "docs/updates/2026-12-30-P-22-03.json",
+      "action": "create",
+      "reason": "Owner-approved governance decision artifact UPD-2026-12-30-P22-03: all eleven decisions D1-D11 recorded as option A by owner (D10 source-only FlowGate with containers completing the loop; D11 registry-hygiene amendment first). Acknowledged as a governance artifact, not as review evidence.",
+      "acknowledgedIn": "docs/updates/2026-12-30-P-22-03.json; plans/aios-plugin-distribution.plan.md §23"
+    },
+    {
+      "kind": "governance-artifact",
+      "path": "docs/updates/2026-12-30-P-22-03.md",
+      "action": "create",
+      "reason": "Rendered Markdown of the owner-approved decision artifact UPD-2026-12-30-P22-03 (all D1-D11 decided by owner); governance artifact, not review evidence.",
+      "acknowledgedIn": "docs/updates/2026-12-30-P-22-03.json; plans/aios-plugin-distribution.plan.md §23"
     }
   ],
   "governanceArtifactRoots": [
