@@ -1,0 +1,4677 @@
+{
+  "schema": "aios.component-register/1",
+  "title": "AI OS Desktop component claims, DSH match map, component flows and intent-driven shell map",
+  "generated_at_utc": "2026-12-31T10:17:01.757Z",
+  "generated_by": "docs/audits/aios-component-claims-2026-12-31/build-register.mjs",
+  "status": "RESEARCH STAGE result for owner review. Not a plan approval; no implementation started. Supersedes the prose-led plan as the basis for the next plan.",
+  "goal": "G-212",
+  "northstar": "G-170",
+  "task": "T-898 (research stage)",
+  "method": {
+    "unit": "One claim per AI OS component: current state -> actual pinned DSH component(s) or closest match -> decision -> concrete action -> acceptance check.",
+    "aios_source": "client.js on master (15,257 lines); top-level components extracted by regex on 4-space module-level function components; shell regions anchored by exact source lines resolved at build time.",
+    "dsh_source": "Pinned DSH 0.4.0-rc.1 checkout (commit a27af8b2726eccfcbdbffc1c79b5100248bb81bc): packages/client/*/src exports in dsh-component-index.json; slots and package roster in ../aios-dsh-ui-fork-merge-2026-12-31/dsh-ui-inventory.json.",
+    "shell_contract": "C:/Apps/ai-os-bundle/APP-UI-CONTRACT.md (chat + one view + one footer + intent-driven user menu; six verbs + three capabilities; sections 1-4, 7.1) and UI-CONVERSATION.md.",
+    "match_classes": {
+      "exact": "DSH provides the same component/behaviour; replace the AI OS duplicate.",
+      "closest": "Nearest real DSH component/slot; AI OS behaviour differs in part.",
+      "compose": "No single DSH component; compose from DSH components/slots.",
+      "none": "No DSH equivalent in the pinned packages; AI OS extension stays.",
+      "already-native": "AI OS already registers/uses the native DSH surface."
+    },
+    "decisions": {
+      "reuse-dsh": "Adopt the DSH component as the implementation (absent AI OS surface or direct swap).",
+      "adapt-via-slot": "Keep the AI OS surface/capability; wire the DSH component/slot inside it.",
+      "retire-aios-duplicate": "Remove the AI OS duplicate where DSH owns the behaviour.",
+      "keep-aios-extension": "No DSH equivalent; AI OS keeps ownership (may reuse primitives/services).",
+      "owner-decision": "Owner must choose before this component is changed."
+    },
+    "completion_rule": "The goal is complete only when every in-scope claim has implementation_status=verified with a passing acceptance check and attached evidence, all gates pass, and the owner signs off visually. Run: node docs/audits/aios-component-claims-2026-12-31/verify-register.mjs --completion (exits non-zero until then).",
+    "honest_limits": [
+      "Static source/inventory analysis only: no runtime mount, screenshot, DOM probe or browser test was executed for the claims.",
+      "Match classes are lead analysis against the pinned source; the actual mount path (embedded Chat View vs fork shell) is still a technical spike.",
+      "Owner decisions flagged in the register are proposals, not approvals.",
+      "Watchdog approval findings are based on the live review-artifact store and this session (Gate 0 items had no approval surface until manually recorded as review artifacts)."
+    ]
+  },
+  "summary": {
+    "aiosTopLevelComponentsInClientJs": 42,
+    "aiosTopLevelComponentsClaimed": 42,
+    "claims": 68,
+    "claimsByArea": {
+      "SH": 28,
+      "OC": 16,
+      "AP": 18,
+      "WD": 6
+    },
+    "claimsByMatch": {
+      "already-native": 4,
+      "closest": 40,
+      "none": 17,
+      "exact": 7
+    },
+    "claimsByDecision": {
+      "keep-aios-extension": 33,
+      "adapt-via-slot": 15,
+      "owner-decision": 5,
+      "reuse-dsh": 6,
+      "retire-aios-duplicate": 9
+    },
+    "ownerDecisions": [
+      "SH-09",
+      "SH-11",
+      "OC-02",
+      "OC-09",
+      "OC-10",
+      "AP-04",
+      "AP-15",
+      "WD-05"
+    ],
+    "structuralGaps": [
+      "SH-08",
+      "SH-09",
+      "SH-10",
+      "SH-11",
+      "OC-02",
+      "OC-03",
+      "OC-05",
+      "OC-09",
+      "OC-10",
+      "OC-14",
+      "OC-15",
+      "OC-16",
+      "AP-04",
+      "AP-08",
+      "AP-15",
+      "WD-02",
+      "WD-03",
+      "WD-04",
+      "WD-05"
+    ],
+    "intents": 19,
+    "intentsByStatus": {
+      "partial": 13,
+      "gap": 3,
+      "current-works": 3
+    },
+    "flows": 6,
+    "flowsByStatus": {
+      "partial": 3,
+      "gap": 3
+    }
+  },
+  "claims": [
+    {
+      "id": "SH-01",
+      "area": "SH",
+      "name": "Desktop shell root",
+      "aios_symbols": [
+        "Desktop"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 12922,
+          "contains": "function Desktop("
+        }
+      ],
+      "claim": "AI OS desktop shell that hosts the top strip, stage, windows, home/orb, footer and drawers inside the DSH main panel.",
+      "dsh": {
+        "match": "already-native",
+        "packages": [
+          {
+            "dir": "ui-layout",
+            "name": "@deepseek-ai/dsh-client-ui-layout"
+          },
+          {
+            "dir": "ui-sidebar",
+            "name": "@deepseek-ai/dsh-client-ui-sidebar"
+          }
+        ],
+        "components": [
+          "AppFrame",
+          "LayoutController"
+        ],
+        "slots": [
+          "main",
+          "sidebar.panellist"
+        ],
+        "note": "Registered in DSH main keyed slot + sidebar.panellist; DSH ui-layout AppFrame is the host frame. No DSH desktop/window-manager equivalent."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep the desktop shell hosted inside DSH main; keep AI OS visual tokens; embed DSH Conversation/Chat and views inside it (FLOW-01, FLOW-02). Do not replace AppFrame.",
+      "acceptance": {
+        "check_id": "AC-SH-01",
+        "method": "dom-snapshot",
+        "expected": "aiosn-root renders inside the DSH main slot; topbar, stage, footer and drawers are pixel-identical in before/after; DSH conversation/chat mounts appear only inside Open Chat and app-window chat slots."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "SH-02",
+      "area": "SH",
+      "name": "Top strip & brand",
+      "aios_symbols": [],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 14343,
+          "contains": "className: 'aiosn-topbar' }"
+        }
+      ],
+      "claim": "AI OS brand mark, sidebar toggle and topbar control cluster.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-layout",
+            "name": "@deepseek-ai/dsh-client-ui-layout"
+          },
+          {
+            "dir": "ui-sidebar",
+            "name": "@deepseek-ai/dsh-client-ui-sidebar"
+          }
+        ],
+        "components": [
+          "LayoutController",
+          "AppFrame"
+        ],
+        "slots": [
+          "sidebar.panellist",
+          "sidebar.brand.mark",
+          "sidebar.brand.name"
+        ],
+        "note": "Sidebar toggle is native ctx.layout.toggleSidebar; DSH sidebar.brand.mark/name belong to the DSH sidebar, not the AI OS top strip."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep the AI OS top strip and brand; keep using ctx.layout.toggleSidebar; do not move the AI OS brand into DSH sidebar slots.",
+      "acceptance": {
+        "check_id": "AC-SH-02",
+        "method": "dom-snapshot",
+        "expected": "Top strip brand + sidebar toggle unchanged; toggle still opens/collapses the DSH sidebar."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "SH-03",
+      "area": "SH",
+      "name": "Developer / Player work-mode switch",
+      "aios_symbols": [],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 14359,
+          "contains": "aiosn-workmode-switch"
+        }
+      ],
+      "claim": "Segmented Developer Mode / Player Mode switch in the top strip.",
+      "dsh": {
+        "match": "none",
+        "packages": [],
+        "components": [],
+        "slots": [],
+        "note": "No DSH work-mode or player-mode shell component in the pinned package roster."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep the AI OS work-mode switch; Player Mode stays an AI OS shell extension.",
+      "acceptance": {
+        "check_id": "AC-SH-03",
+        "method": "dom-snapshot",
+        "expected": "Switching Developer/Player still changes the stage and topbar; DSH components render inside each mode without changing the switch."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "SH-04",
+      "area": "SH",
+      "name": "Virtual desktops bar",
+      "aios_symbols": [],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 14392,
+          "contains": "aiosn-vdesk-bar"
+        }
+      ],
+      "claim": "Virtual desktop switcher inside the desktop stage (1-4 desktops by plan).",
+      "dsh": {
+        "match": "none",
+        "packages": [],
+        "components": [],
+        "slots": [],
+        "note": "No DSH virtual-desktop or super-container component; containers are an AI OS domain (T-885/T-889)."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep the virtual desktops bar; treat each desktop as a super container in the container record (FLOW-04).",
+      "acceptance": {
+        "check_id": "AC-SH-04",
+        "method": "runtime-probe",
+        "expected": "Desktop add/open/switch still works; each desktop exposes a container identity (desktop id, artifact, revision) in the container record."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "SH-05",
+      "area": "SH",
+      "name": "Window manager & app windows",
+      "aios_symbols": [],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 14574,
+          "contains": "aiosn-window-head"
+        }
+      ],
+      "claim": "Desktop window manager: focus/z-order, drag, minimize, close, maximize and per-desktop window lists.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-layout",
+            "name": "@deepseek-ai/dsh-client-ui-layout"
+          },
+          {
+            "dir": "ui-dockkit",
+            "name": "@deepseek-ai/dsh-client-ui-dockkit"
+          }
+        ],
+        "components": [
+          "AppFrame",
+          "DockLayout",
+          "TabLayout"
+        ],
+        "slots": [
+          "main"
+        ],
+        "note": "Closest DSH primitives are AppFrame panels and ui-dockkit docking panes, not a floating desktop window manager."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep the AI OS window manager; do not claim DSH handles floating windows; app windows host DSH views/chat in their content pane.",
+      "acceptance": {
+        "check_id": "AC-SH-05",
+        "method": "runtime-probe",
+        "expected": "Open/focus/drag/minimize/close/maximize and per-desktop window isolation behave as before; each window app body renders its DSH target without a second composer."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "SH-06",
+      "area": "SH",
+      "name": "Home orb + overviews (desktops / agents)",
+      "aios_symbols": [],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 14549,
+          "contains": "aiosn-orb-home"
+        }
+      ],
+      "claim": "Home orb with status label, home tiles/stage, Virtual desktops overview and Agents overview cards.",
+      "dsh": {
+        "match": "none",
+        "packages": [],
+        "components": [],
+        "slots": [],
+        "note": "No DSH orb/home-overview component; agents overview reads ctx.sessions and opens Open Chat."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep the orb/overviews; agent rows open the Open Chat overlay and use the DSH session identity (FLOW-02, INT-15).",
+      "acceptance": {
+        "check_id": "AC-SH-06",
+        "method": "dom-snapshot",
+        "expected": "Orb shows Ready; Virtual desktops and Agents overviews render and open the expected surface."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "SH-07",
+      "area": "SH",
+      "name": "App grid / home tiles",
+      "aios_symbols": [],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 14533,
+          "contains": "className: 'aiosn-icons'"
+        }
+      ],
+      "claim": "App icon grid (six home tiles) as the primary app launcher.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-layout",
+            "name": "@deepseek-ai/dsh-client-ui-layout"
+          },
+          {
+            "dir": "ui-sidebar",
+            "name": "@deepseek-ai/dsh-client-ui-sidebar"
+          }
+        ],
+        "components": [
+          "LayoutController",
+          "AppFrame"
+        ],
+        "slots": [
+          "main",
+          "sidebar.panellist"
+        ],
+        "note": "DSH has no desktop tile registry; native extension points are main/sidebar slots, sidebarRightTabs, selectPanel and commands. Owner critique: app grid must stay prominent and promote apps + super containers."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep the app grid as the primary launcher; map each app launch kind to a native surface (main panel / sidebarRight tab / command / Conversation View) and show the child-container identity on the tile (FLOW-02, FLOW-04).",
+      "acceptance": {
+        "check_id": "AC-SH-07",
+        "method": "runtime-probe",
+        "expected": "Six home tiles remain the primary launcher; opening each launches the same app as before; app tiles show or open their child-container record."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "SH-08",
+      "area": "SH",
+      "name": "App window body & chat split",
+      "aios_symbols": [],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 14107,
+          "contains": "const renderWindowBody"
+        }
+      ],
+      "claim": "Per-window content renderer that draws Browser/Canvas/apps with a content+chat split or content-only body.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-conversation",
+            "name": "@deepseek-ai/dsh-client-ui-conversation"
+          },
+          {
+            "dir": "ui-chat",
+            "name": "@deepseek-ai/dsh-client-ui-chat"
+          },
+          {
+            "dir": "ui-sidebar-right",
+            "name": "@deepseek-ai/dsh-client-ui-sidebar-right"
+          }
+        ],
+        "components": [
+          "ConversationRoot",
+          "ChatView",
+          "SidebarSessionViews"
+        ],
+        "slots": [
+          "conversation.view",
+          "conversation.chat.aside"
+        ],
+        "note": "The chat side of split windows is currently the custom ChatSurface. DSH owns the chat; the app body is a Conversation View target."
+      },
+      "decision": "adapt-via-slot",
+      "action": "Keep the window chrome; render the chat side as an embedded DSH Chat View (ui-conversation + ui-chat) over the pinned app session; render the app side as the app view/Conversation target (FLOW-02).",
+      "acceptance": {
+        "check_id": "AC-SH-08",
+        "method": "runtime-probe",
+        "expected": "Every window app that shows chat renders the DSH Chat View (same thread, composer, turn-tail); content-only windows (Watchdog) remain content-only; no second ChatSurface composer remains."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": true,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "SH-09",
+      "area": "SH",
+      "name": "Slim footer (Chat pill, Light, Menu, user chip)",
+      "aios_symbols": [],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 14829,
+          "contains": "aiosn-shell-footer"
+        }
+      ],
+      "claim": "Footer with one Chat launcher pill, Light/Dark toggle, Menu and user chip; PTT is not in the footer (DRIFT-05).",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-theme",
+            "name": "@deepseek-ai/dsh-client-ui-theme"
+          }
+        ],
+        "components": [
+          "ThemeRuntime",
+          "AppearanceRow"
+        ],
+        "slots": [],
+        "note": "DSH has no footer API (outer shell stays AIOS). APP-UI-CONTRACT section 3 says footer is Chat, PTT, Menu, User; current footer is Chat, Light, Menu, User."
+      },
+      "decision": "owner-decision",
+      "action": "Keep the footer visual bar; owner to confirm whether Light stays in the footer and where PTT sits, then bind Light to ui-theme (FLOW-06, FLOW-05).",
+      "acceptance": {
+        "check_id": "AC-SH-09",
+        "method": "owner-signoff",
+        "expected": "Owner approves final footer contents; Chat pill opens Open Chat; Light switches AI OS + DSH together; Menu opens the intent screen."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": true,
+      "structural_gap": true,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "SH-10",
+      "area": "SH",
+      "name": "User menu drawer (right)",
+      "aios_symbols": [],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 14750,
+          "contains": "aiosn-drawer is-right"
+        }
+      ],
+      "claim": "Right drawer listing profile, app shortcuts and (for admins) controls; not an intent-driven menu.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-settings-account",
+            "name": "@deepseek-ai/dsh-client-ui-settings-account"
+          },
+          {
+            "dir": "ui-workspace",
+            "name": "@deepseek-ai/dsh-client-ui-workspace"
+          }
+        ],
+        "components": [
+          "AccountMenu",
+          "WorkspaceBrowser"
+        ],
+        "slots": [],
+        "note": "APP-UI-CONTRACT section 3 requires the Menu to open an intent-first screen (Ask about this app, Chat options, App settings, Switch view, Plan, Help, Close app). Current drawer is an ad-hoc list."
+      },
+      "decision": "adapt-via-slot",
+      "action": "Keep the drawer mechanics but make its first screen the intent list (FLOW-05, INT-01..07); move app settings/chat options/plan to focused screens; no admin/dev controls in app menu.",
+      "acceptance": {
+        "check_id": "AC-SH-10",
+        "method": "dom-snapshot",
+        "expected": "Menu opens intent list, each intent opens one focused screen; no project metadata, token counters or admin controls in the app-level menu."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": true,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "SH-11",
+      "area": "SH",
+      "name": "Admin / Options drawer (left)",
+      "aios_symbols": [],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 14684,
+          "contains": "aiosn-drawer is-left"
+        }
+      ],
+      "claim": "Left admin drawer: Design, API Specs, Deliverables, Starter App, Memory, Containers, Watchdog, User Manager.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-plugin-manager",
+            "name": "@deepseek-ai/dsh-client-ui-plugin-manager"
+          }
+        ],
+        "components": [
+          "PluginManagerPage"
+        ],
+        "slots": [
+          "settings.section",
+          "settings.launcher"
+        ],
+        "note": "Admin/dev tools currently live in app chrome; APP-UI-CONTRACT says developer/admin chrome is not app chrome and belongs to a shell/developer mode or DSH Settings."
+      },
+      "decision": "owner-decision",
+      "action": "Keep the drawer as the builder/developer entry; owner to confirm which entries move to DSH Settings/Plugin Manager vs stay AI OS admin; no admin items in the app-level user menu.",
+      "acceptance": {
+        "check_id": "AC-SH-11",
+        "method": "owner-signoff",
+        "expected": "Owner approves the admin entry map; Watchdog/Containers/User Manager remain reachable; app shell carries no admin chrome."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": true,
+      "structural_gap": true,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "SH-12",
+      "area": "SH",
+      "name": "FrontDoor onboarding overlay",
+      "aios_symbols": [
+        "FrontDoor"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 9317,
+          "contains": "function FrontDoor("
+        }
+      ],
+      "claim": "Custom onboarding overlay: loading gate, intro, phone/OTP verification, API key, profile, welcome and requests.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-settings-account",
+            "name": "@deepseek-ai/dsh-client-ui-settings-account"
+          },
+          {
+            "dir": "ui-primitives",
+            "name": "@deepseek-ai/dsh-client-ui-primitives"
+          }
+        ],
+        "components": [
+          "OnboardingSurface",
+          "DesktopOnboarding",
+          "SignInDialog",
+          "Modal",
+          "Input",
+          "Button"
+        ],
+        "slots": [],
+        "note": "DSH has account onboarding/sign-in components, but not the AI OS local phone-OTP product ledger."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep AI OS FrontDoor; reuse ui-primitives for modal/input/button styling; do not replace local profile/OTP with DSH account sign-in.",
+      "acceptance": {
+        "check_id": "AC-SH-12",
+        "method": "runtime-probe",
+        "expected": "Onboarding flow (loading/error/OTP/profile/welcome) still completes; no DSH account state is mutated."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "SH-13",
+      "area": "SH",
+      "name": "Welcome / loading / error state",
+      "aios_symbols": [],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 14879,
+          "contains": "data-aiosn-onboarding': 'loading'"
+        }
+      ],
+      "claim": "Full-screen Welcome to AI OS Desktop loading card and profile-unavailable error card.",
+      "dsh": {
+        "match": "none",
+        "packages": [],
+        "components": [],
+        "slots": [],
+        "note": "No DSH equivalent; current card is AI OS-specific onboarding state."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep the Welcome/loading and error states; no DSH component replaces them.",
+      "acceptance": {
+        "check_id": "AC-SH-13",
+        "method": "dom-snapshot",
+        "expected": "Loading and error cards render as before with retry working."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "SH-14",
+      "area": "SH",
+      "name": "Player Mode stage & player topbar",
+      "aios_symbols": [],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 14190,
+          "contains": "aiosn-player-topbar"
+        }
+      ],
+      "claim": "Game-first stage with pinned play/learn/build views, player topbar, share menus and per-app pinned chat.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-chat",
+            "name": "@deepseek-ai/dsh-client-ui-chat"
+          },
+          {
+            "dir": "ui-conversation",
+            "name": "@deepseek-ai/dsh-client-ui-conversation"
+          }
+        ],
+        "components": [
+          "ChatView",
+          "ConversationRoot"
+        ],
+        "slots": [
+          "conversation.view"
+        ],
+        "note": "No DSH player stage/share menu; player chat is currently the custom ChatSurface player variant."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep the Player Mode shell and share menus; render the pinned player chat as DSH ui-chat on the pinned session; Play/Learn/Build stays an AI OS view (FLOW-02).",
+      "acceptance": {
+        "check_id": "AC-SH-14",
+        "method": "runtime-probe",
+        "expected": "Player Mode still launches a player app; pinned player chat renders DSH ChatView; Play/Learn/Build and share menus behave as before."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "SH-15",
+      "area": "SH",
+      "name": "Voice panel & push-to-talk",
+      "aios_symbols": [],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 14181,
+          "contains": "aiosn-voice-panel"
+        }
+      ],
+      "claim": "Docked compact voice panel over ChatSurface, hold-to-speak PTT (16 kHz WAV), DSH speech transcribe, TTS spoken replies, voice command router.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-chat",
+            "name": "@deepseek-ai/dsh-client-ui-chat"
+          },
+          {
+            "dir": "ui-conversation",
+            "name": "@deepseek-ai/dsh-client-ui-conversation"
+          }
+        ],
+        "components": [
+          "ChatView",
+          "InputBar"
+        ],
+        "slots": [
+          "conversation.composer"
+        ],
+        "note": "STT already uses the DSH speech Remote; no DSH TTS, PTT orb or voice panel UI exists; TTS depends on the separate AI-OS-SHELL route."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep the AI OS voice layer/PTT; render the voice panel transcript with DSH ChatView; route deterministic voice commands through ui-commands; do not add a second STT stack.",
+      "acceptance": {
+        "check_id": "AC-SH-15",
+        "method": "runtime-probe",
+        "expected": "PTT captures and transcribes as before; voice panel shows the DSH ChatView transcript; voice commands still route."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "SH-16",
+      "area": "SH",
+      "name": "Sidecar desktop tab (right Sidebar)",
+      "aios_symbols": [
+        "DesktopPane"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 12876,
+          "contains": "function DesktopPane("
+        }
+      ],
+      "claim": "In-place AI OS Desktop rendered inside a right-Sidebar tab (Expand to main panel).",
+      "dsh": {
+        "match": "already-native",
+        "packages": [
+          {
+            "dir": "ui-sidebar-right",
+            "name": "@deepseek-ai/dsh-client-ui-sidebar-right"
+          },
+          {
+            "dir": "ui-dockkit",
+            "name": "@deepseek-ai/dsh-client-ui-dockkit"
+          }
+        ],
+        "components": [
+          "SidebarRightController",
+          "RightbarRoot",
+          "SidebarSessionViews",
+          "DockLayout"
+        ],
+        "slots": [
+          "sidebar.right.pane.tab",
+          "sidebar.right.pane.tab.title"
+        ],
+        "note": "Already registered through ctx.sidebarRightTabs + sidebar.right.pane.tab slots."
+      },
+      "decision": "reuse-dsh",
+      "action": "Keep the native registration; do not build a second right-sidebar/docking system.",
+      "acceptance": {
+        "check_id": "AC-SH-16",
+        "method": "runtime-probe",
+        "expected": "Sidecar desktop tab registers, renders and expands to main exactly as before."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "SH-17",
+      "area": "SH",
+      "name": "Companion app tab",
+      "aios_symbols": [
+        "CompanionTab"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 12809,
+          "contains": "function CompanionTab("
+        }
+      ],
+      "claim": "Companion app surface in a right-Sidebar tab.",
+      "dsh": {
+        "match": "already-native",
+        "packages": [
+          {
+            "dir": "ui-sidebar-right",
+            "name": "@deepseek-ai/dsh-client-ui-sidebar-right"
+          }
+        ],
+        "components": [
+          "SidebarRightController",
+          "RightbarRoot"
+        ],
+        "slots": [
+          "sidebar.right.pane.tab"
+        ],
+        "note": "Already native via ctx.sidebarRightTabs."
+      },
+      "decision": "reuse-dsh",
+      "action": "Keep the native tab registration.",
+      "acceptance": {
+        "check_id": "AC-SH-17",
+        "method": "runtime-probe",
+        "expected": "Companion tab still registers and opens."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "SH-18",
+      "area": "SH",
+      "name": "Companion tab title",
+      "aios_symbols": [
+        "CompanionTitle"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 12856,
+          "contains": "function CompanionTitle("
+        }
+      ],
+      "claim": "Title slot renderer for companion right-Sidebar tabs.",
+      "dsh": {
+        "match": "already-native",
+        "packages": [
+          {
+            "dir": "ui-sidebar-right",
+            "name": "@deepseek-ai/dsh-client-ui-sidebar-right"
+          }
+        ],
+        "components": [
+          "SidebarRightController",
+          "RightbarRoot"
+        ],
+        "slots": [
+          "sidebar.right.pane.tab.title"
+        ],
+        "note": "Already native sidebar.right.pane.tab.title slot."
+      },
+      "decision": "reuse-dsh",
+      "action": "Keep the native title slot.",
+      "acceptance": {
+        "check_id": "AC-SH-18",
+        "method": "runtime-probe",
+        "expected": "Companion tab title renders from the native title slot."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "SH-19",
+      "area": "SH",
+      "name": "Overlay host",
+      "aios_symbols": [
+        "OverlayHost"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 12894,
+          "contains": "function OverlayHost("
+        }
+      ],
+      "claim": "Hosts a full desktop re-render in a modal-style overlay when the desktop bridge reports overlay open.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-layout",
+            "name": "@deepseek-ai/dsh-client-ui-layout"
+          },
+          {
+            "dir": "ui-primitives",
+            "name": "@deepseek-ai/dsh-client-ui-primitives"
+          }
+        ],
+        "components": [
+          "AppFrame",
+          "Modal"
+        ],
+        "slots": [
+          "shell.overlay"
+        ],
+        "note": "DSH shell.overlay is the closest overlay layer; AIOS overlay host is a custom wrapper."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep the overlay host but verify it does not collide with DSH shell.overlay components (approvals/credential overlays use the DSH overlay family; FLOW-03).",
+      "acceptance": {
+        "check_id": "AC-SH-19",
+        "method": "runtime-probe",
+        "expected": "Overlay desktop open/close works; DSH approval/credential overlays are not stacked under or replaced by this host."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "SH-20",
+      "area": "SH",
+      "name": "Starter App (registry example)",
+      "aios_symbols": [
+        "StarterApp"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 12764,
+          "contains": "function StarterApp("
+        }
+      ],
+      "claim": "Developer example window showing the public app-registry snippet and back action.",
+      "dsh": {
+        "match": "none",
+        "packages": [],
+        "components": [],
+        "slots": [],
+        "note": "No DSH equivalent; developer example for the AI OS app registry."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep as developer example; not part of the user app shell.",
+      "acceptance": {
+        "check_id": "AC-SH-20",
+        "method": "runtime-probe",
+        "expected": "Starter App still opens from the admin drawer and shows the registry snippet."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "SH-21",
+      "area": "SH",
+      "name": "Registered app host",
+      "aios_symbols": [
+        "RegisteredAppHost"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 12791,
+          "contains": "function RegisteredAppHost("
+        }
+      ],
+      "claim": "Hosts a component registered by an external plugin through aiosDesktopApps.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-layout",
+            "name": "@deepseek-ai/dsh-client-ui-layout"
+          },
+          {
+            "dir": "ui-conversation",
+            "name": "@deepseek-ai/dsh-client-ui-conversation"
+          }
+        ],
+        "components": [
+          "AppFrame",
+          "ConversationRoot"
+        ],
+        "slots": [
+          "main"
+        ],
+        "note": "Native extension points for registered apps are main panels, sidebarRight tabs, commands and Conversation views; AIOS keeps the registry host."
+      },
+      "decision": "adapt-via-slot",
+      "action": "Keep the registry host; map launch kinds to native surfaces (panel -> selectPanel/main, companion -> sidebarRightTabs, window -> Conversation View target, action -> command).",
+      "acceptance": {
+        "check_id": "AC-SH-21",
+        "method": "runtime-probe",
+        "expected": "A registered example app still launches; its launch kind maps to the declared native surface; dispose removes it."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "SH-22",
+      "area": "SH",
+      "name": "aiosDesktopApps registry service",
+      "aios_symbols": [],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 2307,
+          "contains": "function createDesktopAppRegistry"
+        }
+      ],
+      "claim": "Public AI OS desktop app registry: register/dispose, launch kinds panel/action/companion/window, reserved built-in ids, live subscriber updates.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-layout",
+            "name": "@deepseek-ai/dsh-client-ui-layout"
+          },
+          {
+            "dir": "ui-sidebar-right",
+            "name": "@deepseek-ai/dsh-client-ui-sidebar-right"
+          },
+          {
+            "dir": "ui-commands",
+            "name": "@deepseek-ai/dsh-client-ui-commands"
+          }
+        ],
+        "components": [
+          "LayoutController",
+          "SidebarRightController",
+          "CommandDirectory"
+        ],
+        "slots": [
+          "main",
+          "sidebar.panellist",
+          "sidebar.right.pane.tab"
+        ],
+        "note": "No DSH desktop tile registry. Native extension points: ctx.slots, ctx.sidebarRightTabs.register, ctx.layout.selectPanel, ctx.commands."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep aiosDesktopApps as the app manifest/registry; map each launch kind to the native DSH surface; keep spec/docs in sync (DRIFT-01/02).",
+      "acceptance": {
+        "check_id": "AC-SH-22",
+        "method": "test",
+        "expected": "Registry unit tests pass for register/dispose/reserved ids; each launch kind resolves to its documented native surface."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "SH-23",
+      "area": "SH",
+      "name": "SvgIcon (generic stroked icons)",
+      "aios_symbols": [
+        "SvgIcon"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 6675,
+          "contains": "function SvgIcon("
+        }
+      ],
+      "claim": "Inline stroked SVG icon renderer for AI OS controls (copy, sun/moon, menu, attach, mic, send, close, etc.).",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-primitives",
+            "name": "@deepseek-ai/dsh-client-ui-primitives"
+          }
+        ],
+        "components": [
+          "IconCopyOutlineRegular",
+          "IconPaperclipOutlineRegular",
+          "IconMicrophoneOutlineRegular",
+          "IconSendOutlineRegular",
+          "IconCloseOutlineRegular"
+        ],
+        "slots": [],
+        "note": "DSH ui-primitives has a large Icon*OutlineRegular/Medium set; AI OS icons are 14-24px custom strokes."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep AI OS control glyphs; where a DSH control replaces the AI OS one, use the DSH icon component and do not double-draw.",
+      "acceptance": {
+        "check_id": "AC-SH-23",
+        "method": "dom-snapshot",
+        "expected": "Icons render at their current positions/sizes; DSH-rendered controls use DSH icons only."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "SH-24",
+      "area": "SH",
+      "name": "AppGlyph (app glyph map)",
+      "aios_symbols": [
+        "AppGlyph"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 6811,
+          "contains": "function AppGlyph("
+        }
+      ],
+      "claim": "Maps AI OS app/tile glyph kinds to inline SVG shapes used on tiles, windows, cards and menus.",
+      "dsh": {
+        "match": "none",
+        "packages": [],
+        "components": [],
+        "slots": [],
+        "note": "AI OS brand/app glyph map; no DSH equivalent (ui-primitives icons are generic, not the AI OS tile glyphs)."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep AppGlyph for AI OS tiles/windows; do not replace app identity icons.",
+      "acceptance": {
+        "check_id": "AC-SH-24",
+        "method": "dom-snapshot",
+        "expected": "App tiles and window headers keep their existing glyphs."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "SH-25",
+      "area": "SH",
+      "name": "OpenChatIcon",
+      "aios_symbols": [
+        "OpenChatIcon"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 6820,
+          "contains": "function OpenChatIcon("
+        }
+      ],
+      "claim": "AI OS gradient Open Chat mark used in footer pill and overlay header.",
+      "dsh": {
+        "match": "none",
+        "packages": [],
+        "components": [],
+        "slots": [],
+        "note": "Brand asset; no DSH equivalent."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep the Open Chat icon; DSH ChatView has no brand mark to replace it.",
+      "acceptance": {
+        "check_id": "AC-SH-25",
+        "method": "dom-snapshot",
+        "expected": "Footer Chat pill and overlay header keep the existing mark."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "SH-26",
+      "area": "SH",
+      "name": "WinGlyph (window control glyphs)",
+      "aios_symbols": [
+        "WinGlyph"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 6869,
+          "contains": "function WinGlyph("
+        }
+      ],
+      "claim": "Window control glyphs for minimize and close.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-primitives",
+            "name": "@deepseek-ai/dsh-client-ui-primitives"
+          }
+        ],
+        "components": [
+          "IconCloseOutlineRegular"
+        ],
+        "slots": [],
+        "note": "DSH icon set covers close/chevron; AI OS window controls are custom buttons."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep AI OS window control buttons; no DSH window chrome owns them.",
+      "acceptance": {
+        "check_id": "AC-SH-26",
+        "method": "dom-snapshot",
+        "expected": "Minimize/close glyphs and hit areas unchanged."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "SH-27",
+      "area": "SH",
+      "name": "DesktopNavIcon",
+      "aios_symbols": [
+        "DesktopNavIcon"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 6886,
+          "contains": "function DesktopNavIcon("
+        }
+      ],
+      "claim": "AI OS brand/navigation mark used in the top strip and loading card.",
+      "dsh": {
+        "match": "none",
+        "packages": [],
+        "components": [],
+        "slots": [],
+        "note": "Brand asset; no DSH equivalent."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep as AI OS brand mark.",
+      "acceptance": {
+        "check_id": "AC-SH-27",
+        "method": "dom-snapshot",
+        "expected": "Brand mark unchanged in top strip and loading card."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "SH-28",
+      "area": "SH",
+      "name": "CopyButton",
+      "aios_symbols": [
+        "CopyButton"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 6899,
+          "contains": "function CopyButton("
+        }
+      ],
+      "claim": "Small copy-to-clipboard button with copied state used in docs/containers/API surfaces.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-primitives",
+            "name": "@deepseek-ai/dsh-client-ui-primitives"
+          }
+        ],
+        "components": [
+          "Button",
+          "IconCopyOutlineRegular"
+        ],
+        "slots": [],
+        "note": "DSH ui-primitives Button + icon can render the same control; no exact CopyButton export found."
+      },
+      "decision": "adapt-via-slot",
+      "action": "Keep behavior; prefer ui-primitives Button/icon where the control is rendered inside a DSH-owned surface; fix copy feedback if replaced.",
+      "acceptance": {
+        "check_id": "AC-SH-28",
+        "method": "runtime-probe",
+        "expected": "Copy buttons still copy the same value and show copied state."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "OC-01",
+      "area": "OC",
+      "name": "Open Chat overlay",
+      "aios_symbols": [
+        "OpenChatOverlay"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 10278,
+          "contains": "function OpenChatOverlay("
+        }
+      ],
+      "claim": "Full-height side overlay docked left/right in the desktop stage: brand header, title, dock-side toggle, close and the five view pills.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-conversation",
+            "name": "@deepseek-ai/dsh-client-ui-conversation"
+          },
+          {
+            "dir": "ui-sidebar-right",
+            "name": "@deepseek-ai/dsh-client-ui-sidebar-right"
+          },
+          {
+            "dir": "ui-layout",
+            "name": "@deepseek-ai/dsh-client-ui-layout"
+          }
+        ],
+        "components": [
+          "ConversationRoot",
+          "ConversationViewRegistry",
+          "ConversationHeader",
+          "RightbarRoot",
+          "SidebarRightController"
+        ],
+        "slots": [
+          "conversation.header",
+          "conversation.view",
+          "sidebar.right.pane.tab"
+        ],
+        "note": "The overlay frame is AI OS design and stays. DSH ui-conversation owns the conversation shell and view tabs; DSH ui-sidebar-right is the closest docking surface. Do not replace the overlay with a DSH sidebar tab."
+      },
+      "decision": "adapt-via-slot",
+      "action": "Keep the overlay frame/header/dock-side/close; host the DSH Conversation with ChatView inside it; register AIOS-only tabs as Conversation View targets (FLOW-01).",
+      "acceptance": {
+        "check_id": "AC-OC-01",
+        "method": "screenshot-diff",
+        "expected": "Overlay geometry, header, dock-side toggle and close are unchanged in before/after; the body renders the DSH Conversation; no second composer appears."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "OC-02",
+      "area": "OC",
+      "name": "Open Chat 5-pill view switcher (Chat / Trajectory / Statistics / Reasoning / Container)",
+      "aios_symbols": [],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 10310,
+          "contains": "aiosn-chat-tabs"
+        }
+      ],
+      "claim": "In-overlay pill tablist bound to OPEN_CHAT_TABS and the view state for chat, trajectory, statistics, reasoning and container.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-conversation",
+            "name": "@deepseek-ai/dsh-client-ui-conversation"
+          },
+          {
+            "dir": "ui-chat",
+            "name": "@deepseek-ai/dsh-client-ui-chat"
+          },
+          {
+            "dir": "ui-trajectory",
+            "name": "@deepseek-ai/dsh-client-ui-trajectory"
+          }
+        ],
+        "components": [
+          "ConversationViewRegistry",
+          "DefaultConversationViews",
+          "ChatView",
+          "TrajectoryView"
+        ],
+        "slots": [
+          "conversation.view",
+          "conversation.session.header.views.actions"
+        ],
+        "note": "DSH has its own view-tab system (conversation.view targets; tab bar hides under two views; overflow via conversation.session.header.views.actions). AI OS pills are a second tab system."
+      },
+      "decision": "adapt-via-slot",
+      "action": "Keep the five visible pills inside the overlay; wire Chat -> ui-chat ChatView and Trajectory -> ui-trajectory TrajectoryView as DSH view targets; map Statistics/Reasoning to DSH-native equivalents; register Container as an AIOS Conversation View target. Owner to confirm pill labels/behavior.",
+      "acceptance": {
+        "check_id": "AC-OC-02",
+        "method": "runtime-probe",
+        "expected": "All five pills still render and switch; Chat/Trajectory render actual DSH targets; Statistics/Reasoning use DSH components; Container renders the AIOS view; no duplicate tab system is added outside the overlay."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": true,
+      "structural_gap": true,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "OC-03",
+      "area": "OC",
+      "name": "ChatSurface (conversation shell)",
+      "aios_symbols": [
+        "ChatSurface"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 8065,
+          "contains": "function ChatSurface("
+        }
+      ],
+      "claim": "Custom conversation surface used by Open Chat, app windows, voice and Player Mode: session binding, transcript, composer, insight panels and send/stop.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-conversation",
+            "name": "@deepseek-ai/dsh-client-ui-conversation"
+          },
+          {
+            "dir": "ui-chat",
+            "name": "@deepseek-ai/dsh-client-ui-chat"
+          }
+        ],
+        "components": [
+          "ConversationRoot",
+          "ConversationMainPanel",
+          "ConversationContent",
+          "ChatView"
+        ],
+        "slots": [
+          "conversation.composer",
+          "conversation.chat.flow"
+        ],
+        "note": "Renders its own ChatThread/ChatComposer over DSH ctx.sessions; mounts no DSH conversation slots (renderSlot absent). This is the main duplicate to retire."
+      },
+      "decision": "retire-aios-duplicate",
+      "action": "Replace the AIOS ChatSurface rendering with the DSH Conversation (ui-conversation) + ChatView inside the existing AIOS surfaces (overlay, split windows, voice/player variants); keep the AIOS frame and tabs.",
+      "acceptance": {
+        "check_id": "AC-OC-03",
+        "method": "runtime-probe",
+        "expected": "Open Chat and app-window chat render the DSH ConversationRoot/ChatView; DSH turn-tail, attachments, approvals and session-panel slots are present; the AIOS custom ChatSurface is no longer the chat implementation."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": true,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "OC-04",
+      "area": "OC",
+      "name": "ChatThread transcript",
+      "aios_symbols": [
+        "ChatThread"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 7998,
+          "contains": "function ChatThread("
+        }
+      ],
+      "claim": "Custom message list rendering DSH conversation entries with author avatars and grouped rows.",
+      "dsh": {
+        "match": "exact",
+        "packages": [
+          {
+            "dir": "ui-chat",
+            "name": "@deepseek-ai/dsh-client-ui-chat"
+          }
+        ],
+        "components": [
+          "ChatView",
+          "ChatFlow",
+          "ChatNodeSeat",
+          "AssistantNodeView",
+          "UserMessageNodeView"
+        ],
+        "slots": [
+          "conversation.chat.flow",
+          "conversation.chat.node"
+        ],
+        "note": "DSH ui-chat renders recorded conversations with streaming, process folding, work-details, commands/failures, inherited-history divider and scroll restoration."
+      },
+      "decision": "retire-aios-duplicate",
+      "action": "Delete the AIOS ChatThread renderer; let ui-chat ChatView/ChatFlow render the transcript inside the DSH Conversation.",
+      "acceptance": {
+        "check_id": "AC-OC-04",
+        "method": "runtime-probe",
+        "expected": "Transcript renders through DSH ChatView; messages, streaming, folding and scroll behave as DSH defines; ChatThread is no longer mounted."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "OC-05",
+      "area": "OC",
+      "name": "ChatComposer",
+      "aios_symbols": [
+        "ChatComposer"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 7891,
+          "contains": "function ChatComposer("
+        }
+      ],
+      "claim": "Custom composer: draft textarea, attach image chip, session select, New conversation, mic, running Stop, green Send and queue/enter handling.",
+      "dsh": {
+        "match": "exact",
+        "packages": [
+          {
+            "dir": "ui-conversation",
+            "name": "@deepseek-ai/dsh-client-ui-conversation"
+          },
+          {
+            "dir": "ui-attachment",
+            "name": "@deepseek-ai/dsh-client-ui-attachment"
+          },
+          {
+            "dir": "ui-reference",
+            "name": "@deepseek-ai/dsh-client-ui-reference"
+          },
+          {
+            "dir": "ui-commands",
+            "name": "@deepseek-ai/dsh-client-ui-commands"
+          }
+        ],
+        "components": [
+          "InputBar",
+          "InputHub",
+          "QueueDock",
+          "SessionInputShell",
+          "AttachmentRail",
+          "ComposerAttachments",
+          "FileReference",
+          "CommandDirectory"
+        ],
+        "slots": [
+          "conversation.composer",
+          "conversation.input.attachments",
+          "conversation.input.model",
+          "conversation.composer.dock"
+        ],
+        "note": "APP-UI-CONTRACT and DSH pins require one default composer; a second composer/select is a listed do-not-rebuild. AIOS voice/PTT, attach and session chip needs remain as composer actions or slots."
+      },
+      "decision": "retire-aios-duplicate",
+      "action": "Replace ChatComposer with the DSH default composer (InputBar/InputHub) inside the existing overlay/composer card; add AIOS needs via documented composer slots (attachment rail, input activity, commands, reference); keep the visual frame.",
+      "acceptance": {
+        "check_id": "AC-OC-05",
+        "method": "runtime-probe",
+        "expected": "One composer: draft, send, stop while running, queue, attachments, references, commands and mic work through DSH ui-conversation/attachment/reference/commands; no second composer or session select remains."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": true,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "OC-06",
+      "area": "OC",
+      "name": "FormattedChatText + markdown parser",
+      "aios_symbols": [
+        "FormattedChatText"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 2909,
+          "contains": "function FormattedChatText("
+        }
+      ],
+      "claim": "Hand-written 296-line markdown parser/renderer for chat text (inline, blocks, tables, links, images, code).",
+      "dsh": {
+        "match": "exact",
+        "packages": [
+          {
+            "dir": "ui-primitives",
+            "name": "@deepseek-ai/dsh-client-ui-primitives"
+          },
+          {
+            "dir": "ui-chat",
+            "name": "@deepseek-ai/dsh-client-ui-chat"
+          }
+        ],
+        "components": [
+          "MarkdownText",
+          "IncrementalMarkdownParser",
+          "CodeBlock",
+          "FenceCodeBlock",
+          "CodeToolbar",
+          "AssistantMarkdown"
+        ],
+        "slots": [],
+        "note": "ui-primitives owns MarkdownText/IncrementalMarkdownParser and code blocks; ui-chat uses AssistantMarkdown for untrusted assistant output."
+      },
+      "decision": "retire-aios-duplicate",
+      "action": "Remove the AIOS parser and render markdown via DSH MarkdownText/AssistantMarkdown inside ChatView.",
+      "acceptance": {
+        "check_id": "AC-OC-06",
+        "method": "test",
+        "expected": "Markdown fixtures (paragraphs, headings, lists, code fences, tables, links, images, untrusted HTML) render through DSH components; the AIOS parser is not mounted."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "OC-07",
+      "area": "OC",
+      "name": "DecisionCard (policy decision artifacts)",
+      "aios_symbols": [
+        "DecisionCard"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 7839,
+          "contains": "function DecisionCard("
+        }
+      ],
+      "claim": "In-chat card for AIOS policy decision artifacts (docs/updates/*.json) with option choice and applyDecision.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-user-questions",
+            "name": "@deepseek-ai/dsh-client-ui-user-questions"
+          },
+          {
+            "dir": "ui-approval",
+            "name": "@deepseek-ai/dsh-client-ui-approval"
+          },
+          {
+            "dir": "ui-chat",
+            "name": "@deepseek-ai/dsh-client-ui-chat"
+          }
+        ],
+        "components": [
+          "PendingQuestion",
+          "QuestionComposer",
+          "QuestionReplyView",
+          "ApprovalCard",
+          "ChatNodeSeat"
+        ],
+        "slots": [
+          "conversation.chat.node"
+        ],
+        "note": "AIOS-unique artifact/applyDecision capability; no DSH decision-artifact component. Closest presentation: a Chat node (ConversationNodeDefinition + conversation.chat.node) or the question card pattern."
+      },
+      "decision": "adapt-via-slot",
+      "action": "Keep the decision artifact/applyDecision logic; render DecisionCard as a registered Chat node via conversation.chat.node (or ui-user-questions card if treated as a question), preserving owner decision records.",
+      "acceptance": {
+        "check_id": "AC-OC-07",
+        "method": "runtime-probe",
+        "expected": "A policy decision artifact renders as a Chat node inside the DSH ChatView; choosing an option still records the owner decision through the AIOS route."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "OC-08",
+      "area": "OC",
+      "name": "TrajectoryPanel",
+      "aios_symbols": [
+        "TrajectoryPanel"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 3368,
+          "contains": "function TrajectoryPanel("
+        }
+      ],
+      "claim": "Custom Trajectory tab rendering DSH TrajectorySnapshot blocks/nodes with grouping and summary.",
+      "dsh": {
+        "match": "exact",
+        "packages": [
+          {
+            "dir": "ui-trajectory",
+            "name": "@deepseek-ai/dsh-client-ui-trajectory"
+          }
+        ],
+        "components": [
+          "TrajectoryView",
+          "TrajectoryTimeline",
+          "TrajectoryTable",
+          "TrajectoryTurn",
+          "TrajectoryToolbar"
+        ],
+        "slots": [
+          "conversation.view"
+        ],
+        "note": "ui-trajectory is installed and reads the same snapshot with ledger/timing/inspector; AIOS panel is a reduced clone."
+      },
+      "decision": "retire-aios-duplicate",
+      "action": "Delete the AIOS TrajectoryPanel; make the Trajectory pill select the DSH ui-trajectory view target.",
+      "acceptance": {
+        "check_id": "AC-OC-08",
+        "method": "runtime-probe",
+        "expected": "Trajectory pill shows the DSH TrajectoryView for the same session; AIOS TrajectoryPanel is not mounted."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "OC-09",
+      "area": "OC",
+      "name": "StatisticsPanel",
+      "aios_symbols": [
+        "StatisticsPanel"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 3429,
+          "contains": "function StatisticsPanel("
+        }
+      ],
+      "claim": "Custom Statistics tab: token totals, timing, generated/hypothetical comparison and per-session stats.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-chat",
+            "name": "@deepseek-ai/dsh-client-ui-chat"
+          },
+          {
+            "dir": "ui-trajectory",
+            "name": "@deepseek-ai/dsh-client-ui-trajectory"
+          }
+        ],
+        "components": [
+          "TurnUsagePanel",
+          "UsagePill",
+          "PerformanceUsageRow",
+          "TrajectoryTimeline"
+        ],
+        "slots": [
+          "conversation.composer.dock",
+          "conversation.view"
+        ],
+        "note": "DSH ui-chat owns turn usage (TurnUsagePanel/UsagePill/composer.dock); ui-trajectory owns timing/inspector; DSH pins say no second Statistics tab. AIOS has cross-session spend, which stays AIOS."
+      },
+      "decision": "retire-aios-duplicate",
+      "action": "Owner to confirm: retire the duplicate Statistics panel and surface per-session usage via DSH ui-chat dock/ui-trajectory; keep only an AIOS cross-session spend rollup. Do not keep two statistics implementations.",
+      "acceptance": {
+        "check_id": "AC-OC-09",
+        "method": "owner-signoff",
+        "expected": "Owner-approved placement of per-session usage (DSH dock/inspector) and the AIOS cross-session rollup; no duplicate Statistics implementation remains."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": true,
+      "structural_gap": true,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "OC-10",
+      "area": "OC",
+      "name": "ReasoningPanel (thinking reader)",
+      "aios_symbols": [
+        "ReasoningPanel"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 3894,
+          "contains": "function ReasoningPanel("
+        }
+      ],
+      "claim": "Custom Reasoning tab: reasoning/thinking steps reader, display modes and agent metadata.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-chat",
+            "name": "@deepseek-ai/dsh-client-ui-chat"
+          },
+          {
+            "dir": "ui-trajectory",
+            "name": "@deepseek-ai/dsh-client-ui-trajectory"
+          }
+        ],
+        "components": [
+          "ReasoningRow",
+          "ReasoningContent",
+          "DefaultReasoningBody",
+          "TrajectoryView"
+        ],
+        "slots": [
+          "conversation.chat.reasoning.body"
+        ],
+        "note": "DSH ui-chat owns reasoning previews/work-details modes and conversation.chat.reasoning.body; AIOS already reads the DSH work-details preference."
+      },
+      "decision": "retire-aios-duplicate",
+      "action": "Owner to confirm pill behavior; retire the duplicate reasoning reader and rely on DSH ui-chat reasoning/work-details; AIOS-only live supervision stays (OC-11).",
+      "acceptance": {
+        "check_id": "AC-OC-10",
+        "method": "owner-signoff",
+        "expected": "Owner-approved Reasoning pill target; reasoning renders via DSH (or an AIOS registered view that does not duplicate the reader); only one reasoning implementation remains."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": true,
+      "structural_gap": true,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "OC-11",
+      "area": "OC",
+      "name": "Live-agent supervision controls (Pause / Steer)",
+      "aios_symbols": [],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 3895,
+          "contains": "Supervision (primary): live agent snapshot + Pause/Steer"
+        }
+      ],
+      "claim": "Live agent snapshot with Pause and Steer controls over /project-office/agents and /project-office/control, rendered inside the ReasoningPanel.",
+      "dsh": {
+        "match": "none",
+        "packages": [],
+        "components": [],
+        "slots": [
+          "conversation.input.activity",
+          "conversation.session.header.views.actions"
+        ],
+        "note": "No documented DSH client component for live-agent pause/steer in the pinned packages; candidates are one activity control (conversation.input.activity), header action, or an AIOS Conversation View. The AIOS routes are unique."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep the supervision capability and routes; move the controls into a standard attachment point (conversation.input.activity or a registered view/header action) rather than baking them into a duplicate reasoning panel.",
+      "acceptance": {
+        "check_id": "AC-OC-11",
+        "method": "runtime-probe",
+        "expected": "Pause and Steer still call the AIOS routes and reflect state; controls render through the declared DSH attachment point; no duplicate reasoning reader is required."
+      },
+      "evidence_label": "INFERRED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "OC-12",
+      "area": "OC",
+      "name": "ContainerPanel (Open Chat Container tab)",
+      "aios_symbols": [
+        "ContainerPanel"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 3569,
+          "contains": "function ContainerPanel("
+        }
+      ],
+      "claim": "Open Chat Container tab: container record, status, session/app attachment, repo/docs/connections, policy and role grants.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-session-panel",
+            "name": "@deepseek-ai/dsh-client-ui-session-panel"
+          },
+          {
+            "dir": "ui-conversation",
+            "name": "@deepseek-ai/dsh-client-ui-conversation"
+          }
+        ],
+        "components": [
+          "SessionPanel",
+          "ActivitySection",
+          "PanelDetails"
+        ],
+        "slots": [
+          "conversation.session.panel.section",
+          "conversation.view"
+        ],
+        "note": "No DSH Container component; AIOS Container is a unique kernel object (T-885/T-889). Closest native surface is a Session panel section and/or a Conversation View target."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep the Container domain and record; surface container facts through conversation.session.panel.section and keep the Container tab as an AIOS Conversation View target.",
+      "acceptance": {
+        "check_id": "AC-OC-12",
+        "method": "runtime-probe",
+        "expected": "Container tab shows the real container record; the same facts appear in the DSH Session panel for the attached session; container CRUD/guards unchanged."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "OC-13",
+      "area": "OC",
+      "name": "Image attachments & screenshot attach",
+      "aios_symbols": [],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 7925,
+          "contains": "aiosn-chat-attachment"
+        },
+        {
+          "path": "client.js",
+          "line": 8779,
+          "contains": "function prepareScreenshotAttachment"
+        }
+      ],
+      "claim": "Attachment preview chip, image remove, attach-image input, and browser-capture screenshot attachment prepared for chat.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-attachment",
+            "name": "@deepseek-ai/dsh-client-ui-attachment"
+          },
+          {
+            "dir": "ui-chat",
+            "name": "@deepseek-ai/dsh-client-ui-chat"
+          },
+          {
+            "dir": "ui-primitives",
+            "name": "@deepseek-ai/dsh-client-ui-primitives"
+          }
+        ],
+        "components": [
+          "AttachmentRail",
+          "ComposerAttachments",
+          "MessageImages",
+          "ImageGallery",
+          "DropOverlay"
+        ],
+        "slots": [
+          "conversation.input.attachments",
+          "conversation.chat.message.images"
+        ],
+        "note": "ui-attachment owns the full draft rail, drop overlay, message images and lightbox; AIOS chip is a subset. Screen capture must use the DSH browser-use/screen.capture path (one capture stack; FM-11)."
+      },
+      "decision": "reuse-dsh",
+      "action": "Replace the custom attachment chip with ui-attachment (AttachmentRail/ComposerAttachments/MessageImages); route screenshot capture through the DSH browser-use screen.capture provider; keep only the AIOS capture route as a thin adapter if still needed.",
+      "acceptance": {
+        "check_id": "AC-OC-13",
+        "method": "runtime-probe",
+        "expected": "Attach/remove/preview/send image works through ui-attachment; message images open the DSH lightbox; screenshot capture uses the DSH provider and attaches a durable image; no second capture stack remains."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "OC-14",
+      "area": "OC",
+      "name": "Session facts panel (absent today - DSH target to wire)",
+      "aios_symbols": [],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 8065,
+          "contains": "function ChatSurface({"
+        }
+      ],
+      "claim": "Outputs, sources, environment, subagents, background jobs, shared tasks and side conversations panel: not mounted in AIOS chat today (anchor: the custom ChatSurface that omits it).",
+      "dsh": {
+        "match": "exact",
+        "packages": [
+          {
+            "dir": "ui-session-panel",
+            "name": "@deepseek-ai/dsh-client-ui-session-panel"
+          },
+          {
+            "dir": "ui-subagent",
+            "name": "@deepseek-ai/dsh-client-ui-subagent"
+          },
+          {
+            "dir": "ui-jobs",
+            "name": "@deepseek-ai/dsh-client-ui-jobs"
+          },
+          {
+            "dir": "ui-agent-team",
+            "name": "@deepseek-ai/dsh-client-ui-agent-team"
+          }
+        ],
+        "components": [
+          "SessionPanel",
+          "SessionPanelToggle",
+          "ActivitySection",
+          "EnvironmentSection",
+          "ConversationSlotPanel",
+          "JobOutputPanel",
+          "TeamModePane"
+        ],
+        "slots": [
+          "conversation.chat.aside",
+          "conversation.session.panel.section"
+        ],
+        "note": "DSH ui-session-panel + ui-subagent + ui-jobs + ui-agent-team + sidechat provide this natively; AIOS renders none of it."
+      },
+      "decision": "reuse-dsh",
+      "action": "Wire ui-session-panel (SessionPanel/SessionPanelToggle/SessionPanelActivityHub) into the DSH Conversation mounted inside Open Chat/app chats; contribute an AIOS container section; do not rebuild session facts.",
+      "acceptance": {
+        "check_id": "AC-OC-14",
+        "method": "runtime-probe",
+        "expected": "Session panel toggle is present in Open Chat; environment, subagents, shared tasks, jobs and side conversations render via DSH packages; AIOS container section appears."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": true,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "OC-15",
+      "area": "OC",
+      "name": "Deliverables turn-tail / changes review (absent today - DSH target to wire)",
+      "aios_symbols": [],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 7420,
+          "contains": "function DeliverablesApp("
+        }
+      ],
+      "claim": "Deliverables handoff cards, changed-files card, changes-review Sidebar tab and inline file links: AIOS has only an explanatory Deliverables app today; chat mounts none.",
+      "dsh": {
+        "match": "exact",
+        "packages": [
+          {
+            "dir": "ui-deliverables",
+            "name": "@deepseek-ai/dsh-client-ui-deliverables"
+          },
+          {
+            "dir": "ui-sidebar-documentpreview",
+            "name": "@deepseek-ai/dsh-client-ui-sidebar-documentpreview"
+          },
+          {
+            "dir": "ui-open-in-app",
+            "name": "@deepseek-ai/dsh-client-ui-open-in-app"
+          }
+        ],
+        "components": [
+          "DeliverablesTail",
+          "ChangedFiles",
+          "ReviewTab",
+          "PresentedFileCard",
+          "PreviewViewer",
+          "OpenInAppAction"
+        ],
+        "slots": [
+          "conversation.chat.turnTail",
+          "sidebar.right.pane.tab"
+        ],
+        "note": "ui-deliverables is shipped and pinned as the only delivery UI; AIOS custom chat cannot surface it because it does not render DSH conversation slots."
+      },
+      "decision": "reuse-dsh",
+      "action": "Wire ui-deliverables turnTail/changes-review/inline links through the DSH ChatView; retire the explanatory-only Deliverables app or keep it as developer documentation only.",
+      "acceptance": {
+        "check_id": "AC-OC-15",
+        "method": "runtime-probe",
+        "expected": "A turn that presents files shows the DSH changed-files/delivery cards and opens the changes-review right-Sidebar tab; no custom deliverables UI is added."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": true,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "OC-16",
+      "area": "OC",
+      "name": "Owner approvals / user questions / secure credential overlay (ad hoc today)",
+      "aios_symbols": [],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 12105,
+          "contains": "const renderAccessBody = "
+        }
+      ],
+      "claim": "Approvals, user questions and secure credential entry live in custom Watchdog forms/routes (Vault, Agents/Access); chat mounts no DSH approval/question overlay and no DSH secret prompt.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-approval",
+            "name": "@deepseek-ai/dsh-client-ui-approval"
+          },
+          {
+            "dir": "ui-user-questions",
+            "name": "@deepseek-ai/dsh-client-ui-user-questions"
+          },
+          {
+            "dir": "ui-secret-mask",
+            "name": "@deepseek-ai/dsh-client-ui-secret-mask"
+          }
+        ],
+        "components": [
+          "ApprovalCard",
+          "PendingApproval",
+          "ApprovalPanel",
+          "PendingQuestion",
+          "QuestionComposer",
+          "SecretText",
+          "CredentialMasks"
+        ],
+        "slots": [
+          "conversation.approval.detail"
+        ],
+        "note": "DSH ui-approval (composer-takeover approval), ui-user-questions (consent/non-secret) and the DSH credentials authorization secret prompt are the pinned family; ui-secret-mask is display-only. No second store, form or overlay framework (APP-UI-CONTRACT section 5.2)."
+      },
+      "decision": "adapt-via-slot",
+      "action": "Route approvals/user questions/secret entry through the DSH overlay family with the AI OS look; keep AIOS owner-only routes and vault semantics; never ask for secret values in chat or session history; record audit events without values (FLOW-03, INT-11, INT-12).",
+      "acceptance": {
+        "check_id": "AC-OC-16",
+        "method": "runtime-probe",
+        "expected": "An agent approval, a consent question and a credential request each render through DSH ui-approval/ui-user-questions/credential prompt with AI OS tokens; a secret value never enters chat/session history; the AIOS decision route still records the result."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": true,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "AP-01",
+      "area": "AP",
+      "name": "Browser app (ChatBrowserApp)",
+      "aios_symbols": [
+        "ChatBrowserApp"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 10136,
+          "contains": "function ChatBrowserApp("
+        }
+      ],
+      "claim": "In-desktop Browser window with address bar, native webview/iframe, screenshot-to-chat and content+chat split.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-sidebar-browser",
+            "name": "@deepseek-ai/dsh-client-ui-sidebar-browser"
+          },
+          {
+            "dir": "ui-reference",
+            "name": "@deepseek-ai/dsh-client-ui-reference"
+          },
+          {
+            "dir": "ui-conversation",
+            "name": "@deepseek-ai/dsh-client-ui-conversation"
+          }
+        ],
+        "components": [
+          "BrowserBody",
+          "BrowserController",
+          "BrowserNavigation",
+          "BrowserTitle",
+          "ElectronWebViewImpl"
+        ],
+        "slots": [
+          "conversation.view",
+          "sidebar.right.pane.tab"
+        ],
+        "note": "DSH ui-sidebar-browser is the native browser (right-Sidebar tabs); DSH browser-use providers own automation/capture. AIOS Browser is a stage window with its own chrome."
+      },
+      "decision": "adapt-via-slot",
+      "action": "Keep the stage Browser app window as the AI OS view; reuse the DSH browser/native webview implementation where possible; register Browser as a Conversation View target; side browsing uses ui-sidebar-browser; capture uses DSH browser-use (no second stack).",
+      "acceptance": {
+        "check_id": "AC-AP-01",
+        "method": "runtime-probe",
+        "expected": "Browser app opens with native webview and chat split; page navigation/screenshot still works; DSH browser-use capture path is used; no second capture stack."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "AP-02",
+      "area": "AP",
+      "name": "NativeBrowserFrame",
+      "aios_symbols": [
+        "NativeBrowserFrame"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 8812,
+          "contains": "function NativeBrowserFrame("
+        }
+      ],
+      "claim": "Native webview frame with reload token, title/address/error callbacks and iframe fallback.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-sidebar-browser",
+            "name": "@deepseek-ai/dsh-client-ui-sidebar-browser"
+          }
+        ],
+        "components": [
+          "ElectronWebViewImpl",
+          "IframeImpl",
+          "BrowserBody"
+        ],
+        "slots": [
+          "sidebar.right.pane.tab"
+        ],
+        "note": "DSH ui-sidebar-browser exports ElectronWebViewImpl/IframeImpl/BrowserBody; AIOS uses the dshDesktop.browser Electron bridge directly."
+      },
+      "decision": "adapt-via-slot",
+      "action": "Keep the native bridge; reuse DSH browser implementation classes where the DSH browser is composed; keep the AIOS fallback for web profile.",
+      "acceptance": {
+        "check_id": "AC-AP-02",
+        "method": "runtime-probe",
+        "expected": "Webview loads, postMessage/lease works, iframe fallback works when no native bridge; no duplicated capture stack."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "AP-03",
+      "area": "AP",
+      "name": "Canvas app (ChatCanvasApp)",
+      "aios_symbols": [
+        "ChatCanvasApp"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 10332,
+          "contains": "function ChatCanvasApp("
+        }
+      ],
+      "claim": "Canvas window with notes/code textareas and read-only markdown preview beside chat (local React state only).",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-code-viewer",
+            "name": "@deepseek-ai/dsh-client-ui-code-viewer"
+          },
+          {
+            "dir": "ui-sidebar-documentpreview",
+            "name": "@deepseek-ai/dsh-client-ui-sidebar-documentpreview"
+          },
+          {
+            "dir": "ui-conversation",
+            "name": "@deepseek-ai/dsh-client-ui-conversation"
+          }
+        ],
+        "components": [
+          "CodeViewer",
+          "PreviewEditor",
+          "PreviewViewer"
+        ],
+        "slots": [
+          "conversation.view",
+          "sidebar.right.pane.tab"
+        ],
+        "note": "No DSH canvas target built in; closest read-only code/file rendering is ui-code-viewer CodeViewer and ui-sidebar-documentpreview PreviewViewer. Canvas state is not persisted today."
+      },
+      "decision": "adapt-via-slot",
+      "action": "Keep the thin Canvas app; register it as a Conversation View target; use DSH CodeViewer/PreviewViewer for preview; decide persistence separately (do not claim it exists).",
+      "acceptance": {
+        "check_id": "AC-AP-03",
+        "method": "runtime-probe",
+        "expected": "Canvas opens beside the DSH ChatView; notes/code preview renders through DSH code viewer; no false persistence claim."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "AP-04",
+      "area": "AP",
+      "name": "Project Manager",
+      "aios_symbols": [
+        "ProjectManagerApp"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 10709,
+          "contains": "function ProjectManagerApp("
+        }
+      ],
+      "claim": "Projects / Goals / Telemetry views: project readiness, goal lists, cross-session token spend and daily usage bars.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-goal",
+            "name": "@deepseek-ai/dsh-client-ui-goal"
+          },
+          {
+            "dir": "ui-plan",
+            "name": "@deepseek-ai/dsh-client-ui-plan"
+          },
+          {
+            "dir": "ui-schedule",
+            "name": "@deepseek-ai/dsh-client-ui-schedule"
+          },
+          {
+            "dir": "ui-workspace",
+            "name": "@deepseek-ai/dsh-client-ui-workspace"
+          }
+        ],
+        "components": [
+          "GoalBar",
+          "GoalDock",
+          "PlanCards",
+          "PlanPreview",
+          "TaskManagerPage",
+          "WorkspaceBrowser"
+        ],
+        "slots": [
+          "main"
+        ],
+        "note": "DSH has goal strip/dock (ui-goal), plan cards (ui-plan), task/schedule manager (ui-schedule) and workspace session browser; DSH pins say do not rebuild a second project manager. AIOS read-only project-overview routes are unique; owner must decide absorb vs keep."
+      },
+      "decision": "owner-decision",
+      "action": "Owner decision: (a) absorb Projects/Goals into DSH ui-goal/ui-plan/ui-schedule/Timeline and keep only the AIOS project-overview/telemetry rollup, or (b) keep Project Manager and link to DSH goals. Do not run two goal systems silently.",
+      "acceptance": {
+        "check_id": "AC-AP-04",
+        "method": "owner-signoff",
+        "expected": "Owner-approved disposition; goals shown by the chosen owner; no duplicate goal editing in two places; telemetry rollup still works."
+      },
+      "evidence_label": "INFERRED",
+      "owner_decision_required": true,
+      "structural_gap": true,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "AP-05",
+      "area": "AP",
+      "name": "Containers app",
+      "aios_symbols": [
+        "ContainerApp"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 10373,
+          "contains": "function ContainerApp("
+        }
+      ],
+      "claim": "Container CRUD, lifecycle (active/paused/closed), session/app attach, repo/docs/connections, tool policy, role grants and effective access.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-session-panel",
+            "name": "@deepseek-ai/dsh-client-ui-session-panel"
+          },
+          {
+            "dir": "ui-conversation",
+            "name": "@deepseek-ai/dsh-client-ui-conversation"
+          }
+        ],
+        "components": [
+          "SessionPanel",
+          "ActivitySection",
+          "PanelDetails"
+        ],
+        "slots": [
+          "conversation.session.panel.section",
+          "conversation.view"
+        ],
+        "note": "No DSH Container UI; AIOS-unique kernel object (T-885/T-889). Closest native surface: conversation.session.panel.section and a Conversation View target."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep ContainerApp and owner-only container routes/guards; surface the per-session container facts through conversation.session.panel.section and a Container view target; keep /api/aios-containers owner-only.",
+      "acceptance": {
+        "check_id": "AC-AP-05",
+        "method": "test",
+        "expected": "Container API/guard tests pass unchanged; container record shows identity/artifact/revision; session panel shows the container facts."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "AP-06",
+      "area": "AP",
+      "name": "Video Reviewer",
+      "aios_symbols": [
+        "VideoReviewerApp"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 8978,
+          "contains": "function VideoReviewerApp("
+        }
+      ],
+      "claim": "ffmpeg gdigrab recording, black-capture warning, recordings/media/contact sheet/frames, review editor with timed findings, save/update/delete with revision.",
+      "dsh": {
+        "match": "none",
+        "packages": [],
+        "components": [],
+        "slots": [],
+        "note": "No DSH equivalent: DSH Inspector/Statistics observe agent behaviour, and DSH deliverables review files, not screen recordings or owner verdicts."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep Video Reviewer and its Host routes/tool; no DSH component replaces it.",
+      "acceptance": {
+        "check_id": "AC-AP-06",
+        "method": "runtime-probe",
+        "expected": "Record/stop/review/save/update/delete flow still works with revision checks and black-capture warning."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "AP-07",
+      "area": "AP",
+      "name": "Memory browser",
+      "aios_symbols": [
+        "MemoryApp"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 10825,
+          "contains": "function MemoryApp("
+        }
+      ],
+      "claim": "Knowledge library browser: list entries (title, tags, source, date, excerpt) from /project-office/state with refresh.",
+      "dsh": {
+        "match": "none",
+        "packages": [],
+        "components": [],
+        "slots": [],
+        "note": "No DSH client knowledge-browser package in the pinned roster; AIOS knowledge library is a project-office concept."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep Memory app; if DSH later exposes a knowledge/board surface, contribute it there instead of duplicating.",
+      "acceptance": {
+        "check_id": "AC-AP-07",
+        "method": "runtime-probe",
+        "expected": "Memory app lists knowledge entries and refreshes as before."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "AP-08",
+      "area": "AP",
+      "name": "Watchdog app (shell of 8 sections)",
+      "aios_symbols": [
+        "WatchdogApp"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 10884,
+          "contains": "function WatchdogApp("
+        }
+      ],
+      "claim": "Watchdog window: protections, activity, identity, vault, agents/access, connections, permissions, reviews; posture checks, auto-watch and owner actions over custom Host routes.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-approval",
+            "name": "@deepseek-ai/dsh-client-ui-approval"
+          },
+          {
+            "dir": "ui-user-questions",
+            "name": "@deepseek-ai/dsh-client-ui-user-questions"
+          },
+          {
+            "dir": "ui-secret-mask",
+            "name": "@deepseek-ai/dsh-client-ui-secret-mask"
+          },
+          {
+            "dir": "ui-connector-account",
+            "name": "@deepseek-ai/dsh-client-ui-connector-account"
+          },
+          {
+            "dir": "ui-permission-presets",
+            "name": "@deepseek-ai/dsh-client-ui-permission-presets"
+          }
+        ],
+        "components": [
+          "ApprovalCard",
+          "PendingApproval",
+          "PendingQuestion",
+          "SecretText",
+          "ConnectorAccounts",
+          "PermissionRow"
+        ],
+        "slots": [
+          "shell.overlay",
+          "settings.section"
+        ],
+        "note": "No DSH equivalent for the whole device-security/vault/governance domain; parts overlap DSH approval overlay, credential prompt, Connectors and permission presets. Current Watchdog is an ad-hoc section/forms interface and has no unified approvals inbox; owner reported approvals not visible. Structure is the gap."
+      },
+      "decision": "adapt-via-slot",
+      "action": "Keep the AIOS Watchdog domain and routes; restructure its component flow and intent routing (FLOW-03, INT-11..14): one Approvals inbox, DSH overlay family for consent/secret entry, DSH Connectors/account components where composed, DSH permission presets where applicable. No visual redesign of the desktop shell.",
+      "acceptance": {
+        "check_id": "AC-AP-08",
+        "method": "runtime-probe",
+        "expected": "All eight Watchdog sections still open; owner approvals from every source appear under one Approvals intent; vault/connection/permission actions still hit AIOS owner-only routes; no secret value exposed."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": true,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "AP-09",
+      "area": "AP",
+      "name": "API Specs & Developer Guide app",
+      "aios_symbols": [
+        "ApiSpecsApp"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 7374,
+          "contains": "function ApiSpecsApp("
+        }
+      ],
+      "claim": "Developer docs window with tabs for Developer spec, Shell, Deliverables and Runtime, manifest samples and download.",
+      "dsh": {
+        "match": "none",
+        "packages": [],
+        "components": [],
+        "slots": [],
+        "note": "Static AIOS developer documentation; no DSH component equivalent (DSH docs live with the harness/fork)."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep as developer documentation in the builder/admin surface; update stale names/lines (DRIFT-02) and point deliverables docs at ui-deliverables (OC-15).",
+      "acceptance": {
+        "check_id": "AC-AP-09",
+        "method": "runtime-probe",
+        "expected": "API Specs window opens in admin/builder and tabs render; stale content fixed or marked."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "AP-10",
+      "area": "AP",
+      "name": "DeveloperSpecTab",
+      "aios_symbols": [
+        "DeveloperSpecTab"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 7091,
+          "contains": "function DeveloperSpecTab("
+        }
+      ],
+      "claim": "Static AIOS developer specification tab (API/spec content, samples, download).",
+      "dsh": {
+        "match": "none",
+        "packages": [],
+        "components": [],
+        "slots": [],
+        "note": "Static documentation; no DSH component."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep as documentation tab; no DSH mapping required beyond content accuracy.",
+      "acceptance": {
+        "check_id": "AC-AP-10",
+        "method": "runtime-probe",
+        "expected": "Tab renders the developer spec and download still works."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "AP-11",
+      "area": "AP",
+      "name": "ShellTab",
+      "aios_symbols": [
+        "ShellTab"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 7166,
+          "contains": "function ShellTab("
+        }
+      ],
+      "claim": "Static shell architecture specification tab.",
+      "dsh": {
+        "match": "none",
+        "packages": [],
+        "components": [],
+        "slots": [],
+        "note": "Static documentation; no DSH component."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep as documentation tab; update for the intent-driven shell structure once approved.",
+      "acceptance": {
+        "check_id": "AC-AP-11",
+        "method": "runtime-probe",
+        "expected": "Tab renders the shell spec; content reflects the approved shell structure."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "AP-12",
+      "area": "AP",
+      "name": "DeliverablesTab",
+      "aios_symbols": [
+        "DeliverablesTab"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 7254,
+          "contains": "function DeliverablesTab("
+        }
+      ],
+      "claim": "Static documentation tab describing the shipped ui-deliverables contract, flow and try instructions.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-deliverables",
+            "name": "@deepseek-ai/dsh-client-ui-deliverables"
+          }
+        ],
+        "components": [
+          "DeliverablesTail",
+          "ChangedFiles",
+          "ReviewTab"
+        ],
+        "slots": [
+          "conversation.chat.turnTail",
+          "sidebar.right.pane.tab"
+        ],
+        "note": "Documentation mirrors DSH ui-deliverables; the actual component is wired in chat via OC-15, not here."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep docs tab (or point to DSH docs); the real deliverables UI is the DSH component in chat, not this tab.",
+      "acceptance": {
+        "check_id": "AC-AP-12",
+        "method": "runtime-probe",
+        "expected": "Docs tab renders; Deliverables in chat comes from DSH ui-deliverables, not from this tab."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "AP-13",
+      "area": "AP",
+      "name": "RuntimeTab",
+      "aios_symbols": [
+        "RuntimeTab"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 7305,
+          "contains": "function RuntimeTab("
+        }
+      ],
+      "claim": "Static runtime contract tab (endpoints/behaviour).",
+      "dsh": {
+        "match": "none",
+        "packages": [],
+        "components": [],
+        "slots": [],
+        "note": "Static documentation; no DSH component."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep as documentation tab; update with the integration register references.",
+      "acceptance": {
+        "check_id": "AC-AP-13",
+        "method": "runtime-probe",
+        "expected": "Tab renders runtime contract content and download works."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "AP-14",
+      "area": "AP",
+      "name": "Deliverables info app",
+      "aios_symbols": [
+        "DeliverablesApp"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 7420,
+          "contains": "function DeliverablesApp("
+        }
+      ],
+      "claim": "Explanatory Deliverables window: contract, flow, does/doesn't and try instructions; no delivery functionality.",
+      "dsh": {
+        "match": "exact",
+        "packages": [
+          {
+            "dir": "ui-deliverables",
+            "name": "@deepseek-ai/dsh-client-ui-deliverables"
+          }
+        ],
+        "components": [
+          "DeliverablesTail",
+          "ChangedFiles",
+          "ReviewTab"
+        ],
+        "slots": [
+          "conversation.chat.turnTail",
+          "sidebar.right.pane.tab"
+        ],
+        "note": "AIOS info app documents ui-deliverables but the chat does not render the real component. The real delivery surface is the DSH turn-tail."
+      },
+      "decision": "retire-aios-duplicate",
+      "action": "Retire the explanatory Deliverables app as a user surface (keep docs if needed); wire the real ui-deliverables components into chat (OC-15).",
+      "acceptance": {
+        "check_id": "AC-AP-14",
+        "method": "runtime-probe",
+        "expected": "Deliverables in chat are the DSH components; no separate \"Deliverables\" info app is presented as functionality."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "AP-15",
+      "area": "AP",
+      "name": "Design Settings app",
+      "aios_symbols": [
+        "DesignApp"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 7469,
+          "contains": "function DesignApp("
+        }
+      ],
+      "claim": "Design manager: 6 presets, dark/light, accent/contrast, glass, radius, fonts, ambient, 3 style sheets, verbosity/white-space/max-actions, 43-token table, JSON/CSS export, reset.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-theme",
+            "name": "@deepseek-ai/dsh-client-ui-theme"
+          },
+          {
+            "dir": "ui-primitives",
+            "name": "@deepseek-ai/dsh-client-ui-primitives"
+          }
+        ],
+        "components": [
+          "ThemeRuntime",
+          "AppearanceRow",
+          "FontFamilyRow",
+          "FontSizeRow",
+          "Button"
+        ],
+        "slots": [
+          "settings.section"
+        ],
+        "note": "DSH ui-theme owns light/dark/system, fonts and --dsw-*; AIOS has a richer preset/ergonomics layer intentionally separate today. Two appearance controls (footer Light + Design) and two token systems are the divergence risk."
+      },
+      "decision": "owner-decision",
+      "action": "Keep AIOS presets/ergonomics as a theme layer; bridge --dsw-* from --aios-* via ctx.theme/ui-theme so DSH components inherit the AIOS look; owner decides whether Design Settings remains the full manager or delegates appearance to DSH ui-theme.",
+      "acceptance": {
+        "check_id": "AC-AP-15",
+        "method": "token-audit",
+        "expected": "A DSH component inside Open Chat renders with AIOS palette (--dsw-* bridged); Light/Dark switches AIOS + DSH together; 43-token/preset behavior preserved; no DSH default theme overrides AIOS."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": true,
+      "structural_gap": true,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "AP-16",
+      "area": "AP",
+      "name": "NativeActionsApp (legacy/unreachable)",
+      "aios_symbols": [
+        "NativeActionsApp"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 7767,
+          "contains": "function NativeActionsApp("
+        }
+      ],
+      "claim": "Legacy native-actions window: New session, Open conversation, Open plugins, Pick folder cards; rendered only for window id actions, which no app opens.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-layout",
+            "name": "@deepseek-ai/dsh-client-ui-layout"
+          },
+          {
+            "dir": "ui-commands",
+            "name": "@deepseek-ai/dsh-client-ui-commands"
+          },
+          {
+            "dir": "ui-plugin-manager",
+            "name": "@deepseek-ai/dsh-client-ui-plugin-manager"
+          }
+        ],
+        "components": [
+          "LayoutController",
+          "CommandDirectory",
+          "PluginManagerPage"
+        ],
+        "slots": [
+          "main"
+        ],
+        "note": "Orphan dead code; would call native ctx.layout.selectPanel / ctx.uiWorkspace.pickDirectory. All four actions already exist as native DSH controls."
+      },
+      "decision": "retire-aios-duplicate",
+      "action": "Retire the orphan NativeActionsApp; expose New session / Open conversation / Open plugins / Pick folder through DSH commands or existing native controls.",
+      "acceptance": {
+        "check_id": "AC-AP-16",
+        "method": "code-inspection",
+        "expected": "NativeActionsApp is removed or unreachable with no live window; the four actions exist via DSH commands/native controls."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "AP-17",
+      "area": "AP",
+      "name": "Profile app",
+      "aios_symbols": [
+        "ProfileApp"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 9949,
+          "contains": "function ProfileApp("
+        }
+      ],
+      "claim": "Local profile window: contact edit, API key reveal/copy, plan, desktops, desktop/web profile switch, sign out, reset onboarding.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-settings-account",
+            "name": "@deepseek-ai/dsh-client-ui-settings-account"
+          },
+          {
+            "dir": "ui-primitives",
+            "name": "@deepseek-ai/dsh-client-ui-primitives"
+          }
+        ],
+        "components": [
+          "AccountSection",
+          "AccountMenu",
+          "SignInDialog",
+          "AccountAvatar"
+        ],
+        "slots": [
+          "settings.section"
+        ],
+        "note": "DSH account settings exist, but not the AIOS local profile ledger, plan/deskip and desktop/web profile switch."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep AIOS Profile and its Host route; reuse ui-primitives in the view; do not merge local profile state into the DSH account store.",
+      "acceptance": {
+        "check_id": "AC-AP-17",
+        "method": "runtime-probe",
+        "expected": "Profile edits, API key reveal/copy, plans, desktop switch and sign-out still work through /api/aios-profile."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "AP-18",
+      "area": "AP",
+      "name": "Platform Accounts / User Manager",
+      "aios_symbols": [
+        "PlatformAccountsApp"
+      ],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 9593,
+          "contains": "function PlatformAccountsApp("
+        }
+      ],
+      "claim": "Admin user ledger/search, new user, role change, disable/enable, create web profile, typed groups CRUD and membership.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-settings-account",
+            "name": "@deepseek-ai/dsh-client-ui-settings-account"
+          },
+          {
+            "dir": "ui-primitives",
+            "name": "@deepseek-ai/dsh-client-ui-primitives"
+          }
+        ],
+        "components": [
+          "AccountSection",
+          "AccountPlatformHost",
+          "SignInDialog"
+        ],
+        "slots": [
+          "settings.section"
+        ],
+        "note": "DSH account settings cover the signed-in account, not the AIOS admin ledger/groups; AIOS product/identity layer is unique."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep User Manager and admin routes; keep it out of the app-level user menu; reuse ui-primitives for controls.",
+      "acceptance": {
+        "check_id": "AC-AP-18",
+        "method": "runtime-probe",
+        "expected": "Admin user/group actions still work only for admins through /api/aios-profile; non-admin does not see it."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "WD-01",
+      "area": "WD",
+      "name": "Watchdog device-security checks (Protections / Activity / Identity)",
+      "aios_symbols": [],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 11615,
+          "contains": "const renderCheck = "
+        },
+        {
+          "path": "client.js",
+          "line": 11677,
+          "contains": "const renderSweepSection = "
+        }
+      ],
+      "claim": "Read-only Windows device-security probe rendered as check groups (protection, activity, identity) plus sweep sections, sources and items.",
+      "dsh": {
+        "match": "none",
+        "packages": [],
+        "components": [],
+        "slots": [],
+        "note": "No DSH device-security probe UI or equivalent in the pinned packages."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep the AIOS security probe and routes; render under the restructured Watchdog (FLOW-03) with the same check data.",
+      "acceptance": {
+        "check_id": "AC-WD-01",
+        "method": "runtime-probe",
+        "expected": "Protections/Activity/Identity checks and sweep still load from /aios-watchdog/security with unchanged results."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "WD-02",
+      "area": "WD",
+      "name": "Watchdog Vault (credential metadata + requests)",
+      "aios_symbols": [],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 12038,
+          "contains": "const renderVaultBody = "
+        }
+      ],
+      "claim": "Owner credential vault: credential metadata, custom vault refs, pending agent credential requests, approve/reveal/copy actions over custom forms.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-secret-mask",
+            "name": "@deepseek-ai/dsh-client-ui-secret-mask"
+          }
+        ],
+        "components": [
+          "SecretText",
+          "CredentialMasks"
+        ],
+        "slots": [],
+        "note": "DSH credentials store + authorization secret prompt own secure entry; ui-secret-mask is display-only. APP-UI-CONTRACT section 5.2: no second secret store, form or overlay framework; token minting is separate and only Watchdog may mint."
+      },
+      "decision": "adapt-via-slot",
+      "action": "Keep AIOS vault semantics/owner routes/token minting; route secret entry through the DSH credentials authorization prompt (or existing CredentialRequestPage) and events with no values; display refs via ui-secret-mask style; never put secret values in chat/session.",
+      "acceptance": {
+        "check_id": "AC-WD-02",
+        "method": "runtime-probe",
+        "expected": "Credential request shows the DSH secure overlay; value goes to the credential store; agent receives only credentialRef; no value in chat/session/log/repo; vault metadata and mint/revoke unchanged."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": true,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "WD-03",
+      "area": "WD",
+      "name": "Watchdog Agents / access approvals",
+      "aios_symbols": [],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 12105,
+          "contains": "const renderAccessBody = "
+        }
+      ],
+      "claim": "Owner Approve/Hold/Deny access approvals, agent roster and governance events rendered as custom cards over /api/watchdog-admin/approvals and /project-office/agents.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-approval",
+            "name": "@deepseek-ai/dsh-client-ui-approval"
+          },
+          {
+            "dir": "ui-user-questions",
+            "name": "@deepseek-ai/dsh-client-ui-user-questions"
+          }
+        ],
+        "components": [
+          "ApprovalCard",
+          "PendingApproval",
+          "PendingQuestion"
+        ],
+        "slots": [
+          "shell.overlay"
+        ],
+        "note": "DSH ui-approval (composer-takeover approval) and ui-user-questions (non-secret consent) are the pinned approval family; AIOS owner approvals are custom cards with no shared schema or single inbox."
+      },
+      "decision": "adapt-via-slot",
+      "action": "Keep AIOS owner-only approval records/routes; present approvals through the DSH approval overlay family with AI OS tokens; aggregate all approval sources under the intent Review approvals (FLOW-03, INT-11); record one audit event per decision.",
+      "acceptance": {
+        "check_id": "AC-WD-03",
+        "method": "runtime-probe",
+        "expected": "An access approval appears in the unified Approvals inbox and renders with ApprovalCard/PendingApproval; Approve/Hold/Deny record the same AIOS decision; decision is visible in the source flow."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": true,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "WD-04",
+      "area": "WD",
+      "name": "Watchdog Connections (staged MCP + provider status)",
+      "aios_symbols": [],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 12177,
+          "contains": "const renderConnectionsBody = "
+        }
+      ],
+      "claim": "Connections section: staged MCP connection manager, provider status, OAuth/mcp status and disable/save over owner-only routes.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-connector-account",
+            "name": "@deepseek-ai/dsh-client-ui-connector-account"
+          }
+        ],
+        "components": [
+          "ConnectorAccounts",
+          "BrowserAccounts",
+          "ConnectorAccountFactory"
+        ],
+        "slots": [],
+        "note": "DSH ui-connector-account renders connector accounts/activation; DSH Connectors own the native connector UI. AIOS staged connection records keep owner-only routes."
+      },
+      "decision": "adapt-via-slot",
+      "action": "Keep AIOS staged connection records/routes; compose ui-connector-account where DSH connectors are the source; do not create a second connector account store.",
+      "acceptance": {
+        "check_id": "AC-WD-04",
+        "method": "runtime-probe",
+        "expected": "Connection list/status/add/enable/disable still works; DSH connectors and AIOS records share one account view; no second store."
+      },
+      "evidence_label": "INFERRED",
+      "owner_decision_required": false,
+      "structural_gap": true,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "WD-05",
+      "area": "WD",
+      "name": "Watchdog Permissions (per-agent tool/MCP policy)",
+      "aios_symbols": [],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 12426,
+          "contains": "const renderPermissionsBody = "
+        }
+      ],
+      "claim": "Per-agent allow/block rules and tool policy editor over /api/aios-watchdog/permissions, with draft/dirty/save state.",
+      "dsh": {
+        "match": "closest",
+        "packages": [
+          {
+            "dir": "ui-permission-presets",
+            "name": "@deepseek-ai/dsh-client-ui-permission-presets"
+          }
+        ],
+        "components": [
+          "PermissionRow",
+          "PermissionSelect",
+          "PermissionPresetSettingsController",
+          "PermissionCatalogDirectory"
+        ],
+        "slots": [
+          "settings.section"
+        ],
+        "note": "DSH ui-permission-presets edits DSH agent permission presets, not AIOS per-agent tool/MCP policy; closest native UI is PermissionRow/PermissionSelect."
+      },
+      "decision": "owner-decision",
+      "action": "Owner to confirm: keep AIOS per-agent policy editor (reuse ui-primitives controls) or align with DSH permission presets; do not present two conflicting permission systems without an owner decision.",
+      "acceptance": {
+        "check_id": "AC-WD-05",
+        "method": "owner-signoff",
+        "expected": "Owner-approved model for permissions; effective tool/MCP policy matches the recorded rule; no conflicting presets."
+      },
+      "evidence_label": "INFERRED",
+      "owner_decision_required": true,
+      "structural_gap": true,
+      "implementation_status": "not_started",
+      "verification": null
+    },
+    {
+      "id": "WD-06",
+      "area": "WD",
+      "name": "Watchdog Reviews (review artifacts + video reviews)",
+      "aios_symbols": [],
+      "aios_evidence": [
+        {
+          "path": "client.js",
+          "line": 12627,
+          "contains": "const renderReviewsBody = "
+        },
+        {
+          "path": "client.js",
+          "line": 12509,
+          "contains": "const renderReviewArtifactCard = "
+        }
+      ],
+      "claim": "Reviews section: review artifacts (completed work, plan, security, research, verification, other) with blocker/reasoning/options/evidence and owner decision, plus video reviews.",
+      "dsh": {
+        "match": "none",
+        "packages": [],
+        "components": [],
+        "slots": [],
+        "note": "No DSH equivalent: DSH Inspector/Statistics observe behaviour, deliverables review files; owner decision records and video reviews are AIOS-unique. Owner decision UI currently appears only when an artifact cites a blocker with a source and proposes options; a plan or request alone creates no approval item (this session: plan review was invisible until a review artifact was recorded)."
+      },
+      "decision": "keep-aios-extension",
+      "action": "Keep the AIOS review-artifact + video-review ledger and its owner decision route; make it a source in the unified Approvals inbox (FLOW-03, INT-11) and surface decision status back to the source; document the blocker+options rule in the UI.",
+      "acceptance": {
+        "check_id": "AC-WD-06",
+        "method": "runtime-probe",
+        "expected": "Review artifacts with blocker+options show owner decisions in Reviews and in the unified Approvals inbox; owner decision updates the artifact and source; plain records show no owner prompt."
+      },
+      "evidence_label": "VERIFIED",
+      "owner_decision_required": false,
+      "structural_gap": false,
+      "implementation_status": "not_started",
+      "verification": null
+    }
+  ],
+  "intents": [
+    {
+      "id": "INT-01",
+      "intent": "Ask about this app",
+      "trigger": "User wants the agent to help with the app in front of them.",
+      "surface": "chat",
+      "status": "partial",
+      "components": [
+        "OC-01",
+        "OC-03",
+        "OC-04",
+        "OC-05",
+        "SH-08",
+        "SH-10"
+      ],
+      "slots": [
+        "conversation.view"
+      ],
+      "dsh": "ui-chat ChatView inside ui-conversation ConversationRoot; app context visible as a steer chip.",
+      "current": "Open Chat is a separate overlay; app windows show their own custom ChatSurface; no app-context steering/visible chip.",
+      "target": "The intent opens the embedded DSH ChatView for the active app session with a visible App suggested context chip (APP-UI-CONTRACT section 5).",
+      "check": {
+        "id": "AC-INT-01",
+        "method": "runtime-probe",
+        "expect": "From an app window, Ask about this app opens the embedded DSH ChatView with the app context chip; Remove removes it; no second composer."
+      }
+    },
+    {
+      "id": "INT-02",
+      "intent": "Chat options",
+      "trigger": "User wants model/context/tools/voice/memory or app-steer permission.",
+      "surface": "settings",
+      "status": "partial",
+      "components": [
+        "SH-10",
+        "OC-05",
+        "AP-15",
+        "SH-15"
+      ],
+      "slots": [
+        "conversation.input.model",
+        "conversation.composer"
+      ],
+      "dsh": "ui-conversation composer slots + ui-model-selection; ctx.theme for appearance; AIOS voice layer.",
+      "current": "Composer row exposes attach/session/mic/send; model/context/tools are not a focused chat-options screen; steer permission does not exist.",
+      "target": "Menu -> Chat options opens one focused screen for model/context/tools/voice/memory and app-steer permission; composer row stays minimal (APP-UI-CONTRACT sections 3-4).",
+      "check": {
+        "id": "AC-INT-02",
+        "method": "runtime-probe",
+        "expect": "Chat options screen lists only declared options; steer permission is revocable; composer row shows no model picker or option dump."
+      }
+    },
+    {
+      "id": "INT-03",
+      "intent": "App settings",
+      "trigger": "User wants settings for the current app.",
+      "surface": "settings",
+      "status": "gap",
+      "components": [
+        "SH-10",
+        "AP-15",
+        "AP-17"
+      ],
+      "slots": [
+        "settings.section"
+      ],
+      "dsh": "DSH settings sections (settings.section) where a setting is DSH-owned; app ui.json settings declared by the app.",
+      "current": "No declared per-app settings surface; app-level settings are scattered in Design, Profile, Containers and Watchdog.",
+      "target": "Menu -> App settings opens one focused screen rendering the app declared settings fields; secret values are refs only; fallback \"no settings\" reason when empty.",
+      "check": {
+        "id": "AC-INT-03",
+        "method": "runtime-probe",
+        "expect": "The intent opens a focused screen with the app declared fields only; settings persist; no free-form settings dump."
+      }
+    },
+    {
+      "id": "INT-04",
+      "intent": "Switch view",
+      "trigger": "User switches between chat, canvas, browser, artifact or another view.",
+      "surface": "view",
+      "status": "partial",
+      "components": [
+        "OC-01",
+        "OC-02",
+        "AP-01",
+        "AP-03"
+      ],
+      "slots": [
+        "conversation.view",
+        "conversation.session.header.views.actions"
+      ],
+      "dsh": "ui-conversation ConversationViewRegistry + conversation.view targets; one primary view (APP-UI-CONTRACT section 1).",
+      "current": "Open Chat pills switch custom panels; Canvas/Browser are separate desktop windows with custom chat; no DSH view targets.",
+      "target": "A single view switcher: Chat is the ui-chat target; Canvas/Browser/artifact are registered Conversation View targets; view reports focus; tab bar hides under two views.",
+      "check": {
+        "id": "AC-INT-04",
+        "method": "runtime-probe",
+        "expect": "Switching to Canvas/Browser renders a registered DSH view target in the view pane; one primary view at a time; focus is reported."
+      }
+    },
+    {
+      "id": "INT-05",
+      "intent": "Plan / subscription",
+      "trigger": "User checks plan, entitlements or desktops allowed.",
+      "surface": "settings",
+      "status": "partial",
+      "components": [
+        "AP-17",
+        "AP-18"
+      ],
+      "slots": [],
+      "dsh": "ui-settings-account AccountSection as closest DSH account surface; AIOS entitlements stay AIOS.",
+      "current": "Profile app shows plan and desktops; entitlements are AIOS-local; DSH account has no plan projection.",
+      "target": "One focused plan screen in the app menu backed by AIOS entitlements; no app can grant itself plan; paid plan buys throughput, not gate-skip.",
+      "check": {
+        "id": "AC-INT-05",
+        "method": "runtime-probe",
+        "expect": "Plan intent shows the AIOS plan/desktop allowance; changing plan still goes through the AIOS profile route."
+      }
+    },
+    {
+      "id": "INT-06",
+      "intent": "Get help / send feedback",
+      "trigger": "User needs help or wants to report a problem.",
+      "surface": "menu",
+      "status": "gap",
+      "components": [
+        "SH-10"
+      ],
+      "slots": [],
+      "dsh": "No pinned DSH help/feedback component in the client packages.",
+      "current": "No help or feedback entry in the shell; docs live in the admin-only API Specs app.",
+      "target": "One focused help/feedback screen; no app-shell admin chrome; feedback recorded without secrets.",
+      "check": {
+        "id": "AC-INT-06",
+        "method": "runtime-probe",
+        "expect": "Menu shows the help intent; it opens a focused screen with a real action; no admin links."
+      }
+    },
+    {
+      "id": "INT-07",
+      "intent": "Close app",
+      "trigger": "User closes/minimizes the app window or leaves it.",
+      "surface": "window",
+      "status": "current-works",
+      "components": [
+        "SH-05",
+        "SH-14"
+      ],
+      "slots": [],
+      "dsh": "No DSH window-manager API; AIOS window manager owns this.",
+      "current": "Window close/minimize and Player exit work.",
+      "target": "Keep current behavior; the app chat session ends cleanly and the window list updates.",
+      "check": {
+        "id": "AC-INT-07",
+        "method": "runtime-probe",
+        "expect": "Closing an app window removes it; opening the app again restores expected state; no orphan composer remains."
+      }
+    },
+    {
+      "id": "INT-08",
+      "intent": "Launch app",
+      "trigger": "User clicks an app tile, menu shortcut or sidecar entry.",
+      "surface": "desktop",
+      "status": "partial",
+      "components": [
+        "SH-07",
+        "SH-22",
+        "SH-21",
+        "SH-05",
+        "SH-16"
+      ],
+      "slots": [
+        "main",
+        "sidebar.right.pane.tab"
+      ],
+      "dsh": "Native surfaces: main keyed slots, sidebarRightTabs, ctx.commands, Conversation View targets.",
+      "current": "App grid launches 13 built-ins + registered apps into AIOS windows (or overlay for Open Chat); launch kinds are AIOS-internal.",
+      "target": "App grid stays the primary launcher; each launch kind maps to a native surface; app tile identifies its child container; Open Chat remains one click.",
+      "check": {
+        "id": "AC-INT-08",
+        "method": "runtime-probe",
+        "expect": "Every built-in and sample app launches from the grid; launch kind resolves to its declared native surface; child-container identity visible or reachable."
+      }
+    },
+    {
+      "id": "INT-09",
+      "intent": "Switch desktop (super-container workspace)",
+      "trigger": "User adds, opens or switches a virtual desktop.",
+      "surface": "desktop",
+      "status": "current-works",
+      "components": [
+        "SH-04",
+        "SH-06",
+        "AP-05",
+        "OC-12"
+      ],
+      "slots": [],
+      "dsh": "No DSH virtual-desktop component; AIOS super-container domain (T-885/T-885/T-889).",
+      "current": "Virtual desktops add/open/switch works (Free 1 / Paid 4); desktop cards list windows; container identity is not shown.",
+      "target": "Keep desktop switching; each desktop is a super container exposing identity/artifact/revision; app tiles/windows link to child containers (FLOW-04).",
+      "check": {
+        "id": "AC-INT-09",
+        "method": "runtime-probe",
+        "expect": "Add/open/switch desktop works; the desktop shows its container identity/artifact/revision; apps opened there are bound to that desktop."
+      }
+    },
+    {
+      "id": "INT-10",
+      "intent": "Open container",
+      "trigger": "User opens Containers app or the Open Chat Container tab.",
+      "surface": "container",
+      "status": "partial",
+      "components": [
+        "AP-05",
+        "OC-12",
+        "OC-01"
+      ],
+      "slots": [
+        "conversation.session.panel.section",
+        "conversation.view"
+      ],
+      "dsh": "Closest: ui-session-panel session section + Conversation View target; no DSH Container component.",
+      "current": "Containers app and Container tab render custom AIOS views; container facts are not in the DSH session panel.",
+      "target": "Container tab as an AIOS view target; container facts also in DSH session panel section; record CRUD/guards unchanged.",
+      "check": {
+        "id": "AC-INT-10",
+        "method": "runtime-probe",
+        "expect": "Container intent/tab shows the real record; the same facts appear in the session panel for the attached session; admin attach rules unchanged."
+      }
+    },
+    {
+      "id": "INT-11",
+      "intent": "Review approvals",
+      "trigger": "User wants to see and decide everything waiting for their approval.",
+      "surface": "approvals",
+      "status": "gap",
+      "components": [
+        "AP-08",
+        "WD-03",
+        "WD-02",
+        "WD-06",
+        "OC-16",
+        "WD-04"
+      ],
+      "slots": [
+        "shell.overlay",
+        "conversation.approval.detail"
+      ],
+      "dsh": "ui-approval ApprovalCard/PendingApproval, ui-user-questions PendingQuestion/QuestionComposer, DSH credentials authorization prompt, review-artifact owner decision.",
+      "current": "No single approvals inbox: DSH pending approvals take over the composer in native DSH; AIOS review artifacts show owner decisions only in Watchdog -> Reviews and only with blocker + source + options; credential requests live in Watchdog Vault; connection authorizations live in Connections. A plan/request alone creates no approval item (2026-12-31 Gate 0 approval items were invisible until hand-recorded as review artifacts).",
+      "target": "One intent and one focused screen: Watchdog -> Approvals aggregates every pending owner decision from defined sources; each item has a structured record (source, subject, evidence, options, risk, expiry, decision route); the owner decides through the DSH approval overlay family; the decision propagates to the source and one audit record (FLOW-03).",
+      "check": {
+        "id": "AC-INT-11",
+        "method": "runtime-probe",
+        "expect": "From each source class (agent approval, question, plan/gate decision artifact, credential request, connection auth) an item appears under Watchdog -> Approvals; deciding updates the source; a plain record without options is not presented as an approval; no secret value shown."
+      }
+    },
+    {
+      "id": "INT-12",
+      "intent": "Secure credential request",
+      "trigger": "An agent or app needs a password/token/access fragment.",
+      "surface": "vault",
+      "status": "partial",
+      "components": [
+        "WD-02",
+        "OC-16"
+      ],
+      "slots": [
+        "shell.overlay"
+      ],
+      "dsh": "DSH credentials authorization secret prompt (or existing CredentialRequestPage) + ui-secret-mask display; DSH credentials store.",
+      "current": "AIOS Watchdog Vault renders custom credential-request forms; custom overlays and routes; no DSH secret prompt.",
+      "target": "Secure credential overlay from the DSH overlay family, same shell look; value goes directly to the credential store; agent receives only credentialRef; events carry no values (APP-UI-CONTRACT section 5.2).",
+      "check": {
+        "id": "AC-INT-12",
+        "method": "runtime-probe",
+        "expect": "Credential request opens the secure overlay; the value never appears in chat/session/history/log/repo; the agent receives credentialRef + readiness; vault metadata/mint unchanged."
+      }
+    },
+    {
+      "id": "INT-13",
+      "intent": "Manage connections",
+      "trigger": "User reviews staged MCP connections or provider connection status.",
+      "surface": "connections",
+      "status": "partial",
+      "components": [
+        "WD-04",
+        "AP-08"
+      ],
+      "slots": [],
+      "dsh": "ui-connector-account ConnectorAccounts/BrowserAccounts/ConnectorAccountFactory; DSH Connectors.",
+      "current": "Watchdog Connections lists AIOS staged MCP records and provider status; separate from DSH connector accounts.",
+      "target": "One account view: DSH connectors where DSH is the source; AIOS staged records stay owner-only; no second connector account store.",
+      "check": {
+        "id": "AC-INT-13",
+        "method": "runtime-probe",
+        "expect": "Connections intent shows DSH connector accounts and AIOS staged records in one view; add/enable/disable works; one source of truth per connection."
+      }
+    },
+    {
+      "id": "INT-14",
+      "intent": "Manage permissions",
+      "trigger": "User edits per-agent tool/MCP allow/block policy or permission presets.",
+      "surface": "permissions",
+      "status": "partial",
+      "components": [
+        "WD-05"
+      ],
+      "slots": [
+        "settings.section"
+      ],
+      "dsh": "ui-permission-presets PermissionRow/PermissionSelect/PermissionPresetSettingsController (DSH agent presets, not identical to AIOS policy).",
+      "current": "Watchdog Permissions edits AIOS per-agent rules over owner-only routes; DSH permission presets are separate.",
+      "target": "Owner-approved single policy model; if both exist, one screen explains the relationship; effective tool/MCP access matches the recorded rule.",
+      "check": {
+        "id": "AC-INT-14",
+        "method": "owner-signoff",
+        "expect": "Owner approves the policy model; an agent tool call is allowed/blocked per the recorded rule; no conflicting preset silently overrides."
+      }
+    },
+    {
+      "id": "INT-15",
+      "intent": "Monitor agents",
+      "trigger": "User watches running/idle agents, live activity and Pause/Steer.",
+      "surface": "desktop",
+      "status": "partial",
+      "components": [
+        "SH-06",
+        "OC-11",
+        "OC-14"
+      ],
+      "slots": [
+        "conversation.session.panel.section",
+        "conversation.input.activity"
+      ],
+      "dsh": "ui-session-panel activities + ui-subagent/ui-agent-team/ui-jobs; no DSH live pause/steer client component.",
+      "current": "Agents overview lists ctx.sessions rows; live supervision lives inside the custom ReasoningPanel over /project-office/agents.",
+      "target": "Agents overview uses DSH session/subagent/agent-team facts; Pause/Steer controls attach through a standard slot; no duplicate reasoning panel required.",
+      "check": {
+        "id": "AC-INT-15",
+        "method": "runtime-probe",
+        "expect": "Agents overview and live supervision show the same agents; Pause/Steer works via the declared attachment point; DSH session panel lists subagents/jobs."
+      }
+    },
+    {
+      "id": "INT-16",
+      "intent": "Switch work mode (Developer / Player)",
+      "trigger": "User chooses Developer Mode or Player Mode.",
+      "surface": "desktop",
+      "status": "current-works",
+      "components": [
+        "SH-03",
+        "SH-14"
+      ],
+      "slots": [],
+      "dsh": "No DSH equivalent; AIOS player/developer work modes are unique.",
+      "current": "Top-strip switch changes stage and topbar; Player Mode launches a player app with pinned chat.",
+      "target": "Keep current behavior; player chat uses DSH ui-chat on the pinned session.",
+      "check": {
+        "id": "AC-INT-16",
+        "method": "runtime-probe",
+        "expect": "Developer/Player switch behaves as before; Player chat renders DSH ChatView."
+      }
+    },
+    {
+      "id": "INT-17",
+      "intent": "Voice converse",
+      "trigger": "User holds PTT or opens the voice panel.",
+      "surface": "voice",
+      "status": "partial",
+      "components": [
+        "SH-15",
+        "OC-05"
+      ],
+      "slots": [
+        "conversation.composer"
+      ],
+      "dsh": "DSH speech Remote (STT) already reused; ui-chat ChatView for transcript; ui-commands for deterministic commands; no DSH TTS/PTT UI.",
+      "current": "AIOS PTT/VOICE_MODE/TTS/voice command router and compact voice panel over custom ChatSurface; TTS calls the separate AI-OS-SHELL route.",
+      "target": "Keep AIOS voice layer; voice panel transcript is DSH ChatView; voice commands route through ui-commands; one STT path (DSH speech Remote).",
+      "check": {
+        "id": "AC-INT-17",
+        "method": "runtime-probe",
+        "expect": "PTT records/transcribes via DSH speech; voice panel shows DSH ChatView; TTS speaks; voice commands route; no second STT path."
+      }
+    },
+    {
+      "id": "INT-18",
+      "intent": "Theme & appearance",
+      "trigger": "User switches Light/Dark or edits design settings.",
+      "surface": "settings",
+      "status": "partial",
+      "components": [
+        "SH-09",
+        "AP-15",
+        "SH-01"
+      ],
+      "slots": [
+        "settings.section"
+      ],
+      "dsh": "ui-theme ThemeRuntime/AppearanceRow/FontFamilyRow/FontSizeRow; --dsw-* tokens bridged from --aios-*.",
+      "current": "AIOS tokens are scoped to the AIOS root and never touch DSH theme; footer Light toggles AIOS only; Design app is the full manager; DSH components would render DSH default inside AIOS surfaces.",
+      "target": "AIOS presets/ergonomics stay the theme layer; --dsw-* is bridged from --aios-* so DSH components inherit AIOS tokens; Light/Dark switches both; one owner for appearance.",
+      "check": {
+        "id": "AC-INT-18",
+        "method": "token-audit",
+        "expect": "DSH components inside Open Chat use the AIOS palette; Light/Dark switches AIOS + DSH together; 43 tokens/presets preserved; DSH default theme never replaces AI OS."
+      }
+    },
+    {
+      "id": "INT-19",
+      "intent": "Onboard / manage local account",
+      "trigger": "New user signs up with phone/OTP; owner edits profile or manages users/groups.",
+      "surface": "onboarding",
+      "status": "partial",
+      "components": [
+        "SH-12",
+        "AP-17",
+        "AP-18"
+      ],
+      "slots": [],
+      "dsh": "ui-settings-account onboarding/sign-in components are closest; AIOS local profile/OTP/roles/groups are unique.",
+      "current": "FrontDoor, Profile and User Manager work over AIOS Host routes; DSH account components are not used.",
+      "target": "Keep AIOS onboarding/profile/admin; reuse ui-primitives controls; do not mix DSH account state with the AIOS local ledger.",
+      "check": {
+        "id": "AC-INT-19",
+        "method": "runtime-probe",
+        "expect": "Onboarding completes; profile edits and admin user/group actions work; DSH account state untouched."
+      }
+    }
+  ],
+  "flows": [
+    {
+      "id": "FLOW-01",
+      "name": "Chat turn (Open Chat / app chat)",
+      "status": "partial",
+      "purpose": "The leverage loop: user -> one composer -> DSH session -> streaming transcript -> approvals/decisions -> deliverables -> session facts -> view tabs.",
+      "nodes": [
+        {
+          "id": "N1",
+          "label": "AI OS stage / Open Chat overlay",
+          "claims": [
+            "SH-01",
+            "OC-01"
+          ]
+        },
+        {
+          "id": "N2",
+          "label": "DSH Conversation + ChatView",
+          "claims": [
+            "OC-03",
+            "OC-04"
+          ]
+        },
+        {
+          "id": "N3",
+          "label": "DSH default composer",
+          "claims": [
+            "OC-05",
+            "OC-13"
+          ]
+        },
+        {
+          "id": "N4",
+          "label": "DSH session + streaming chat nodes",
+          "claims": [
+            "OC-04",
+            "OC-06"
+          ]
+        },
+        {
+          "id": "N5",
+          "label": "Decision / approval / question nodes",
+          "claims": [
+            "OC-07",
+            "OC-16"
+          ]
+        },
+        {
+          "id": "N6",
+          "label": "Deliverables turn-tail + changes review",
+          "claims": [
+            "OC-15"
+          ]
+        },
+        {
+          "id": "N7",
+          "label": "Session facts panel",
+          "claims": [
+            "OC-14"
+          ]
+        },
+        {
+          "id": "N8",
+          "label": "Trajectory / Statistics / Reasoning / Container views",
+          "claims": [
+            "OC-02",
+            "OC-08",
+            "OC-09",
+            "OC-10",
+            "OC-12"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "n": 1,
+          "from": "N1",
+          "to": "N2",
+          "event": "Open Open Chat or an app chat; mount the DSH Conversation inside the existing AI OS frame.",
+          "owner": "AI OS frame + DSH ui-conversation",
+          "claims": [
+            "OC-01",
+            "OC-03"
+          ],
+          "today": "custom-duplicate"
+        },
+        {
+          "n": 2,
+          "from": "N2",
+          "to": "N3",
+          "event": "User drafts and sends; one composer, queue while running, attachments/references/commands.",
+          "owner": "DSH ui-conversation InputBar/InputHub + ui-attachment/ui-reference/ui-commands",
+          "claims": [
+            "OC-05",
+            "OC-13"
+          ],
+          "today": "custom-duplicate"
+        },
+        {
+          "n": 3,
+          "from": "N3",
+          "to": "N4",
+          "event": "Prompt goes to ctx.sessions; transcript streams and renders via ui-chat.",
+          "owner": "DSH ctx.sessions + ui-chat ChatView",
+          "claims": [
+            "OC-04",
+            "OC-06"
+          ],
+          "today": "custom-duplicate"
+        },
+        {
+          "n": 4,
+          "from": "N4",
+          "to": "N5",
+          "event": "Tool approval / user question / policy decision appears as a chat node; owner decides; composer resumes.",
+          "owner": "DSH ui-approval/ui-user-questions + AIOS chat node",
+          "claims": [
+            "OC-07",
+            "OC-16"
+          ],
+          "today": "missing"
+        },
+        {
+          "n": 5,
+          "from": "N4",
+          "to": "N6",
+          "event": "Turn tail shows changed-files/delivery cards; changes-review opens in the right Sidebar.",
+          "owner": "DSH ui-deliverables + ui-sidebar-documentpreview",
+          "claims": [
+            "OC-15"
+          ],
+          "today": "missing"
+        },
+        {
+          "n": 6,
+          "from": "N4",
+          "to": "N7",
+          "event": "Session panel toggle exposes environment, subagents, shared tasks, jobs, side conversations, container.",
+          "owner": "DSH ui-session-panel + ui-subagent/ui-agent-team/ui-jobs",
+          "claims": [
+            "OC-14",
+            "OC-12"
+          ],
+          "today": "missing"
+        },
+        {
+          "n": 7,
+          "from": "N2",
+          "to": "N8",
+          "event": "View pills switch between DSH targets (Chat, Trajectory) and AIOS views (Container; Statistics/Reasoning pending owner decision).",
+          "owner": "DSH ConversationViewRegistry + AIOS view targets",
+          "claims": [
+            "OC-02",
+            "OC-08",
+            "OC-09",
+            "OC-10",
+            "OC-12"
+          ],
+          "today": "custom-duplicate"
+        }
+      ],
+      "gaps": [
+        "Custom ChatSurface/ChatThread/ChatComposer/parser render over DSH services and mount no DSH conversation slots.",
+        "No turn-tail, session panel, attachment rail, approval overlay or chat node mounts today.",
+        "Open Chat pills are a second view-tab system."
+      ],
+      "check": {
+        "id": "AC-FLOW-01",
+        "method": "runtime-probe",
+        "expect": "After slice 1: DOM shows DSH ChatView/InputBar/turnTail/sessionPanel inside the unchanged AI OS overlay; send/stop/stream/attachments/approvals/deliverables work; custom ChatThread/ChatComposer/parser are not mounted."
+      }
+    },
+    {
+      "id": "FLOW-02",
+      "name": "App session (six verbs + two-way steer)",
+      "status": "partial",
+      "purpose": "An app is a DSH plugin contributing a view target to one Conversation: Register, Render, Report focus, Request resource, Open agent chat, Declare readiness; chat steers app and app steers chat (APP-UI-CONTRACT sections 2, 5, 7.1).",
+      "nodes": [
+        {
+          "id": "N1",
+          "label": "App tile / registry entry",
+          "claims": [
+            "SH-07",
+            "SH-22"
+          ]
+        },
+        {
+          "id": "N2",
+          "label": "App window + primary view target",
+          "claims": [
+            "SH-05",
+            "SH-08",
+            "AP-01",
+            "AP-03"
+          ]
+        },
+        {
+          "id": "N3",
+          "label": "Embedded DSH Chat (one composer)",
+          "claims": [
+            "OC-03",
+            "OC-04",
+            "OC-05",
+            "OC-06"
+          ]
+        },
+        {
+          "id": "N4",
+          "label": "Focus + readiness anchor",
+          "claims": [
+            "SH-08",
+            "SH-21"
+          ]
+        },
+        {
+          "id": "N5",
+          "label": "Resource / approval request",
+          "claims": [
+            "OC-16",
+            "WD-03"
+          ]
+        },
+        {
+          "id": "N6",
+          "label": "Child-container record",
+          "claims": [
+            "AP-05",
+            "OC-12",
+            "SH-04"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "n": 1,
+          "from": "N1",
+          "to": "N2",
+          "event": "Register: app registers icon/name/group/launch kind; appears on the grid only after the registry gate.",
+          "owner": "AIOS aiosDesktopApps + DSH slots",
+          "claims": [
+            "SH-07",
+            "SH-22"
+          ],
+          "today": "works"
+        },
+        {
+          "n": 2,
+          "from": "N1",
+          "to": "N2",
+          "event": "Render: launch opens the app window/panel; the app occupies one primary view pane.",
+          "owner": "AIOS window manager + DSH View target",
+          "claims": [
+            "SH-05",
+            "SH-08"
+          ],
+          "today": "partial"
+        },
+        {
+          "n": 3,
+          "from": "N2",
+          "to": "N4",
+          "event": "Report focus: the active view reports a stable focus anchor the chat can reference.",
+          "owner": "APP-UI-CONTRACT focus anchor (to be defined via ui.json/event)",
+          "claims": [
+            "SH-08"
+          ],
+          "today": "missing"
+        },
+        {
+          "n": 4,
+          "from": "N2",
+          "to": "N3",
+          "event": "Open agent chat: app hands a conversation to the shell with its own context/session.",
+          "owner": "DSH ui-conversation ConversationRoot + ui-chat ChatView",
+          "claims": [
+            "OC-01",
+            "OC-03"
+          ],
+          "today": "custom-duplicate"
+        },
+        {
+          "n": 5,
+          "from": "N3",
+          "to": "N5",
+          "event": "Request resource: approval/credential/question opens mid-task; after decision the task continues.",
+          "owner": "DSH approval/secret overlay + AIOS owner route (FLOW-03)",
+          "claims": [
+            "OC-16",
+            "WD-03"
+          ],
+          "today": "missing"
+        },
+        {
+          "n": 6,
+          "from": "N2",
+          "to": "N4",
+          "event": "Declare readiness: app exposes plan-completeness/readiness to the shell.",
+          "owner": "APP-UI-CONTRACT readiness signal",
+          "claims": [
+            "SH-08",
+            "SH-21"
+          ],
+          "today": "missing"
+        },
+        {
+          "n": 7,
+          "from": "N3",
+          "to": "N2",
+          "event": "Two-way steer: app suggests context to chat (visible/removable chip); chat steers the app view through declared intents/tools.",
+          "owner": "ui.json intents + Conversation steer chip",
+          "claims": [
+            "SH-08",
+            "OC-01"
+          ],
+          "today": "missing"
+        },
+        {
+          "n": 8,
+          "from": "N2",
+          "to": "N6",
+          "event": "Bind the app session to its child container under the active super container; expose identity/artifact/revision.",
+          "owner": "AIOS containers (T-885/T-889/T-890)",
+          "claims": [
+            "SH-04",
+            "AP-05",
+            "OC-12"
+          ],
+          "today": "partial"
+        }
+      ],
+      "gaps": [
+        "No focus reporting, readiness signal, steer chip or permission declaration exists in AIOS apps today.",
+        "App windows split custom chat beside the app body; no embedded DSH Conversation/View target.",
+        "App registry launch kinds are not mapped to native surfaces yet."
+      ],
+      "check": {
+        "id": "AC-FLOW-02",
+        "method": "runtime-probe",
+        "expect": "For one built-in app (Browser or Canvas) and one sample child-container app: Register/Render/Report focus/Open agent chat/Request resource/Declare readiness are observable; chat steer shows a removable chip; exactly one composer; view is a DSH Conversation View target."
+      }
+    },
+    {
+      "id": "FLOW-03",
+      "name": "Owner approvals (current ad hoc flow -> target structured flow)",
+      "status": "gap",
+      "purpose": "Every owner decision - agent approvals, user questions, plan/gate decisions, credential requests, connection authorizations - is raised as a structured item, aggregated under one intent (Review approvals), decided through one overlay family, recorded once, and propagated to the source.",
+      "nodes": [
+        {
+          "id": "S1",
+          "label": "DSH pending approval (agent/tool)",
+          "claims": [
+            "OC-16"
+          ]
+        },
+        {
+          "id": "S2",
+          "label": "DSH pending user question",
+          "claims": [
+            "OC-16"
+          ]
+        },
+        {
+          "id": "S3",
+          "label": "Owner review artifact (blocker + options)",
+          "claims": [
+            "WD-06"
+          ]
+        },
+        {
+          "id": "S4",
+          "label": "Credential request",
+          "claims": [
+            "WD-02",
+            "OC-16"
+          ]
+        },
+        {
+          "id": "S5",
+          "label": "Connection authorization",
+          "claims": [
+            "WD-04"
+          ]
+        },
+        {
+          "id": "A1",
+          "label": "Watchdog -> Approvals inbox (intent Review approvals)",
+          "claims": [
+            "AP-08",
+            "WD-03"
+          ]
+        },
+        {
+          "id": "A2",
+          "label": "Structured approval item record",
+          "claims": [
+            "WD-03",
+            "WD-06"
+          ]
+        },
+        {
+          "id": "O1",
+          "label": "Owner decision (accept/decline/defer/comment)",
+          "claims": [
+            "WD-03",
+            "WD-06"
+          ]
+        },
+        {
+          "id": "R1",
+          "label": "Decision record + audit event",
+          "claims": [
+            "WD-06",
+            "WD-03"
+          ]
+        },
+        {
+          "id": "P1",
+          "label": "Propagate to source and resume",
+          "claims": [
+            "OC-16",
+            "WD-02",
+            "WD-04",
+            "WD-06"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "n": 1,
+          "from": "S1",
+          "to": "A1",
+          "event": "Agent/tool approval is raised; DSH publishes it via ctx.uiSession and takes over the composer in the DSH conversation.",
+          "owner": "DSH ui-approval",
+          "claims": [
+            "OC-16"
+          ],
+          "today": "missing"
+        },
+        {
+          "n": 2,
+          "from": "S2",
+          "to": "A1",
+          "event": "Consent question is raised; DSH ui-user-questions renders the card; never used for secret values.",
+          "owner": "DSH ui-user-questions",
+          "claims": [
+            "OC-16"
+          ],
+          "today": "missing"
+        },
+        {
+          "n": 3,
+          "from": "S3",
+          "to": "A1",
+          "event": "A plan/gate/owner decision is recorded as a review artifact. Owner prompt appears only if blocker + source + options are present; a plan markdown or request alone creates no item (2026-12-31: Gate 0 items invisible until recorded).",
+          "owner": "AIOS review_artifact store + Watchdog Reviews",
+          "claims": [
+            "WD-06"
+          ],
+          "today": "partial"
+        },
+        {
+          "n": 4,
+          "from": "S4",
+          "to": "A1",
+          "event": "Credential request is raised; today it renders in custom Watchdog Vault forms, not the DSH secret prompt.",
+          "owner": "AIOS Vault (today) -> DSH credentials authorization prompt (target)",
+          "claims": [
+            "WD-02",
+            "OC-16"
+          ],
+          "today": "custom-duplicate"
+        },
+        {
+          "n": 5,
+          "from": "S5",
+          "to": "A1",
+          "event": "Connection authorization appears in Watchdog Connections; DSH connector accounts are separate today.",
+          "owner": "AIOS staged connections (today) -> ui-connector-account/Connectors (target)",
+          "claims": [
+            "WD-04"
+          ],
+          "today": "partial"
+        },
+        {
+          "n": 6,
+          "from": "A2",
+          "to": "O1",
+          "event": "Aggregate under one intent Reviews approvals -> Watchdog -> Approvals. Today items are scattered: composer takeover (native DSH only), Watchdog Reviews, Vault, Connections; the owner asked \"where are the items for approval\" because no inbox or flow shows them.",
+          "owner": "AIOS Watchdog (new Approvals surface) + DSH overlay family",
+          "claims": [
+            "AP-08",
+            "WD-03",
+            "WD-06"
+          ],
+          "today": "missing"
+        },
+        {
+          "n": 7,
+          "from": "A2",
+          "to": "O1",
+          "event": "Each item carries the same structured fields: source, subject, summary, evidence refs, options (recommended + alternatives), risk, expiry, decision route. Review artifacts meet this; other sources are ad hoc.",
+          "owner": "AIOS approval record schema + DSH ApprovalCard/PendingApproval",
+          "claims": [
+            "WD-06",
+            "WD-03",
+            "OC-16"
+          ],
+          "today": "partial"
+        },
+        {
+          "n": 8,
+          "from": "O1",
+          "to": "R1",
+          "event": "Owner decides through the approval overlay family with AI OS look; decision recorded by the owner route (never by an agent).",
+          "owner": "DSH ui-approval + AIOS owner decision route",
+          "claims": [
+            "OC-16",
+            "WD-03",
+            "WD-06"
+          ],
+          "today": "partial"
+        },
+        {
+          "n": 9,
+          "from": "R1",
+          "to": "P1",
+          "event": "Decision propagates to the source (composer resumes, credentialRef ready, connection enabled, artifact decision recorded, gate passes) and writes one audit event with no secret values.",
+          "owner": "AIOS Host routes + DSH session state",
+          "claims": [
+            "WD-03",
+            "WD-06",
+            "WD-02",
+            "WD-04",
+            "OC-16"
+          ],
+          "today": "partial"
+        }
+      ],
+      "gaps": [
+        "No unified approvals inbox or intent; approval items appear in four different places (or nowhere).",
+        "Owner prompt only for review artifacts with blocker+source+options; plan/request approvals have no native structured object and had to be hand-recorded.",
+        "DSH ui-approval/ui-user-questions are not mounted in AIOS chat (custom chat has no slots); AIOS approvals do not use the DSH overlay family.",
+        "Credential intake is a custom form, not the DSH secret prompt; connection authorizations are separate from DSH Connectors.",
+        "No shared item schema, no state-propagation probe, no single audit record across sources.",
+        "No machine-checkable structure: \"where are the items for approval\" could not be answered by the interface."
+      ],
+      "check": {
+        "id": "AC-FLOW-03",
+        "method": "runtime-probe",
+        "expect": "Create one item from each source class (agent approval, user question, plan/gate review artifact, credential request, connection auth): each appears under Watchdog -> Approvals with the same structured fields; deciding from there updates the requesting component and writes one audit record; a plain record without options is not shown as an approval; no secret value enters session history."
+      }
+    },
+    {
+      "id": "FLOW-04",
+      "name": "Super container -> child app container -> outputs",
+      "status": "partial",
+      "purpose": "Each virtual desktop is a super container; each app launched on it is a child container; its DSH session supplies outputs, sources and workers; identity/artifact/revision stay visible in the existing UI.",
+      "nodes": [
+        {
+          "id": "D1",
+          "label": "Virtual desktop = super container",
+          "claims": [
+            "SH-04",
+            "SH-06"
+          ]
+        },
+        {
+          "id": "D2",
+          "label": "App tile = child-container launch",
+          "claims": [
+            "SH-07",
+            "SH-22",
+            "SH-21"
+          ]
+        },
+        {
+          "id": "D3",
+          "label": "Container record (identity/artifact/revision)",
+          "claims": [
+            "AP-05",
+            "OC-12"
+          ]
+        },
+        {
+          "id": "D4",
+          "label": "App window + DSH session",
+          "claims": [
+            "SH-08",
+            "OC-03",
+            "OC-04"
+          ]
+        },
+        {
+          "id": "D5",
+          "label": "Outputs / sources / workers",
+          "claims": [
+            "OC-14",
+            "OC-15"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "n": 1,
+          "from": "D1",
+          "to": "D3",
+          "event": "Desktop created/selected; its container identity, artifact and revision are recorded and shown on the desktop card.",
+          "owner": "AIOS containers + Virtual desktops",
+          "claims": [
+            "SH-04",
+            "SH-06",
+            "AP-05"
+          ],
+          "today": "partial"
+        },
+        {
+          "n": 2,
+          "from": "D2",
+          "to": "D4",
+          "event": "Launching an app on a desktop binds the app session to a child container of that super container.",
+          "owner": "AIOS app registry + containers",
+          "claims": [
+            "SH-07",
+            "SH-08",
+            "SH-22"
+          ],
+          "today": "partial"
+        },
+        {
+          "n": 3,
+          "from": "D3",
+          "to": "D4",
+          "event": "App window opens with the embedded DSH chat on the app session; container tab shows the record.",
+          "owner": "DSH ui-conversation/ui-chat + AIOS view",
+          "claims": [
+            "SH-08",
+            "OC-03",
+            "OC-12"
+          ],
+          "today": "partial"
+        },
+        {
+          "n": 4,
+          "from": "D4",
+          "to": "D5",
+          "event": "Child-container sections derive from DSH session data: outputs = deliverables/mutations/explicit deliveries; sources = attachments/references/files/search; workers = subagents/jobs/agent-team.",
+          "owner": "DSH ui-deliverables/ui-attachment/ui-reference/ui-session-panel/ui-subagent/ui-agent-team/ui-jobs",
+          "claims": [
+            "OC-14",
+            "OC-15"
+          ],
+          "today": "missing"
+        },
+        {
+          "n": 5,
+          "from": "D5",
+          "to": "D2",
+          "event": "Container artifact/revision updates flow back to the app tile and super-container view without a new design.",
+          "owner": "AIOS containers (T-885/T-889/T-890)",
+          "claims": [
+            "SH-07",
+            "AP-05"
+          ],
+          "today": "partial"
+        }
+      ],
+      "gaps": [
+        "Desktop cards do not show container identity/artifact/revision.",
+        "App launches are not bound to child-container records.",
+        "Outputs/sources/workers are not derived from DSH session data because chat mounts no DSH slots."
+      ],
+      "check": {
+        "id": "AC-FLOW-04",
+        "method": "runtime-probe",
+        "expect": "Each desktop exposes its container identity/artifact/revision; launching an app creates/attaches a child container under it; the container view lists outputs/sources/workers from the DSH session; no invented data."
+      }
+    },
+    {
+      "id": "FLOW-05",
+      "name": "Intent-driven shell menu (current ad hoc drawers -> target intent flow)",
+      "status": "gap",
+      "purpose": "The shell routes by user intent, not by an ad-hoc list of windows/settings: one Menu entry opens intents; each intent opens one focused screen; developer/admin chrome is a separate mode (APP-UI-CONTRACT sections 3, 4).",
+      "nodes": [
+        {
+          "id": "M1",
+          "label": "Footer Menu button",
+          "claims": [
+            "SH-09"
+          ]
+        },
+        {
+          "id": "M2",
+          "label": "Intent screen (Ask about this app, Chat options, App settings, Switch view, Plan, Help, Close app)",
+          "claims": [
+            "SH-10"
+          ]
+        },
+        {
+          "id": "M3",
+          "label": "Focused intent screens",
+          "claims": [
+            "OC-05",
+            "OC-02",
+            "AP-15",
+            "AP-17"
+          ]
+        },
+        {
+          "id": "M4",
+          "label": "Developer/admin surface (separate mode)",
+          "claims": [
+            "SH-11",
+            "AP-08",
+            "AP-09"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "n": 1,
+          "from": "M1",
+          "to": "M2",
+          "event": "Menu opens the intent-first screen.",
+          "owner": "AI OS outer shell",
+          "claims": [
+            "SH-09",
+            "SH-10"
+          ],
+          "today": "missing"
+        },
+        {
+          "n": 2,
+          "from": "M2",
+          "to": "M3",
+          "event": "Each intent opens one focused screen: Ask -> chat; Chat options -> composer/model/voice permission; App settings -> declared fields; Switch view -> views; Plan -> entitlements; Help -> feedback; Close -> window close.",
+          "owner": "AI OS shell + DSH settings/composer slots",
+          "claims": [
+            "SH-10",
+            "OC-05",
+            "OC-02",
+            "AP-15",
+            "AP-17"
+          ],
+          "today": "missing"
+        },
+        {
+          "n": 3,
+          "from": "M2",
+          "to": "M2",
+          "event": "The first screen is intents, not a settings list; chat options live under the Menu, not in the composer row; admin/dev controls are not in the app menu.",
+          "owner": "APP-UI-CONTRACT section 3",
+          "claims": [
+            "SH-10"
+          ],
+          "today": "missing"
+        },
+        {
+          "n": 4,
+          "from": "M2",
+          "to": "M4",
+          "event": "Developer/admin tools (Design, API Specs, Watchdog, User Manager, Containers, Memory, Starter App) stay in a developer/builder mode, not app chrome.",
+          "owner": "AI OS builder mode + DSH Settings/Plugin Manager",
+          "claims": [
+            "SH-11",
+            "AP-08",
+            "AP-09"
+          ],
+          "today": "partial"
+        },
+        {
+          "n": 5,
+          "from": "M1",
+          "to": "M2",
+          "event": "Footer contract reconciled: APP-UI-CONTRACT says Chat, PTT, Menu, User; current footer is Chat, Light, Menu, User. Owner decision before change.",
+          "owner": "AI OS outer shell",
+          "claims": [
+            "SH-09"
+          ],
+          "today": "partial"
+        }
+      ],
+      "gaps": [
+        "User drawer is a list of profile/app shortcuts/admin controls, not intent-first.",
+        "No chat options / app settings focused screens; chat options are implicit in the composer.",
+        "Admin and developer controls are mixed into the app shell (admin drawer); builder vs app shell is not separated.",
+        "Footer contents differ from the contract (Light vs PTT)."
+      ],
+      "check": {
+        "id": "AC-FLOW-05",
+        "method": "runtime-probe",
+        "expect": "Menu opens an intent list (not settings); every listed intent opens one focused screen; admin/dev chrome is absent from the app-level menu; the footer decision is recorded."
+      }
+    },
+    {
+      "id": "FLOW-06",
+      "name": "AI OS token bridge -> DSH components",
+      "status": "gap",
+      "purpose": "DSH components mounted inside AI OS surfaces inherit the owner AI OS tokens instead of DSH default theme: AIOS tokens stay the design source; --dsw-* is bridged from --aios-*; Light/Dark and presets drive both.",
+      "nodes": [
+        {
+          "id": "T1",
+          "label": "AI OS --aios-* tokens (buildAiosTokenRecords / aiosCssVariables)",
+          "claims": [
+            "AP-15",
+            "SH-01"
+          ]
+        },
+        {
+          "id": "T2",
+          "label": "DSH ui-theme ThemeRuntime / --dsw-* bridge",
+          "claims": [
+            "AP-15",
+            "SH-01"
+          ]
+        },
+        {
+          "id": "T3",
+          "label": "DSH components inside AI OS surfaces",
+          "claims": [
+            "OC-01",
+            "OC-03",
+            "OC-05"
+          ]
+        },
+        {
+          "id": "T4",
+          "label": "Light/Dark controls",
+          "claims": [
+            "SH-09",
+            "AP-15"
+          ]
+        },
+        {
+          "id": "T5",
+          "label": "Presets + ergonomics",
+          "claims": [
+            "AP-15"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "n": 1,
+          "from": "T1",
+          "to": "T2",
+          "event": "AI OS root writes --aios-* from buildAiosTokenRecords/aiosCssVariables (43 records, 6 presets, 3 style sheets).",
+          "owner": "AI OS design store",
+          "claims": [
+            "AP-15",
+            "SH-01"
+          ],
+          "today": "works"
+        },
+        {
+          "n": 2,
+          "from": "T2",
+          "to": "T3",
+          "event": "Bridge --dsw-* from --aios-* inside AI OS roots/overlay and register presets through ctx.theme/ui-theme so DSH components inherit the AI OS look.",
+          "owner": "DSH ui-theme + AIOS theme layer (new bridge)",
+          "claims": [
+            "AP-15",
+            "OC-01"
+          ],
+          "today": "missing"
+        },
+        {
+          "n": 3,
+          "from": "T3",
+          "to": "T3",
+          "event": "Mounted DSH ChatView/InputBar/markdown/approval/deliverables use --dsw-* tokens; no raw CSS or DSH default theme overrides.",
+          "owner": "DSH ui-primitives/ui-chat/ui-conversation",
+          "claims": [
+            "OC-03",
+            "OC-05"
+          ],
+          "today": "missing"
+        },
+        {
+          "n": 4,
+          "from": "T4",
+          "to": "T1",
+          "event": "Light/Dark switches AI OS and DSH together; footer Light and Design app share one appearance owner.",
+          "owner": "AIOS footer/Design + DSH ui-theme",
+          "claims": [
+            "SH-09",
+            "AP-15"
+          ],
+          "today": "partial"
+        },
+        {
+          "n": 5,
+          "from": "T5",
+          "to": "T1",
+          "event": "Presets/ergonomics remain AI OS; token audit proves --aios-* unchanged and --dsw-* derived; DSH default never replaces AI OS.",
+          "owner": "AI OS theme layer",
+          "claims": [
+            "AP-15",
+            "SH-01"
+          ],
+          "today": "missing"
+        }
+      ],
+      "gaps": [
+        "AIOS tokens are intentionally separate from --dsw-*; DSH components inside AI OS would render DSH default today.",
+        "Two appearance controls (footer Light, Design app) and no shared theme owner.",
+        "No token audit exists yet for DSH components inside AI OS surfaces."
+      ],
+      "check": {
+        "id": "AC-FLOW-06",
+        "method": "token-audit",
+        "expect": "A mounted DSH component inside Open Chat resolves AI OS palette values; Light/Dark switches both; 43 AIOS tokens/presets unchanged; DSH default theme does not override; audit recorded."
+      }
+    }
+  ],
+  "open_decisions": [
+    {
+      "claim": "SH-09",
+      "component": "Slim footer (Chat pill, Light, Menu, user chip)",
+      "decision": "owner-decision",
+      "question": "DSH has no footer API (outer shell stays AIOS). APP-UI-CONTRACT section 3 says footer is Chat, PTT, Menu, User; current footer is Chat, Light, Menu, User."
+    },
+    {
+      "claim": "SH-11",
+      "component": "Admin / Options drawer (left)",
+      "decision": "owner-decision",
+      "question": "Admin/dev tools currently live in app chrome; APP-UI-CONTRACT says developer/admin chrome is not app chrome and belongs to a shell/developer mode or DSH Settings."
+    },
+    {
+      "claim": "OC-02",
+      "component": "Open Chat 5-pill view switcher (Chat / Trajectory / Statistics / Reasoning / Container)",
+      "decision": "adapt-via-slot",
+      "question": "DSH has its own view-tab system (conversation.view targets; tab bar hides under two views; overflow via conversation.session.header.views.actions). AI OS pills are a second tab system."
+    },
+    {
+      "claim": "OC-09",
+      "component": "StatisticsPanel",
+      "decision": "retire-aios-duplicate",
+      "question": "DSH ui-chat owns turn usage (TurnUsagePanel/UsagePill/composer.dock); ui-trajectory owns timing/inspector; DSH pins say no second Statistics tab. AIOS has cross-session spend, which stays AIOS."
+    },
+    {
+      "claim": "OC-10",
+      "component": "ReasoningPanel (thinking reader)",
+      "decision": "retire-aios-duplicate",
+      "question": "DSH ui-chat owns reasoning previews/work-details modes and conversation.chat.reasoning.body; AIOS already reads the DSH work-details preference."
+    },
+    {
+      "claim": "AP-04",
+      "component": "Project Manager",
+      "decision": "owner-decision",
+      "question": "DSH has goal strip/dock (ui-goal), plan cards (ui-plan), task/schedule manager (ui-schedule) and workspace session browser; DSH pins say do not rebuild a second project manager. AIOS read-only project-overview routes are unique; owner must decide absorb vs keep."
+    },
+    {
+      "claim": "AP-15",
+      "component": "Design Settings app",
+      "decision": "owner-decision",
+      "question": "DSH ui-theme owns light/dark/system, fonts and --dsw-*; AIOS has a richer preset/ergonomics layer intentionally separate today. Two appearance controls (footer Light + Design) and two token systems are the divergence risk."
+    },
+    {
+      "claim": "WD-05",
+      "component": "Watchdog Permissions (per-agent tool/MCP policy)",
+      "decision": "owner-decision",
+      "question": "DSH ui-permission-presets edits DSH agent permission presets, not AIOS per-agent tool/MCP policy; closest native UI is PermissionRow/PermissionSelect."
+    }
+  ],
+  "next_step": "Owner review of this register + flows + intent map (Gate R1); then rebuild the plan as slices generated from claim IDs; no prose-only plan; technical spike stays first slice."
+}

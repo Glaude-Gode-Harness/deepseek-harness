@@ -1,7 +1,7 @@
 {
   "schema": "aios.evidence-acknowledgements/1",
   "planId": "aios-plugin-distribution",
-  "recordedAt": "2026-12-31T10:03:48.981Z",
+  "recordedAt": "2026-12-31T10:18:17.138Z",
   "policy": "Changed files since design.baseCommit that are not declared in design.fileStructure must be acknowledged here. Only review/audit evidence under the review-evidence roots may be acknowledged as evidence. Owner-facing governance artifacts under docs/updates/ and docs/decisions/ are NOT evidence-only: they must be acknowledged with kind \"governance-artifact\", and each must be an owner-approved decision or be covered by the latest completed-work review pass. Code, tests, specs, plans, scripts, package/config and docs outside those roots must be declared in design.fileStructure instead of being acknowledged here.",
   "allowedEvidenceRoots": [
     ".review/",
@@ -1211,6 +1211,83 @@
       "action": "create",
       "reason": "Owner-review draft plan (Gate 0, not started): Open Chat is the main app — tie DSH UI components into the existing AI OS Desktop UI (no redesign) + office-suite app pages from the owner-supplied Lumina UI template; goal G-212, tasks T-895/T-896/T-897, integration gates I0–I5, office gates O0–O5, governance/focus stop gates, sequence and open questions. No worker dispatched; no code changed.",
       "acknowledgedIn": "G-212; T-895/T-896/T-897; K-813"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-component-claims-2026-12-31/README.md",
+      "action": "create",
+      "reason": "Research stage brief: owner direction, deterministic method, findings (68 claims, 19 intents, 6 flows), Watchdog approvals structural gap (FLOW-03), intent-driven shell (FLOW-05), 8 owner decisions, honest limits.",
+      "acknowledgedIn": "T-898; G-212; K-815; Gate R1 research stage"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-component-claims-2026-12-31/COMPONENT-REGISTER.md",
+      "action": "create",
+      "reason": "Generated readable register: claim tables by area (AI OS component/evidence, target claim, actual pinned DSH match, decision, action, acceptance check), owner decisions, structural gaps, intents, flow steps.",
+      "acknowledgedIn": "T-898; G-212; K-815; Gate R1 research stage"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-component-claims-2026-12-31/register.json",
+      "action": "create",
+      "reason": "Research-stage source of truth: 68 component claims covering 42/42 top-level client.js components + shell regions/Open Chat views/Watchdog subviews; 19 intents; 6 flows; evidence lines, DSH packages/components/slots, decisions, acceptance checks.",
+      "acknowledgedIn": "T-898; G-212; K-815; Gate R1 research stage"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-component-claims-2026-12-31/dsh-component-index.json",
+      "action": "create",
+      "reason": "Pinned DSH 0.4.0-rc.1 actual source exports per package (43 packages) used to validate every cited DSH component name.",
+      "acknowledgedIn": "T-898; G-212; K-815; Gate R1 research stage"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-component-claims-2026-12-31/data-claims-shell.mjs",
+      "action": "create",
+      "reason": "Authoring data: 28 shell/frame claims (SH-01..SH-28).",
+      "acknowledgedIn": "T-898; G-212; K-815; Gate R1 research stage"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-component-claims-2026-12-31/data-claims-chat.mjs",
+      "action": "create",
+      "reason": "Authoring data: 16 Open Chat/chat-core claims (OC-01..OC-16).",
+      "acknowledgedIn": "T-898; G-212; K-815; Gate R1 research stage"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-component-claims-2026-12-31/data-claims-apps.mjs",
+      "action": "create",
+      "reason": "Authoring data: 18 app-window claims + 6 Watchdog subview claims (AP-01..AP-18, WD-01..WD-06).",
+      "acknowledgedIn": "T-898; G-212; K-815; Gate R1 research stage"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-component-claims-2026-12-31/data-intents-flows.mjs",
+      "action": "create",
+      "reason": "Authoring data: 19 intent-driven shell intents (INT-01..INT-19) and 6 component flows (FLOW-01..FLOW-06) grounded in APP-UI-CONTRACT.md.",
+      "acknowledgedIn": "T-898; G-212; K-815; Gate R1 research stage"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-component-claims-2026-12-31/build-dsh-index.mjs",
+      "action": "create",
+      "reason": "Generator for dsh-component-index.json (read-only against pinned checkout; writes only this audit folder).",
+      "acknowledgedIn": "T-898; G-212; K-815; Gate R1 research stage"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-component-claims-2026-12-31/build-register.mjs",
+      "action": "create",
+      "reason": "Generator for register.json + COMPONENT-REGISTER.md; resolves evidence lines and validates DSH names/slots/coverage.",
+      "acknowledgedIn": "T-898; G-212; K-815; Gate R1 research stage"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-component-claims-2026-12-31/verify-register.mjs",
+      "action": "create",
+      "reason": "Deterministic verifier: default validates research completeness (PASS at this commit); --completion requires every claim/flow verified with evidence (currently 74 unverified; exit 1).",
+      "acknowledgedIn": "T-898; G-212; K-815; Gate R1 research stage"
     }
   ],
   "governanceArtifactRoots": [
