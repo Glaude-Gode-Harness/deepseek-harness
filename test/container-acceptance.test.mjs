@@ -267,3 +267,40 @@ test('SEC-001: the Host guard fails closed when the container store is unavailab
   assert.equal(unresolved.info.code, 'CONTAINER-PRINCIPAL-UNRESOLVED')
   assert.equal(evaluateContainerGuard({ name: 'container_status', agent: { id: 'sess-a' } }, service(null), profileRuntime, { document: () => null }), undefined)
 })
+
+test('SEC-001: a user cannot create an unattached container and then attach another principal\'s session; session attach/detach is admin-only', async () => {
+  const { doc, id: adminContainerId } = docWith({ name: 'Admin shared', key: 'workspace:w1', attachSessionId: 'sess-admin' })
+  const userProfiles = profileFor(userAccount)
+  const svc = mutableService(doc)
+  // A user may create their own unattached container (owner usr_user0001) ...
+  const created = await handleContainersAction({}, { action: 'create', name: 'User own project', key: 'workspace:w2' }, svc, connectionStub(), userProfiles)
+  const userContainerId = created.containerId || created.container.id
+  assert.equal(created.container.owner, userAccount.id)
+  // ... but the two-step bypass is blocked: they cannot attach the admin's session to it.
+  await assert.rejects(
+    handleContainersAction({}, { action: 'attach_session', containerId: userContainerId, sessionId: 'sess-admin' }, svc, connectionStub(), userProfiles),
+    /Only an administrator can attach or detach sessions/,
+  )
+  assert.equal(containerForSession(svc.document(), 'sess-admin').id, adminContainerId, 'the admin session stays in the admin container')
+  assert.equal(svc.document().containers[userContainerId].attachments.sessions.length, 0, 'the user container gained no session')
+  // The model layer enforces the same admin-only rule (defense in depth).
+  assert.throws(
+    () => applyContainerChange(svc.document(), { action: 'attach_session', containerId: userContainerId, sessionId: 'sess-admin' }, { actor: userAccount, now: NOW, createId }),
+    /Only an administrator can attach or detach sessions/,
+  )
+  // An administrator can attach the user's own session to the user's container ...
+  const attachedByAdmin = await handleContainersAction({}, { action: 'attach_session', containerId: userContainerId, sessionId: 'sess-user' }, svc, connectionStub(), profileRuntime)
+  assert.equal(attachedByAdmin.ok, true)
+  assert.equal(containerForSession(svc.document(), 'sess-user').id, userContainerId)
+  // ... but the container owner still cannot detach it / move it: no session-to-account binding exists yet.
+  await assert.rejects(
+    handleContainersAction({}, { action: 'detach_session', containerId: userContainerId, sessionId: 'sess-user' }, svc, connectionStub(), userProfiles),
+    /Only an administrator can attach or detach sessions/,
+  )
+  assert.equal(containerForSession(svc.document(), 'sess-user').id, userContainerId)
+  // Moving a session that is already attached to another container is an administrator action.
+  const moved = await handleContainersAction({}, { action: 'attach_session', containerId: adminContainerId, sessionId: 'sess-user' }, svc, connectionStub(), profileRuntime)
+  assert.equal(moved.ok, true)
+  assert.equal(containerForSession(svc.document(), 'sess-user').id, adminContainerId)
+  assert.equal(svc.document().containers[userContainerId].attachments.sessions.some((entry) => entry.sessionId === 'sess-user'), false, 'a moved session is removed from the old container')
+})

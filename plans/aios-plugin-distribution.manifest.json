@@ -31,7 +31,15 @@
         "CAP-ENGINES",
         "CAP-META-DETAIL",
         "CAP-MARKET-INDEX",
-        "CAP-PACKAGING-POLICY"
+        "CAP-PACKAGING-POLICY",
+        "CAP-DSH-STORAGE-DOMAIN",
+        "CAP-DSH-SESSIONS",
+        "CAP-DSH-WORKSPACES",
+        "CAP-DSH-MCP-CONNECTIONS",
+        "CAP-DSH-CREDENTIAL-TEMPLATES",
+        "CAP-DSH-TOOL-GUARD",
+        "CAP-DSH-TOOL-REGISTRY",
+        "CAP-DSH-CONNECTION-FETCH"
       ],
       "status": "VERIFIED",
       "note": "Pinned local note; the source was the installed runtime, not a web page."
@@ -257,6 +265,29 @@
         "ENT-CONNECTION-OAUTH"
       ],
       "section": "drop connection_records, container_documents and container_records"
+    },
+    {
+      "title": "Pinned DSH 0.4.0-rc.1 container grounding source",
+      "kind": "external",
+      "path": "research/aios-plugin-distribution/pinned/dsh-0.4.0-rc.1-container-grounding.md",
+      "localPath": "research/aios-plugin-distribution/pinned/dsh-0.4.0-rc.1-container-grounding.md",
+      "version": "0.4.0-rc.1",
+      "versionPin": "tag dsh-v0.4.0-rc.1, commit a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "commit": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "retrievedAt": "2026-12-31",
+      "section": "Pinned DSH 0.4.0-rc.1 source excerpts (31) for storage domain, sessions, workspaces, MCP connections, credential templates, tool guard, tool registry and connection.fetch",
+      "capabilityIds": [
+        "CAP-DSH-STORAGE-DOMAIN",
+        "CAP-DSH-SESSIONS",
+        "CAP-DSH-WORKSPACES",
+        "CAP-DSH-MCP-CONNECTIONS",
+        "CAP-DSH-CREDENTIAL-TEMPLATES",
+        "CAP-DSH-TOOL-GUARD",
+        "CAP-DSH-TOOL-REGISTRY",
+        "CAP-DSH-CONNECTION-FETCH"
+      ],
+      "status": "VERIFIED",
+      "note": "Pinned source snapshot used by scripts/harness-grounding-gate.mjs to verify every dsh-contract quote; repository-relative, no host path stored."
     }
   ],
   "validationMethod": {
@@ -280,7 +311,18 @@
       "node --test test/connections.test.mjs",
       "node --test test/container-guard.test.mjs",
       "node --test test/container-acceptance.test.mjs",
-      "node research/aios-plugin-distribution/engine-proof-containers.mjs"
+      "node research/aios-plugin-distribution/engine-proof-containers.mjs",
+      "node scripts/verify.mjs",
+      "node --test test/resource-gate.test.mjs",
+      "node --test test/review-artifacts.test.mjs",
+      "node --test test/governance-graph.test.mjs",
+      "node --test test/container-artifact.test.mjs",
+      "node --test pilot/dsh-aios-artifact-inspector/test/plugin.test.mjs",
+      "node research/governance-graph/engine-proof.mjs",
+      "node research/aios-plugin-pilot/check-spec.mjs pilot/dsh-aios-artifact-inspector",
+      "node scripts/resource-gate.mjs --json",
+      "node scripts/harness-grounding-gate.mjs",
+      "node --test test/harness-grounding-gate.test.mjs"
     ],
     "checks": [
       "The plan manifest and all plan files validate against spec/plan-manifest.schema.json",
@@ -292,7 +334,9 @@
       "The composite check keeps all existing checks and adds the new gate/test commands",
       "Review-ledger controls accept the delivered ledger chain: fail(fc945d2) superseded by pass(b107584), evidence-only b107584..4658297 diff, all non-fileStructure changed files acknowledged, no unrecorded history rewrite",
       "Container/OAuth suites pass: the aios.container/1 model, lifecycle/attach/role scope, Host guard CONTAINER-* rules and fail-closed behaviour, OAuth/allowlist connection registration, and acceptance T1/T2-T3/T4/T5/T6-T7/T8 plus rename, legacy mirror authority and SEC-001 access boundary",
-      "The T-866 Container/OAuth schema package validates: container-record, containers-document and connection-oauth JSON Schemas; migration 0002 container_records/container_documents/connection_records forward and rollback; engine-proof-containers 32 schema cases, 13 runtime-alignment checks, SQL guard rejections and zero tables after rollback"
+      "The T-866 Container/OAuth schema package validates: container-record, containers-document and connection-oauth JSON Schemas; migration 0002 container_records/container_documents/connection_records forward and rollback; engine-proof-containers 32 schema cases, 13 runtime-alignment checks, SQL guard rejections and zero tables after rollback",
+      "Later delivered slices pass: resource gate 12/12 (load-time gate, machine profile, redaction, feature gates), review artifacts 8/8 (blocker/source/options, owner-only decisions, 403/409), governance graph 5/5 + engine proof (read-only SQL refusal, fail-closed parity), container artifact 4/4 (digest chain, pipeline gates), pilot plugin 15/15 + contract checker 18/18, Watchdog content-first assertions in verify.mjs",
+      "The DSH grounding gate passes: all 93 schema paths of container-record/containers-document/connection-oauth are grounded to pinned DSH 0.4.0-rc.1 commit a27af8b2726eccfcbdbffc1c79b5100248bb81bc as dsh-contract (18, verbatim pinned DSH quotes) or aios-extension (75, real AIOS citations), with 8 components and 6 runtime bindings; 51 checks, 0 failures, 22/22 grounding tests pass (1 optional strict-checkout skip unset)"
     ],
     "evidence": [
       "research/aios-plugin-distribution/research.md",
@@ -318,7 +362,25 @@
       "spec/schemas/aios-plugin-distribution/connection-oauth.schema.json",
       "spec/schemas/aios-plugin-distribution/migrations/0002_container_store.sql",
       "spec/schemas/aios-plugin-distribution/migrations/0002_container_store.rollback.sql",
-      "research/aios-plugin-distribution/engine-proof-containers.mjs"
+      "research/aios-plugin-distribution/engine-proof-containers.mjs",
+      "test/resource-gate.test.mjs",
+      "test/review-artifacts.test.mjs",
+      "test/governance-graph.test.mjs",
+      "test/container-artifact.test.mjs",
+      "pilot/dsh-aios-artifact-inspector/test/plugin.test.mjs",
+      "research/aios-plugin-pilot/check-spec.mjs",
+      "docs/decisions/2026-12-30-load-resource-gate.md",
+      "docs/decisions/2026-12-30-watchdog-review-artifacts.md",
+      "docs/decisions/2026-12-30-watchdog-content-first.md",
+      "docs/decisions/2026-12-30-container-artifact-evolution.md",
+      "docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md",
+      "docs/audits/aios-governance-graph-mvp-2026-12-30.md",
+      "docs/audits/aios-resource-gate-2026-12-30.json",
+      "research/aios-plugin-distribution/container-dsh-grounding.json",
+      "research/aios-plugin-distribution/pinned/dsh-0.4.0-rc.1-container-grounding.md",
+      "scripts/harness-grounding-gate.mjs",
+      "test/harness-grounding-gate.test.mjs",
+      "docs/audits/aios-container-dsh-grounding-2026-12-30.md"
     ]
   },
   "completionValidation": {
@@ -342,7 +404,18 @@
       "node --test test/connections.test.mjs",
       "node --test test/container-guard.test.mjs",
       "node --test test/container-acceptance.test.mjs",
-      "node research/aios-plugin-distribution/engine-proof-containers.mjs"
+      "node research/aios-plugin-distribution/engine-proof-containers.mjs",
+      "node scripts/verify.mjs",
+      "node --test test/resource-gate.test.mjs",
+      "node --test test/review-artifacts.test.mjs",
+      "node --test test/governance-graph.test.mjs",
+      "node --test test/container-artifact.test.mjs",
+      "node --test pilot/dsh-aios-artifact-inspector/test/plugin.test.mjs",
+      "node research/governance-graph/engine-proof.mjs",
+      "node research/aios-plugin-pilot/check-spec.mjs pilot/dsh-aios-artifact-inspector",
+      "node scripts/resource-gate.mjs --json",
+      "node scripts/harness-grounding-gate.mjs",
+      "node --test test/harness-grounding-gate.test.mjs"
     ],
     "checks": [
       "B-01 through B-13 pass with recorded command output",
@@ -354,7 +427,10 @@
       "Review-ledger controls pass at the reviewed HEAD: the latest completed-work pass target is HEAD or an ancestor with an evidence-only diff, no review record was deleted or rewritten, changed files are declared or acknowledged evidence, and history rewrites carry a recorded reason and content check",
       "B-14 through B-19 pass with recorded command output: node --test test/containers.test.mjs, node --test test/connections.test.mjs, node --test test/container-guard.test.mjs and node --test test/container-acceptance.test.mjs all exit 0 (35/35 pass re-run 2026-12-30)",
       "The T-866 task card PC-02 / GATE-AIOS-CONTAINER-T866 evidence is recorded: container guard denial and restore, container_status probe, legacy mirror authority and OAuth/allowlist tests, plus the independent completed-work review outcome",
-      "The T-866 schema evidence is recorded: node research/aios-plugin-distribution/engine-proof-containers.mjs exits 0 with 5 entity schemas and 2 migrations resolved, 32 schema cases, 13/13 runtime alignment, 9/9 SQL guard rejections and 0 tables after rollback; the independent T-866 schemaGate record exists and covers the Container/OAuth schemas"
+      "The T-866 schema evidence is recorded: node research/aios-plugin-distribution/engine-proof-containers.mjs exits 0 with 5 entity schemas and 2 migrations resolved, 32 schema cases, 13/13 runtime alignment, 9/9 SQL guard rejections and 0 tables after rollback; the independent T-866 schemaGate record exists and covers the Container/OAuth schemas",
+      "B-20 through B-25 pass with recorded command output: node --test test/resource-gate.test.mjs (12/12), node --test test/review-artifacts.test.mjs (8/8), node scripts/verify.mjs (content-first + review artifacts + containers), node --test test/governance-graph.test.mjs (5/5) + node research/governance-graph/engine-proof.mjs, node --test test/container-artifact.test.mjs (4/4), node --test pilot/dsh-aios-artifact-inspector/test/plugin.test.mjs (15/15) + node research/aios-plugin-pilot/check-spec.mjs pilot/dsh-aios-artifact-inspector (18/18)",
+      "Task gates PC-03 (T-881 resource gate), PC-04 (T-882 review artifacts), PC-05 (T-883 content-first), PC-06 (T-872 governance graph), PC-07 (T-874 container artifact), PC-08 (T-875 pilot plugin) each record READY evidence; the 36-test container/OAuth suites and the schema/grounding proofs are recorded under PC-02; the plan home goal G-192 and the per-task live goals are mapped in plan section 16",
+      "The DSH grounding gate and its tests pass: node scripts/harness-grounding-gate.mjs exits 0 with pass:true, 93/93 schema paths, 18 dsh-contract, 75 aios-extension, 8 components, 6 runtime bindings and 0 failures; node --test test/harness-grounding-gate.test.mjs exits 0 with 22 pass, 0 fail and 1 optional strict-checkout skip; every container parameter is grounded to pinned DSH 0.4.0-rc.1 commit a27af8b2726eccfcbdbffc1c79b5100248bb81bc and is either dsh-contract or aios-extension"
     ],
     "evidence": [
       "test/bundle-manifest-gate.test.mjs",
@@ -376,7 +452,24 @@
       ".review/gate-result-aios-plugin-distribution-t866.json",
       "research/aios-plugin-distribution/engine-proof-containers.mjs",
       "docs/audits/aios-container-schema-gate-candidate-2026-12-30.json",
-      ".review/gate-result-aios-plugin-distribution-schema-t866.json"
+      ".review/gate-result-aios-plugin-distribution-schema-t866.json",
+      "test/resource-gate.test.mjs",
+      "test/review-artifacts.test.mjs",
+      "test/governance-graph.test.mjs",
+      "test/container-artifact.test.mjs",
+      "pilot/dsh-aios-artifact-inspector/test/plugin.test.mjs",
+      "research/governance-graph/engine-proof.mjs",
+      "research/aios-plugin-pilot/check-spec.mjs",
+      "docs/audits/aios-governance-graph-mvp-2026-12-30.md",
+      "docs/audits/aios-resource-gate-2026-12-30.json",
+      "docs/audits/aios-watchdog-review-artifacts-restart-2026-12-30.json",
+      "docs/audits/aios-watchdog-content-first-restart-2026-12-30.json",
+      "docs/audits/aios-plugin-pilot-verification/",
+      "research/aios-plugin-distribution/container-dsh-grounding.json",
+      "research/aios-plugin-distribution/pinned/dsh-0.4.0-rc.1-container-grounding.md",
+      "scripts/harness-grounding-gate.mjs",
+      "test/harness-grounding-gate.test.mjs",
+      "docs/audits/aios-container-dsh-grounding-2026-12-30.md"
     ]
   },
   "planReview": {
@@ -389,10 +482,16 @@
     "reviewerIdentity": "revision 1.2 formal result passed at .review/gate-result-aios-plugin-distribution-r5.json (48 covered, 40 pass, 8 advisory, 0 blockers, exit 0). Merge coordinator: team:lead. Per-check independent identities: mechanics-r5-recheck, mechanics-final, model:repository-final, model:security-final; policy owner: human:Jason Trindade. Author/repairer: lead, session-b6fac82c-6dce-4433-bde1-ae58b046916b. Historical revision-1 failure remains at .review/gate-result-aios-plugin-distribution-r4.json. Post-r5 delta owner-confirmed 2026-12-30: r5 still holds for the evidence-driven plan/manifest edits recorded in plan §18 revision log and docs/decisions/2026-12-30-aios-plugin-inventory-scope.md; r5 is not rewritten."
   },
   "relatedBoard": {
-    "goalId": "G-199",
+    "goalId": "G-192",
     "taskIds": [
       "T-837",
-      "T-866"
+      "T-866",
+      "T-872",
+      "T-874",
+      "T-875",
+      "T-881",
+      "T-882",
+      "T-883"
     ]
   },
   "research": {
@@ -481,7 +580,13 @@
           "FLD-CONTAINER-POLICY",
           "FLD-CONTAINER-BINDINGS",
           "FLD-CONTAINER-ATTACHMENTS",
-          "FLD-CONTAINER-GRANTS"
+          "FLD-CONTAINER-GRANTS",
+          "CAP-DSH-SESSIONS",
+          "CAP-DSH-WORKSPACES",
+          "CAP-DSH-TOOL-GUARD",
+          "CAP-DSH-TOOL-REGISTRY",
+          "CAP-DSH-CONNECTION-FETCH",
+          "CON-CONTAINER-DSH-GROUNDING"
         ]
       },
       {
@@ -493,7 +598,9 @@
         "researchEntries": [
           "ENT-CONTAINERS-DOC",
           "FLD-CONTAINERS-REVISION",
-          "FLD-CONTAINER-ROLE-GRANTS"
+          "FLD-CONTAINER-ROLE-GRANTS",
+          "CAP-DSH-STORAGE-DOMAIN",
+          "CON-CONTAINER-DSH-GROUNDING"
         ]
       },
       {
@@ -505,7 +612,12 @@
         "researchEntries": [
           "ENT-CONNECTION-OAUTH",
           "FLD-CONNECTION-OAUTH",
-          "FLD-CONNECTION-ALLOWED-TOOLS"
+          "FLD-CONNECTION-ALLOWED-TOOLS",
+          "CAP-DSH-STORAGE-DOMAIN",
+          "CAP-DSH-MCP-CONNECTIONS",
+          "CAP-DSH-CREDENTIAL-TEMPLATES",
+          "CAP-DSH-CONNECTION-FETCH",
+          "CON-CONTAINER-DSH-GROUNDING"
         ]
       }
     ],
@@ -757,6 +869,173 @@
         "diagramIds": [
           "D-11"
         ]
+      },
+      {
+        "id": "W8",
+        "name": "Host resource gate, machine profile and redaction",
+        "entrypoint": "Host apply(ctx) load-time resource gate (createResourceGateRuntime().refresh()), the resource_status agent tool and node scripts/resource-gate.mjs",
+        "steps": [
+          "Start a non-blocking, coalesced, cached (~60 s) resource-gate refresh when apply(ctx) runs; the gate remains observable even when Ollama or a GPU is absent",
+          "Probe hardware (CPU, RAM, NVIDIA GPU/VRAM, workspace disk), systems (Ollama via loopback, Node, Python, Git, Docker, Watchdog availability, browser-controls sidecar), installed Ollama models with size-only fit estimates and non-internal IPv4 network identity (MAC, IPv4, netmask, subnet, default gateway)",
+          "Build the aios.resource-gate/2 report: gate status pass|degraded|fail, checks[], featureGates (gpu.acceleration, local.models, local.worker, local.firstSovereignClaim), missing[], hardware, network, networkSummary, systems, models, localModels, privacy, claimPolicy, next",
+          "After the profile store opens, record the full report in the local aios_profiles machine record (machineId, platform, arch, firstRecordedAt, lastRecordedAt, resourceReport); schedule a one-shot 5 s settle refresh that updates the machine record only when the observation changed; clear the timer on dispose",
+          "resource_status {refresh?, includeNetwork?} returns the report redacted by default (raw MAC/IPv4/netmask/CIDR/subnet/gateway replaced by [recorded in local user profile]) plus {profile: recorded/machineId/recordedAt/profileRevision or error, loadCheck: {observedAt, error}}; includeNetwork=true is owner/local display only",
+          "The profile snapshot (GET /api/aios-profile) exposes only machine metadata/booleans; raw network identifiers never appear in the snapshot, tool output, CLI output, committed evidence or logs",
+          "CLI node scripts/resource-gate.mjs supports --json, --out, --record-profile (validated, backed up under DSH storages/backups, atomic rename, post-write validation), --profile-file, --require, --include-network, --timeout; no install, pull, model load, config write or elevation"
+        ],
+        "invariants": [
+          "REQ-012 / B-20: gate.status is pass only when core hardware (CPU + memory) is readable; probe errors make it degraded and unreadable core hardware makes it fail; gateStatus is never assumed",
+          "REQ-012 / B-20: feature gates fail closed - gpu.acceleration available only when a GPU is detected; local.models available only when Ollama is running_ready and at least one model fits by size estimate; local.worker is resource_ready but enabled:false pending D-BUDGET-16 approval; local.firstSovereignClaim is blocked",
+          "REQ-013 / B-20: raw MAC/IP/gateway/subnet are local-profile-only; tool/CLI output is redacted unless includeNetwork=true and committed evidence stays redacted; no secrets, prompts or session content are returned",
+          "REQ-013 / B-20: the gate is read-only - no auto-install, no model pull/load, no config write, loopback Ollama and local probes only; Watchdog checks and the sidecar are observed, not auto-enabled",
+          "REQ-012 / B-20: the machine record is validated (aios.resource-gate/... schema, <=512 KiB) and preserved on every profile write; the profile snapshot exposes metadata/booleans only; a failed refresh returns the last cached report marked stale or a fail-closed fail report"
+        ],
+        "failureModes": [
+          "B-20: core hardware unreadable -> gate fail; probe errors -> gate degraded; missing Ollama or not running/no models/degraded -> local.models blocked; no model fits memory -> local.models blocked; GPU absent -> gpu.acceleration unavailable without blocking RAM-capable local models",
+          "B-20: refresh error -> last cached report returned with stale:true and refreshError, or a fail-closed gate.status fail report when nothing is cached; never assume resources",
+          "B-20: machine record failure (profile store unavailable, invalid report, oversized >512 KiB) -> machineReportError/profileRecord error while the gate stays observable; CLI --record-profile validates, backs up and rolls back on invalid output",
+          "B-20: CLI --require on an unmet requirement -> non-zero; a tool/CLI argument shape other than {refresh?, includeNetwork?} is rejected by the tool schema"
+        ],
+        "diagramIds": [
+          "D-12"
+        ]
+      },
+      {
+        "id": "W9",
+        "name": "Watchdog review artifacts, owner decision and Reviews UI",
+        "entrypoint": "GET/HEAD/POST /api/aios-review-artifacts (owner route) and the review_artifact agent tool; Watchdog -> Reviews UI",
+        "steps": [
+          "Record a review artifact through review_artifact (record default, list, get, update, delete) or the owner route; the agent tool always records recordedBy desktop-agent and never offers owner decision actions",
+          "Validate kind (completed_work|plan|security|research|verification|other), verdict (pass|fail|blocked|changes|info), title, reviewer (default desktop-agent), summary/findings, blocker, reasoning, options (recommended plus 2-5 alternatives, 3-6 entries, exactly one recommended), evidenceRefs/artifactPath/artifactSha256, counts/blockingIds, target/base/plan/subject/source; reject absolute/local paths and parent-directory segments",
+          "No fabricated blockers: options require a non-empty blocker and a blocker requires a source (evidenceRefs, artifactPath or blockingIds); an artifact with no blocker/source/options records decisionRequested:false and owner decision actions are refused (409)",
+          "Persist in the single aios_review_artifacts document {version:1, revision, artifacts[]} with optimistic expectedRevision (stale -> 409); content updates pin the owner decision and cannot remove the accepted option (409)",
+          "Owner decisions through the owner route: accept stores the chosen optionId (default recommended) with status accepted, decidedBy owner, decidedAt; decline/defer clear the choice; comment appends to decision.comments without changing the status; agent decision actions are refused 403",
+          "Watchdog -> Reviews renders Review artifacts above Video reviews with independent loaders/errors, cards (metadata, summary, blocker, reasoning, findings, options with Recommended badge and per-option Accept, counts, blocking ids, evidence, digest) and an owner decision panel only when decisionRequested is true; plain records show no owner prompt",
+          "review_artifact is a review-step surface that supplements - never replaces - the independent review gate, review ledger and evidence"
+        ],
+        "invariants": [
+          "REQ-012 / B-21: options require a blocker; a blocker requires a source; a plain record has decisionRequested:false and refuses owner decision actions 409; no manufactured blocker or unjustified owner prompt",
+          "REQ-012 / B-21: owner decisions are owner-only - the agent tool always records desktop-agent and accept/decline/defer/comment through the tool are refused 403; the owner route sets recordedBy owner unless the body explicitly marks desktop-agent",
+          "REQ-012 / B-21: accept chooses one of the artifact options (default the recommended option); decline/defer clear the choice; comment appends without changing the decision; content updates pin the decision and cannot remove the accepted option (409); stale expectedRevision -> 409",
+          "REQ-013 / B-21: evidenceRefs/artifactPath are repo-relative or http(s) only (no absolute/local paths or parent segments); artifactSha256 is a 64-hex digest; no secret values are stored; the artifact never claims a pass the review gate did not give"
+        ],
+        "failureModes": [
+          "B-21: 400 invalid kind/verdict/option shape (fewer than 3 or more than 6 options, not exactly one recommended, duplicate option ids), options without a blocker/source, unsourced blocker, unsafe path or bad digest, invalid JSON",
+          "B-21: 403 agent decision actions; 404 unknown artifact; 409 stale revision, plain-record decision request, or removing the option the owner accepted; 503 review-artifacts store unavailable; 400 unknown action; 405 non-GET/HEAD/POST",
+          "B-21: Watchdog Reviews shows independent errors for review artifacts vs video reviews; a blocker recorded without options notes that no owner decision is requested"
+        ],
+        "diagramIds": [
+          "D-13"
+        ]
+      },
+      {
+        "id": "W10",
+        "name": "Governance graph derived build, parity and read-only query",
+        "entrypoint": "node scripts/governance-graph.mjs build|status|parity|get|neighbors|find|coverage|sql (lib/governance-graph.js)",
+        "steps": [
+          "Read settings/governance-graph.json (expected pinned-source counts, pins path, status vocabulary) and the governance pin manifest docs/audits/aios-governance-container-pins-2026-12-30.json",
+          "Require a pinned sources root; verify pinned source directories and git HEADs against the pin manifest (pin drift fails the build) and require the AGAF/Agile AI Foundation associations",
+          "Project the pinned AIOS Governing Documents, AGF/TRACE/AGAF standards, FlowGate static source model and read-only FlowGate live state, AIOS enforcement evidence (review ledger/gate results/baseline/reference manifests/aios_containers), owner decisions and container artifact revisions into a derived node:sqlite property graph",
+          "Build atomically with a single writer, deterministic content digest and build/parity records; count-drift or build errors fail closed and retain the prior DB if present",
+          "Record integrity checks and gaps (FlowGate nodes source-only, untyped/unresolved governing-docs references, SOURCE NOT CLEAN caveat, guard denials unpersisted, no ExecutionEvent ledger, empty crosswalks); never invent crosswalk mappings",
+          "Read-only commands status, parity, get, neighbors, find, coverage open the SQLite database read-only; sql accepts exactly one SELECT or WITH statement and no semicolons",
+          "Container artifact revisions are ingested read-only with digest-chain verification failing closed; no daemon, no web write API and no FlowGate ledger key is read"
+        ],
+        "invariants": [
+          "REQ-012 / B-23: the graph is a derived, rebuildable projection - pinned sources and the review/artifact records remain authority; the DB is disposable and never a source of truth",
+          "REQ-012 / B-23: single-writer build, read-only consumers; node:sqlite and Node built-ins only; no external dependency, no daemon, no write API",
+          "REQ-013 / B-23: read-only SQL accepts only a single SELECT or WITH statement with no semicolons; writes, DDL, PRAGMA and multi-statement SQL are rejected; the DB is opened read-only",
+          "REQ-013 / B-23: keyless and secret-free - no FlowGate ledger key read, evidence references only (locator + content hash), no secret values or private bodies; FlowGate static nodes stay status source-only and DESIGN labels mark unratified mappings",
+          "REQ-012 / B-23: deterministic build identity/digest; count drift, duplicate nodes, missing edge endpoints or pin drift fail closed and retain the prior DB; parity reports integrity checks and recorded gaps"
+        ],
+        "failureModes": [
+          "B-23: missing sources root, missing/invalid settings or pin manifest, missing pinned source directory, missing association or pin drift -> build errors and non-zero; prior DB retained",
+          "B-23: duplicate node_id, invalid status, missing edge endpoint, node below the pinned node engine requirement, count drift -> build fails closed; graphReadOnlySql rejects non-SELECT/WITH or semicolon/multi-statement SQL",
+          "B-23: missing database or invalid node id -> read command reports an error; malformed container artifact ledger or digest-chain mismatch -> graph build fails closed; a stale/partial DB is never presented as current parity"
+        ],
+        "diagramIds": [
+          "D-14"
+        ]
+      },
+      {
+        "id": "W11",
+        "name": "Container artifact revisions and pipeline gates",
+        "entrypoint": "node scripts/container-artifact.mjs record|list|verify (lib/container-artifact.js, settings/container-artifact-pipeline.json)",
+        "steps": [
+          "Read the observed aios.container/1 record from the local aios_containers store and the keyless FlowGate state (project, config, ledger entries, active change); never read a FlowGate ledger key",
+          "Load the pipeline definitions from settings/container-artifact-pipeline.json; each step carries the outcome, required[] to produce it, validation[] (FlowGate checks + owner approval where human) and the FlowGate gate/approval",
+          "Map the observed container to the candidate container-loop role (repo-container via aios:design:repo-container from resources.repo; DESIGN candidate until aios.container/1 carries kind/parent/members)",
+          "Build an aios.container-artifact/1 revision with containerId, revision, previousDigest, observed container snapshot, FlowGate stage/stageStatus/change/ledger head, role, evidence refs with hashes, gate {id, label, approval, outcome, required[], validation[], checks[], status, validated, validationEvidence} and a digest over the canonical record excluding digest",
+          "Append the revision to the append-only local ledger $DSH_HOME/aios/container-artifacts.jsonl only when the observed material changed (or --force); revisions are never rewritten",
+          "verify checks the schema, every per-record digest, monotonically chained revisions for each container and previousDigest linkage; list shows recorded revisions; the governance graph ingests revisions read-only with the same fail-closed chain check"
+        ],
+        "invariants": [
+          "REQ-012 / B-24: aios_containers stays the live mutable source (revision increments in place); aios.container-artifact/1 revisions are immutable snapshots in an append-only ledger, never rewritten, chained by digest + previousDigest",
+          "REQ-012 / B-24: a gate passes only when the outcome exists and validation evidence is present; validated is false and validationEvidence is empty when the observed pipeline point has not satisfied the gate; a resource-ready or stage-active observation is not gate approval",
+          "REQ-013 / B-24: keyless and secret-free - no FlowGate ledger key read, no secret values, evidence references with hashes only, no fabricated runtime facts or execution events",
+          "REQ-012 / B-24: role mapping is a DESIGN candidate; pipeline step/gate definitions align with FlowGate process ownership and the container loop runtime authority; runtime bindings stay 0 until observed execution events exist"
+        ],
+        "failureModes": [
+          "B-24: missing container record, malformed container store/FlowGate state/artifact ledger, unsupported pipeline schema or empty steps -> error; container record without an id -> error",
+          "B-24: digest mismatch, previousDigest mismatch, non-monotonic revision or malformed record -> verify reports problems; append without --force when the observed fingerprint is unchanged writes no duplicate revision",
+          "B-24: pipeline step with gate omitted -> unknown gate block (validated:false); missing pipeline file -> error; a tampered ledger fails verify rather than being silently accepted"
+        ],
+        "diagramIds": [
+          "D-15"
+        ]
+      },
+      {
+        "id": "W12",
+        "name": "Watchdog content-first window and footer chat launcher",
+        "entrypoint": "Watchdog window render (windowUsesContentChatSplit and renderWindowBody in client.js) and the shell footer Chat launcher (data-testid=\"aios-chat-launcher\")",
+        "steps": [
+          "Open Watchdog as a maximized window; windowUsesContentChatSplit excludes watchdog so no embedded chat pane, ChatSurface or chat split is created",
+          "renderWindowBody renders Watchdog as .aiosn-split-app.is-content-only > .aiosn-companion-pane > .aiosn-content-scroll with data-aiosn-content-only=watchdog; the Watchdog content fills the window and the full desktop stage when the Open Chat overlay is closed",
+          "Chat opens on demand from the slim footer Chat launcher, which toggles the full-height Open Chat side overlay (aria-pressed while open; no duplicate Watchdog-only chat pane or composer)",
+          "Closing the Open Chat overlay returns the maximized Watchdog window to the full stage; other window apps (Project Manager, Container, Video Reviewer, Profile, Memory, API Specs, Design Settings, Deliverables, registered window apps, sidecar) keep their chat + content split",
+          "App-aware chat / container-agent binding remains the recorded T-884 target architecture and is not implemented by this slice"
+        ],
+        "invariants": [
+          "REQ-012 / B-22: Watchdog is content-first - no embedded chat pane, no ChatSurface and no chat split by default; the Watchdog content fills the maximized window and the full stage when the overlay is closed",
+          "REQ-012 / B-22: the only chat entry point for Watchdog is the footer Chat launcher / Open Chat side overlay; no duplicate Watchdog-only chat or composer is added; other window apps keep their existing splits unchanged",
+          "REQ-012 / B-22: the footer keeps no chat input, textarea, session select, Stop or Send; the Chat launcher pill remains the centered footer control",
+          "REQ-013 / B-22: T-884 app-aware chat, container-agent binding and reading app state are not claimed; the change is a client layout fix verified by verify.mjs assertions and the live restart record"
+        ],
+        "failureModes": [
+          "B-22: Watchdog included in the content-split list, an embedded ChatSurface/ChatComposer in the content-only renderer, or a missing footer Chat launcher -> verify.mjs assertions fail",
+          "B-22: opening the footer Chat overlay still takes side space from the maximized Watchdog window by design; full-stage Watchdog requires closing the overlay (documented limitation, not a failure)",
+          "B-22: T-884 app-aware chat/container-agent binding is not implemented and is reported as a target only, never as delivered"
+        ],
+        "diagramIds": [
+          "D-16"
+        ]
+      },
+      {
+        "id": "W13",
+        "name": "Pilot plugin on pinned DSH 0.2.1-rc.5 and /aios-artifacts",
+        "entrypoint": "pilot/dsh-aios-artifact-inspector (host plugin manifest, cordis.patch.yml, lib/index.js, README) with research/aios-plugin-pilot/check-spec.mjs pilot/dsh-aios-artifact-inspector and node --test pilot/dsh-aios-artifact-inspector/test/plugin.test.mjs",
+        "steps": [
+          "Validate package.json against the pinned DSH 0.2.1-rc.5 host-only plugin contract: dsh.manifestVersion 1, dsh.bundle.patch, engines.dsh >=0.2.1-rc.5 <0.3.0, main/exports host entry, files and test script",
+          "Validate cordis.patch.yml as a top-level insert row (id aios-artifact-inspector, name dsh-aios-artifact-inspector) and lib/index.js as plain ESM using Node builtins only with name, inject and apply exports",
+          "apply(ctx) mounts the read-only /aios-artifacts command through optional ctx.inject([commands], ...) and returns the disposer for cleanup; the host stays healthy when commands is unavailable or registration fails",
+          "The /aios-artifacts handler resolves the local container artifact ledger (config.artifactFile > AIOS_CONTAINER_ARTIFACTS > DSH_HOME/homedir default), summarizes the latest aios.container-artifact/1 revision per container, reports malformed lines without throwing, never creates the file, never writes and never uses the network",
+          "The independent checker runs 18 static contract checks; the isolated verifier installs the plugin into a new aios-pilot profile on the pinned home, checks --dump-config, boots the pinned runtime with --no-open --port 0, checks HTTP 200, runs the checker and 15 unit tests, and leaves other profiles/FlowGate/daily untouched",
+          "Honest boundary: the pilot proves workers can build a plugin against the pinned contract; machine superadmin/worker identities, dependency Container records and execution events remain DESIGN-only and are not claimed"
+        ],
+        "invariants": [
+          "REQ-012 / B-25: the plugin uses the pinned DSH 0.2.1-rc.5 host-only contract only (manifestVersion 1, insert-row patch, plain ESM name/inject/apply, optional commands inject); no 0.4-only API is required",
+          "REQ-013 / B-25: /aios-artifacts is read-only and keyless - no write, no file creation, no network, never throws out of the handler; missing/malformed/unreadable ledger is reported as text",
+          "REQ-012 / B-25: the command is registered only when the commands service is available and its registration is disposed on cleanup; the handler summarizes latest revision per container sorted by container; ledger path resolution order is config, env, DSH_HOME/homedir",
+          "REQ-013 / B-25: verification is isolated to a new pinned profile; the launch token is redacted in evidence; the pre-existing --dump-config-schema exit 1 is attributed to shipped preset diagnostics, not the plugin; DESIGN-only superadmin/worker claims are not made"
+        ],
+        "failureModes": [
+          "B-25: manifest/patch/export/engine mismatch, 0.4-only API, non-builtin dependency or missing cleanup -> contract checker or unit tests fail",
+          "B-25: commands service unavailable or registration throws -> plugin stays healthy and apply does not throw; a missing ledger returns success text and creates no file; malformed lines are reported and valid records still summarized; an unreadable path is handled",
+          "B-25: pinned-profile verification deviations are recorded honestly - link: install needs -w on that profile; --dump-config-schema exits 1 from pre-existing shipped preset diagnostics; no paper conformance claim"
+        ],
+        "diagramIds": [
+          "D-17"
+        ]
       }
     ],
     "diagrams": [
@@ -874,6 +1153,66 @@
           "W7"
         ],
         "anchor": "8.13 OAuth MCP connections and allowedTools"
+      },
+      {
+        "id": "D-12",
+        "kind": "sequence",
+        "type": "mermaid",
+        "caption": "Load-time resource gate, resource_status refresh, 5 s settle refresh, machine-profile recording and default redaction of network identifiers",
+        "workflowIds": [
+          "W8"
+        ],
+        "anchor": "8.15 Resource gate"
+      },
+      {
+        "id": "D-13",
+        "kind": "sequence",
+        "type": "mermaid",
+        "caption": "Review artifact record (agent tool/owner route), no-fabricated-blocker validation, owner decision and Watchdog Reviews rendering",
+        "workflowIds": [
+          "W9"
+        ],
+        "anchor": "8.16 Watchdog review artifacts"
+      },
+      {
+        "id": "D-14",
+        "kind": "flowchart",
+        "type": "mermaid",
+        "caption": "Governance graph derived build, fail-closed parity, read-only queries and SQL refusal",
+        "workflowIds": [
+          "W10"
+        ],
+        "anchor": "8.17 Governance graph"
+      },
+      {
+        "id": "D-15",
+        "kind": "state",
+        "type": "mermaid",
+        "caption": "Container artifact revision chain: observed container + FlowGate stage -> digest + previousDigest -> append-only revision and gate validated state",
+        "workflowIds": [
+          "W11"
+        ],
+        "anchor": "8.18 Container artifact"
+      },
+      {
+        "id": "D-16",
+        "kind": "flowchart",
+        "type": "mermaid",
+        "caption": "Watchdog content-first rendering and the footer Chat launcher / Open Chat overlay path",
+        "workflowIds": [
+          "W12"
+        ],
+        "anchor": "8.19 Watchdog content-first"
+      },
+      {
+        "id": "D-17",
+        "kind": "sequence",
+        "type": "mermaid",
+        "caption": "Pilot plugin pinned DSH 0.2.1-rc.5 contract checks, /aios-artifacts command and isolated-profile verification",
+        "workflowIds": [
+          "W13"
+        ],
+        "anchor": "8.20 Pilot plugin"
       }
     ],
     "fileStructure": [
@@ -908,6 +1247,15 @@
         "requirements": [
           "REQ-010",
           "REQ-012"
+        ]
+      },
+      {
+        "path": "docs/DEVELOPER_API.md",
+        "action": "modify",
+        "responsibility": "Developer API guide updated for the delivered resource gate / resource_status / machine profile, /api/aios-review-artifacts and review_artifact, governance-graph and container-artifact CLIs, pilot /aios-artifacts, and the current Host routes, storage domains, tools and guards",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
         ]
       },
       {
@@ -2058,6 +2406,44 @@
           "REQ-012",
           "REQ-013"
         ]
+      },
+      {
+        "path": "research/aios-plugin-distribution/container-dsh-grounding.json",
+        "action": "create",
+        "responsibility": "T-866 DSH grounding map: all 93 enumerated logical schema paths of the three Container/OAuth schemas classified dsh-contract (18, verbatim pinned DSH quote) or aios-extension (75, real AIOS citation), with 8 DSH components and 6 runtime bindings pinned to DSH 0.4.0-rc.1 commit a27af8b2…",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "research/aios-plugin-distribution/pinned/dsh-0.4.0-rc.1-container-grounding.md",
+        "action": "create",
+        "responsibility": "Pinned DSH 0.4.0-rc.1 source snapshot (tag dsh-v0.4.0-rc.1, commit a27af8b2…; 31 verbatim excerpts) used by the grounding gate to verify every dsh-contract quote; no host paths or secrets",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "scripts/harness-grounding-gate.mjs",
+        "action": "create",
+        "responsibility": "Harness grounding gate: enumerates all 93 schema paths of container-record/containers-document/connection-oauth and requires each exactly once in the grounding map as dsh-contract (verbatim pinned DSH quote verified against the snapshot) or aios-extension (real AIOS source citation); portable default, optional strict --source checkout, fails closed on coverage/classification/citation/pin/tamper/host-path errors",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "test/harness-grounding-gate.test.mjs",
+        "action": "create",
+        "responsibility": "23 grounding-gate tests: enumerator path counts, portable pass on the real repository and copied root, coverage/duplicate/classification/citation/tamper/pin/host-path failures, optional manifest pin check, strict --source mode on a fixture checkout and CLI argument refusal (22 pass, 1 optional strict-checkout skip when DSH_PINNED_SOURCE is unset)",
+        "requirements": [
+          "REQ-012"
+        ]
       }
     ],
     "moduleMap": [
@@ -2474,6 +2860,192 @@
         "dependsOn": [
           "spec/schemas/aios-plugin-distribution/migrations/0002_container_store.sql"
         ]
+      },
+      {
+        "module": "lib/resource-gate.js",
+        "responsibility": "Host resource gate model: hardware/GPU/network/Ollama/system probes, AIOS-OPS-001 readiness, size-only model fit, fail-closed feature gates, redaction, cached/coalesced runtime and formatter",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "module": "scripts/resource-gate.mjs",
+        "responsibility": "Resource gate CLI: human/JSON report, --out, --require, --include-network, validated --record-profile with backup/atomic write, --profile-file, --timeout",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ],
+        "dependsOn": [
+          "lib/resource-gate.js",
+          "lib/profiles.js"
+        ]
+      },
+      {
+        "module": "test/resource-gate.test.mjs",
+        "responsibility": "Resource gate tests: Ollama readiness, subnet/network selection, model fit, ready/missing/GPU-absent gates, redaction, formatting, runtime cache/coalesce/error, injected collection, machine-profile validation and persistence",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ],
+        "dependsOn": [
+          "lib/resource-gate.js",
+          "lib/profiles.js"
+        ]
+      },
+      {
+        "module": "lib/governance-graph.js",
+        "responsibility": "Governance graph single-writer builder and read-only queries over node:sqlite: pinned-source verification, enforcement-evidence projection, parity/integrity/gaps, read-only SQL guard",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ],
+        "dependsOn": [
+          "settings/governance-graph.json",
+          "research/governance-graph/engine-proof.mjs"
+        ]
+      },
+      {
+        "module": "scripts/governance-graph.mjs",
+        "responsibility": "Governance graph CLI: build, status, parity, get, neighbors, find, coverage and read-only sql",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ],
+        "dependsOn": [
+          "lib/governance-graph.js"
+        ]
+      },
+      {
+        "module": "research/governance-graph/engine-proof.mjs",
+        "responsibility": "node:sqlite engine proof for the governance graph: foreign keys, recursive CTE traversal, deterministic digest, fail-closed build and read-only open refusal",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ],
+        "dependsOn": [
+          "lib/governance-graph.js"
+        ]
+      },
+      {
+        "module": "test/governance-graph.test.mjs",
+        "responsibility": "Governance graph fixture tests: enforcement-evidence-inclusive build, DESIGN/source-only labels, deterministic fail-closed rebuild, live FlowGate projection, read-only SQL refusal and engine proof",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ],
+        "dependsOn": [
+          "lib/governance-graph.js",
+          "scripts/governance-graph.mjs",
+          "research/governance-graph/engine-proof.mjs"
+        ]
+      },
+      {
+        "module": "lib/container-artifact.js",
+        "responsibility": "Container artifact model aios.container-artifact/1: immutable revisions, digest + previousDigest chain, observed container/FlowGate readers, role mapping, pipeline gate resolution and verify",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ],
+        "dependsOn": [
+          "settings/container-artifact-pipeline.json"
+        ]
+      },
+      {
+        "module": "scripts/container-artifact.mjs",
+        "responsibility": "Container artifact CLI: record/list/verify over the append-only local jsonl ledger; appends only when observed material changed",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ],
+        "dependsOn": [
+          "lib/container-artifact.js"
+        ]
+      },
+      {
+        "module": "test/container-artifact.test.mjs",
+        "responsibility": "Container artifact tests: pipeline gate definitions, revision stage/gate/role/evidence/digest chain, active-change gate movement and container store reader",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ],
+        "dependsOn": [
+          "lib/container-artifact.js"
+        ]
+      },
+      {
+        "module": "pilot/dsh-aios-artifact-inspector/lib/index.js",
+        "responsibility": "Pilot host-only plugin entry (name/inject/apply): optional /aios-artifacts command summarizing the local container artifact ledger read-only; command cleanup",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ],
+        "dependsOn": [
+          "lib/container-artifact.js"
+        ]
+      },
+      {
+        "module": "pilot/dsh-aios-artifact-inspector/test/plugin.test.mjs",
+        "responsibility": "Pilot plugin tests: pinned DSH 0.2.1-rc.5 manifest/engines/patch/ESM/export contract, optional command registration and cleanup, ledger summary/latest-revision/missing/malformed/unreadable handling, path resolution",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ],
+        "dependsOn": [
+          "pilot/dsh-aios-artifact-inspector/lib/index.js"
+        ]
+      },
+      {
+        "module": "research/aios-plugin-pilot/check-spec.mjs",
+        "responsibility": "Zero-dependency 18-check pinned DSH 0.2.1-rc.5 host-only plugin contract checker used by the pilot verifier",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "module": "research/aios-plugin-distribution/container-dsh-grounding.json",
+        "responsibility": "DSH grounding map for the three Container/OAuth schemas: 93 schema paths classified dsh-contract or aios-extension, 8 components, 6 runtime bindings, pinned DSH 0.4.0-rc.1 commit a27af8b2…",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ],
+        "dependsOn": [
+          "spec/schemas/aios-plugin-distribution/container-record.schema.json",
+          "spec/schemas/aios-plugin-distribution/containers-document.schema.json",
+          "spec/schemas/aios-plugin-distribution/connection-oauth.schema.json",
+          "research/aios-plugin-distribution/pinned/dsh-0.4.0-rc.1-container-grounding.md",
+          "research/aios-plugin-distribution/provenance.json"
+        ]
+      },
+      {
+        "module": "scripts/harness-grounding-gate.mjs",
+        "responsibility": "Harness grounding gate: schema-path enumeration vs the grounding map, verbatim pinned DSH quote verification, AIOS citation verification, coverage/pin/tamper/host-path fail-closed checks; portable default and optional strict --source",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ],
+        "dependsOn": [
+          "research/aios-plugin-distribution/container-dsh-grounding.json",
+          "research/aios-plugin-distribution/pinned/dsh-0.4.0-rc.1-container-grounding.md",
+          "spec/schemas/aios-plugin-distribution/container-record.schema.json",
+          "spec/schemas/aios-plugin-distribution/containers-document.schema.json",
+          "spec/schemas/aios-plugin-distribution/connection-oauth.schema.json",
+          "research/aios-plugin-distribution/provenance.json"
+        ]
+      },
+      {
+        "module": "test/harness-grounding-gate.test.mjs",
+        "responsibility": "Grounding-gate regression tests: enumerator counts, portable pass, coverage/classification/citation/tamper/pin/host-path failures, optional manifest pin, strict --source and CLI usage refusal",
+        "requirements": [
+          "REQ-012"
+        ],
+        "dependsOn": [
+          "scripts/harness-grounding-gate.mjs",
+          "research/aios-plugin-distribution/container-dsh-grounding.json"
+        ]
       }
     ],
     "parameterSource": "settings/cloudflare.json",
@@ -2677,11 +3249,11 @@
         "REQ-012",
         "REQ-013"
       ],
-      "unit": "Container lifecycle, session/worker/app attachment, access and role-grant scope (lib/containers.js)",
-      "inputs": "containers with sessions, workers (kind worker + parentSessionId) and apps; actor owners/admin/users and grants by principalId/role/groupId at level use|manage; roleGrants tools/connections allowlists; status transitions active/paused/closed; a session attached to another container",
-      "outputs": "create->active, active<->paused, active|paused->closed terminal, delete only when closed; attaching a session to a second container moves it; a worker attaches only under an attached parentSessionId and detaches with its parent by default; canAccessContainer (admin, owner, matching grant) and canManageContainer (admin, owner, manage-level grant); applicableRoleGrants includes the profile role and non-suspended group roles; describeContainerAccess summary",
-      "errors": "closed container cannot accept sessions (409); closed container cannot be reactivated (409); delete before close (409); worker without an attached parent (409); invalid session/app/connection name (400); non-admin set_role_grants (403)",
-      "boundaries": "one container per session (attach moves); worker inheritance uses explicit parent binding, automatic parent discovery is deferred; grants/policy only narrow access and never widen it; default admin/user roleGrants are null (inherit all); a legacy docs pin never attaches a session; unattached sessions are outside container enforcement",
+      "unit": "Container lifecycle, session/worker/app attachment, admin-only session attach/detach, access and role-grant scope (lib/containers.js, index.js)",
+      "inputs": "containers with sessions, workers (kind worker + parentSessionId) and apps; owner/admin/user actors; principalId/role/groupId grants at use or manage level; roleGrants tools/connections; status transitions; a session attached to another container; admin and non-admin attach_session/detach_session/create+attach attempts",
+      "outputs": "create->active, active<->paused, active|paused->closed terminal, delete only when closed; session attach/detach and create+attach are administrator-only until Host session ownership verification exists; an administrator attaching a session that is already attached elsewhere moves it out of the previous container (and detaches that session's workers); a worker attaches only under an attached parentSessionId and detaches with its parent by default; canAccessContainer (admin, owner, matching grant) and canManageContainer (admin, owner, manage-level grant); applicableRoleGrants includes the profile role and non-suspended group roles; describeContainerAccess summary",
+      "errors": "closed container cannot accept sessions (409); closed container cannot be reactivated (409); delete before close (409); worker without an attached parent (409); non-admin attach_session/detach_session or create+attach (403); invalid session/app/connection name (400); non-admin set_role_grants (403)",
+      "boundaries": "one container per session (attach moves; admin attaching an already-attached session moves it and detaches its workers); session attach/detach is admin-only even for the container owner or a manager grant holder because no session-to-account ownership binding exists yet; a non-admin may create their own unattached container but cannot attach another principal's session; the Containers app and Open Chat Container view hide Attach/Detach from non-admins with an explanatory note; worker inheritance uses explicit parent binding, automatic parent discovery is deferred; grants/policy only narrow access and never widen it; default admin/user roleGrants are null (inherit all); a legacy docs pin never attaches a session; unattached sessions are outside container enforcement",
       "testRef": "test/containers.test.mjs",
       "command": "node --test test/containers.test.mjs"
     },
@@ -2721,9 +3293,9 @@
       ],
       "unit": "Container acceptance T1-T5, T6/T7 and T8 across reload, sessions, model change, compaction and worker scope (test/container-acceptance.test.mjs; T6/T7 additionally in test/containers.test.mjs and test/container-guard.test.mjs)",
       "inputs": "persisted aios_containers document round-tripped through JSON and validateContainersDocument; one container attached to sess-a and sess-b; guard executions varying model/callId/turn/contextWindow/compacted; a worker attached under sess-a; unbound mcp__board__project_task_list and bound mcp__watchdog__activation_status calls; container_status probe",
-      "outputs": "T1 record, docs and attachment survive close/reload with the guard still denying unbound and allowing bound tools; T2/T3 a new session reuses the same container and two sessions are both guarded, detaching one removes only that session; T4 model change gives an identical denial and a byte-identical record; T5 post-compaction denial is identical because the guard reads the persisted store; T6 unbound MCP is denied at the guard and T7 the unbound probe reports CONTAINER-MCP-UNBOUND with unlock; T8 the worker inherits the same policy and ruleId, may call bound tools and detaches with its parent",
+      "outputs": "T1 record, docs and attachment survive close/reload with the guard still denying unbound and allowing bound tools; T2/T3 an administrator attaches a second session to the same container and two sessions are both guarded, detaching one removes only that session; T4 model change gives an identical denial and a byte-identical record; T5 post-compaction denial is identical because the guard reads the persisted store; T6 unbound MCP is denied at the guard and T7 the unbound probe reports CONTAINER-MCP-UNBOUND with unlock; T8 the worker inherits the same policy and ruleId, may call bound tools and detaches with its parent",
       "errors": "unbound MCP -> CONTAINER-MCP-UNBOUND with \"Bind \\\"board\\\"\" in the unlock hint; worker attach without an attached parent -> 409; any weakened or changed guard decision after reload, model change or compaction fails the acceptance assertion",
-      "boundaries": "enforcement reads the persisted container, never the prompt, context, model or call metadata; T1 models Open Chat close/reopen as a store round-trip (no live UI scripting claimed); worker inheritance is the explicit parent-attach path, automatic parent discovery deferred; T6/T7 are covered by the guard/model tests and the live denial/restore record",
+      "boundaries": "enforcement reads the persisted container, never the prompt, context, model or call metadata; T1 models Open Chat close/reopen as a store round-trip (no live UI scripting claimed); session attachment in these acceptance fixtures is performed by an administrator actor (SEC-001 admin-only rule); worker inheritance is the explicit parent-attach path, automatic parent discovery deferred; T6/T7 are covered by the guard/model tests and the live denial/restore record",
       "testRef": "test/container-acceptance.test.mjs",
       "command": "node --test test/container-acceptance.test.mjs"
     },
@@ -2733,13 +3305,97 @@
         "REQ-012",
         "REQ-013"
       ],
-      "unit": "Container naming, legacy aios_chat_container mirror authority and SEC-001 access boundary (index.js, lib/containers.js)",
-      "inputs": "update {name} on the same record; blank create name via handleContainersAction; legacy aios_chat_container pins and container docs keyed workspace:w1; admin vs user principal; a shared container with a user use grant; a failing authoritative upsertLegacyPin; legacy POST with an attacker docsRepo; snapshot/list for owner, non-owner and unauthenticated callers",
-      "outputs": "rename persists the trimmed name with the same id and +1 document revision while a blank create is refused; container docs win on read and legacyStore reports deprecated, authoritative:false, shadowedByContainer:true; a legacy pin is readable only as an admin fallback when no container record exists; a failed authoritative container write returns 503 and leaves the legacy pin untouched; a successful legacy write updates the container first and then the mirror; non-owner/non-manager cannot read a private container or pin, overwrite docs or attach/detach; listing filters to accessible containers and unauthenticated listing is empty",
-      "errors": "blank create name -> 400 \"A container name is required.\"; non-manager legacy docs write -> 403 and the container docs are unchanged; non-manager attach/detach -> 403; non-admin create with attach -> 403; authoritative container write failure -> 503 \"the authoritative container record could not be updated\"; private container/pin is null for a non-owner; unauthorized legacy mutate is never called",
-      "boundaries": "aios_containers is authoritative; aios_chat_container is a deprecated compatibility mirror only; startup migration copies pins idempotently; a docs pin never attaches a session; legacy pin fallback is admin-only; removal of the legacy store is deferred until Open Chat no longer reads pins; containers with no grants are private to owner/admin",
+      "unit": "Container naming, SEC-001 admin-only session attach/detach, legacy aios_chat_container mirror authority and SEC-001 access boundary (index.js, lib/containers.js)",
+      "inputs": "update {name} on the same record; blank create name via handleContainersAction; a user creating an unattached container then trying to attach another principal's session; a non-admin owner trying to detach an admin-attached session; an admin attaching an already-attached session to another container; legacy aios_chat_container pins and container docs keyed workspace:w1; admin vs user principal; a shared container with a user use grant; a failing authoritative upsertLegacyPin; legacy POST with an attacker docsRepo; snapshot/list for owner, non-owner and unauthenticated callers",
+      "outputs": "rename persists the trimmed name with the same id and +1 document revision while a blank create is refused; a user cannot create an unattached container and then attach another principal's session (403), the admin session stays in its container and the user container gains no session; the model layer enforces the same admin-only rule; an administrator can attach the user's own session to the user's container, but the container owner still cannot detach or move it; an administrator attaching an already-attached session to another container moves it out of the previous container; container docs win on read and legacyStore reports deprecated, authoritative:false, shadowedByContainer:true; a legacy pin is readable only as an admin fallback when no container record exists; a failed authoritative container write returns 503 and leaves the legacy pin untouched; a successful legacy write updates the container first and then the mirror; non-owner/non-manager cannot read a private container or pin, overwrite docs or attach/detach; listing filters to accessible containers and unauthenticated listing is empty",
+      "errors": "blank create name -> 400 \"A container name is required.\"; non-admin attach_session/detach_session or create+attach -> 403 \"Only an administrator can attach or detach sessions until Host session ownership verification is available.\"; non-manager legacy docs write -> 403 and the container docs are unchanged; non-manager attach/detach -> 403; non-admin create with attach -> 403; authoritative container write failure -> 503 \"the authoritative container record could not be updated\"; private container/pin is null for a non-owner; unauthorized legacy mutate is never called",
+      "boundaries": "aios_containers is authoritative; aios_chat_container is a deprecated compatibility mirror only; startup migration copies pins idempotently; a docs pin never attaches a session; legacy pin fallback is admin-only; removal of the legacy store is deferred until Open Chat no longer reads pins; containers with no grants are private to owner/admin; session attach/detach is administrator-only until the Host can verify session-to-account ownership, so a user cannot create an unattached container and then attach another principal's session (two-step bypass closed at the Host route and the model)",
       "testRef": "test/container-acceptance.test.mjs",
       "command": "node --test test/container-acceptance.test.mjs"
+    },
+    {
+      "id": "B-20",
+      "requirementIds": [
+        "REQ-012",
+        "REQ-013"
+      ],
+      "unit": "Host resource gate, machine profile record and network-identifier redaction (lib/resource-gate.js, lib/profiles.js, index.js, scripts/resource-gate.mjs)",
+      "inputs": "hardware/system/model/network probe observations or injected fixtures; load-time apply(ctx) gate; resource_status {refresh?, includeNetwork?}; GET /api/aios-profile; CLI node scripts/resource-gate.mjs [--json] [--out <file>] [--record-profile] [--profile-file <path>] [--require ...] [--include-network] [--timeout <ms>]",
+      "outputs": "aios.resource-gate/2 report {gate: {id HOST-RESOURCE-GATE, status pass|degraded|fail, coreHardwareReadable, observedAt, durationMs}, checks[], featureGates (gpu.acceleration, local.models, local.worker resource_ready enabled:false, local.firstSovereignClaim blocked), missing[], optionalAbsent[], hardware, network, networkSummary, systems (Ollama readiness not_installed|installed_not_running|running_no_models|running_ready|degraded; model fit gpu_resident_possible|gpu_contended_possible|cpu_ram_offload|insufficient), models, localModels, privacy, claimPolicy, next}; machine profile {machineId mach_, platform, arch, firstRecordedAt, lastRecordedAt, resourceReport}; profile snapshot machine metadata/booleans only; tool result adds profile {recorded, machineId, recordedAt, profileRevision|error} and loadCheck {observedAt, error}; default output redacts MAC/IPv4/netmask/CIDR/subnet/gateway to [recorded in local user profile]",
+      "errors": "core hardware unreadable -> gate.status fail; probe errors -> degraded; missing/not-running/no-models/degraded Ollama -> local.models blocked; no fitting model -> blocked; GPU absent -> gpu.acceleration unavailable; refresh error -> cached report with stale:true and refreshError or fail-closed fail report; profile-store failure -> machineReportError/profileRecord error; invalid/oversized (>512 KiB) machine record rejected; CLI --require unmet -> non-zero exit",
+      "boundaries": "raw network identifiers live only in the local machine profile and are redacted from tool/CLI output, profile snapshot, committed evidence and logs unless includeNetwork=true (owner/local display only); no secret/prompt/session content returned; read-only probe, loopback Ollama 127.0.0.1:11434 only, NVIDIA GPU probe only, size-only fit estimate, no model loaded/pulled, no auto-install/config write/elevation; Watchdog checks and sidecar are observed, not auto-enabled; load-time gate is non-blocking, coalesced, cached ~60 s, with a one-shot 5 s settle refresh; a resource-ready gate is not feature approval (local worker disabled pending D-BUDGET-16)",
+      "testRef": "test/resource-gate.test.mjs",
+      "command": "node --test test/resource-gate.test.mjs"
+    },
+    {
+      "id": "B-21",
+      "requirementIds": [
+        "REQ-012",
+        "REQ-013"
+      ],
+      "unit": "Watchdog review artifacts ledger, owner route, review_artifact agent tool and owner decisions (lib/review-artifacts.js, index.js, client.js Watchdog Reviews)",
+      "inputs": "review artifact record/update payloads (kind, verdict, title, reviewer, summary, findings, blocker, reasoning, options[], target/base/plan/subject/source, counts, blockingIds, evidenceRefs, artifactPath, artifactSha256, expectedRevision); GET/HEAD/POST /api/aios-review-artifacts; review_artifact tool actions record/list/get/update/delete; owner actions accept/decline/defer/comment with optionId",
+      "outputs": "validated aios_review_artifacts single document {version:1, revision, artifacts[]} with ra- ids, recordedBy owner|desktop-agent, decisionRequested derived from options, decision {status pending|accepted|declined|deferred, choice, decidedBy, decidedAt, comment, comments[]} and appended comment thread; GET returns artifacts (newest first), available, revision, decisions, kinds, verdicts; owner accept records the chosen/recommended option, decline/defer clear choice, comment appends; Watchdog -> Reviews renders Review artifacts above Video reviews with cards and owner decision panel only when decisionRequested is true",
+      "errors": "400 invalid kind/verdict/name/options (3-6 entries, unique ids, exactly one recommended), options without a blocker/source, unsourced blocker, unsafe absolute/parent path, bad digest or invalid JSON; 403 agent decision actions; 404 unknown artifact; 409 stale expectedRevision, owner decision on a plain record with no decision request, or content update removing the owner-accepted option; 503 store unavailable; 400 unknown action; 405 non-GET/HEAD/POST",
+      "boundaries": "no fabricated blockers and no unjustified owner prompts - options require a blocker, a blocker requires a source (evidenceRefs, artifactPath or blockingIds), and a plain record has no owner decision controls; owner decisions are owner-only (the tool records desktop-agent and cannot decide); content updates pin the decision; evidence references are repo-relative or http(s) only; the artifact supplements and never replaces the independent review gate, review ledger and evidence; Watchdog chat is interim only and not a review record",
+      "testRef": "test/review-artifacts.test.mjs",
+      "command": "node --test test/review-artifacts.test.mjs"
+    },
+    {
+      "id": "B-22",
+      "requirementIds": [
+        "REQ-012",
+        "REQ-013"
+      ],
+      "unit": "Watchdog content-first window rendering and footer Chat launcher (client.js; spec homeShell.contentWindowChatSplit; verify.mjs assertions)",
+      "inputs": "opening/minimizing/maximizing the Watchdog window; windowUsesContentChatSplit(id) for every window app; renderWindowBody for Watchdog; the footer Chat launcher (data-testid aios-chat-launcher, aria-pressed) toggling the full-height Open Chat side overlay; source assertions over client.js and spec/desktop-shell-api.json",
+      "outputs": "windowUsesContentChatSplit(watchdog) === false; Watchdog renders .aiosn-split-app.is-content-only > .aiosn-companion-pane > .aiosn-content-scroll with data-aiosn-content-only=watchdog and no ChatSurface/ChatComposer; Watchdog fills the maximized window and the full desktop stage while the Open Chat overlay is closed; footer Chat launcher toggles the Open Chat overlay on demand; closing it returns maximized Watchdog to the full stage; other window apps keep their chat + content split",
+      "errors": "Watchdog included in the content-split list, an embedded chat pane/ChatSurface/ChatComposer in the content-only renderer, a missing footer Chat launcher, or changed non-Watchdog split expectations fail verify.mjs; opening the overlay still reduces side space by design",
+      "boundaries": "no dedicated unit test file for the layout: verify.mjs is the executable acceptance (assertions for content-only Watchdog, footer launcher and unchanged splits) plus the live restart screenshot record; T-884 app-aware chat / container-agent binding and reading app state are NOT implemented and not claimed; only Watchdog changes - Open Chat, Browser, Canvas and all other window apps keep their existing chat behaviour",
+      "testRef": "scripts/verify.mjs",
+      "command": "node scripts/verify.mjs"
+    },
+    {
+      "id": "B-23",
+      "requirementIds": [
+        "REQ-012",
+        "REQ-013"
+      ],
+      "unit": "Governance graph derived build, parity, read-only queries and SQL refusal (lib/governance-graph.js, scripts/governance-graph.mjs, research/governance-graph/engine-proof.mjs)",
+      "inputs": "settings/governance-graph.json; docs/audits/aios-governance-container-pins-2026-12-30.json pin manifest; pinned sources root (--sources / AIOS_GOVERNANCE_SOURCES), optional FlowGate source/state, container artifact ledger and enforcement evidence; CLI commands build, status, parity, get, neighbors, find, coverage, sql \"<SELECT/WITH ...>\"; engine proof",
+      "outputs": "derived node:sqlite property graph with build id, deterministic content digest, node/edge/source/evidence counts, parity checks and recorded gaps; status/parity/get/neighbors/find/coverage read-only results; sql returns SELECT/WITH rows only when one statement with no semicolons; engine proof {ok:true} with foreign-key, recursive-CTE, deterministic-digest, fail-closed atomic build and read-only open checks",
+      "errors": "missing sources root/settings/pin manifest/pinned source directory, missing association or pin drift -> build errors and non-zero with prior DB retained; duplicate node_id, invalid status, missing edge endpoint, below pinned Node engine or count drift -> fail-closed build; non-SELECT/WITH or semicolon/multi-statement SQL rejected; missing DB/invalid node id -> read error",
+      "boundaries": "derived rebuildable projection only - pinned sources, FlowGate, DSH logs and AIOS stores remain authority; single-writer builder and read-only consumers; no daemon or write API; node:sqlite and Node builtins only; keyless (no FlowGate ledger key) and secret-free (evidence refs + hashes only); FlowGate static nodes stay source-only and DESIGN labels mark unratified crosswalk mappings; SQL is opened read-only and limited to one SELECT/WITH; graph parity/integrity gaps are reported, never hidden",
+      "testRef": "test/governance-graph.test.mjs",
+      "command": "node --test test/governance-graph.test.mjs"
+    },
+    {
+      "id": "B-24",
+      "requirementIds": [
+        "REQ-012",
+        "REQ-013"
+      ],
+      "unit": "Container artifact immutable revisions, digest chain and pipeline gate definitions (lib/container-artifact.js, scripts/container-artifact.mjs, settings/container-artifact-pipeline.json)",
+      "inputs": "observed aios.container/1 record from the local aios_containers store; keyless FlowGate state (project.md, config.yaml, ledger.jsonl, changes); settings/container-artifact-pipeline.json steps; append-only ledger $DSH_HOME/aios/container-artifacts.jsonl; CLI record/list/verify [--container] [--storages] [--flowgate-state] [--file] [--force]",
+      "outputs": "aios.container-artifact/1 revision {containerId, revision, previousDigest, digest, observed container snapshot, flowgate stage/stageStatus/change/ledger head, candidate role (repo-container -> aios:design:repo-container), evidenceRefs with hashes, gate {id, label, approval, outcome, required[], validation[], checks[], status, validated, validationEvidence}}; append only when observed material changed or --force; verify validates schema, per-record digest, monotonic revisions and previousDigest linkage; list returns recorded revisions",
+      "errors": "missing container record -> error; malformed container store/FlowGate state/ledger or unsupported pipeline schema/empty steps -> error; digest mismatch, previousDigest mismatch, non-monotonic revision or malformed record -> verify problems; unchanged fingerprint without --force appends nothing; pipeline step without a gate -> unknown gate block (validated:false)",
+      "boundaries": "aios_containers stays the live mutable source; artifact revisions are immutable append-only snapshots never rewritten; digest over canonical record excluding digest, chained by previousDigest; keyless (no FlowGate ledger key) and secret-free (evidence refs + hashes only); a gate passes only when the outcome exists and validation evidence is present (validated:false until then); role/gate mappings are DESIGN candidates and runtime bindings stay 0; no automatic capture on every container mutation yet",
+      "testRef": "test/container-artifact.test.mjs",
+      "command": "node --test test/container-artifact.test.mjs"
+    },
+    {
+      "id": "B-25",
+      "requirementIds": [
+        "REQ-012",
+        "REQ-013"
+      ],
+      "unit": "Pilot host-only plugin on pinned DSH 0.2.1-rc.5: manifest/patch/host entry, /aios-artifacts read-only command and isolated verification (pilot/dsh-aios-artifact-inspector, research/aios-plugin-pilot/check-spec.mjs)",
+      "inputs": "pilot/dsh-aios-artifact-inspector/package.json, cordis.patch.yml, lib/index.js, README, test/plugin.test.mjs; research/aios-plugin-pilot/check-spec.mjs; local aios.container-artifact/1 JSONL ledger or temp fixtures; config.artifactFile / AIOS_CONTAINER_ARTIFACTS / DSH_HOME path resolution; isolated aios-pilot profile on pinned DSH 0.2.1-rc.5",
+      "outputs": "18/18 static contract checks pass; 15/15 plugin tests pass; manifest dsh.manifestVersion 1 + dsh.bundle.patch + engines.dsh >=0.2.1-rc.5 <0.3.0; top-level insert-row patch; plain ESM name/inject/apply exports; optional /aios-artifacts command registers through ctx.inject([commands]) and cleans up; handler returns {kind: success, text} summarizing the latest revision per container sorted by container; missing/malformed/unreadable ledger handled as text; isolated pin verification PASS (dump-config row, boot ready ~4.6 s, authenticated GET 200, 18/18 spec, 15/15 tests)",
+      "errors": "manifest/patch/export/engine mismatch, non-builtin dependency or missing cleanup -> checker/tests fail; commands unavailable or registration throws -> apply stays healthy; missing ledger -> success text and no file created; malformed lines reported while valid records summarized; unreadable path handled; link: install without -w exits 1 on the pinned profile; --dump-config-schema exits 1 from pre-existing shipped preset diagnostics (not plugin-attributable)",
+      "boundaries": "pinned DSH 0.2.1-rc.5 host-only contract only (no 0.4-only API); read-only and keyless - never writes, never creates the ledger, no network; handler never throws; command only mounted when commands is available; verification isolated to the aios-pilot profile with token redacted and other profiles/FlowGate/daily untouched; superadmin/worker machine identities, dependency Container records and execution events remain DESIGN-only and are not claimed",
+      "testRef": "pilot/dsh-aios-artifact-inspector/test/plugin.test.mjs",
+      "command": "node --test pilot/dsh-aios-artifact-inspector/test/plugin.test.mjs"
     }
   ],
   "journeyMap": [
@@ -2977,6 +3633,180 @@
         }
       ],
       "testRef": "test/container-acceptance.test.mjs"
+    },
+    {
+      "stepId": "J-11",
+      "actor": "agent/reviewer and owner",
+      "step": "records a review artifact (blocker + reasoning + recommended option with alternatives) through review_artifact, then the owner accepts/declines/defers/comments in Watchdog -> Reviews; a plain verification record shows no owner prompt",
+      "surface": "Watchdog -> Reviews (Review artifacts above Video reviews; owner decision panel) over GET/HEAD/POST /api/aios-review-artifacts and the review_artifact agent tool",
+      "servedBy": [
+        {
+          "kind": "page",
+          "ref": "Watchdog -> Reviews — Review artifacts cards and owner decision panel",
+          "evidence": "client.js"
+        },
+        {
+          "kind": "api",
+          "ref": "POST /api/aios-review-artifacts",
+          "evidence": "index.js"
+        },
+        {
+          "kind": "component",
+          "ref": "review_artifact agent tool (record/list/get/update/delete; recordedBy desktop-agent)",
+          "evidence": "index.js"
+        },
+        {
+          "kind": "component",
+          "ref": "aios_review_artifacts ledger model, blocker/source/options validation and owner decisions",
+          "evidence": "lib/review-artifacts.js"
+        },
+        {
+          "kind": "component",
+          "ref": "shellExperience.reviewArtifacts contract (route, decisionRules, agentTool, watchdogUi)",
+          "evidence": "spec/desktop-shell-api.json"
+        }
+      ],
+      "testRef": "test/review-artifacts.test.mjs"
+    },
+    {
+      "stepId": "J-12",
+      "actor": "owner/agent",
+      "step": "reads resource_status or runs the resource-gate CLI to see hardware, systems, Ollama readiness/models and feature gates; the full report (including MAC/IP/gateway/subnet) is recorded in the local machine profile and tool/CLI output is redacted unless includeNetwork is requested",
+      "surface": "resource_status agent tool, GET /api/aios-profile machine field and CLI node scripts/resource-gate.mjs",
+      "servedBy": [
+        {
+          "kind": "component",
+          "ref": "resource_status agent tool with refresh and includeNetwork inputs; redacted report + profile + loadCheck",
+          "evidence": "index.js"
+        },
+        {
+          "kind": "job",
+          "ref": "node scripts/resource-gate.mjs --json",
+          "evidence": "scripts/resource-gate.mjs"
+        },
+        {
+          "kind": "component",
+          "ref": "resource gate model, OLLAMA readiness, feature gates, redaction and runtime",
+          "evidence": "lib/resource-gate.js"
+        },
+        {
+          "kind": "api",
+          "ref": "GET /api/aios-profile",
+          "evidence": "index.js"
+        },
+        {
+          "kind": "component",
+          "ref": "aios_profiles machine record validation and buildMachineProfile",
+          "evidence": "lib/profiles.js"
+        }
+      ],
+      "testRef": "test/resource-gate.test.mjs"
+    },
+    {
+      "stepId": "J-13",
+      "actor": "maintainer",
+      "step": "builds the derived governance graph from pinned sources, checks parity and queries nodes/neighbors/coverage with read-only SQL; non-SELECT or multi-statement SQL is refused",
+      "surface": "governance-graph CLI (build, status, parity, get, neighbors, find, coverage, sql) and node:sqlite engine proof",
+      "servedBy": [
+        {
+          "kind": "job",
+          "ref": "node scripts/governance-graph.mjs build",
+          "evidence": "scripts/governance-graph.mjs"
+        },
+        {
+          "kind": "component",
+          "ref": "governance graph builder, parity, gaps, read-only queries and read-only SQL guard",
+          "evidence": "lib/governance-graph.js"
+        },
+        {
+          "kind": "job",
+          "ref": "node research/governance-graph/engine-proof.mjs",
+          "evidence": "research/governance-graph/engine-proof.mjs"
+        },
+        {
+          "kind": "component",
+          "ref": "governance graph settings (expected pins, pins manifest path, status vocabulary)",
+          "evidence": "settings/governance-graph.json"
+        }
+      ],
+      "testRef": "test/governance-graph.test.mjs"
+    },
+    {
+      "stepId": "J-14",
+      "actor": "operator/maintainer",
+      "step": "records the observed Container as an immutable aios.container-artifact/1 revision with stage/gate requirements and a digest chain, lists revisions and verifies the chain; unchanged observations append nothing",
+      "surface": "container-artifact CLI (record, list, verify) and settings/container-artifact-pipeline.json",
+      "servedBy": [
+        {
+          "kind": "job",
+          "ref": "node scripts/container-artifact.mjs record",
+          "evidence": "scripts/container-artifact.mjs"
+        },
+        {
+          "kind": "component",
+          "ref": "container artifact revision builder, digest chain, pipeline gates and verify",
+          "evidence": "lib/container-artifact.js"
+        },
+        {
+          "kind": "component",
+          "ref": "pipeline step/gate definitions (outcome, required, validation, FlowGate gate)",
+          "evidence": "settings/container-artifact-pipeline.json"
+        }
+      ],
+      "testRef": "test/container-artifact.test.mjs"
+    },
+    {
+      "stepId": "J-15",
+      "actor": "pilot plugin user/verifier",
+      "step": "loads the pilot dsh-aios-artifact-inspector plugin on pinned DSH 0.2.1-rc.5 and runs the read-only /aios-artifacts command to summarize the local container artifact ledger; the contract checker and plugin tests pass",
+      "surface": "pilot plugin /aios-artifacts command and research/aios-plugin-pilot/check-spec.mjs",
+      "servedBy": [
+        {
+          "kind": "component",
+          "ref": "pilot plugin host entry with optional /aios-artifacts command",
+          "evidence": "pilot/dsh-aios-artifact-inspector/lib/index.js"
+        },
+        {
+          "kind": "page",
+          "ref": "pilot plugin README (pinned DSH 0.2.1-rc.5 contract, install/verify steps, limitations)",
+          "evidence": "pilot/dsh-aios-artifact-inspector/README.md"
+        },
+        {
+          "kind": "job",
+          "ref": "node research/aios-plugin-pilot/check-spec.mjs pilot/dsh-aios-artifact-inspector",
+          "evidence": "research/aios-plugin-pilot/check-spec.mjs"
+        },
+        {
+          "kind": "component",
+          "ref": "pilot plugin manifest and insert-row bundle patch",
+          "evidence": "pilot/dsh-aios-artifact-inspector/package.json"
+        }
+      ],
+      "testRef": "pilot/dsh-aios-artifact-inspector/test/plugin.test.mjs"
+    },
+    {
+      "stepId": "J-16",
+      "actor": "owner/operator",
+      "step": "opens Watchdog and sees its content full-window with no embedded chat pane; opens chat on demand from the footer Chat launcher (Open Chat side overlay) and closes it again to return Watchdog to the full stage",
+      "surface": "Watchdog content-first window and the shell footer Chat launcher toggling the full-height Open Chat side overlay",
+      "servedBy": [
+        {
+          "kind": "page",
+          "ref": "Watchdog content-only window renderer (.aiosn-split-app.is-content-only > .aiosn-companion-pane > .aiosn-content-scroll)",
+          "evidence": "client.js"
+        },
+        {
+          "kind": "component",
+          "ref": "windowUsesContentChatSplit excludes watchdog; footer Chat launcher (data-testid aios-chat-launcher) toggles the Open Chat overlay",
+          "evidence": "client.js"
+        },
+        {
+          "kind": "component",
+          "ref": "shellExperience.homeShell.contentWindowChatSplit contract (Watchdog content-first, footer Chat launcher)",
+          "evidence": "spec/desktop-shell-api.json"
+        }
+      ],
+      "testRef": "scripts/verify.mjs"
     }
   ],
   "skills": [
@@ -3085,17 +3915,17 @@
         "B-11",
         "B-12",
         "B-13"
-      ]
+      ],
+      "goalId": "G-192"
     },
     {
       "cardId": "PC-02",
       "boardTaskId": "T-866",
-      "goalId": "G-199",
       "gateId": "GATE-AIOS-CONTAINER-T866",
-      "reads": "Container/OAuth behaviour specs B-14-B-19 and the exact commands in validationMethod/completionValidation; lib/containers.js; index.js Container service, guard and connections code; client.js Containers app, Open Chat Container view and Watchdog OAuth controls; spec/desktop-shell-api.json shellExperience.containers and dataWindows.watchdog.connections; test/containers.test.mjs, test/connections.test.mjs, test/container-guard.test.mjs, test/container-acceptance.test.mjs; container schema/migration/engine-proof evidence; container guard denial/restore and legacy mirror evidence",
-      "pass": "node scripts/plan-gate.mjs exits 0; node scripts/verify.mjs exits 0; node --test test/containers.test.mjs, node --test test/connections.test.mjs, node --test test/container-guard.test.mjs and node --test test/container-acceptance.test.mjs each exit 0 with 35/35 total tests passing; the Host guard denies unbound/denied tools with a structured CONTAINER-* ruleId and unlock hint, allows bound tools, fails closed when the container store is unavailable or the principal is unresolved, and keeps container_status readable; the T-866 container schema entities validate and the container migration/rollback engine proof exits 0; legacy aios_chat_container remains a deprecated mirror and a failed authoritative write leaves the pin untouched; the four T-866 test files and the delivered container/OAuth docs/decisions are otherwise declared or acknowledged; an independent completed-work review at the remediation HEAD has no blocking failure; owner accepts",
-      "fail": "any container/OAuth command exits non-zero unexpectedly, a CONTAINER-* denial loses its structured ruleId/unlock or silently allows, the guard reads prompt/context instead of the persisted record, a non-owner reads a private container or legacy pin, the legacy pin wins over a stored container or is written after a failed authoritative write, a guard store/principal failure allows a normal tool, OAuth credentials or token values appear in the connection document/browser/log, allowedTools is passed to DSH instead of being enforced by the guard, a container/OAuth file or schema is undeclared, or the independent review leaves a blocker",
-      "evidence": "command transcript and test output for the four container/OAuth suites (35/35 pass), structured guard-denial and unlock assertions, container_status probe output, legacy mirror authority and SEC-001 access tests, OAuth/allowlist tests and mcpManager action evidence, docs/audits/aios-container-service-implementation-2026-12-30.md, docs/audits/aios-container-schema-engine-proof-2026-12-30.md, docs/decisions/2026-12-30-container-first-class.md, independent completed-work review result and owner acceptance",
+      "reads": "Container/OAuth behaviour specs B-14-B-19 and the exact commands in validationMethod/completionValidation; lib/containers.js; index.js Container service, guard and connections code; client.js Containers app, Open Chat Container view and Watchdog OAuth controls; spec/desktop-shell-api.json shellExperience.containers and dataWindows.watchdog.connections; test/containers.test.mjs, test/connections.test.mjs, test/container-guard.test.mjs, test/container-acceptance.test.mjs; container schema/migration/engine-proof evidence; container guard denial/restore and legacy mirror evidence; DSH grounding map research/aios-plugin-distribution/container-dsh-grounding.json, pinned snapshot research/aios-plugin-distribution/pinned/dsh-0.4.0-rc.1-container-grounding.md, scripts/harness-grounding-gate.mjs, test/harness-grounding-gate.test.mjs and docs/audits/aios-container-dsh-grounding-2026-12-30.md",
+      "pass": "node scripts/plan-gate.mjs exits 0; node scripts/verify.mjs exits 0; node --test test/containers.test.mjs, node --test test/connections.test.mjs, node --test test/container-guard.test.mjs and node --test test/container-acceptance.test.mjs each exit 0 with 36/36 total tests passing; the Host guard denies unbound/denied tools with a structured CONTAINER-* ruleId and unlock hint, allows bound tools, fails closed when the container store is unavailable or the principal is unresolved, and keeps container_status readable; session attach/detach and create+attach are administrator-only and a user cannot create an unattached container then attach another principal's session (SEC-001 tests pass); the T-866 container schema entities validate and the container migration/rollback engine proof exits 0; legacy aios_chat_container remains a deprecated mirror and a failed authoritative write leaves the pin untouched; the four T-866 test files and the delivered container/OAuth docs/decisions are otherwise declared or acknowledged; an independent completed-work review at the remediation HEAD has no blocking failure; node scripts/harness-grounding-gate.mjs exits 0 with pass:true, 93/93 schema paths grounded to pinned DSH 0.4.0-rc.1 commit a27af8b2726eccfcbdbffc1c79b5100248bb81bc (18 dsh-contract with verbatim pinned quotes, 75 aios-extension with real AIOS citations, 8 components, 6 runtime bindings, 51 checks, 0 failures), and node --test test/harness-grounding-gate.test.mjs exits 0 with 22 pass, 0 fail and 1 optional strict-checkout skip; owner accepts",
+      "fail": "any container/OAuth command exits non-zero unexpectedly, a CONTAINER-* denial loses its structured ruleId/unlock or silently allows, the guard reads prompt/context instead of the persisted record, a non-owner reads a private container or legacy pin, the legacy pin wins over a stored container or is written after a failed authoritative write, a guard store/principal failure allows a normal tool, OAuth credentials or token values appear in the connection document/browser/log, allowedTools is passed to DSH instead of being enforced by the guard, a container/OAuth file or schema is undeclared, any schema path is ungrounded/unknown, a dsh-contract field lacks a verbatim pinned DSH quote, an aios-extension field lacks a real AIOS citation, the grounding pin/tamper/host-path checks fail, or the independent review leaves a blocker",
+      "evidence": "command transcript and test output for the four container/OAuth suites (36/36 pass), structured guard-denial and unlock assertions, container_status probe output, legacy mirror authority and SEC-001 access tests, OAuth/allowlist tests and mcpManager action evidence, docs/audits/aios-container-service-implementation-2026-12-30.md, docs/audits/aios-container-schema-engine-proof-2026-12-30.md, docs/decisions/2026-12-30-container-first-class.md, independent completed-work review result and owner acceptance, grounding gate JSON (pass:true, 93 paths, 18 dsh-contract, 75 aios-extension, 8 components, 6 runtime bindings, 51 checks), grounding test output (22 pass, 1 skip), research/aios-plugin-distribution/container-dsh-grounding.json, research/aios-plugin-distribution/pinned/dsh-0.4.0-rc.1-container-grounding.md, docs/audits/aios-container-dsh-grounding-2026-12-30.md",
       "behaviourSpecIds": [
         "B-14",
         "B-15",
@@ -3104,12 +3934,84 @@
         "B-18",
         "B-19"
       ]
+    },
+    {
+      "cardId": "PC-03",
+      "boardTaskId": "T-881",
+      "gateId": "GATE-AIOS-RESOURCE-T881",
+      "reads": "behaviour spec B-20; lib/resource-gate.js; scripts/resource-gate.mjs; lib/profiles.js machine record; index.js load-time gate, resource_status tool, machine recording and profile snapshot; test/resource-gate.test.mjs; spec/desktop-shell-api.json shellExperience.resourceGate and profileManager.machine; docs/decisions/2026-12-30-load-resource-gate.md; docs/audits/aios-resource-gate-2026-12-30.json and post-restart refresh evidence",
+      "pass": "node --test test/resource-gate.test.mjs exits 0 with 12/12 tests passing; node scripts/resource-gate.mjs --json exits 0 with a redacted report (no raw MAC/IPv4/gateway/subnet); the load-time gate runs on apply(ctx) and records the machine report in aios_profiles.machine with a one-shot 5 s settle refresh; resource_status {refresh?, includeNetwork?} returns the redacted report + profile + loadCheck and includeNetwork=true restores raw values only for owner/local display; profile snapshot exposes only machine metadata/booleans; gate/feature gates fail closed (local.worker resource_ready but enabled:false pending D-BUDGET-16); node scripts/plan-gate.mjs and node scripts/verify.mjs exit 0; independent completed-work review has no blocking failure; owner accepts",
+      "fail": "the resource-gate test or CLI exits non-zero, raw network identifiers appear in tool/CLI output, the profile snapshot, committed evidence or logs without includeNetwork, the load-time gate does not run/record or relies on assumed resources, a feature gate is treated as available when its resource is absent, the gate installs/pulls/loads a model or writes config, or an independent review blocker remains",
+      "evidence": "node --test test/resource-gate.test.mjs output (12/12), redacted CLI/resource_status output, machine-profile record metadata and loadCheck, docs/audits/aios-resource-gate-2026-12-30.json + aios-resource-gate-2026-12-30-post-restart-refresh.json (network redacted), docs/decisions/2026-12-30-load-resource-gate.md, completed-work review result and owner acceptance",
+      "behaviourSpecIds": [
+        "B-20"
+      ]
+    },
+    {
+      "cardId": "PC-04",
+      "boardTaskId": "T-882",
+      "gateId": "GATE-AIOS-REVIEW-T882",
+      "reads": "behaviour spec B-21; lib/review-artifacts.js; index.js /api/aios-review-artifacts route and review_artifact tool; client.js Watchdog Reviews UI; test/review-artifacts.test.mjs; spec/desktop-shell-api.json shellExperience.reviewArtifacts; docs/decisions/2026-12-30-watchdog-review-artifacts.md; docs/audits/aios-watchdog-review-artifacts-restart-2026-12-30.json",
+      "pass": "node --test test/review-artifacts.test.mjs exits 0 with 8/8 tests passing; node scripts/verify.mjs exits 0 including the record -> agent refusal 403 -> owner accept -> owner comment -> plain record refused 409 -> fabricated/unsourced blocker refused 400 sequence; GET/HEAD/POST /api/aios-review-artifacts lists/records/updates and owner-decides; review_artifact records with recordedBy desktop-agent and cannot decide; options require a blocker and a blocker requires a source; Watchdog -> Reviews shows Review artifacts above Video reviews with owner decision controls only when decisionRequested is true; node scripts/plan-gate.mjs exits 0; independent completed-work review has no blocking failure; owner accepts",
+      "fail": "the review-artifacts suite or verify exits non-zero, an agent decision action succeeds, a plain record prompts the owner or accepts a decision, an unsourced blocker or options without a blocker/source are accepted, a stale revision or accepted-option removal is not refused 409, a blocker is fabricated without a source, or an independent review blocker remains",
+      "evidence": "node --test test/review-artifacts.test.mjs output (8/8), verify.mjs functional sequence output, Watchdog Reviews live evidence docs/audits/aios-watchdog-review-artifacts-restart-2026-12-30.json + screenshots, docs/decisions/2026-12-30-watchdog-review-artifacts.md, completed-work review result and owner acceptance",
+      "behaviourSpecIds": [
+        "B-21"
+      ]
+    },
+    {
+      "cardId": "PC-05",
+      "boardTaskId": "T-883",
+      "gateId": "GATE-AIOS-CONTENTFIRST-T883",
+      "reads": "behaviour spec B-22; client.js windowUsesContentChatSplit, renderWindowBody content-only branch and footer Chat launcher; scripts/verify.mjs content-first/launcher assertions; spec/desktop-shell-api.json homeShell.contentWindowChatSplit; docs/decisions/2026-12-30-watchdog-content-first.md; docs/audits/aios-watchdog-content-first-restart-2026-12-30.json and screenshot",
+      "pass": "node scripts/verify.mjs exits 0 with assertions that windowUsesContentChatSplit excludes watchdog, the Watchdog content-only renderer exists (.aiosn-split-app.is-content-only > .aiosn-companion-pane > .aiosn-content-scroll / data-aiosn-content-only), the footer Chat launcher toggles the full-height Open Chat overlay, and other window apps keep their chat + content splits; live restart screenshot shows full-width Watchdog with no embedded chat pane and the footer Chat launcher; node scripts/plan-gate.mjs exits 0; T-884 app-aware chat is explicitly not claimed; independent completed-work review has no blocking failure; owner accepts",
+      "fail": "verify.mjs exits non-zero or the layout assertions are removed/weakened, Watchdog loads an embedded chat pane or chat split by default, the footer Chat launcher is absent or no longer toggles the Open Chat overlay, other window apps lose their split, or the slice claims T-884 app-aware chat/container binding as delivered",
+      "evidence": "node scripts/verify.mjs PASS, docs/audits/aios-watchdog-content-first-restart-2026-12-30.json + docs/audits/aios-watchdog-content-first-2026-12-30/watchdog-content-first-full-width.webp, docs/decisions/2026-12-30-watchdog-content-first.md, completed-work review result and owner acceptance",
+      "behaviourSpecIds": [
+        "B-22"
+      ]
+    },
+    {
+      "cardId": "PC-06",
+      "boardTaskId": "T-872",
+      "gateId": "GATE-AIOS-GOVGRAPH-T872",
+      "reads": "behaviour spec B-23; lib/governance-graph.js; scripts/governance-graph.mjs; settings/governance-graph.json; research/governance-graph/engine-proof.mjs; test/governance-graph.test.mjs; docs/audits/aios-governance-graph-mvp-2026-12-30.md; docs/decisions/2026-12-30-governance-graph-phase1-proposal.md and approved governance adoption/base-pin decisions",
+      "pass": "node --test test/governance-graph.test.mjs exits 0 with 5/5 tests passing; node research/governance-graph/engine-proof.mjs exits 0 with ok:true (foreign keys, recursive CTE, deterministic digest, fail-closed atomic build, read-only open); a real build from pinned sources succeeds with a deterministic content digest and parity/integrity checks plus recorded gaps; read-only SQL rejects writes and non-SELECT statements; pin drift/count drift fails closed and retains the prior DB; node scripts/plan-gate.mjs and node scripts/verify.mjs exit 0; independent completed-work review has no blocking failure; owner accepts",
+      "fail": "the governance-graph suite or engine proof exits non-zero, a non-SELECT/WITH or multi-statement SQL query executes, a write/daemon/web write API or FlowGate ledger key read is introduced, pin drift or count drift is silently accepted, FlowGate static nodes lose their source-only status or DESIGN mappings are presented as ratified, or an independent review blocker remains",
+      "evidence": "node --test test/governance-graph.test.mjs output (5/5), node research/governance-graph/engine-proof.mjs output (ok:true), build/parity output (build id, nodes/edges/sources, integrity checks, recorded gaps), docs/audits/aios-governance-graph-mvp-2026-12-30.md, completed-work review result and owner acceptance",
+      "behaviourSpecIds": [
+        "B-23"
+      ]
+    },
+    {
+      "cardId": "PC-07",
+      "boardTaskId": "T-874",
+      "gateId": "GATE-AIOS-ARTIFACT-T874",
+      "reads": "behaviour spec B-24; lib/container-artifact.js; scripts/container-artifact.mjs; settings/container-artifact-pipeline.json; test/container-artifact.test.mjs; docs/decisions/2026-12-30-container-artifact-evolution.md; docs/audits/aios-governance-graph-mvp-2026-12-30.md container-artifact projection",
+      "pass": "node --test test/container-artifact.test.mjs exits 0 with 4/4 tests passing; a recorded revision carries stage, gate requirements (outcome/required/validation), candidate role, observed container/FlowGate evidence and a digest chained by previousDigest; verify passes on the recorded chain and rejects a digest/previousDigest/revision tamper; an active change moves the artifact gate to the current stage requirements (validated:false until validation evidence exists); record appends only when observed material changed (or --force) and never reads a FlowGate ledger key; node scripts/plan-gate.mjs and node scripts/verify.mjs exit 0; independent completed-work review has no blocking failure; owner accepts",
+      "fail": "the container-artifact suite exits non-zero, a revision is rewritten or its digest chain is not verified fail-closed, a gate is marked validated without the outcome and validation evidence, a FlowGate ledger key or secret is read, a missing/tampered ledger is silently accepted, or an independent review blocker remains",
+      "evidence": "node --test test/container-artifact.test.mjs output (4/4), record/verify/list evidence (container id, revision, digest, previousDigest, stage/gate block), docs/decisions/2026-12-30-container-artifact-evolution.md, docs/audits/aios-governance-graph-mvp-2026-12-30.md, completed-work review result and owner acceptance",
+      "behaviourSpecIds": [
+        "B-24"
+      ]
+    },
+    {
+      "cardId": "PC-08",
+      "boardTaskId": "T-875",
+      "gateId": "GATE-AIOS-PILOT-T875",
+      "reads": "behaviour spec B-25; pilot/dsh-aios-artifact-inspector/{package.json,cordis.patch.yml,lib/index.js,README.md,test/plugin.test.mjs}; research/aios-plugin-pilot/{spec-brief.md,check-spec.mjs,verification/verification.md}; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md; the pinned DSH 0.2.1-rc.5 contract",
+      "pass": "node --test pilot/dsh-aios-artifact-inspector/test/plugin.test.mjs exits 0 with 15/15 tests passing; node research/aios-plugin-pilot/check-spec.mjs pilot/dsh-aios-artifact-inspector exits 0 with 18 passed, 0 failed; the plugin uses the pinned DSH 0.2.1-rc.5 manifestVersion 1 / insert-row patch / plain ESM name-inject-apply contract and optional ctx.inject([commands]) /aios-artifacts command; the handler is read-only, never creates the ledger, never throws and reports malformed/unreadable ledgers; isolated pinned-profile verification PASS (dump-config row, boot HTTP 200, 18/18 spec, 15/15 tests) with redacted token evidence; node scripts/plan-gate.mjs and node scripts/verify.mjs exit 0; independent completed-work review has no blocking failure; owner accepts",
+      "fail": "the plugin test or contract checker exits non-zero, a 0.4-only API or non-builtin dependency is required, the handler writes/creates files or throws, a missing/malformed/unreadable ledger breaks the command, verification touches other profiles/FlowGate/daily or leaks a token, or DESIGN-only superadmin/worker/dependency-Container claims are asserted as delivered",
+      "evidence": "node --test pilot/dsh-aios-artifact-inspector/test/plugin.test.mjs output (15/15), node research/aios-plugin-pilot/check-spec.mjs pilot/dsh-aios-artifact-inspector output (18/18 PASS), research/aios-plugin-pilot/verification/verification.md and docs/audits/aios-plugin-pilot-verification/, docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md, completed-work review result and owner acceptance",
+      "behaviourSpecIds": [
+        "B-25"
+      ]
     }
   ],
   "citationAppendix": {
     "heading": "Citation verification appendix",
-    "total": 14,
-    "verified": 14,
+    "total": 21,
+    "verified": 21,
     "unverified": 0,
     "planned": 0
   },

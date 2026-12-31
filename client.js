@@ -972,6 +972,7 @@ window.__ModuleLoader__.load({
       'container.noDocs': 'No docs repo pinned.',
       'container.noRepo': 'No repository recorded.',
       'container.attachNote': 'Attaching binds this session to the container: MCP tools outside the bound servers are denied, and role scope + container policy narrow the rest.',
+      'container.attachAdminOnly': 'Only an administrator can attach or detach sessions until Host session ownership verification is available.',
       'container.pausedNote': 'Paused and closed containers deny tool execution for attached sessions (container_status stays readable).',
       'container.roleScopeHeading': 'Role scope',
       'container.roleScopeNote': 'Role scope narrows attached containers and never widens beyond bound MCP servers. Empty means inherit all. Patterns use * (for example read, mcp__watchdog__*, mcp__board__*).',
@@ -3742,6 +3743,9 @@ window.__ModuleLoader__.load({
         }
       }
 
+      const containerPrincipal = container && container.principal ? container.principal : null
+      const canAttachSession = Boolean(containerPrincipal && containerPrincipal.role === 'admin')
+
       return h('div', { className: 'aiosn-insights-scroll', role: 'region', 'aria-label': t('openChat.tab.container') },
         // No big title, session line or explainer: the data starts at the top
         // under one quiet toolbar (Refresh only; a small inline no-session
@@ -3762,10 +3766,11 @@ window.__ModuleLoader__.load({
               row(t('container.attached'), containerAttached ? t('container.attached') : t('container.notAttached')),
             ),
             h('div', { className: 'aiosn-container-actions' },
-              sessionId && !containerAttached && h('button', { type: 'button', className: 'aiosn-primary-btn', disabled: Boolean(containerBusy), onClick: () => { void changeAttachment('attach_session') } }, t('container.attach')),
-              sessionId && containerAttached && h('button', { type: 'button', className: 'aiosn-secondary-btn', disabled: Boolean(containerBusy), onClick: () => { void changeAttachment('detach_session') } }, t('container.detach')),
+              canAttachSession && sessionId && !containerAttached && h('button', { type: 'button', className: 'aiosn-primary-btn', disabled: Boolean(containerBusy), onClick: () => { void changeAttachment('attach_session') } }, t('container.attach')),
+              canAttachSession && sessionId && containerAttached && h('button', { type: 'button', className: 'aiosn-secondary-btn', disabled: Boolean(containerBusy), onClick: () => { void changeAttachment('detach_session') } }, t('container.detach')),
               onOpenContainer && h('button', { type: 'button', className: 'aiosn-secondary-btn', onClick: onOpenContainer }, t('container.title')),
             ),
+            !canAttachSession && sessionId && h('div', { className: 'aiosn-insights-note' }, t('container.attachAdminOnly')),
           ),
           h('section', { className: 'aiosn-insight-card' },
             renderHeader(t('openChat.container.section.workspace'), t('openChat.container.workspace.provider')),
@@ -10521,6 +10526,7 @@ window.__ModuleLoader__.load({
       }
       const renderContainer = (container) => {
         const attached = container.attachedToSession === true
+        const isAdmin = Boolean(principal && principal.role === 'admin')
         const stateLabel = container.status === 'active' ? t('container.state.active') : container.status === 'paused' ? t('container.state.paused') : t('container.state.closed')
         const bound = container.resources && Array.isArray(container.resources.connections) ? container.resources.connections : []
         const docs = container.resources && container.resources.docs ? container.resources.docs.repo : ''
@@ -10560,6 +10566,7 @@ window.__ModuleLoader__.load({
             row(t('container.boundConnections'), bound.length ? bound.join(', ') : '—'),
           ),
           h('div', { className: 'aiosn-insights-note' }, t('container.attachNote')),
+          !isAdmin && h('div', { className: 'aiosn-insights-note' }, t('container.attachAdminOnly')),
           container.status !== 'active' && h('div', { className: 'aiosn-insights-note' }, t('container.pausedNote')),
           choice.length > 0 && h('div', { className: 'aiosn-watchdog-form-note' }, t('container.connections')),
           choice.length > 0 && h('div', { className: 'aiosn-watchdog-actions' },
@@ -10573,11 +10580,11 @@ window.__ModuleLoader__.load({
             )),
           ),
           h('div', { className: 'aiosn-watchdog-actions' },
-            !attached && sessionId && container.status !== 'closed' && h('button', {
+            isAdmin && !attached && sessionId && container.status !== 'closed' && h('button', {
               type: 'button', className: 'aiosn-primary-btn', disabled: Boolean(busy) || container.canManage !== true,
               onClick: () => { void containerAction(container, 'attach_session', { sessionId }, 'container.attachedNotice') },
             }, t('container.attach')),
-            attached && h('button', {
+            isAdmin && attached && h('button', {
               type: 'button', className: 'aiosn-secondary-btn', disabled: Boolean(busy),
               onClick: () => { void containerAction(container, 'detach_session', { sessionId }, 'container.detached') },
             }, t('container.detach')),

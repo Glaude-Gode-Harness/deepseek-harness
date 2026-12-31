@@ -1,0 +1,2688 @@
+{
+  "schemaVersion": "1.0",
+  "planId": "aios-plugin-distribution",
+  "generatedAt": "2026-12-31T08:20:35Z",
+  "pinnedDsh": {
+    "repo": "deepseek-ai/deepseek-harness",
+    "tag": "dsh-v0.4.0-rc.1",
+    "version": "0.4.0-rc.1",
+    "commit": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+    "sourceSnapshot": "research/aios-plugin-distribution/pinned/dsh-0.4.0-rc.1-container-grounding.md",
+    "retrievedAt": "2026-12-31T08:20:35Z"
+  },
+  "schemas": [
+    {
+      "schema": "container-record",
+      "file": "container-record.schema.json",
+      "schemaId": "aios.container/1"
+    },
+    {
+      "schema": "containers-document",
+      "file": "containers-document.schema.json",
+      "schemaId": "aios_containers version 1"
+    },
+    {
+      "schema": "connection-oauth",
+      "file": "connection-oauth.schema.json",
+      "schemaId": "aios_watchdog_connections version 1 connection (OAuth/allowedTools slice)"
+    }
+  ],
+  "classificationRules": {
+    "dshContract": "Use dsh-contract ONLY where the parameter/object directly carries or configures a real DSH component/type/API at the pinned commit (DSH storage-domain global document, DSH session/subagent identities, DSH workspace identity, DSH MCP connection config and OAuth credential fields, DSH credential template references). Requires a dsh citation with pin, repo-relative path, lines, symbol, package, component, and a verbatim quote present in the pinned snapshot.",
+    "aiosExtension": "AIOS-local product fields are stored in a DSH storage domain or consumed at a DSH hook, but their name and semantics are AIOS-owned. Requires an aios citation to a real repo-relative AIOS source. A dsh citation may be attached as dshContext when a real DSH relation exists; it is context, not a claim of DSH origin.",
+    "enumeration": "Logical schema paths: root `<file>#`; every `properties/<name>`; every array `items`; every map `additionalProperties`; every `$defs/<name>` and its nested members; nullable anyOf/oneOf branches fold into the field path; `allOf/<i>` and `if`/`then`/`else` blocks are enumerated once as conditional paths (they only constrain already-declared fields)."
+  },
+  "coverage": {
+    "total": 93,
+    "dshContract": 18,
+    "aiosExtension": 75,
+    "schemaPaths": 93,
+    "bySchema": {
+      "container-record": {
+        "total": 56,
+        "dshContract": 4,
+        "aiosExtension": 52
+      },
+      "containers-document": {
+        "total": 14,
+        "dshContract": 1,
+        "aiosExtension": 13
+      },
+      "connection-oauth": {
+        "total": 23,
+        "dshContract": 13,
+        "aiosExtension": 10
+      }
+    },
+    "notes": [
+      "No container parameter is classified dsh-contract without a pinned DSH quote. DSH-contract count is intentionally conservative: policy/allowedTools lists, role grants, container identity/lifecycle, and the document version/revision counters are AIOS-owned even where enforced through DSH hooks.",
+      "workspaceId is not a field in these three schemas. DSH workspace identity is bound through the AIOS key (workspace:<DSH WorkspaceId>, directory:<DSH cwd>, session:<DSH SessionId>) and through the runtime workspaceId input, not through resources.repo.cwd.",
+      "The DSH tool registry and container_status tool are runtime bindings, not schema fields; see runtimeBindings RB-CONTAINER-STATUS-TOOL and RB-TOOL-GUARD-REGISTER."
+    ]
+  },
+  "components": [
+    {
+      "id": "CAP-DSH-STORAGE-DOMAIN",
+      "name": "DSH storage domain (global singleton, single-document layout)",
+      "packages": [
+        "@deepseek-ai/dsh-storage-domain",
+        "@deepseek-ai/dsh-storage-json"
+      ],
+      "excerpts": [
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E05",
+        "E06"
+      ],
+      "note": "Global singleton slot, single-document layout, spec version vs unit header, queued global set without revision.",
+      "sourceRef": "SRC-DSH-040",
+      "provenanceId": "CAP-DSH-STORAGE-DOMAIN"
+    },
+    {
+      "id": "CAP-DSH-SESSIONS",
+      "name": "DSH session and subagent identity",
+      "packages": [
+        "@deepseek-ai/dsh-session",
+        "@deepseek-ai/dsh-agent",
+        "@deepseek-ai/dsh-subagent",
+        "@deepseek-ai/dsh-api-session-controller"
+      ],
+      "excerpts": [
+        "E16",
+        "E17",
+        "E18",
+        "E19",
+        "E20"
+      ],
+      "note": "SessionId, Agent.id, SessionHeader id/cwd/parentSession, subagent child origin and parentSessionId projection.",
+      "sourceRef": "SRC-DSH-040",
+      "provenanceId": "CAP-DSH-SESSIONS"
+    },
+    {
+      "id": "CAP-DSH-WORKSPACES",
+      "name": "DSH workspace identity",
+      "packages": [
+        "@deepseek-ai/dsh-workspace"
+      ],
+      "excerpts": [
+        "E21",
+        "E22"
+      ],
+      "note": "WorkspaceId / Workspace.id: generated uuid, never a directory.",
+      "sourceRef": "SRC-DSH-040",
+      "provenanceId": "CAP-DSH-WORKSPACES"
+    },
+    {
+      "id": "CAP-DSH-MCP-CONNECTIONS",
+      "name": "DSH MCP connection configuration",
+      "packages": [
+        "@deepseek-ai/dsh-mcp-client",
+        "@deepseek-ai/dsh-mcp-manager"
+      ],
+      "excerpts": [
+        "E23",
+        "E24",
+        "E25",
+        "E26",
+        "E28",
+        "E29",
+        "E30"
+      ],
+      "note": "Server name pattern, stdio and streamable-http config, OAuth config, mcp__ tool namespace, manager register and managed entry.",
+      "sourceRef": "SRC-DSH-040",
+      "provenanceId": "CAP-DSH-MCP-CONNECTIONS"
+    },
+    {
+      "id": "CAP-DSH-CREDENTIAL-TEMPLATES",
+      "name": "DSH credential template reference",
+      "packages": [
+        "@deepseek-ai/dsh-mcp-client"
+      ],
+      "excerpts": [
+        "E27"
+      ],
+      "note": "${credential:REF} template token grammar used for MCP Authorization/header/env values.",
+      "sourceRef": "SRC-DSH-040",
+      "provenanceId": "CAP-DSH-CREDENTIAL-TEMPLATES"
+    },
+    {
+      "id": "CAP-DSH-TOOL-GUARD",
+      "name": "DSH tool guard and execution contract",
+      "packages": [
+        "@deepseek-ai/dsh-tools"
+      ],
+      "excerpts": [
+        "E07",
+        "E08",
+        "E09",
+        "E10",
+        "E11",
+        "E12",
+        "E13"
+      ],
+      "note": "ToolGuard, ToolGuardDenial, ToolErrorInfo, tools.guard, checkGuards, ToolRestriction and ToolExecutionInput.",
+      "sourceRef": "SRC-DSH-040",
+      "provenanceId": "CAP-DSH-TOOL-GUARD"
+    },
+    {
+      "id": "CAP-DSH-TOOL-REGISTRY",
+      "name": "DSH tool registry",
+      "packages": [
+        "@deepseek-ai/dsh-tools"
+      ],
+      "excerpts": [
+        "E14",
+        "E15"
+      ],
+      "note": "ToolRegistry.register and ToolDefinition; used for the container_status tool registration (runtime binding RB-CONTAINER-STATUS-TOOL).",
+      "sourceRef": "SRC-DSH-040",
+      "provenanceId": "CAP-DSH-TOOL-REGISTRY"
+    },
+    {
+      "id": "CAP-DSH-CONNECTION-FETCH",
+      "name": "DSH connection.fetch route registry",
+      "packages": [
+        "@deepseek-ai/dsh-client-connection"
+      ],
+      "excerpts": [
+        "E31"
+      ],
+      "note": "Exact Fetch routes on the shared API channel via ctx.connection.fetch.register (runtime binding RB-CONNECTION-FETCH-ROUTE).",
+      "sourceRef": "SRC-DSH-040",
+      "provenanceId": "CAP-DSH-CONNECTION-FETCH"
+    }
+  ],
+  "runtimeBindings": [
+    {
+      "id": "RB-TOOL-GUARD-REGISTER",
+      "component": "DSH tool guard and execution contract",
+      "dsh": {
+        "component": "DSH tool guard and execution contract",
+        "package": "@deepseek-ai/dsh-tools",
+        "path": "packages/core/tools/src/index.ts",
+        "lines": [
+          580,
+          580
+        ],
+        "symbol": "ToolsService.guard",
+        "quote": "guard(guard: ToolGuard): () => void {",
+        "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+      },
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:3076-3084",
+        "symbol": "container-policy-guard",
+        "quote": "const dispose = tools.guard((execution) => evaluateContainerGuard(execution, containerServiceRuntime, profileRuntime, connectionRuntime))"
+      },
+      "note": "The Host installs the container policy as a DSH tools.guard callback and records guardInstalled from the returned disposer; if the DSH tool guard is unavailable, container permissions cannot be enforced (index.js:3060-3062). This is the enforcement point for the container policy, role grants, bound MCP connections and connection allowedTools."
+    },
+    {
+      "id": "RB-GUARD-DENIAL-SHAPE",
+      "component": "DSH tool guard and execution contract",
+      "dsh": {
+        "component": "DSH tool guard and execution contract",
+        "package": "@deepseek-ai/dsh-tools",
+        "path": "packages/core/tools/src/contracts.ts",
+        "lines": [
+          530,
+          530
+        ],
+        "symbol": "ToolGuardDenial",
+        "quote": "export interface ToolGuardDenial {",
+        "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+      },
+      "dshContext": [
+        {
+          "component": "DSH tool guard and execution contract",
+          "package": "@deepseek-ai/dsh-tools",
+          "path": "packages/core/tools/src/contracts.ts",
+          "lines": [
+            386,
+            386
+          ],
+          "symbol": "ToolErrorInfo",
+          "quote": "export interface ToolErrorInfo {",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:1516-1519",
+        "symbol": "evaluateContainerGuard",
+        "quote": "reason: 'Container policy ' + verdict.ruleId + ': ' + verdict.reason + ' Unlock: ' + verdict.unlock,"
+      },
+      "note": "evaluateContainerGuard returns the DSH ToolGuardDenial shape {reason, info:{name:\"ContainerPolicy\", code:<ruleId>, reason:<unlock>}}; DSH checkGuards returns the first denial and materializes reason/info on the failed call."
+    },
+    {
+      "id": "RB-CONTAINER-STATUS-TOOL",
+      "component": "DSH tool registry",
+      "dsh": {
+        "component": "DSH tool registry",
+        "package": "@deepseek-ai/dsh-tools",
+        "path": "packages/core/tools/src/registry.ts",
+        "lines": [
+          23,
+          23
+        ],
+        "symbol": "ToolRegistry.register",
+        "quote": "register(tool: ToolDefinition): () => void",
+        "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+      },
+      "dshContext": [
+        {
+          "component": "DSH tool registry",
+          "package": "@deepseek-ai/dsh-tools",
+          "path": "packages/core/tools/src/contracts.ts",
+          "lines": [
+            57,
+            57
+          ],
+          "symbol": "ToolDefinition",
+          "quote": "export interface ToolDefinition extends ToolSchema {",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:3561-3575",
+        "symbol": "container-status-tool",
+        "quote": "name: 'container_status',"
+      },
+      "note": "container_status is registered through DSH tools.register as a ToolDefinition (name, description, parameters, output, execute(args, exec)). Its execute receives the DSH ToolRunContext exec; containerStatusForExecution reads exec.agent.id to resolve the attached container and evaluates a probe tool against the same policy as the guard. It is read-only and always available (lib/containers.js:31,740-744)."
+    },
+    {
+      "id": "RB-MCP-MANAGER-REGISTER",
+      "component": "DSH MCP connection configuration",
+      "dsh": {
+        "component": "DSH MCP connection configuration",
+        "package": "@deepseek-ai/dsh-mcp-manager",
+        "path": "packages/mcp/mcp-manager/src/index.ts",
+        "lines": [
+          169,
+          169
+        ],
+        "symbol": "McpManager.register",
+        "quote": "register(name: string, entry: McpServerRegistration): () => void {",
+        "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+      },
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:739-739",
+        "symbol": "runtime.registerOne",
+        "quote": "const dispose = runtime.mcpManager.register(connection.name, connectionToMcpEntry(connection))"
+      },
+      "note": "The connection runtime registers each enabled staged connection with the DSH mcpManager under the connection name and maps the AIOS record to a DSH McpServerRegistration through connectionToMcpEntry (index.js:635-658). The manager is bound via ctx.inject([\"mcpManager\"]) at index.js:3053-3057; dispose unregisters."
+    },
+    {
+      "id": "RB-CONNECTION-FETCH-ROUTE",
+      "component": "DSH connection.fetch route registry",
+      "dsh": {
+        "component": "DSH connection.fetch route registry",
+        "package": "@deepseek-ai/dsh-client-connection",
+        "path": "packages/client/connection/src/rpc.ts",
+        "lines": [
+          172,
+          172
+        ],
+        "symbol": "HostConnectionFetch.register",
+        "quote": "register(route: ConnectionFetchRoute): () => Promise<void>",
+        "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+      },
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:3204-3240",
+        "symbol": "watchdog-connections-route",
+        "quote": "scope.effect(() => connection.fetch.register({"
+      },
+      "note": "The Host registers /api/aios-watchdog/connections through DSH ctx.connection.fetch.register (GET/HEAD/POST). The staged connection record, including the OAuth and allowedTools slice, is read and written through this DSH Fetch route."
+    },
+    {
+      "id": "RB-STORAGE-DOMAIN-OPEN",
+      "component": "DSH storage domain (global singleton, single-document layout)",
+      "dsh": {
+        "component": "DSH storage domain (global singleton, single-document layout)",
+        "package": "@deepseek-ai/dsh-storage-domain",
+        "path": "packages/storage/storage-domain/src/index.ts",
+        "lines": [
+          117,
+          117
+        ],
+        "symbol": "DomainFacility.open",
+        "quote": "const unit = await backend.kv.open(descriptorOf(spec))",
+        "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+      },
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:1180-1188",
+        "symbol": "createContainerServiceRuntime.open",
+        "quote": "runtime.domain = await storageDomain.open(spec)"
+      },
+      "note": "The Host opens aios_containers through DSH storageDomain.open with {name:\"aios_containers\", version:1, layout:\"single\", global:{initial: initialContainersDocument(), schema}, tables:{}} (index.js:1180-1188). DSH opens the backend unit from the spec descriptor, serves spec.initial until the first write, and parses a stored global through the AIOS validateContainersDocument schema."
+    }
+  ],
+  "entries": [
+    {
+      "path": "container-record.schema.json#",
+      "schema": "container-record",
+      "parameter": "<document root>",
+      "kind": "object",
+      "classification": "aios-extension",
+      "component": "AIOS Container record (aios.container/1)",
+      "dshContext": [
+        {
+          "component": "DSH storage domain (global singleton, single-document layout)",
+          "package": "@deepseek-ai/dsh-storage-domain",
+          "path": "packages/storage/storage-domain/src/index.ts",
+          "lines": [
+            151,
+            151
+          ],
+          "symbol": "DomainFacility.open",
+          "quote": "globalSpec.schema.parse(snapshot.global)",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:265-303",
+        "symbol": "normalizeContainerRecord",
+        "quote": "export function normalizeContainerRecord(id, raw, now = new Date().toISOString()) {\n  if (!CONTAINER_ID_PATTERN.test(String(id || ''))) throw new Error('invalid container id')\n  if (!isPlainObject(raw)) throw new Error('container record must be an object')\n  if (raw.schema !== CONTAINER_SCHEMA) throw new Error('unsupported container record schema')\n  if (raw.id !== id) throw new Error('container record id mismatch')\n  if (!Number.isInteger(raw.revision) || raw.revision < 1) throw new Error('container revision must be a positive integer')\n  const status = CONTAINER_STATUSES.includes(raw.status) ? raw.status : null\n  if (!status) throw new Error('unsupported container status')\n  const mode = CONTAINER_MODES.includes(raw.mode) ? raw.mode : 'developer'\n  const resources = isPlainObject(raw.resources) ? raw.resources : {}\n  const attachments = isPlainObject(raw.attachments) ? raw.attachments : {}\n  const access = isPlainObject(raw.access) ? raw.access : {}\n  const createdAt = typeof raw.createdAt === 'string' && raw.createdAt ? raw.createdAt : now\n  const updatedAt = typeof raw.updatedAt === 'string' && raw.updatedAt ? raw.updatedAt : createdAt\n  return {\n    schema: CONTAINER_SCHEMA,\n    id,\n    name: normalizeName(raw.name, 'Container'),\n    revision: raw.revision,\n    owner: normalizeOwner(raw.owner),\n    status,\n    mode,\n    key: normalizeKey(raw.key),\n    createdAt,\n    updatedAt,\n    resources: {\n      repo: normalizeRepo(resources.repo),\n      docs: normalizeDocs(resources.docs),\n      artifacts: normalizeArtifacts(resources.artifacts),\n      connections: normalizeConnectionList(resources.connections),\n    },\n    policy: normalizePolicy(raw.policy),\n    access: { grants: normalizeGrants(access.grants) },\n    attachments: {\n      sessions: normalizeSessionList(attachments.sessions),\n      apps: normalizeApps(attachments.apps),\n    },\n  }\n}"
+      },
+      "rationale": "The record is an AIOS-defined product object. It is persisted as aios_containers.containers[<id>] inside the DSH storage-domain global document and validated at the DSH durable read boundary through the AIOS-supplied global schema (root schema.parse). The record shape is AIOS-owned; each DSH-bound child field carries its own dsh citation."
+    },
+    {
+      "path": "container-record.schema.json#/properties/schema",
+      "schema": "container-record",
+      "parameter": "schema",
+      "kind": "enum",
+      "classification": "aios-extension",
+      "component": "AIOS container record schema discriminator",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:23-23",
+        "symbol": "CONTAINER_SCHEMA",
+        "quote": "export const CONTAINER_SCHEMA = 'aios.container/1'"
+      },
+      "rationale": "AIOS record schema id aios.container/1; checked by normalizeContainerRecord (lib/containers.js:268). It is not a DSH type, field or API value."
+    },
+    {
+      "path": "container-record.schema.json#/properties/id",
+      "schema": "container-record",
+      "parameter": "id",
+      "kind": "field",
+      "classification": "aios-extension",
+      "component": "AIOS container identifier",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:96-98",
+        "symbol": "generateContainerId",
+        "quote": "export function generateContainerId() {\n  return 'cnt_' + randomBytes(6).toString('hex')\n}"
+      },
+      "rationale": "AIOS container id cnt_<hex>, generated by AIOS and used as the aios_containers.containers map key and the SQLite projection key. DSH has no container id concept."
+    },
+    {
+      "path": "container-record.schema.json#/properties/name",
+      "schema": "container-record",
+      "parameter": "name",
+      "kind": "field",
+      "classification": "aios-extension",
+      "component": "AIOS container display name",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:77-80",
+        "symbol": "normalizeName",
+        "quote": "function normalizeName(value, fallback = 'Container') {\n  const name = String(value == null ? '' : value).replace(/\\s+/g, ' ').trim().slice(0, 120)\n  return name || fallback\n}"
+      },
+      "rationale": "AIOS display name (whitespace-normalized, max 120 chars, fallback Container). Purely product presentation data."
+    },
+    {
+      "path": "container-record.schema.json#/properties/revision",
+      "schema": "container-record",
+      "parameter": "revision",
+      "kind": "field",
+      "classification": "aios-extension",
+      "component": "AIOS per-record revision (optimistic concurrency)",
+      "dshContext": [
+        {
+          "component": "DSH storage domain (global singleton, single-document layout)",
+          "package": "@deepseek-ai/dsh-storage-domain",
+          "path": "packages/storage/storage-domain/src/domain.ts",
+          "lines": [
+            30,
+            30
+          ],
+          "symbol": "DomainGlobal.set",
+          "quote": "set(value: G): Promise<void>",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:370-374",
+        "symbol": "touch",
+        "quote": "function touch(record, now) {\n  record.revision += 1\n  record.updatedAt = now\n  return record\n}"
+      },
+      "rationale": "AIOS per-record revision incremented by touch() on every applied change. DSH DomainGlobal.set takes only a value, is queued on the domain write chain and is last-write-wins with no revision/CAS precondition, so this is an AIOS optimistic-concurrency field, not a DSH field."
+    },
+    {
+      "path": "container-record.schema.json#/properties/owner",
+      "schema": "container-record",
+      "parameter": "owner",
+      "kind": "field",
+      "classification": "aios-extension",
+      "component": "AIOS owning local-profile account",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:82-87",
+        "symbol": "normalizeOwner",
+        "quote": "function normalizeOwner(value) {\n  const owner = String(value == null ? '' : value).trim()\n  if (!owner) return 'local-owner'\n  if (!ID_PATTERN.test(owner)) throw new Error('container owner must be an account id')\n  return owner\n}"
+      },
+      "rationale": "AIOS local profile account id (default local-owner), resolved from the active local profile (index.js:1144-1157 resolveActingPrincipal). It is not a DSH session, user or workspace identity."
+    },
+    {
+      "path": "container-record.schema.json#/properties/status",
+      "schema": "container-record",
+      "parameter": "status",
+      "kind": "enum",
+      "classification": "aios-extension",
+      "component": "AIOS container lifecycle state",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:28-28",
+        "symbol": "CONTAINER_STATUSES",
+        "quote": "export const CONTAINER_STATUSES = ['active', 'paused', 'closed']"
+      },
+      "rationale": "AIOS lifecycle enum active|paused|closed. Paused and closed produce guard denials constructed by AIOS evaluateContainerGuard; DSH only supplies the tools.guard hook the denial is returned through (see runtimeBindings RB-TOOL-GUARD-REGISTER)."
+    },
+    {
+      "path": "container-record.schema.json#/properties/mode",
+      "schema": "container-record",
+      "parameter": "mode",
+      "kind": "enum",
+      "classification": "aios-extension",
+      "component": "AIOS container mode",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:29-29",
+        "symbol": "CONTAINER_MODES",
+        "quote": "export const CONTAINER_MODES = ['developer', 'player']"
+      },
+      "rationale": "AIOS product mode enum developer|player. No DSH component or type defines this field."
+    },
+    {
+      "path": "container-record.schema.json#/properties/key",
+      "schema": "container-record",
+      "parameter": "key",
+      "kind": "field",
+      "classification": "dsh-contract",
+      "component": "DSH workspace/session identity embedded in the AIOS container key",
+      "dsh": {
+        "component": "DSH workspace identity",
+        "package": "@deepseek-ai/dsh-workspace",
+        "path": "packages/workspace/workspace/src/types.ts",
+        "lines": [
+          182,
+          182
+        ],
+        "symbol": "Workspace.id",
+        "quote": "readonly id: WorkspaceId",
+        "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+      },
+      "dshContext": [
+        {
+          "component": "DSH session and subagent identity",
+          "package": "@deepseek-ai/dsh-session",
+          "path": "packages/core/session/src/types.ts",
+          "lines": [
+            113,
+            113
+          ],
+          "symbol": "SessionHeader.cwd",
+          "quote": "readonly cwd?: string",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        },
+        {
+          "component": "DSH session and subagent identity",
+          "package": "@deepseek-ai/dsh-session",
+          "path": "packages/core/session/src/types.ts",
+          "lines": [
+            105,
+            105
+          ],
+          "symbol": "SessionHeader.id",
+          "quote": "readonly id: SessionId",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:982-990",
+        "symbol": "containerKeyOf",
+        "quote": "if (workspaceId) return 'workspace:' + workspaceId"
+      },
+      "rationale": "AIOS lookup key built by containerKeyOf from DSH identity: workspace:<DSH WorkspaceId>, directory:<DSH session cwd> or session:<DSH SessionId>; containerByKey/resolveContainerRef match on it. DSH neither stores nor reads the key string (the composite format is AIOS), but its substantive identity is the pinned DSH workspace/session identity, so it is the container parameter that binds that DSH component."
+    },
+    {
+      "path": "container-record.schema.json#/properties/createdAt",
+      "schema": "container-record",
+      "parameter": "createdAt",
+      "kind": "field",
+      "classification": "aios-extension",
+      "component": "AIOS timestamp",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:277-277",
+        "symbol": "normalizeContainerRecord",
+        "quote": "const createdAt = typeof raw.createdAt === 'string' && raw.createdAt ? raw.createdAt : now"
+      },
+      "rationale": "AIOS record creation timestamp (ISO string, fallback now). DSH has its own createdAt fields on other records (e.g. Workspace) but does not define this one."
+    },
+    {
+      "path": "container-record.schema.json#/properties/updatedAt",
+      "schema": "container-record",
+      "parameter": "updatedAt",
+      "kind": "field",
+      "classification": "aios-extension",
+      "component": "AIOS timestamp",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:372-372",
+        "symbol": "touch",
+        "quote": "record.updatedAt = now"
+      },
+      "rationale": "AIOS last-change timestamp updated by touch() together with revision."
+    },
+    {
+      "path": "container-record.schema.json#/properties/resources",
+      "schema": "container-record",
+      "parameter": "resources",
+      "kind": "object",
+      "classification": "aios-extension",
+      "component": "AIOS declared container resources",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:290-295",
+        "symbol": "normalizeContainerRecord",
+        "quote": "resources: {\n      repo: normalizeRepo(resources.repo),\n      docs: normalizeDocs(resources.docs),\n      artifacts: normalizeArtifacts(resources.artifacts),\n      connections: normalizeConnectionList(resources.connections),\n    },"
+      },
+      "rationale": "AIOS aggregate of declared resources (repo, docs, artifacts, bound MCP connections). The aggregate is AIOS-owned; DSH-bound child fields (key, connections items) carry their own citations."
+    },
+    {
+      "path": "container-record.schema.json#/properties/resources/properties/repo",
+      "schema": "container-record",
+      "parameter": "resources.repo",
+      "kind": "object",
+      "classification": "aios-extension",
+      "component": "AIOS repository resource descriptor",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:136-147",
+        "symbol": "normalizeRepo",
+        "quote": "function normalizeRepo(value) {\n  if (!isPlainObject(value)) return null\n  const repo = {\n    cwd: text(value.cwd).trim().slice(0, 1000),\n    root: text(value.root).trim().slice(0, 1000),\n    remote: text(value.remote).trim().slice(0, 500),\n    branch: text(value.branch).trim().slice(0, 200),\n    provider: text(value.provider).trim().slice(0, 80),\n  }\n  if (!repo.cwd && !repo.root && !repo.remote) return null\n  return repo\n}"
+      },
+      "rationale": "AIOS repository resource descriptor (nullable; requires at least one of cwd/root/remote). Repo root/branch/remote/provider come from AIOS readRepositoryAt git inspection; see repo.cwd for why that field is not DSH-bound."
+    },
+    {
+      "path": "container-record.schema.json#/properties/resources/properties/repo/properties/cwd",
+      "schema": "container-record",
+      "parameter": "resources.repo.cwd",
+      "kind": "field",
+      "classification": "aios-extension",
+      "component": "AIOS repository working-directory field",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:139-139",
+        "symbol": "normalizeRepo",
+        "quote": "cwd: text(value.cwd).trim().slice(0, 1000),"
+      },
+      "rationale": "AIOS repository descriptor field (max 1000 chars, may be empty). Current Host code does NOT populate repo.cwd from the DSH session cwd: readRepositoryAt(input.cwd) returns only root/branch/remote/provider (index.js:1111-1123) and handleContainersAction stores that object; the DSH session cwd is instead bound through the container key (directory:<cwd>, containerKeyOf at index.js:985-986). This field is therefore honestly AIOS-only and is not claimed as DSH workspace identity."
+    },
+    {
+      "path": "container-record.schema.json#/properties/resources/properties/repo/properties/root",
+      "schema": "container-record",
+      "parameter": "resources.repo.root",
+      "kind": "field",
+      "classification": "aios-extension",
+      "component": "AIOS repository root from git inspection",
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:1111-1111",
+        "symbol": "readRepositoryAt",
+        "quote": "const root = await git(['rev-parse', '--show-toplevel'])"
+      },
+      "rationale": "AIOS readRepositoryAt discovers the git toplevel for the supplied directory via git rev-parse --show-toplevel. Git metadata, not a DSH component."
+    },
+    {
+      "path": "container-record.schema.json#/properties/resources/properties/repo/properties/remote",
+      "schema": "container-record",
+      "parameter": "resources.repo.remote",
+      "kind": "field",
+      "classification": "aios-extension",
+      "component": "AIOS repository remote from git inspection",
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:1115-1115",
+        "symbol": "readRepositoryAt",
+        "quote": "try { remote = await git(['remote', 'get-url', 'origin']) } catch (error) { remote = '' }"
+      },
+      "rationale": "AIOS readRepositoryAt reads the origin remote url and normalizes it for display. Git metadata, not a DSH component."
+    },
+    {
+      "path": "container-record.schema.json#/properties/resources/properties/repo/properties/branch",
+      "schema": "container-record",
+      "parameter": "resources.repo.branch",
+      "kind": "field",
+      "classification": "aios-extension",
+      "component": "AIOS repository branch from git inspection",
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:1113-1113",
+        "symbol": "readRepositoryAt",
+        "quote": "try { branch = await git(['rev-parse', '--abbrev-ref', 'HEAD']) } catch (error) { branch = '' }"
+      },
+      "rationale": "AIOS readRepositoryAt reads the current git branch. Git metadata, not a DSH component."
+    },
+    {
+      "path": "container-record.schema.json#/properties/resources/properties/repo/properties/provider",
+      "schema": "container-record",
+      "parameter": "resources.repo.provider",
+      "kind": "field",
+      "classification": "aios-extension",
+      "component": "AIOS repository host provider label",
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:1086-1093",
+        "symbol": "providerForRepository",
+        "quote": "return 'GitHub'"
+      },
+      "rationale": "AIOS derives a display provider label from the remote hostname (GitHub/GitLab/Git). Presentation metadata, not DSH."
+    },
+    {
+      "path": "container-record.schema.json#/properties/resources/properties/docs",
+      "schema": "container-record",
+      "parameter": "resources.docs",
+      "kind": "object",
+      "classification": "aios-extension",
+      "component": "AIOS docs pin descriptor",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:149-160",
+        "symbol": "normalizeDocs",
+        "quote": "function normalizeDocs(value) {\n  if (value === null || value === undefined || value === '') return null\n  const source = typeof value === 'string' ? { repo: value } : value\n  if (!isPlainObject(source)) throw new Error('container docs must be a repo string or object')\n  const repo = text(source.repo).trim().slice(0, 500)\n  if (!repo) return null\n  return {\n    repo,\n    required: source.required === true,\n    pinnedAt: typeof source.pinnedAt === 'string' && source.pinnedAt ? source.pinnedAt : null,\n  }\n}"
+      },
+      "rationale": "AIOS documentation-repository pin descriptor (nullable) used by the Open Chat docs pin compatibility path."
+    },
+    {
+      "path": "container-record.schema.json#/properties/resources/properties/docs/properties/repo",
+      "schema": "container-record",
+      "parameter": "resources.docs.repo",
+      "kind": "field",
+      "classification": "aios-extension",
+      "component": "AIOS docs repository reference",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:153-153",
+        "symbol": "normalizeDocs",
+        "quote": "const repo = text(source.repo).trim().slice(0, 500)"
+      },
+      "rationale": "AIOS docs repository reference string (max 500 chars); normalized from a string or object form."
+    },
+    {
+      "path": "container-record.schema.json#/properties/resources/properties/docs/properties/required",
+      "schema": "container-record",
+      "parameter": "resources.docs.required",
+      "kind": "field",
+      "classification": "aios-extension",
+      "component": "AIOS docs pin requirement flag",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:157-157",
+        "symbol": "normalizeDocs",
+        "quote": "required: source.required === true,"
+      },
+      "rationale": "AIOS boolean flag; normalized to true only when strictly true."
+    },
+    {
+      "path": "container-record.schema.json#/properties/resources/properties/docs/properties/pinnedAt",
+      "schema": "container-record",
+      "parameter": "resources.docs.pinnedAt",
+      "kind": "field",
+      "classification": "aios-extension",
+      "component": "AIOS docs pin timestamp",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:158-158",
+        "symbol": "normalizeDocs",
+        "quote": "pinnedAt: typeof source.pinnedAt === 'string' && source.pinnedAt ? source.pinnedAt : null,"
+      },
+      "rationale": "AIOS ISO timestamp or null for the docs pin; set_docs stamps it with now (lib/containers.js:581)."
+    },
+    {
+      "path": "container-record.schema.json#/properties/resources/properties/artifacts",
+      "schema": "container-record",
+      "parameter": "resources.artifacts",
+      "kind": "array",
+      "classification": "aios-extension",
+      "component": "AIOS artifact reference list",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:162-177",
+        "symbol": "normalizeArtifacts",
+        "quote": "function normalizeArtifacts(value) {\n  if (value === null || value === undefined) return []\n  if (!Array.isArray(value)) throw new Error('resources.artifacts must be an array')\n  const out = []\n  for (const entry of value) {\n    if (!isPlainObject(entry)) throw new Error('invalid container artifact')\n    const path = text(entry.path).trim().slice(0, 500)\n    if (!path) throw new Error('container artifact needs a path')\n    const item = { path }\n    if (entry.label !== undefined && entry.label !== null) item.label = text(entry.label).trim().slice(0, 120)\n    if (typeof entry.addedAt === 'string' && entry.addedAt) item.addedAt = entry.addedAt\n    out.push(item)\n    if (out.length > 50) throw new Error('too many container artifacts')\n  }\n  return out\n}"
+      },
+      "rationale": "AIOS list of declared artifact references (max 50), a product-level declared resource."
+    },
+    {
+      "path": "container-record.schema.json#/properties/resources/properties/artifacts/items",
+      "schema": "container-record",
+      "parameter": "resources.artifacts[]",
+      "kind": "object",
+      "classification": "aios-extension",
+      "component": "AIOS artifact reference item",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:166-173",
+        "symbol": "normalizeArtifacts",
+        "quote": "for (const entry of value) {\n    if (!isPlainObject(entry)) throw new Error('invalid container artifact')\n    const path = text(entry.path).trim().slice(0, 500)\n    if (!path) throw new Error('container artifact needs a path')\n    const item = { path }\n    if (entry.label !== undefined && entry.label !== null) item.label = text(entry.label).trim().slice(0, 120)\n    if (typeof entry.addedAt === 'string' && entry.addedAt) item.addedAt = entry.addedAt\n    out.push(item)"
+      },
+      "rationale": "AIOS artifact item object {path, label?, addedAt?}; no DSH component is referenced by an artifact reference."
+    },
+    {
+      "path": "container-record.schema.json#/properties/resources/properties/artifacts/items/properties/path",
+      "schema": "container-record",
+      "parameter": "resources.artifacts[].path",
+      "kind": "field",
+      "classification": "aios-extension",
+      "component": "AIOS artifact path",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:168-169",
+        "symbol": "normalizeArtifacts",
+        "quote": "const path = text(entry.path).trim().slice(0, 500)\n    if (!path) throw new Error('container artifact needs a path')"
+      },
+      "rationale": "AIOS artifact path (required, trimmed, max 500 chars)."
+    },
+    {
+      "path": "container-record.schema.json#/properties/resources/properties/artifacts/items/properties/label",
+      "schema": "container-record",
+      "parameter": "resources.artifacts[].label",
+      "kind": "field",
+      "classification": "aios-extension",
+      "component": "AIOS artifact label",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:171-171",
+        "symbol": "normalizeArtifacts",
+        "quote": "if (entry.label !== undefined && entry.label !== null) item.label = text(entry.label).trim().slice(0, 120)"
+      },
+      "rationale": "AIOS optional artifact display label (max 120 chars)."
+    },
+    {
+      "path": "container-record.schema.json#/properties/resources/properties/artifacts/items/properties/addedAt",
+      "schema": "container-record",
+      "parameter": "resources.artifacts[].addedAt",
+      "kind": "field",
+      "classification": "aios-extension",
+      "component": "AIOS artifact timestamp",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:172-172",
+        "symbol": "normalizeArtifacts",
+        "quote": "if (typeof entry.addedAt === 'string' && entry.addedAt) item.addedAt = entry.addedAt"
+      },
+      "rationale": "AIOS optional artifact-added timestamp string."
+    },
+    {
+      "path": "container-record.schema.json#/properties/resources/properties/connections",
+      "schema": "container-record",
+      "parameter": "resources.connections",
+      "kind": "array",
+      "classification": "aios-extension",
+      "component": "AIOS bound MCP connection list",
+      "dshContext": [
+        {
+          "component": "DSH MCP connection configuration",
+          "package": "@deepseek-ai/dsh-mcp-client",
+          "path": "packages/mcp/mcp-client/src/config.ts",
+          "lines": [
+            26,
+            26
+          ],
+          "symbol": "SERVER_NAME_PATTERN",
+          "quote": "export const SERVER_NAME_PATTERN = /^[A-Za-z0-9_-]{1,32}$/",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:115-126",
+        "symbol": "normalizeConnectionList",
+        "quote": "function normalizeConnectionList(value, field = 'connections') {\n  if (value === null || value === undefined) return []\n  if (!Array.isArray(value)) throw new Error(field + ' must be an array')\n  const out = []\n  for (const entry of value) {\n    const name = String(entry == null ? '' : entry).trim()\n    if (!CONNECTION_NAME_PATTERN.test(name)) throw new Error(field + ' contains an invalid MCP server name')\n    if (!out.includes(name)) out.push(name)\n    if (out.length > MAX_ITEMS) throw new Error(field + ' has too many entries')\n  }\n  return out\n}"
+      },
+      "rationale": "AIOS list of MCP server names bound to this container (deduplicated, max 200). The binding list is AIOS-owned; each item names a DSH MCP server (see the items entry)."
+    },
+    {
+      "path": "container-record.schema.json#/properties/resources/properties/connections/items",
+      "schema": "container-record",
+      "parameter": "resources.connections[]",
+      "kind": "field",
+      "classification": "dsh-contract",
+      "component": "DSH MCP server name / tool namespace",
+      "dsh": {
+        "component": "DSH MCP connection configuration",
+        "package": "@deepseek-ai/dsh-mcp-client",
+        "path": "packages/mcp/mcp-client/src/config.ts",
+        "lines": [
+          26,
+          26
+        ],
+        "symbol": "SERVER_NAME_PATTERN",
+        "quote": "export const SERVER_NAME_PATTERN = /^[A-Za-z0-9_-]{1,32}$/",
+        "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+      },
+      "dshContext": [
+        {
+          "component": "DSH MCP connection configuration",
+          "package": "@deepseek-ai/dsh-mcp-client",
+          "path": "packages/mcp/mcp-client/src/tools.ts",
+          "lines": [
+            149,
+            149
+          ],
+          "symbol": "publicToolName",
+          "quote": "const joined = `mcp__${serverName}__${rawName}`",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:739-739",
+        "symbol": "runtime.registerOne",
+        "quote": "const dispose = runtime.mcpManager.register(connection.name, connectionToMcpEntry(connection))"
+      },
+      "rationale": "Each item is a DSH MCP server key and tool namespace: the pattern equals DSH SERVER_NAME_PATTERN, DSH public MCP tool names are mcp__<serverName>__<rawName>, and AIOS registers the staged connection with DSH mcpManager under this name. Binding the server to the container is AIOS policy (lib/containers.js:767-774)."
+    },
+    {
+      "path": "container-record.schema.json#/properties/policy",
+      "schema": "container-record",
+      "parameter": "policy",
+      "kind": "object",
+      "classification": "aios-extension",
+      "component": "AIOS container tool policy, enforced in a DSH ToolGuard",
+      "dshContext": [
+        {
+          "component": "DSH tool guard and execution contract",
+          "package": "@deepseek-ai/dsh-tools",
+          "path": "packages/core/tools/src/index.ts",
+          "lines": [
+            580,
+            580
+          ],
+          "symbol": "ToolsService.guard",
+          "quote": "guard(guard: ToolGuard): () => void {",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:179-185",
+        "symbol": "normalizePolicy",
+        "quote": "function normalizePolicy(value) {\n  const source = isPlainObject(value) ? value : {}\n  return {\n    allowedTools: normalizeToolPatterns(source.allowedTools, 'policy.allowedTools', true),\n    deniedTools: normalizeToolPatterns(source.deniedTools, 'policy.deniedTools', false),\n  }\n}"
+      },
+      "rationale": "AIOS tool policy object {allowedTools: null|patterns, deniedTools: patterns}. The Host installs a DSH tools.guard that evaluates this policy (runtimeBindings RB-TOOL-GUARD-REGISTER); DSH defines the ToolGuard hook and ToolGuardDenial result, not allowedTools/deniedTools."
+    },
+    {
+      "path": "container-record.schema.json#/properties/policy/properties/allowedTools",
+      "schema": "container-record",
+      "parameter": "policy.allowedTools",
+      "kind": "array",
+      "classification": "aios-extension",
+      "component": "AIOS container tool allowlist",
+      "dshContext": [
+        {
+          "component": "DSH tool guard and execution contract",
+          "package": "@deepseek-ai/dsh-tools",
+          "path": "packages/core/tools/src/contracts.ts",
+          "lines": [
+            512,
+            512
+          ],
+          "symbol": "ToolRestriction",
+          "quote": "export interface ToolRestriction {",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:789-793",
+        "symbol": "evaluateContainerToolAccess",
+        "quote": "if (policy.allowedTools !== null && !matchesAny(policy.allowedTools, toolName)) {\n    return decision(false, CONTAINER_RULE_IDS.TOOL_NOT_ALLOWED,\n      'Container \"' + container.name + '\" allows only: ' + policy.allowedTools.join(', ') + '.',\n      'Ask the container owner to add \"' + toolName + '\" to the container tool policy, or use an allowed tool.', Object.assign(base, { server }))\n  }"
+      },
+      "rationale": "AIOS allowlist over DSH tool names: null inherits, a non-null list must match a pattern (empty list allows nothing). Enforced by AIOS inside the DSH ToolGuard; DSH has its own ToolRestriction allow/deny filter for scoped registries, which is a different mechanism."
+    },
+    {
+      "path": "container-record.schema.json#/properties/policy/properties/allowedTools/items",
+      "schema": "container-record",
+      "parameter": "policy.allowedTools[]",
+      "kind": "reference",
+      "classification": "aios-extension",
+      "component": "AIOS tool-pattern reference",
+      "dshContext": [
+        {
+          "component": "DSH tool guard and execution contract",
+          "package": "@deepseek-ai/dsh-tools",
+          "path": "packages/core/tools/src/contracts.ts",
+          "lines": [
+            259,
+            259
+          ],
+          "symbol": "ToolExecutionInput.name",
+          "quote": "readonly name: string",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:108-108",
+        "symbol": "normalizeToolPatterns",
+        "quote": "if (!policyPatternIsValid(entry)) throw new Error(field + ' contains an invalid tool pattern')"
+      },
+      "rationale": "$ref to the AIOS $defs/toolPattern; pattern values are matched against DSH tool execution names (ToolExecution.name, e.g. container_status or mcp__<server>__<tool>). The pattern grammar and matcher are AIOS-owned."
+    },
+    {
+      "path": "container-record.schema.json#/properties/policy/properties/deniedTools",
+      "schema": "container-record",
+      "parameter": "policy.deniedTools",
+      "kind": "array",
+      "classification": "aios-extension",
+      "component": "AIOS container tool denylist",
+      "dshContext": [
+        {
+          "component": "DSH tool guard and execution contract",
+          "package": "@deepseek-ai/dsh-tools",
+          "path": "packages/core/tools/src/contracts.ts",
+          "lines": [
+            512,
+            512
+          ],
+          "symbol": "ToolRestriction",
+          "quote": "export interface ToolRestriction {",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:784-788",
+        "symbol": "evaluateContainerToolAccess",
+        "quote": "if (matchesAny(policy.deniedTools, toolName)) {\n    return decision(false, CONTAINER_RULE_IDS.TOOL_DENIED,\n      'Container \"' + container.name + '\" explicitly denies tool \"' + toolName + '\".',\n      'Ask the container owner to remove the deny rule for \"' + toolName + '\" in Containers.', Object.assign(base, { server }))\n  }"
+      },
+      "rationale": "AIOS denylist over DSH tool names (empty by default); a matching tool is denied with CONTAINER-TOOL-DENIED inside the DSH ToolGuard. DSH supplies the guard hook; the list is AIOS-owned."
+    },
+    {
+      "path": "container-record.schema.json#/properties/policy/properties/deniedTools/items",
+      "schema": "container-record",
+      "parameter": "policy.deniedTools[]",
+      "kind": "reference",
+      "classification": "aios-extension",
+      "component": "AIOS tool-pattern reference",
+      "dshContext": [
+        {
+          "component": "DSH tool guard and execution contract",
+          "package": "@deepseek-ai/dsh-tools",
+          "path": "packages/core/tools/src/contracts.ts",
+          "lines": [
+            259,
+            259
+          ],
+          "symbol": "ToolExecutionInput.name",
+          "quote": "readonly name: string",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:108-108",
+        "symbol": "normalizeToolPatterns",
+        "quote": "if (!policyPatternIsValid(entry)) throw new Error(field + ' contains an invalid tool pattern')"
+      },
+      "rationale": "$ref to the AIOS $defs/toolPattern; values match DSH tool execution names. The pattern grammar and matcher are AIOS-owned."
+    },
+    {
+      "path": "container-record.schema.json#/properties/access",
+      "schema": "container-record",
+      "parameter": "access",
+      "kind": "object",
+      "classification": "aios-extension",
+      "component": "AIOS container access block",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:297-297",
+        "symbol": "normalizeContainerRecord",
+        "quote": "access: { grants: normalizeGrants(access.grants) },"
+      },
+      "rationale": "AIOS access block wrapper holding only access.grants."
+    },
+    {
+      "path": "container-record.schema.json#/properties/access/properties/grants",
+      "schema": "container-record",
+      "parameter": "access.grants",
+      "kind": "array",
+      "classification": "aios-extension",
+      "component": "AIOS container access grants",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:187-215",
+        "symbol": "normalizeGrants",
+        "quote": "function normalizeGrants(value) {\n  if (value === null || value === undefined) return []\n  if (!Array.isArray(value)) throw new Error('access.grants must be an array')\n  const out = []\n  for (const entry of value) {\n    if (!isPlainObject(entry)) throw new Error('invalid container access grant')\n    const grant = {}\n    if (entry.principalId !== undefined && entry.principalId !== null && entry.principalId !== '') {\n      const principalId = String(entry.principalId).trim()\n      if (!ID_PATTERN.test(principalId)) throw new Error('invalid principalId in access grant')\n      grant.principalId = principalId\n    }\n    if (entry.role !== undefined && entry.role !== null && entry.role !== '') {\n      const role = String(entry.role).trim().toLowerCase()\n      if (!ROLE_KEY_PATTERN.test(role)) throw new Error('invalid role in access grant')\n      grant.role = role\n    }\n    if (entry.groupId !== undefined && entry.groupId !== null && entry.groupId !== '') {\n      const groupId = String(entry.groupId).trim()\n      if (!/^grp_[a-z0-9]{8,64}$/.test(groupId)) throw new Error('invalid groupId in access grant')\n      grant.groupId = groupId\n    }\n    if (!grant.principalId && !grant.role && !grant.groupId) throw new Error('an access grant needs a principalId, role or groupId')\n    grant.level = entry.level === 'manage' ? 'manage' : 'use'\n    out.push(grant)\n    if (out.length > 100) throw new Error('too many container access grants')\n  }\n  return out\n}"
+      },
+      "rationale": "AIOS access grant list (max 100) consumed by canAccessContainer/canManageContainer; AIOS local authorization, not a DSH permission model."
+    },
+    {
+      "path": "container-record.schema.json#/properties/access/properties/grants/items",
+      "schema": "container-record",
+      "parameter": "access.grants[]",
+      "kind": "object",
+      "classification": "aios-extension",
+      "component": "AIOS access grant item",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:209-209",
+        "symbol": "normalizeGrants",
+        "quote": "if (!grant.principalId && !grant.role && !grant.groupId) throw new Error('an access grant needs a principalId, role or groupId')"
+      },
+      "rationale": "AIOS grant object: at least one of principalId/role/groupId plus level use|manage. AIOS-owned authorization data."
+    },
+    {
+      "path": "container-record.schema.json#/properties/access/properties/grants/items/properties/principalId",
+      "schema": "container-record",
+      "parameter": "access.grants[].principalId",
+      "kind": "field",
+      "classification": "aios-extension",
+      "component": "AIOS principal account id",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:197-197",
+        "symbol": "normalizeGrants",
+        "quote": "grant.principalId = principalId"
+      },
+      "rationale": "AIOS local profile account id; matched against resolveActingPrincipal().id (index.js:1144-1157). Not a DSH identity."
+    },
+    {
+      "path": "container-record.schema.json#/properties/access/properties/grants/items/properties/role",
+      "schema": "container-record",
+      "parameter": "access.grants[].role",
+      "kind": "field",
+      "classification": "aios-extension",
+      "component": "AIOS role key",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:200-200",
+        "symbol": "normalizeGrants",
+        "quote": "const role = String(entry.role).trim().toLowerCase()"
+      },
+      "rationale": "AIOS lowercase role key (profile role or group membership role), matched in grantAppliesToPrincipal (lib/containers.js:699-704). AIOS authorization vocabulary."
+    },
+    {
+      "path": "container-record.schema.json#/properties/access/properties/grants/items/properties/groupId",
+      "schema": "container-record",
+      "parameter": "access.grants[].groupId",
+      "kind": "field",
+      "classification": "aios-extension",
+      "component": "AIOS group id",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:206-206",
+        "symbol": "normalizeGrants",
+        "quote": "if (!/^grp_[a-z0-9]{8,64}$/.test(groupId)) throw new Error('invalid groupId in access grant')"
+      },
+      "rationale": "AIOS group identifier grp_<hex>; matched against the principal groupIds list. AIOS authorization vocabulary."
+    },
+    {
+      "path": "container-record.schema.json#/properties/access/properties/grants/items/properties/level",
+      "schema": "container-record",
+      "parameter": "access.grants[].level",
+      "kind": "enum",
+      "classification": "aios-extension",
+      "component": "AIOS grant level",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:210-210",
+        "symbol": "normalizeGrants",
+        "quote": "grant.level = entry.level === 'manage' ? 'manage' : 'use'"
+      },
+      "rationale": "AIOS grant level enum use|manage; manage is required by canManageContainer. AIOS authorization vocabulary."
+    },
+    {
+      "path": "container-record.schema.json#/properties/attachments",
+      "schema": "container-record",
+      "parameter": "attachments",
+      "kind": "object",
+      "classification": "aios-extension",
+      "component": "AIOS attachment block",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:298-301",
+        "symbol": "normalizeContainerRecord",
+        "quote": "attachments: {\n      sessions: normalizeSessionList(attachments.sessions),\n      apps: normalizeApps(attachments.apps),\n    },"
+      },
+      "rationale": "AIOS attachment block wrapping sessions[] and apps[]."
+    },
+    {
+      "path": "container-record.schema.json#/properties/attachments/properties/sessions",
+      "schema": "container-record",
+      "parameter": "attachments.sessions",
+      "kind": "array",
+      "classification": "aios-extension",
+      "component": "AIOS attached-session list",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:252-263",
+        "symbol": "normalizeSessionList",
+        "quote": "function normalizeSessionList(value) {\n  if (value === null || value === undefined) return []\n  if (!Array.isArray(value)) throw new Error('attachments.sessions must be an array')\n  const out = []\n  for (const entry of value) {\n    const attachment = normalizeAttachment(entry)\n    if (out.some((item) => item.sessionId === attachment.sessionId)) throw new Error('a session can attach only once to a container')\n    out.push(attachment)\n    if (out.length > MAX_ITEMS) throw new Error('too many attached sessions')\n  }\n  return out\n}"
+      },
+      "rationale": "AIOS list of session attachments (max 200); a session may attach to only one container (normalizeSessionList and applyContainerChange move logic)."
+    },
+    {
+      "path": "container-record.schema.json#/properties/attachments/properties/sessions/items",
+      "schema": "container-record",
+      "parameter": "attachments.sessions[]",
+      "kind": "object",
+      "classification": "aios-extension",
+      "component": "AIOS session attachment item",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:217-235",
+        "symbol": "normalizeAttachment",
+        "quote": "function normalizeAttachment(entry) {\n  if (!isPlainObject(entry)) throw new Error('invalid container session attachment')\n  const sessionId = text(entry.sessionId).trim()\n  if (!ID_PATTERN.test(sessionId)) throw new Error('invalid sessionId in container attachment')\n  const kind = entry.kind === 'worker' ? 'worker' : 'session'\n  const attachment = {\n    sessionId,\n    principalId: entry.principalId && ID_PATTERN.test(String(entry.principalId)) ? String(entry.principalId) : 'local-owner',\n    role: entry.role && ROLE_KEY_PATTERN.test(String(entry.role)) ? String(entry.role) : 'user',\n    kind,\n    attachedAt: typeof entry.attachedAt === 'string' && entry.attachedAt ? entry.attachedAt : new Date().toISOString(),\n  }\n  if (kind === 'worker') {\n    const parentSessionId = text(entry.parentSessionId).trim()\n    if (!ID_PATTERN.test(parentSessionId)) throw new Error('a worker attachment needs a parentSessionId')\n    attachment.parentSessionId = parentSessionId\n  }\n  return attachment\n}"
+      },
+      "rationale": "AIOS attachment record {sessionId, principalId, role, kind, attachedAt, parentSessionId?}. The record is AIOS-owned; sessionId/parentSessionId carry DSH session identities and have their own dsh citations."
+    },
+    {
+      "path": "container-record.schema.json#/properties/attachments/properties/sessions/items/if-then-else",
+      "schema": "container-record",
+      "parameter": "attachments.sessions[].if-then-else",
+      "kind": "conditional",
+      "classification": "aios-extension",
+      "component": "AIOS worker/session attachment conditional",
+      "dshContext": [
+        {
+          "component": "DSH session and subagent identity",
+          "package": "@deepseek-ai/dsh-subagent",
+          "path": "packages/subagent/subagent/src/child-agent.ts",
+          "lines": [
+            115,
+            115
+          ],
+          "symbol": "childSessionMeta",
+          "quote": "parentSession: parentHeader.id,",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        },
+        {
+          "component": "DSH session and subagent identity",
+          "package": "@deepseek-ai/dsh-subagent",
+          "path": "packages/subagent/subagent/src/child-agent.ts",
+          "lines": [
+            118,
+            118
+          ],
+          "symbol": "childSessionMeta",
+          "quote": "origin: 'subagent',",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:229-233",
+        "symbol": "normalizeAttachment",
+        "quote": "if (kind === 'worker') {\n    const parentSessionId = text(entry.parentSessionId).trim()\n    if (!ID_PATTERN.test(parentSessionId)) throw new Error('a worker attachment needs a parentSessionId')\n    attachment.parentSessionId = parentSessionId\n  }"
+      },
+      "rationale": "AIOS conditional: kind=worker requires parentSessionId; kind=session forbids it. DSH context: a DSH subagent child session is created with SessionHeader.parentSession = parent header id and origin subagent (childSessionMeta), which is the DSH shape a worker attachment tracks; the if/then rule itself is AIOS."
+    },
+    {
+      "path": "container-record.schema.json#/properties/attachments/properties/sessions/items/properties/sessionId",
+      "schema": "container-record",
+      "parameter": "attachments.sessions[].sessionId",
+      "kind": "field",
+      "classification": "dsh-contract",
+      "component": "DSH session identity (Agent.id / SessionId)",
+      "dsh": {
+        "component": "DSH session and subagent identity",
+        "package": "@deepseek-ai/dsh-agent",
+        "path": "packages/core/agent/src/types.ts",
+        "lines": [
+          18,
+          18
+        ],
+        "symbol": "Agent.id",
+        "quote": "readonly id: SessionId",
+        "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+      },
+      "dshContext": [
+        {
+          "component": "DSH session and subagent identity",
+          "package": "@deepseek-ai/dsh-session",
+          "path": "packages/core/session/src/types.ts",
+          "lines": [
+            24,
+            24
+          ],
+          "symbol": "SessionId",
+          "quote": "export type SessionId = Branded<'SessionId'>",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        },
+        {
+          "component": "DSH session and subagent identity",
+          "package": "@deepseek-ai/dsh-session",
+          "path": "packages/core/session/src/types.ts",
+          "lines": [
+            105,
+            105
+          ],
+          "symbol": "SessionHeader.id",
+          "quote": "readonly id: SessionId",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:1495-1495",
+        "symbol": "evaluateContainerGuard",
+        "quote": "const sessionId = execution && execution.agent && typeof execution.agent.id === 'string' ? execution.agent.id : ''"
+      },
+      "rationale": "The attachment key is a DSH SessionId: Agent.id is a SessionId and SessionHeader.id is a SessionId. The Host reads execution.agent.id from the DSH tool execution to find the attached container; container_status likewise reads execution.agent.id. Attaching a session to a container is AIOS policy."
+    },
+    {
+      "path": "container-record.schema.json#/properties/attachments/properties/sessions/items/properties/principalId",
+      "schema": "container-record",
+      "parameter": "attachments.sessions[].principalId",
+      "kind": "field",
+      "classification": "aios-extension",
+      "component": "AIOS attached-session principal account",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:224-224",
+        "symbol": "normalizeAttachment",
+        "quote": "principalId: entry.principalId && ID_PATTERN.test(String(entry.principalId)) ? String(entry.principalId) : 'local-owner',"
+      },
+      "rationale": "AIOS local-profile account id of the attached session (fallback local-owner). Not a DSH identity; DSH has no account/principal binding for a session in this slice."
+    },
+    {
+      "path": "container-record.schema.json#/properties/attachments/properties/sessions/items/properties/role",
+      "schema": "container-record",
+      "parameter": "attachments.sessions[].role",
+      "kind": "field",
+      "classification": "aios-extension",
+      "component": "AIOS attached-session role",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:225-225",
+        "symbol": "normalizeAttachment",
+        "quote": "role: entry.role && ROLE_KEY_PATTERN.test(String(entry.role)) ? String(entry.role) : 'user',"
+      },
+      "rationale": "AIOS role key recorded for the attached session (fallback user); AIOS authorization vocabulary, not a DSH role."
+    },
+    {
+      "path": "container-record.schema.json#/properties/attachments/properties/sessions/items/properties/kind",
+      "schema": "container-record",
+      "parameter": "attachments.sessions[].kind",
+      "kind": "enum",
+      "classification": "aios-extension",
+      "component": "AIOS attachment kind",
+      "dshContext": [
+        {
+          "component": "DSH session and subagent identity",
+          "package": "@deepseek-ai/dsh-subagent",
+          "path": "packages/subagent/subagent/src/child-agent.ts",
+          "lines": [
+            118,
+            118
+          ],
+          "symbol": "childSessionMeta",
+          "quote": "origin: 'subagent',",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:221-221",
+        "symbol": "normalizeAttachment",
+        "quote": "const kind = entry.kind === 'worker' ? 'worker' : 'session'"
+      },
+      "rationale": "AIOS enum session|worker. DSH context: worker corresponds to a DSH subagent child session (SessionHeader.origin subagent, parentSession set); ordinary DSH sessions are kind session. The enum itself is AIOS."
+    },
+    {
+      "path": "container-record.schema.json#/properties/attachments/properties/sessions/items/properties/attachedAt",
+      "schema": "container-record",
+      "parameter": "attachments.sessions[].attachedAt",
+      "kind": "field",
+      "classification": "aios-extension",
+      "component": "AIOS attachment timestamp",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:227-227",
+        "symbol": "normalizeAttachment",
+        "quote": "attachedAt: typeof entry.attachedAt === 'string' && entry.attachedAt ? entry.attachedAt : new Date().toISOString(),"
+      },
+      "rationale": "AIOS ISO timestamp when the session attachment was recorded."
+    },
+    {
+      "path": "container-record.schema.json#/properties/attachments/properties/sessions/items/properties/parentSessionId",
+      "schema": "container-record",
+      "parameter": "attachments.sessions[].parentSessionId",
+      "kind": "field",
+      "classification": "dsh-contract",
+      "component": "DSH subagent parent session identity (SessionHeader.parentSession)",
+      "dsh": {
+        "component": "DSH session and subagent identity",
+        "package": "@deepseek-ai/dsh-session",
+        "path": "packages/core/session/src/types.ts",
+        "lines": [
+          119,
+          119
+        ],
+        "symbol": "SessionHeader.parentSession",
+        "quote": "readonly parentSession?: SessionId",
+        "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+      },
+      "dshContext": [
+        {
+          "component": "DSH session and subagent identity",
+          "package": "@deepseek-ai/dsh-api-session-controller",
+          "path": "packages/api/session-controller/src/list.ts",
+          "lines": [
+            289,
+            289
+          ],
+          "symbol": "listFields",
+          "quote": "...(header.parentSession === undefined ? {} : { parentSessionId: header.parentSession }),",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        },
+        {
+          "component": "DSH session and subagent identity",
+          "package": "@deepseek-ai/dsh-subagent",
+          "path": "packages/subagent/subagent/src/child-agent.ts",
+          "lines": [
+            115,
+            115
+          ],
+          "symbol": "childSessionMeta",
+          "quote": "parentSession: parentHeader.id,",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:231-231",
+        "symbol": "normalizeAttachment",
+        "quote": "if (!ID_PATTERN.test(parentSessionId)) throw new Error('a worker attachment needs a parentSessionId')"
+      },
+      "rationale": "The value is a DSH parent session id: SessionHeader.parentSession is SessionId, a subagent child sets it to the parent header id, and the session-controller projects it as parentSessionId. AIOS requires a worker attachment to name the already-attached parent (applyContainerChange, lib/containers.js:535-537)."
+    },
+    {
+      "path": "container-record.schema.json#/properties/attachments/properties/apps",
+      "schema": "container-record",
+      "parameter": "attachments.apps",
+      "kind": "array",
+      "classification": "aios-extension",
+      "component": "AIOS attached-app list",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:237-250",
+        "symbol": "normalizeApps",
+        "quote": "function normalizeApps(value) {\n  if (value === null || value === undefined) return []\n  if (!Array.isArray(value)) throw new Error('attachments.apps must be an array')\n  const out = []\n  for (const entry of value) {\n    if (!isPlainObject(entry)) throw new Error('invalid container app attachment')\n    const appId = text(entry.appId).trim()\n    if (!APP_ID_PATTERN.test(appId)) throw new Error('invalid appId in container attachment')\n    if (out.some((item) => item.appId === appId)) continue\n    out.push({ appId, attachedAt: typeof entry.attachedAt === 'string' && entry.attachedAt ? entry.attachedAt : new Date().toISOString() })\n    if (out.length > 50) throw new Error('too many container app attachments')\n  }\n  return out\n}"
+      },
+      "rationale": "AIOS list of attached AI OS apps (max 50), keyed by AIOS appId. Not a DSH component."
+    },
+    {
+      "path": "container-record.schema.json#/properties/attachments/properties/apps/items",
+      "schema": "container-record",
+      "parameter": "attachments.apps[]",
+      "kind": "object",
+      "classification": "aios-extension",
+      "component": "AIOS attached-app item",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:241-246",
+        "symbol": "normalizeApps",
+        "quote": "for (const entry of value) {\n    if (!isPlainObject(entry)) throw new Error('invalid container app attachment')\n    const appId = text(entry.appId).trim()\n    if (!APP_ID_PATTERN.test(appId)) throw new Error('invalid appId in container attachment')\n    if (out.some((item) => item.appId === appId)) continue\n    out.push({ appId, attachedAt: typeof entry.attachedAt === 'string' && entry.attachedAt ? entry.attachedAt : new Date().toISOString() })"
+      },
+      "rationale": "AIOS app attachment record {appId, attachedAt}; app ids are AIOS product ids."
+    },
+    {
+      "path": "container-record.schema.json#/properties/attachments/properties/apps/items/properties/appId",
+      "schema": "container-record",
+      "parameter": "attachments.apps[].appId",
+      "kind": "field",
+      "classification": "aios-extension",
+      "component": "AIOS app id",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:244-244",
+        "symbol": "normalizeApps",
+        "quote": "if (!APP_ID_PATTERN.test(appId)) throw new Error('invalid appId in container attachment')"
+      },
+      "rationale": "AIOS app identifier matching ^[a-z0-9][a-z0-9._-]{1,63}$; not a DSH field."
+    },
+    {
+      "path": "container-record.schema.json#/properties/attachments/properties/apps/items/properties/attachedAt",
+      "schema": "container-record",
+      "parameter": "attachments.apps[].attachedAt",
+      "kind": "field",
+      "classification": "aios-extension",
+      "component": "AIOS app attachment timestamp",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:246-246",
+        "symbol": "normalizeApps",
+        "quote": "out.push({ appId, attachedAt: typeof entry.attachedAt === 'string' && entry.attachedAt ? entry.attachedAt : new Date().toISOString() })"
+      },
+      "rationale": "AIOS ISO timestamp when the app attachment was recorded."
+    },
+    {
+      "path": "container-record.schema.json#/$defs/toolPattern",
+      "schema": "container-record",
+      "parameter": "$defs.toolPattern",
+      "kind": "field",
+      "classification": "aios-extension",
+      "component": "AIOS tool-pattern grammar",
+      "dshContext": [
+        {
+          "component": "DSH tool guard and execution contract",
+          "package": "@deepseek-ai/dsh-tools",
+          "path": "packages/core/tools/src/contracts.ts",
+          "lines": [
+            259,
+            259
+          ],
+          "symbol": "ToolExecutionInput.name",
+          "quote": "readonly name: string",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "lib/watchdog-policy.js",
+        "locator": "lib/watchdog-policy.js:21-21",
+        "symbol": "PATTERN_GRAMMAR",
+        "quote": "const PATTERN_GRAMMAR = /^[A-Za-z0-9_.*:/-]{1,128}$/"
+      },
+      "rationale": "AIOS tool-pattern grammar and * glob matcher (policyPatternMatches, lib/watchdog-policy.js:92-99). Patterns are matched against DSH tool execution names (ToolExecution.name); the * matcher is AIOS syntax, not a DSH matcher."
+    },
+    {
+      "path": "containers-document.schema.json#",
+      "schema": "containers-document",
+      "parameter": "<document root>",
+      "kind": "object",
+      "classification": "dsh-contract",
+      "component": "DSH storage-domain global document (aios_containers, layout single)",
+      "dsh": {
+        "component": "DSH storage domain (global singleton, single-document layout)",
+        "package": "@deepseek-ai/dsh-storage-domain",
+        "path": "packages/storage/storage-domain/src/spec.ts",
+        "lines": [
+          47,
+          47
+        ],
+        "symbol": "DomainSpec.layout",
+        "quote": "readonly layout?: 'single' | 'per-record'",
+        "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+      },
+      "dshContext": [
+        {
+          "component": "DSH storage domain (global singleton, single-document layout)",
+          "package": "@deepseek-ai/dsh-storage-domain",
+          "path": "packages/storage/storage-domain/src/spec.ts",
+          "lines": [
+            14,
+            14
+          ],
+          "symbol": "DomainGlobalSpec",
+          "quote": "Global singleton declaration: schema plus the value used before the first write.",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        },
+        {
+          "component": "DSH storage domain (global singleton, single-document layout)",
+          "package": "@deepseek-ai/dsh-storage-domain",
+          "path": "packages/storage/storage-domain/src/index.ts",
+          "lines": [
+            103,
+            103
+          ],
+          "symbol": "DomainFacility.open",
+          "quote": "async open<S extends DomainSpec>(spec: S): Promise<Domain<S>> {",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:1183-1183",
+        "symbol": "createContainerServiceRuntime",
+        "quote": "layout: 'single',"
+      },
+      "rationale": "The root document is the global singleton value of the DSH storage domain aios_containers, opened with layout single (whole unit stored as one document) and version 1; DSH serves spec.initial until the first write and parses the stored global through the supplied global schema. AIOS supplies validateContainersDocument as that schema (index.js:1174-1186)."
+    },
+    {
+      "path": "containers-document.schema.json#/properties/version",
+      "schema": "containers-document",
+      "parameter": "version",
+      "kind": "enum",
+      "classification": "aios-extension",
+      "component": "AIOS containers document format version",
+      "dshContext": [
+        {
+          "component": "DSH storage domain (global singleton, single-document layout)",
+          "package": "@deepseek-ai/dsh-storage-json",
+          "path": "packages/storage/storage-json/src/format.ts",
+          "lines": [
+            33,
+            33
+          ],
+          "symbol": "serialize",
+          "quote": "unit: { name, version: state.version },",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        },
+        {
+          "component": "DSH storage domain (global singleton, single-document layout)",
+          "package": "@deepseek-ai/dsh-storage-domain",
+          "path": "packages/storage/storage-domain/src/spec.ts",
+          "lines": [
+            38,
+            38
+          ],
+          "symbol": "DomainSpec.version",
+          "quote": "Current domain format version; reads enforce it according to the selected layout.",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:335-335",
+        "symbol": "validateContainersDocument",
+        "quote": "if (raw.version !== CONTAINERS_DOCUMENT_VERSION) throw new Error('unsupported containers document version')"
+      },
+      "rationale": "The document version const 1 is an AIOS envelope field validated by validateContainersDocument. The Host also declares DSH domain spec version 1 (index.js:1182), which DSH enforces as the unit header unit.version (storage-json format); DSH does not read this document field. Classified aios-extension (mirror), not DSH-contract."
+    },
+    {
+      "path": "containers-document.schema.json#/properties/revision",
+      "schema": "containers-document",
+      "parameter": "revision",
+      "kind": "field",
+      "classification": "aios-extension",
+      "component": "AIOS document revision (optimistic CAS)",
+      "dshContext": [
+        {
+          "component": "DSH storage domain (global singleton, single-document layout)",
+          "package": "@deepseek-ai/dsh-storage-domain",
+          "path": "packages/storage/storage-domain/src/domain.ts",
+          "lines": [
+            30,
+            30
+          ],
+          "symbol": "DomainGlobal.set",
+          "quote": "set(value: G): Promise<void>",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:1042-1042",
+        "symbol": "createContainerRuntime.mutate",
+        "quote": "if (Number.isInteger(expectedRevision) && expectedRevision !== doc.revision) {"
+      },
+      "rationale": "AIOS optimistic-concurrency counter: the Host rejects a stale expectedRevision and increments revision per applied change (lib/containers.js:476,590). DSH DomainGlobal.set accepts only a value, is queued and last-write-wins with no revision precondition. Not a DSH field."
+    },
+    {
+      "path": "containers-document.schema.json#/properties/containers",
+      "schema": "containers-document",
+      "parameter": "containers",
+      "kind": "map",
+      "classification": "aios-extension",
+      "component": "AIOS containers map",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:339-339",
+        "symbol": "validateContainersDocument",
+        "quote": "if (!isPlainObject(raw.containers)) throw new Error('containers must be an object')"
+      },
+      "rationale": "AIOS map of container id to aios.container/1 record; the map is AIOS-owned even though the enclosing global document is stored by DSH."
+    },
+    {
+      "path": "containers-document.schema.json#/properties/containers/additionalProperties",
+      "schema": "containers-document",
+      "parameter": "containers[<key>]",
+      "kind": "reference",
+      "classification": "aios-extension",
+      "component": "AIOS container record map value",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:341-341",
+        "symbol": "validateContainersDocument",
+        "quote": "containers[id] = normalizeContainerRecord(id, record)"
+      },
+      "rationale": "$ref to container-record.schema.json; each record path is enumerated and grounded under that schema. The key is the AIOS container id (not a DSH id)."
+    },
+    {
+      "path": "containers-document.schema.json#/properties/defaultContainerId",
+      "schema": "containers-document",
+      "parameter": "defaultContainerId",
+      "kind": "field",
+      "classification": "aios-extension",
+      "component": "AIOS default container selector",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:348-348",
+        "symbol": "validateContainersDocument",
+        "quote": "if (defaultContainerId && !containers[defaultContainerId]) throw new Error('defaultContainerId must reference a stored container')"
+      },
+      "rationale": "AIOS UI default container id (null or a stored container id); cross-key resolution is enforced by validateContainersDocument, not by DSH."
+    },
+    {
+      "path": "containers-document.schema.json#/properties/roleGrants",
+      "schema": "containers-document",
+      "parameter": "roleGrants",
+      "kind": "map",
+      "classification": "aios-extension",
+      "component": "AIOS role-grant map",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:305-321",
+        "symbol": "normalizeRoleGrants",
+        "quote": "function normalizeRoleGrants(value) {\n  const out = {}\n  const source = isPlainObject(value) ? value : {}\n  const keys = Object.keys(source)\n  for (const key of keys) {\n    if (!ROLE_KEY_PATTERN.test(key)) throw new Error('invalid role grant key')\n    const grant = isPlainObject(source[key]) ? source[key] : {}\n    out[key] = {\n      tools: normalizeToolPatterns(grant.tools, 'roleGrants.' + key + '.tools', true),\n      connections: normalizeServerPatterns(grant.connections, 'roleGrants.' + key + '.connections', true),\n    }\n  }\n  for (const [role, grant] of Object.entries(DEFAULT_ROLE_GRANTS)) {\n    if (!out[role]) out[role] = clone(grant)\n  }\n  return out\n}"
+      },
+      "rationale": "AIOS role scope map keyed by role; defaults admin and user are {tools:null, connections:null}. AIOS authorization data; DSH has no role-grant object."
+    },
+    {
+      "path": "containers-document.schema.json#/properties/roleGrants/additionalProperties",
+      "schema": "containers-document",
+      "parameter": "roleGrants[<key>]",
+      "kind": "reference",
+      "classification": "aios-extension",
+      "component": "AIOS role-grant value",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:312-315",
+        "symbol": "normalizeRoleGrants",
+        "quote": "out[key] = {\n      tools: normalizeToolPatterns(grant.tools, 'roleGrants.' + key + '.tools', true),\n      connections: normalizeServerPatterns(grant.connections, 'roleGrants.' + key + '.connections', true),\n    }"
+      },
+      "rationale": "$ref to $defs/roleGrant; the role key pattern and normalization are AIOS-owned."
+    },
+    {
+      "path": "containers-document.schema.json#/$defs/toolPattern",
+      "schema": "containers-document",
+      "parameter": "$defs.toolPattern",
+      "kind": "field",
+      "classification": "aios-extension",
+      "component": "AIOS tool-pattern grammar",
+      "dshContext": [
+        {
+          "component": "DSH tool guard and execution contract",
+          "package": "@deepseek-ai/dsh-tools",
+          "path": "packages/core/tools/src/contracts.ts",
+          "lines": [
+            259,
+            259
+          ],
+          "symbol": "ToolExecutionInput.name",
+          "quote": "readonly name: string",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "lib/watchdog-policy.js",
+        "locator": "lib/watchdog-policy.js:21-21",
+        "symbol": "PATTERN_GRAMMAR",
+        "quote": "const PATTERN_GRAMMAR = /^[A-Za-z0-9_.*:/-]{1,128}$/"
+      },
+      "rationale": "AIOS tool-pattern grammar used by roleGrants[role].tools; matched against DSH tool execution names (ToolExecution.name). The pattern grammar and * matcher are AIOS-owned."
+    },
+    {
+      "path": "containers-document.schema.json#/$defs/roleGrant",
+      "schema": "containers-document",
+      "parameter": "$defs.roleGrant",
+      "kind": "object",
+      "classification": "aios-extension",
+      "component": "AIOS role grant shape",
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:312-315",
+        "symbol": "normalizeRoleGrants",
+        "quote": "out[key] = {\n      tools: normalizeToolPatterns(grant.tools, 'roleGrants.' + key + '.tools', true),\n      connections: normalizeServerPatterns(grant.connections, 'roleGrants.' + key + '.connections', true),\n    }"
+      },
+      "rationale": "AIOS role grant {tools, connections}; both are AIOS allowlists over DSH tool and MCP server names."
+    },
+    {
+      "path": "containers-document.schema.json#/$defs/roleGrant/properties/tools",
+      "schema": "containers-document",
+      "parameter": "$defs.roleGrant.tools",
+      "kind": "array",
+      "classification": "aios-extension",
+      "component": "AIOS role tool allowlist",
+      "dshContext": [
+        {
+          "component": "DSH tool guard and execution contract",
+          "package": "@deepseek-ai/dsh-tools",
+          "path": "packages/core/tools/src/contracts.ts",
+          "lines": [
+            512,
+            512
+          ],
+          "symbol": "ToolRestriction",
+          "quote": "export interface ToolRestriction {",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:313-313",
+        "symbol": "normalizeRoleGrants",
+        "quote": "tools: normalizeToolPatterns(grant.tools, 'roleGrants.' + key + '.tools', true),"
+      },
+      "rationale": "AIOS role-level tool allowlist (null or patterns); when non-null it narrows which DSH tools an attached session may call. Enforced by AIOS inside the DSH ToolGuard; DSH ToolRestriction is a separate registry filter."
+    },
+    {
+      "path": "containers-document.schema.json#/$defs/roleGrant/properties/tools/items",
+      "schema": "containers-document",
+      "parameter": "$defs.roleGrant.tools[]",
+      "kind": "reference",
+      "classification": "aios-extension",
+      "component": "AIOS tool-pattern reference",
+      "dshContext": [
+        {
+          "component": "DSH tool guard and execution contract",
+          "package": "@deepseek-ai/dsh-tools",
+          "path": "packages/core/tools/src/contracts.ts",
+          "lines": [
+            259,
+            259
+          ],
+          "symbol": "ToolExecutionInput.name",
+          "quote": "readonly name: string",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:108-108",
+        "symbol": "normalizeToolPatterns",
+        "quote": "if (!policyPatternIsValid(entry)) throw new Error(field + ' contains an invalid tool pattern')"
+      },
+      "rationale": "$ref to AIOS $defs/toolPattern; values match DSH tool execution names. AIOS-owned grammar."
+    },
+    {
+      "path": "containers-document.schema.json#/$defs/roleGrant/properties/connections",
+      "schema": "containers-document",
+      "parameter": "$defs.roleGrant.connections",
+      "kind": "array",
+      "classification": "aios-extension",
+      "component": "AIOS role connection allowlist",
+      "dshContext": [
+        {
+          "component": "DSH MCP connection configuration",
+          "package": "@deepseek-ai/dsh-mcp-client",
+          "path": "packages/mcp/mcp-client/src/tools.ts",
+          "lines": [
+            149,
+            149
+          ],
+          "symbol": "publicToolName",
+          "quote": "const joined = `mcp__${serverName}__${rawName}`",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:314-314",
+        "symbol": "normalizeRoleGrants",
+        "quote": "connections: normalizeServerPatterns(grant.connections, 'roleGrants.' + key + '.connections', true),"
+      },
+      "rationale": "AIOS role-level allowlist over DSH MCP server names; matched against the server segment of DSH public names mcp__<serverName>__<rawName> (mcpServerOfTool, lib/watchdog-policy.js:101-108). AIOS-owned policy."
+    },
+    {
+      "path": "containers-document.schema.json#/$defs/roleGrant/properties/connections/items",
+      "schema": "containers-document",
+      "parameter": "$defs.roleGrant.connections[]",
+      "kind": "reference",
+      "classification": "aios-extension",
+      "component": "AIOS connection-pattern reference",
+      "dshContext": [
+        {
+          "component": "DSH MCP connection configuration",
+          "package": "@deepseek-ai/dsh-mcp-client",
+          "path": "packages/mcp/mcp-client/src/tools.ts",
+          "lines": [
+            149,
+            149
+          ],
+          "symbol": "publicToolName",
+          "quote": "const joined = `mcp__${serverName}__${rawName}`",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:133-133",
+        "symbol": "normalizeServerPatterns",
+        "quote": "return normalizeToolPatterns(value, field, false)"
+      },
+      "rationale": "$ref to AIOS toolPattern reused as a server-name pattern; the matched names are DSH MCP server namespaces in mcp__<serverName>__<rawName>. AIOS-owned pattern grammar."
+    },
+    {
+      "path": "connection-oauth.schema.json#",
+      "schema": "connection-oauth",
+      "parameter": "<document root>",
+      "kind": "object",
+      "classification": "aios-extension",
+      "component": "AIOS staged MCP connection record",
+      "dshContext": [
+        {
+          "component": "DSH connection.fetch route registry",
+          "package": "@deepseek-ai/dsh-client-connection",
+          "path": "packages/client/connection/src/rpc.ts",
+          "lines": [
+            146,
+            146
+          ],
+          "symbol": "ConnectionFetchRoute",
+          "quote": "export interface ConnectionFetchRoute {",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        },
+        {
+          "component": "DSH storage domain (global singleton, single-document layout)",
+          "package": "@deepseek-ai/dsh-storage-domain",
+          "path": "packages/storage/storage-domain/src/index.ts",
+          "lines": [
+            151,
+            151
+          ],
+          "symbol": "DomainFacility.open",
+          "quote": "globalSpec.schema.parse(snapshot.global)",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:523-580",
+        "symbol": "normalizeStoredConnection",
+        "quote": "export function normalizeStoredConnection(name, raw) {"
+      },
+      "rationale": "The record is the AIOS staged MCP connection value persisted in the DSH storage domain aios_watchdog_connections (layout single global) and served through a DSH connection.fetch route. AIOS maps it to a DSH mcpManager registration through connectionToMcpEntry. The root shape is AIOS-owned; DSH-bound fields (name, transport, url, command, args, cwd, tokenRef, oauth and the OAuth credential fields) carry their own dsh citations."
+    },
+    {
+      "path": "connection-oauth.schema.json#/allOf/0",
+      "schema": "connection-oauth",
+      "parameter": "allOf[0] (transport conditional)",
+      "kind": "conditional",
+      "classification": "aios-extension",
+      "component": "AIOS transport field-shape conditional",
+      "dshContext": [
+        {
+          "component": "DSH MCP connection configuration",
+          "package": "@deepseek-ai/dsh-mcp-client",
+          "path": "packages/mcp/mcp-client/src/config.ts",
+          "lines": [
+            54,
+            54
+          ],
+          "symbol": "StdioSchema.transport",
+          "quote": "transport: z.const('stdio'),",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        },
+        {
+          "component": "DSH MCP connection configuration",
+          "package": "@deepseek-ai/dsh-mcp-client",
+          "path": "packages/mcp/mcp-client/src/config.ts",
+          "lines": [
+            73,
+            73
+          ],
+          "symbol": "StreamableHttpSchema.transport",
+          "quote": "transport: z.const('streamable-http'),",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:557-565",
+        "symbol": "normalizeStoredConnection",
+        "quote": "throw new Error('A stdio connection needs a command.')"
+      },
+      "rationale": "AIOS normalizes both DSH MCP transports into one flat record: stdio requires command, empties url/args-ok/cwd allowed, auth none; streamable-http requires an http(s) url and empties command/args/cwd. DSH instead has two separate config shapes (StdioConfig, StreamableHttpConfig). This conditional is an AIOS shape rule, not a DSH schema."
+    },
+    {
+      "path": "connection-oauth.schema.json#/allOf/1",
+      "schema": "connection-oauth",
+      "parameter": "allOf[1] (auth=token conditional)",
+      "kind": "conditional",
+      "classification": "aios-extension",
+      "component": "AIOS token auth conditional",
+      "dshContext": [
+        {
+          "component": "DSH credential template reference",
+          "package": "@deepseek-ai/dsh-mcp-client",
+          "path": "packages/mcp/mcp-client/src/templates.ts",
+          "lines": [
+            18,
+            18
+          ],
+          "symbol": "TOKEN",
+          "quote": "const TOKEN = /\\$\\{credential:([A-Za-z_][A-Za-z0-9_]*)\\}/g",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:574-574",
+        "symbol": "normalizeStoredConnection",
+        "quote": "tokenRef: transport === 'streamable-http' && auth === 'token' ? tokenRefInput : null,"
+      },
+      "rationale": "AIOS ties tokenRef to auth=token on streamable-http and forces null otherwise. DSH context: AIOS inserts tokenRef into the DSH Authorization header template ${credential:<tokenRef>} (index.js:653-654), which DSH resolves with its TOKEN grammar."
+    },
+    {
+      "path": "connection-oauth.schema.json#/allOf/2",
+      "schema": "connection-oauth",
+      "parameter": "allOf[2] (auth=oauth conditional)",
+      "kind": "conditional",
+      "classification": "aios-extension",
+      "component": "AIOS oauth auth conditional",
+      "dshContext": [
+        {
+          "component": "DSH MCP connection configuration",
+          "package": "@deepseek-ai/dsh-mcp-client",
+          "path": "packages/mcp/mcp-client/src/config.ts",
+          "lines": [
+            74,
+            74
+          ],
+          "symbol": "StreamableHttpSchema.oauth",
+          "quote": "oauth: z.union([z.const(undefined), OAuthSchema]),",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:544-544",
+        "symbol": "normalizeStoredConnection",
+        "quote": "if (auth === 'oauth') {"
+      },
+      "rationale": "AIOS ties the oauth object to auth=oauth and forces null otherwise. DSH streamable-http config accepts an optional oauth McpOAuthConfig beside headers but has no auth enum; this conditional is an AIOS rule."
+    },
+    {
+      "path": "connection-oauth.schema.json#/properties/name",
+      "schema": "connection-oauth",
+      "parameter": "name",
+      "kind": "field",
+      "classification": "dsh-contract",
+      "component": "DSH MCP server key and tool namespace",
+      "dsh": {
+        "component": "DSH MCP connection configuration",
+        "package": "@deepseek-ai/dsh-mcp-manager",
+        "path": "packages/mcp/mcp-manager/src/index.ts",
+        "lines": [
+          164,
+          164
+        ],
+        "symbol": "McpManager.register",
+        "quote": "@param name - server key and tool namespace, unique across configured and registered servers.",
+        "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+      },
+      "dshContext": [
+        {
+          "component": "DSH MCP connection configuration",
+          "package": "@deepseek-ai/dsh-mcp-client",
+          "path": "packages/mcp/mcp-client/src/config.ts",
+          "lines": [
+            26,
+            26
+          ],
+          "symbol": "SERVER_NAME_PATTERN",
+          "quote": "export const SERVER_NAME_PATTERN = /^[A-Za-z0-9_-]{1,32}$/",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:739-739",
+        "symbol": "runtime.registerOne",
+        "quote": "const dispose = runtime.mcpManager.register(connection.name, connectionToMcpEntry(connection))"
+      },
+      "rationale": "The connection name is the DSH MCP server key and tool namespace (unique across configured and registered servers; DSH pattern 1-32 letters/digits/_/-; public tool names are mcp__<serverName>__<rawName>). AIOS registers the connection under this name and its own name pattern matches DSH SERVER_NAME_PATTERN."
+    },
+    {
+      "path": "connection-oauth.schema.json#/properties/transport",
+      "schema": "connection-oauth",
+      "parameter": "transport",
+      "kind": "enum",
+      "classification": "dsh-contract",
+      "component": "DSH MCP server transport",
+      "dsh": {
+        "component": "DSH MCP connection configuration",
+        "package": "@deepseek-ai/dsh-mcp-manager",
+        "path": "packages/mcp/mcp-manager/src/entry.ts",
+        "lines": [
+          64,
+          64
+        ],
+        "symbol": "ServerEntrySchema.transport",
+        "quote": "transport: z.union(['stdio', 'streamable-http']).required(),",
+        "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+      },
+      "dshContext": [
+        {
+          "component": "DSH MCP connection configuration",
+          "package": "@deepseek-ai/dsh-mcp-client",
+          "path": "packages/mcp/mcp-client/src/config.ts",
+          "lines": [
+            54,
+            54
+          ],
+          "symbol": "StdioSchema.transport",
+          "quote": "transport: z.const('stdio'),",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        },
+        {
+          "component": "DSH MCP connection configuration",
+          "package": "@deepseek-ai/dsh-mcp-client",
+          "path": "packages/mcp/mcp-client/src/config.ts",
+          "lines": [
+            73,
+            73
+          ],
+          "symbol": "StreamableHttpSchema.transport",
+          "quote": "transport: z.const('streamable-http'),",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:526-526",
+        "symbol": "normalizeStoredConnection",
+        "quote": "const transport = source.transport === 'stdio' ? 'stdio' : source.transport === 'streamable-http' ? 'streamable-http' : null"
+      },
+      "rationale": "Enum values are DSH MCP transport names (stdio | streamable-http); AIOS validates them and passes the value unchanged into the DSH mcpManager entry (connectionToMcpEntry, index.js:638)."
+    },
+    {
+      "path": "connection-oauth.schema.json#/properties/url",
+      "schema": "connection-oauth",
+      "parameter": "url",
+      "kind": "field",
+      "classification": "dsh-contract",
+      "component": "DSH MCP streamable-http endpoint URL",
+      "dsh": {
+        "component": "DSH MCP connection configuration",
+        "package": "@deepseek-ai/dsh-mcp-client",
+        "path": "packages/mcp/mcp-client/src/config.ts",
+        "lines": [
+          76,
+          76
+        ],
+        "symbol": "StreamableHttpSchema.url",
+        "quote": "url: z.string().required(),",
+        "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+      },
+      "dshContext": [
+        {
+          "component": "DSH MCP connection configuration",
+          "package": "@deepseek-ai/dsh-mcp-manager",
+          "path": "packages/mcp/mcp-manager/src/entry.ts",
+          "lines": [
+            32,
+            32
+          ],
+          "symbol": "McpManagedServerEntry.url",
+          "quote": "streamable-http: MCP endpoint URL",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:559-559",
+        "symbol": "normalizeStoredConnection",
+        "quote": "try { parsed = new URL(url) } catch (error) { throw new Error('Streamable HTTP connections need a valid http(s) URL.') }"
+      },
+      "rationale": "The streamable-http endpoint URL is passed to DSH entry.url (index.js:647); DSH requires a non-empty url for that transport. AIOS additionally requires http(s) and rejects URL userinfo, query strings and fragments (index.js:557-562)."
+    },
+    {
+      "path": "connection-oauth.schema.json#/properties/command",
+      "schema": "connection-oauth",
+      "parameter": "command",
+      "kind": "field",
+      "classification": "dsh-contract",
+      "component": "DSH MCP stdio executable",
+      "dsh": {
+        "component": "DSH MCP connection configuration",
+        "package": "@deepseek-ai/dsh-mcp-client",
+        "path": "packages/mcp/mcp-client/src/config.ts",
+        "lines": [
+          56,
+          56
+        ],
+        "symbol": "StdioSchema.command",
+        "quote": "command: z.string().required(),",
+        "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+      },
+      "dshContext": [
+        {
+          "component": "DSH MCP connection configuration",
+          "package": "@deepseek-ai/dsh-mcp-manager",
+          "path": "packages/mcp/mcp-manager/src/entry.ts",
+          "lines": [
+            25,
+            25
+          ],
+          "symbol": "McpManagedServerEntry.command",
+          "quote": "command: string",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:570-570",
+        "symbol": "normalizeStoredConnection",
+        "quote": "command: transport === 'stdio' ? command : '',"
+      },
+      "rationale": "The stdio executable is required by DSH StdioSchema and passed unchanged to DSH entry.command (index.js:643). AIOS empties it for streamable-http."
+    },
+    {
+      "path": "connection-oauth.schema.json#/properties/args",
+      "schema": "connection-oauth",
+      "parameter": "args",
+      "kind": "array",
+      "classification": "dsh-contract",
+      "component": "DSH MCP stdio arguments",
+      "dsh": {
+        "component": "DSH MCP connection configuration",
+        "package": "@deepseek-ai/dsh-mcp-client",
+        "path": "packages/mcp/mcp-client/src/config.ts",
+        "lines": [
+          57,
+          57
+        ],
+        "symbol": "StdioSchema.args",
+        "quote": "args: z.array(String).default([]),",
+        "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+      },
+      "dshContext": [
+        {
+          "component": "DSH MCP connection configuration",
+          "package": "@deepseek-ai/dsh-mcp-manager",
+          "path": "packages/mcp/mcp-manager/src/entry.ts",
+          "lines": [
+            27,
+            27
+          ],
+          "symbol": "McpManagedServerEntry.args",
+          "quote": "args: string[]",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:530-530",
+        "symbol": "normalizeStoredConnection",
+        "quote": "const args = Array.isArray(source.args) ? source.args.filter((item) => typeof item === 'string').slice(0, 60) : []"
+      },
+      "rationale": "Arguments array passed unchanged to DSH entry.args (index.js:644); DSH types it as string[] and passes arguments without shell interpolation. AIOS caps the list at 60 entries."
+    },
+    {
+      "path": "connection-oauth.schema.json#/properties/args/items",
+      "schema": "connection-oauth",
+      "parameter": "args[]",
+      "kind": "field",
+      "classification": "dsh-contract",
+      "component": "DSH MCP stdio argv strings",
+      "dsh": {
+        "component": "DSH MCP connection configuration",
+        "package": "@deepseek-ai/dsh-mcp-manager",
+        "path": "packages/mcp/mcp-manager/src/entry.ts",
+        "lines": [
+          27,
+          27
+        ],
+        "symbol": "McpManagedServerEntry.args",
+        "quote": "args: string[]",
+        "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+      },
+      "dshContext": [
+        {
+          "component": "DSH MCP connection configuration",
+          "package": "@deepseek-ai/dsh-mcp-client",
+          "path": "packages/mcp/mcp-client/src/config.ts",
+          "lines": [
+            57,
+            57
+          ],
+          "symbol": "StdioSchema.args",
+          "quote": "args: z.array(String).default([]),",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:530-530",
+        "symbol": "normalizeStoredConnection",
+        "quote": "const args = Array.isArray(source.args) ? source.args.filter((item) => typeof item === 'string').slice(0, 60) : []"
+      },
+      "rationale": "Each argument is a DSH stdio argv string (StdioSchema args is z.array(String); McpManagedServerEntry.args is string[]). AIOS filters non-strings and caps at 60."
+    },
+    {
+      "path": "connection-oauth.schema.json#/properties/cwd",
+      "schema": "connection-oauth",
+      "parameter": "cwd",
+      "kind": "field",
+      "classification": "dsh-contract",
+      "component": "DSH MCP stdio child working directory",
+      "dsh": {
+        "component": "DSH MCP connection configuration",
+        "package": "@deepseek-ai/dsh-mcp-client",
+        "path": "packages/mcp/mcp-client/src/config.ts",
+        "lines": [
+          59,
+          59
+        ],
+        "symbol": "StdioSchema.cwd",
+        "quote": "cwd: z.string().default(''),",
+        "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+      },
+      "dshContext": [
+        {
+          "component": "DSH MCP connection configuration",
+          "package": "@deepseek-ai/dsh-mcp-manager",
+          "path": "packages/mcp/mcp-manager/src/entry.ts",
+          "lines": [
+            31,
+            31
+          ],
+          "symbol": "McpManagedServerEntry.cwd",
+          "quote": "cwd: string",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:531-531",
+        "symbol": "normalizeStoredConnection",
+        "quote": "const cwd = typeof source.cwd === 'string' ? source.cwd.trim().slice(0, 500) : ''"
+      },
+      "rationale": "The stdio child-process working directory: DSH StdioSchema.cwd (default empty) and McpManagedServerEntry.cwd (stdio working directory for the child process); AIOS passes it unchanged to DSH entry.cwd (index.js:645) and limits it to 500 chars."
+    },
+    {
+      "path": "connection-oauth.schema.json#/properties/auth",
+      "schema": "connection-oauth",
+      "parameter": "auth",
+      "kind": "enum",
+      "classification": "aios-extension",
+      "component": "AIOS connection auth-mode discriminator",
+      "dshContext": [
+        {
+          "component": "DSH MCP connection configuration",
+          "package": "@deepseek-ai/dsh-mcp-client",
+          "path": "packages/mcp/mcp-client/src/config.ts",
+          "lines": [
+            74,
+            74
+          ],
+          "symbol": "StreamableHttpSchema.oauth",
+          "quote": "oauth: z.union([z.const(undefined), OAuthSchema]),",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:535-542",
+        "symbol": "normalizeStoredConnection",
+        "quote": "if (authInput === 'oauth') auth = 'oauth'"
+      },
+      "rationale": "AIOS enum none|token|oauth used to pick the DSH auth configuration. DSH MCP config has no auth field: OAuth is selected by the presence of oauth config and token auth by an Authorization request header (a template). AIOS maps the enum in connectionToMcpEntry (index.js:648-655): oauth -> entry.oauth, tokenRef -> header Authorization Bearer ${credential:<tokenRef>}. The enum itself is AIOS-owned."
+    },
+    {
+      "path": "connection-oauth.schema.json#/properties/tokenRef",
+      "schema": "connection-oauth",
+      "parameter": "tokenRef",
+      "kind": "field",
+      "classification": "dsh-contract",
+      "component": "DSH credential template reference (${credential:REF})",
+      "dsh": {
+        "component": "DSH credential template reference",
+        "package": "@deepseek-ai/dsh-mcp-client",
+        "path": "packages/mcp/mcp-client/src/templates.ts",
+        "lines": [
+          18,
+          18
+        ],
+        "symbol": "TOKEN",
+        "quote": "const TOKEN = /\\$\\{credential:([A-Za-z_][A-Za-z0-9_]*)\\}/g",
+        "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+      },
+      "dshContext": [
+        {
+          "component": "DSH MCP connection configuration",
+          "package": "@deepseek-ai/dsh-mcp-manager",
+          "path": "packages/mcp/mcp-manager/src/entry.ts",
+          "lines": [
+            34,
+            34
+          ],
+          "symbol": "McpManagedServerEntry.headers",
+          "quote": "streamable-http: extra request headers; values may use templates.",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:654-654",
+        "symbol": "connectionToMcpEntry",
+        "quote": "entry.headers = { Authorization: 'Bearer ${credential:' + connection.tokenRef + '}' }"
+      },
+      "rationale": "tokenRef names a DSH credential reference: AIOS builds the DSH Authorization header template Bearer ${credential:<tokenRef>}, and DSH resolves ${credential:REF} where REF matches [A-Za-z_][A-Za-z0-9_]*. AIOS enforces that same grammar and stores only the reference (no secret value). The Vault/credential store is the DSH credentials service probed by the Host credential route."
+    },
+    {
+      "path": "connection-oauth.schema.json#/properties/oauth",
+      "schema": "connection-oauth",
+      "parameter": "oauth",
+      "kind": "reference",
+      "classification": "dsh-contract",
+      "component": "DSH MCP OAuth configuration (McpOAuthConfig)",
+      "dsh": {
+        "component": "DSH MCP connection configuration",
+        "package": "@deepseek-ai/dsh-mcp-client",
+        "path": "packages/mcp/mcp-client/src/config.ts",
+        "lines": [
+          74,
+          74
+        ],
+        "symbol": "StreamableHttpSchema.oauth",
+        "quote": "oauth: z.union([z.const(undefined), OAuthSchema]),",
+        "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+      },
+      "dshContext": [
+        {
+          "component": "DSH MCP connection configuration",
+          "package": "@deepseek-ai/dsh-mcp-manager",
+          "path": "packages/mcp/mcp-manager/src/entry.ts",
+          "lines": [
+            20,
+            20
+          ],
+          "symbol": "McpManagedServerEntry.oauth",
+          "quote": "Optional OAuth configuration; each entry owns a distinct stable credential key, and the MCP client host resolves the rest.",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:554-554",
+        "symbol": "normalizeStoredConnection",
+        "quote": "oauth = { credentialKey, clientId: clientId || null, scope: scope || null }"
+      },
+      "rationale": "DSH streamable-http config and managed entry accept an optional oauth McpOAuthConfig. AIOS maps this object to DSH entry.oauth (index.js:648-652) with only credentialKey/clientId/scope; DSH supplies timeout defaults and owns OAuth token storage/refresh."
+    },
+    {
+      "path": "connection-oauth.schema.json#/properties/allowedTools",
+      "schema": "connection-oauth",
+      "parameter": "allowedTools",
+      "kind": "array",
+      "classification": "aios-extension",
+      "component": "AIOS per-connection tool narrowing list",
+      "dshContext": [
+        {
+          "component": "DSH tool guard and execution contract",
+          "package": "@deepseek-ai/dsh-tools",
+          "path": "packages/core/tools/src/contracts.ts",
+          "lines": [
+            512,
+            512
+          ],
+          "symbol": "ToolRestriction",
+          "quote": "export interface ToolRestriction {",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "lib/containers.js",
+        "locator": "lib/containers.js:775-780",
+        "symbol": "evaluateContainerToolAccess",
+        "quote": "if (record && Array.isArray(record.allowedTools) && record.allowedTools.length > 0 && !matchesAny(record.allowedTools, toolName)) {"
+      },
+      "rationale": "AIOS per-connection narrowing list. DSH MCP connection config has no allowedTools field; AIOS enforces this list in the container guard against DSH mcp__<server>__<tool> names. DSH analogous allow/deny concept is ToolRestriction (registry scoping), which is not wired to MCP connection config."
+    },
+    {
+      "path": "connection-oauth.schema.json#/properties/allowedTools/items",
+      "schema": "connection-oauth",
+      "parameter": "allowedTools[]",
+      "kind": "reference",
+      "classification": "aios-extension",
+      "component": "AIOS tool-pattern reference",
+      "dshContext": [
+        {
+          "component": "DSH MCP connection configuration",
+          "package": "@deepseek-ai/dsh-mcp-client",
+          "path": "packages/mcp/mcp-client/src/tools.ts",
+          "lines": [
+            149,
+            149
+          ],
+          "symbol": "publicToolName",
+          "quote": "const joined = `mcp__${serverName}__${rawName}`",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "lib/watchdog-policy.js",
+        "locator": "lib/watchdog-policy.js:33-35",
+        "symbol": "policyPatternIsValid",
+        "quote": "export function policyPatternIsValid(pattern) {\n  return typeof pattern === 'string' && PATTERN_GRAMMAR.test(pattern)\n}"
+      },
+      "rationale": "$ref to AIOS $defs/toolPattern (glob grammar); values are matched against DSH public MCP tool names mcp__<server>__<raw>. AIOS-owned pattern grammar."
+    },
+    {
+      "path": "connection-oauth.schema.json#/properties/enabled",
+      "schema": "connection-oauth",
+      "parameter": "enabled",
+      "kind": "field",
+      "classification": "aios-extension",
+      "component": "AIOS staged enable intent",
+      "dshContext": [
+        {
+          "component": "DSH MCP connection configuration",
+          "package": "@deepseek-ai/dsh-mcp-manager",
+          "path": "packages/mcp/mcp-manager/src/index.ts",
+          "lines": [
+            162,
+            162
+          ],
+          "symbol": "McpManager.register",
+          "quote": "entry is enabled while registered; its removal awaits the instance's",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:760-760",
+        "symbol": "runtime.restore",
+        "quote": "if (!connection.enabled || runtime.registrations.has(connection.name)) continue"
+      },
+      "rationale": "AIOS staged intent. AIOS registers enabled connections with DSH mcpManager (a registered DSH entry is enabled while registered) and disposes the registration on disable; the flag is not passed as DSH entry.enabled (register forces enabled true for the registration lifetime)."
+    },
+    {
+      "path": "connection-oauth.schema.json#/properties/updatedAt",
+      "schema": "connection-oauth",
+      "parameter": "updatedAt",
+      "kind": "field",
+      "classification": "aios-extension",
+      "component": "AIOS staging timestamp",
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:806-806",
+        "symbol": "runtime.applyChange",
+        "quote": "next.connections[connection.name] = { ...connection, enabled: enable, updatedAt: now }"
+      },
+      "rationale": "AIOS staging timestamp set on save/enable/disable/remove. DSH MCP server entries have no updatedAt field."
+    },
+    {
+      "path": "connection-oauth.schema.json#/$defs/toolPattern",
+      "schema": "connection-oauth",
+      "parameter": "$defs.toolPattern",
+      "kind": "field",
+      "classification": "aios-extension",
+      "component": "AIOS tool-pattern grammar",
+      "dshContext": [
+        {
+          "component": "DSH MCP connection configuration",
+          "package": "@deepseek-ai/dsh-mcp-client",
+          "path": "packages/mcp/mcp-client/src/tools.ts",
+          "lines": [
+            149,
+            149
+          ],
+          "symbol": "publicToolName",
+          "quote": "const joined = `mcp__${serverName}__${rawName}`",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "lib/watchdog-policy.js",
+        "locator": "lib/watchdog-policy.js:21-21",
+        "symbol": "PATTERN_GRAMMAR",
+        "quote": "const PATTERN_GRAMMAR = /^[A-Za-z0-9_.*:/-]{1,128}$/"
+      },
+      "rationale": "AIOS tool-pattern grammar used by allowedTools; values match DSH public tool names (mcp__<serverName>__<rawName>) or other DSH tool names. AIOS-owned grammar and * matcher."
+    },
+    {
+      "path": "connection-oauth.schema.json#/$defs/oauth",
+      "schema": "connection-oauth",
+      "parameter": "$defs.oauth",
+      "kind": "object",
+      "classification": "dsh-contract",
+      "component": "DSH MCP OAuth credential configuration (McpOAuthConfig)",
+      "dsh": {
+        "component": "DSH MCP connection configuration",
+        "package": "@deepseek-ai/dsh-mcp-client",
+        "path": "packages/mcp/mcp-client/src/oauth-options.ts",
+        "lines": [
+          6,
+          6
+        ],
+        "symbol": "McpOAuthConfig",
+        "quote": "export interface McpOAuthConfig {",
+        "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+      },
+      "dshContext": [
+        {
+          "component": "DSH MCP connection configuration",
+          "package": "@deepseek-ai/dsh-mcp-client",
+          "path": "packages/mcp/mcp-client/src/config.ts",
+          "lines": [
+            74,
+            74
+          ],
+          "symbol": "StreamableHttpSchema.oauth",
+          "quote": "oauth: z.union([z.const(undefined), OAuthSchema]),",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:554-554",
+        "symbol": "normalizeStoredConnection",
+        "quote": "oauth = { credentialKey, clientId: clientId || null, scope: scope || null }"
+      },
+      "rationale": "The oauth object is the DSH McpOAuthConfig subset {credentialKey, clientId, scope}; DSH owns the type plus requestTimeoutMs/authorizationTimeoutMs defaults and the credential record. AIOS stores only the reference subset and maps it to DSH entry.oauth."
+    },
+    {
+      "path": "connection-oauth.schema.json#/$defs/oauth/properties/credentialKey",
+      "schema": "connection-oauth",
+      "parameter": "$defs.oauth.credentialKey",
+      "kind": "field",
+      "classification": "dsh-contract",
+      "component": "DSH MCP OAuth credential-record key (mcp-client/<id>)",
+      "dsh": {
+        "component": "DSH MCP connection configuration",
+        "package": "@deepseek-ai/dsh-mcp-client",
+        "path": "packages/mcp/mcp-client/src/oauth-options.ts",
+        "lines": [
+          7,
+          7
+        ],
+        "symbol": "McpOAuthConfig.credentialKey",
+        "quote": "Stable `mcp-client/<id>` credential-record address, unique per managed entry.",
+        "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+      },
+      "dshContext": [
+        {
+          "component": "DSH MCP connection configuration",
+          "package": "@deepseek-ai/dsh-mcp-client",
+          "path": "packages/mcp/mcp-client/src/oauth-options.ts",
+          "lines": [
+            24,
+            24
+          ],
+          "symbol": "OAuthSchema.credentialKey",
+          "quote": "credentialKey: z.string().pattern(/^mcp-client\\//).required(),",
+          "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+        }
+      ],
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:549-549",
+        "symbol": "normalizeStoredConnection",
+        "quote": "if (!/^mcp-client\\/[A-Za-z0-9._/-]{1,160}$/.test(credentialKey)) throw new Error('OAuth credentialKey must start with \"mcp-client/\".')"
+      },
+      "rationale": "credentialKey is DSH stable mcp-client/<id> credential-record address, unique per managed entry; DSH validates the mcp-client/ prefix. AIOS defaults it to mcp-client/aios-watchdog-<name> and validates the same prefix; no token value is stored here."
+    },
+    {
+      "path": "connection-oauth.schema.json#/$defs/oauth/properties/clientId",
+      "schema": "connection-oauth",
+      "parameter": "$defs.oauth.clientId",
+      "kind": "field",
+      "classification": "dsh-contract",
+      "component": "DSH MCP OAuth public client id",
+      "dsh": {
+        "component": "DSH MCP connection configuration",
+        "package": "@deepseek-ai/dsh-mcp-client",
+        "path": "packages/mcp/mcp-client/src/oauth-options.ts",
+        "lines": [
+          9,
+          9
+        ],
+        "symbol": "McpOAuthConfig.clientId",
+        "quote": "Pre-registered public client; omission enables explicit dynamic registration.",
+        "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+      },
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:550-550",
+        "symbol": "normalizeStoredConnection",
+        "quote": "const clientId = typeof rawOAuth.clientId === 'string' ? rawOAuth.clientId.trim() : ''"
+      },
+      "rationale": "DSH pre-registered public client id; DSH context: omission enables explicit dynamic client registration. AIOS trims it (max 200) and stores null when empty (index.js:554)."
+    },
+    {
+      "path": "connection-oauth.schema.json#/$defs/oauth/properties/scope",
+      "schema": "connection-oauth",
+      "parameter": "$defs.oauth.scope",
+      "kind": "field",
+      "classification": "dsh-contract",
+      "component": "DSH MCP OAuth requested scope",
+      "dsh": {
+        "component": "DSH MCP connection configuration",
+        "package": "@deepseek-ai/dsh-mcp-client",
+        "path": "packages/mcp/mcp-client/src/oauth-options.ts",
+        "lines": [
+          11,
+          11
+        ],
+        "symbol": "McpOAuthConfig.scope",
+        "quote": "Requested scope; omission uses the server's challenge.",
+        "pin": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+      },
+      "aios": {
+        "source": "index.js",
+        "locator": "index.js:552-552",
+        "symbol": "normalizeStoredConnection",
+        "quote": "const scope = typeof rawOAuth.scope === 'string' ? rawOAuth.scope.trim() : ''"
+      },
+      "rationale": "DSH requested OAuth scope; DSH context: omission uses the server challenge. AIOS trims it (max 500) and stores null when empty (index.js:554)."
+    }
+  ]
+}

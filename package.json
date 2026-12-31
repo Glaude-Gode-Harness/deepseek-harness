@@ -47,7 +47,7 @@
     }
   },
   "scripts": {
-    "check": "node --check client.js && node --check index.js && node --check lib/containers.js && node --check lib/review-artifacts.js && node --check lib/resource-gate.js && node --check scripts/resource-gate.mjs && node scripts/verify.mjs && node scripts/plan-gate.mjs && node scripts/review-ledger.mjs check && node scripts/verify-baseline-manifest.mjs && node scripts/bundle-manifest-gate.mjs --all && node scripts/plugin-registry-check.mjs --self-test && node scripts/plugin-inventory.mjs --check && node scripts/update-artifact.mjs check && node --test test/update-artifact.test.mjs test/decision-prompts.test.mjs test/platform-accounts.test.mjs test/baseline-tree-manifest.test.mjs test/reference-cache.test.mjs test/plugin-inventory.test.mjs test/bundle-manifest-gate.test.mjs test/plugin-registry-check.test.mjs test/plugin-gate-ledger.test.mjs test/plugin-gate-integration.test.mjs test/review-ledger.test.mjs test/containers.test.mjs test/connections.test.mjs test/container-guard.test.mjs test/container-acceptance.test.mjs test/resource-gate.test.mjs test/review-artifacts.test.mjs && npm run reference:verify && node scripts/security-structure-check.mjs --gate && npm run game:test",
+    "check": "node --check client.js && node --check index.js && node --check lib/containers.js && node --check lib/review-artifacts.js && node --check lib/resource-gate.js && node --check scripts/resource-gate.mjs && node scripts/verify.mjs && node scripts/plan-gate.mjs && node scripts/harness-grounding-gate.mjs && node scripts/review-ledger.mjs check && node scripts/verify-baseline-manifest.mjs && node scripts/bundle-manifest-gate.mjs --all && node scripts/plugin-registry-check.mjs --self-test && node scripts/plugin-inventory.mjs --check && node scripts/update-artifact.mjs check && node --test test/update-artifact.test.mjs test/decision-prompts.test.mjs test/platform-accounts.test.mjs test/baseline-tree-manifest.test.mjs test/reference-cache.test.mjs test/plugin-inventory.test.mjs test/bundle-manifest-gate.test.mjs test/plugin-registry-check.test.mjs test/plugin-gate-ledger.test.mjs test/plugin-gate-integration.test.mjs test/review-ledger.test.mjs test/containers.test.mjs test/connections.test.mjs test/container-guard.test.mjs test/container-acceptance.test.mjs test/resource-gate.test.mjs test/review-artifacts.test.mjs test/governance-graph.test.mjs test/container-artifact.test.mjs pilot/dsh-aios-artifact-inspector/test/plugin.test.mjs test/harness-grounding-gate.test.mjs && npm run reference:verify && node scripts/security-structure-check.mjs --gate && npm run game:test",
     "test": "node scripts/verify.mjs",
     "update:check": "node scripts/update-artifact.mjs check",
     "update:test": "node --test test/update-artifact.test.mjs",
@@ -76,6 +76,8 @@
     "sidecar:check": "node scripts/sidecar-check.mjs",
     "sidecar:bridge": "node sidecar/bridge.mjs",
     "review:artifacts:test": "node --test test/review-artifacts.test.mjs",
+    "harness:grounding": "node scripts/harness-grounding-gate.mjs",
+    "container:test": "node --test test/containers.test.mjs test/connections.test.mjs test/container-guard.test.mjs test/container-acceptance.test.mjs",
     "review:ledger": "node scripts/review-ledger.mjs check",
     "review:test": "node --test test/review-ledger.test.mjs"
   }

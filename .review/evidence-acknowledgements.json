@@ -1,7 +1,7 @@
 {
   "schema": "aios.evidence-acknowledgements/1",
   "planId": "aios-plugin-distribution",
-  "recordedAt": "2026-12-31T07:45:17.630Z",
+  "recordedAt": "2026-12-31T08:22:43.013Z",
   "policy": "Changed files since design.baseCommit that are not declared in design.fileStructure must be acknowledged here. Only review/audit evidence under the review-evidence roots may be acknowledged as evidence. Owner-facing governance artifacts under docs/updates/ and docs/decisions/ are NOT evidence-only: they must be acknowledged with kind \"governance-artifact\", and each must be an owner-approved decision or be covered by the latest completed-work review pass. Code, tests, specs, plans, scripts, package/config and docs outside those roots must be declared in design.fileStructure instead of being acknowledged here.",
   "allowedEvidenceRoots": [
     ".review/",
@@ -749,6 +749,41 @@
       "action": "create",
       "reason": "Candidate check list SCH-T866-01..08 and manifest handoff for the independent T-866 schemaGate review (author candidate; not the gate decision).",
       "acknowledgedIn": "docs/audits/aios-container-schema-engine-proof-2026-12-30.md; T-866"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-container-dsh-grounding-2026-12-30.md",
+      "action": "create",
+      "reason": "Pinned DSH 0.4.0-rc.1 (commit a27af8b2...) container parameter/object grounding: 93/93 schema paths mapped (18 dsh-contract + 75 aios-extension), 31 source excerpts, harness-grounding-gate portable 51/51 and strict --source 53/53 pass; 8 CAP-DSH-* + CON-CONTAINER-DSH-GROUNDING provenance entries.",
+      "acknowledgedIn": "docs/decisions/2026-12-30-container-first-class.md; plans/aios-plugin-distribution.plan.md §6/§21/§23; T-866/T-885; K-803"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": ".review/returns-t866-r6/mechanics-reviewer.json",
+      "action": "create",
+      "reason": "Round-1 independent completed-work review return at c80ad98 (mechanics-reviewer: 9/9 pass) — evidence of the superseded review round.",
+      "acknowledgedIn": "T-866; review-ledger seq 7 supersedes the e37507a fail; docs/audits/aios-container-dsh-grounding-2026-12-30.md"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": ".review/returns-t866-r6/repository-reviewer.json",
+      "action": "create",
+      "reason": "Round-1 independent completed-work review return at c80ad98 (repository-reviewer: 19 pass / 6 fail — REP-003/021/022/025/026/028) — evidence of the findings remediated in round 2.",
+      "acknowledgedIn": "T-866; round-2 remediation; review-ledger seq 7"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": ".review/returns-t866-r6/security-reviewer.json",
+      "action": "create",
+      "reason": "Round-1 independent completed-work review return at c80ad98 (security-reviewer: SEC-001 fail for the two-step attach bypass; other security checks pass) — evidence of the SEC-001 fix in round 2.",
+      "acknowledgedIn": "T-866; round-2 remediation; review-ledger seq 7"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": ".review/returns-t866-r6/policy-router.json",
+      "action": "create",
+      "reason": "Round-1 independent policy routing at c80ad98 (POL-001/002/006/007 needs_policy_legal_verification) — owner/counsel decisions remain open.",
+      "acknowledgedIn": "T-866; tests/containers; review-ledger seq 7"
     }
   ],
   "governanceArtifactRoots": [

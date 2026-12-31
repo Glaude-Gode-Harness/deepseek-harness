@@ -75,6 +75,20 @@
       "path": "spec/desktop-shell-api.json",
       "version": "contract read 2026-12-30; shellExperience.containers record/storage and watchdog connections oauth fields",
       "readAt": "2026-12-30"
+    },
+    {
+      "id": "SRC-DSH-040",
+      "type": "source-repo",
+      "title": "Pinned DSH 0.4.0-rc.1 source (commit a27af8b2726eccfcbdbffc1c79b5100248bb81bc)",
+      "path": "research/aios-plugin-distribution/pinned/dsh-0.4.0-rc.1-container-grounding.md",
+      "repo": "deepseek-ai/deepseek-harness",
+      "version": "0.4.0-rc.1",
+      "tag": "dsh-v0.4.0-rc.1",
+      "commit": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "readAt": "2026-12-31",
+      "note": "Pinned source tree at the tag/commit matching the running and installed DSH 0.4.0-rc.1; the older reference clone and the sparse docs-only clone are not this pin and are not cited. No host path is stored: the snapshot uses <dsh-source-root>, and --source accepts a checkout root for optional strict verification.",
+      "snapshotPath": "research/aios-plugin-distribution/pinned/dsh-0.4.0-rc.1-container-grounding.md",
+      "evidenceFile": "research/aios-plugin-distribution/pinned/dsh-0.4.0-rc.1-container-grounding.md"
     }
   ],
   "entries": [
@@ -507,6 +521,119 @@
       "sourceRef": "SRC-CONNECTION-VALIDATOR",
       "locator": "index.js:510-520,556,575-576; lib/containers.js:758-763; connection-oauth.schema.json allowedTools; migrations/0002_container_store.sql connection_records",
       "evidenceRef": "spec/schemas/aios-plugin-distribution/connection-oauth.schema.json"
+    },
+    {
+      "id": "CAP-DSH-STORAGE-DOMAIN",
+      "kind": "capability",
+      "claim": "DSH storage-domain 0.4.0-rc.1 opens a domain from a DomainSpec {name, version, layout}; layout 'single' stores the whole unit as one document, a global singleton is declared by {schema, initial}, and DSH serves spec.initial until the first write and parses the stored global through the supplied schema. The AIOS aios_containers and aios_watchdog_connections domains are opened with layout 'single' and version 1; the document version/revision counters remain AIOS-owned fields validated by AIOS code.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-DSH-040",
+      "locator": "packages/storage/storage-domain/src/spec.ts:14-20,34-47; packages/storage/storage-domain/src/index.ts:103-117,144-151; packages/storage/storage-domain/src/domain.ts:14-31; packages/storage/storage-json/src/format.ts:27-37; snapshot E01-E06",
+      "evidenceRef": "research/aios-plugin-distribution/pinned/dsh-0.4.0-rc.1-container-grounding.md",
+      "registerIds": [
+        "EXT-DSH",
+        "EXT-DSH-040"
+      ]
+    },
+    {
+      "id": "CAP-DSH-SESSIONS",
+      "kind": "capability",
+      "claim": "DSH session identity: SessionId is the branded session identifier and Agent.id is a SessionId; SessionHeader carries id, cwd and optional parentSession (SessionId). A DSH subagent child session is created with header.parentSession = parent header id and origin 'subagent'; the session-controller projects parentSession as parentSessionId. The AIOS container attachment sessionId/parentSessionId carry these DSH identities; the attachment record itself is AIOS-owned.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-DSH-040",
+      "locator": "packages/core/agent/src/types.ts:15-19; packages/core/session/src/types.ts:23-33,98-119; packages/api/session-controller/src/list.ts:283-293; packages/subagent/subagent/src/child-agent.ts:105-121; snapshot E16-E20",
+      "evidenceRef": "research/aios-plugin-distribution/pinned/dsh-0.4.0-rc.1-container-grounding.md",
+      "registerIds": [
+        "EXT-DSH",
+        "EXT-DSH-040"
+      ]
+    },
+    {
+      "id": "CAP-DSH-WORKSPACES",
+      "kind": "capability",
+      "claim": "DSH workspace identity: WorkspaceId identifies one workspace record as a generated uuid, never a directory, and Workspace.id is a WorkspaceId. The AIOS container lookup key embeds this identity (workspace:<WorkspaceId>) together with the DSH session cwd (directory:<cwd>) and DSH SessionId (session:<SessionId>) through containerKeyOf; workspaceId is not a field in the three container/MCP schemas and resources.repo.cwd is not populated from the DSH cwd.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-DSH-040",
+      "locator": "packages/workspace/workspace/src/types.ts:13-17,180-182; snapshot E21-E22; AIOS containerKeyOf at index.js:982-990",
+      "evidenceRef": "research/aios-plugin-distribution/pinned/dsh-0.4.0-rc.1-container-grounding.md",
+      "registerIds": [
+        "EXT-DSH",
+        "EXT-DSH-040"
+      ]
+    },
+    {
+      "id": "CAP-DSH-MCP-CONNECTIONS",
+      "kind": "capability",
+      "claim": "DSH MCP connection configuration: mcp-client defines StdioConfig {transport 'stdio', command, args, cwd} and StreamableHttpConfig {transport 'streamable-http', url, headers, optional oauth McpOAuthConfig}; SERVER_NAME_PATTERN is /^[A-Za-z0-9_-]{1,32}$/ and public MCP tool names are mcp__<serverName>__<rawName>. The mcp-manager register(name, entry) uses name as server key and tool namespace, with McpManagedServerEntry {transport, command, args, env, cwd, url, headers, enabled, oauth, ...} resolved by ServerEntrySchema. These fields ground connection-oauth name/transport/url/command/args/cwd/tokenRef/oauth and the OAuth credentialKey/clientId/scope object; allowedTools, auth, enabled and updatedAt are AIOS-owned.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-DSH-040",
+      "locator": "packages/mcp/mcp-client/src/config.ts:25-26,52-59,71-77; packages/mcp/mcp-client/src/oauth-options.ts:5-28; packages/mcp/mcp-client/src/tools.ts:134-149; packages/mcp/mcp-manager/src/index.ts:160-169; packages/mcp/mcp-manager/src/entry.ts:19-77; snapshot E23-E26,E28-E30",
+      "evidenceRef": "research/aios-plugin-distribution/pinned/dsh-0.4.0-rc.1-container-grounding.md",
+      "registerIds": [
+        "EXT-DSH",
+        "EXT-DSH-040"
+      ]
+    },
+    {
+      "id": "CAP-DSH-CREDENTIAL-TEMPLATES",
+      "kind": "capability",
+      "claim": "DSH MCP transport strings resolve ${credential:REF} templates where REF matches [A-Za-z_][A-Za-z0-9_]*; headers values may use templates. The AIOS connection tokenRef uses this grammar and is inserted into the DSH Authorization header template 'Bearer ${credential:<tokenRef>}'; only the reference is stored, never a token value.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-DSH-040",
+      "locator": "packages/mcp/mcp-client/src/templates.ts:18-21; packages/mcp/mcp-manager/src/entry.ts:34; snapshot E27,E30",
+      "evidenceRef": "research/aios-plugin-distribution/pinned/dsh-0.4.0-rc.1-container-grounding.md",
+      "registerIds": [
+        "EXT-DSH",
+        "EXT-DSH-040"
+      ]
+    },
+    {
+      "id": "CAP-DSH-TOOL-GUARD",
+      "kind": "capability",
+      "claim": "DSH tool guard contract: ToolGuard is a monotonic pre-dispatch guard (execution) => string | ToolGuardDenial | undefined; ToolGuardDenial is {reason, info?: ToolErrorInfo} with ToolErrorInfo {name, code, reason?}. tools.guard registers a guard and returns a disposer; checkGuards returns the first denial. ToolRestriction {allow?, deny?} is DSH's separate registry tool-name filter and ToolExecutionInput carries name and the calling Agent. The AIOS Host installs the container policy via tools.guard and returns the ToolGuardDenial shape {reason, info:{name:'ContainerPolicy', code, reason}}; policy.allowedTools/deniedTools, role grants and connection allowedTools are AIOS-owned lists enforced inside that guard.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-DSH-040",
+      "locator": "packages/core/tools/src/contracts.ts:56-70,252-287,385-391,507-535; packages/core/tools/src/index.ts:575-597; snapshot E07-E13,E15; runtime bindings RB-TOOL-GUARD-REGISTER and RB-GUARD-DENIAL-SHAPE",
+      "evidenceRef": "research/aios-plugin-distribution/pinned/dsh-0.4.0-rc.1-container-grounding.md",
+      "registerIds": [
+        "EXT-DSH",
+        "EXT-DSH-040"
+      ]
+    },
+    {
+      "id": "CAP-DSH-TOOL-REGISTRY",
+      "kind": "capability",
+      "claim": "DSH tool registry: ToolRegistry.register(tool: ToolDefinition) adds one tool and returns a disposer; ToolDefinition carries name/description/parameters plus output and execute(args, exec). The AIOS container_status tool is registered through ctx.tools.register as a ToolDefinition at index.js:3558-3576; its execute receives the DSH ToolRunContext exec and resolves the attached container from exec.agent.id. The registry is a runtime binding, not a field of the three schemas.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-DSH-040",
+      "locator": "packages/core/tools/src/registry.ts:17-23; packages/core/tools/src/contracts.ts:56-70; snapshot E14-E15; runtime binding RB-CONTAINER-STATUS-TOOL",
+      "evidenceRef": "research/aios-plugin-distribution/pinned/dsh-0.4.0-rc.1-container-grounding.md",
+      "registerIds": [
+        "EXT-DSH",
+        "EXT-DSH-040"
+      ]
+    },
+    {
+      "id": "CAP-DSH-CONNECTION-FETCH",
+      "kind": "capability",
+      "claim": "DSH connection.fetch is the Host registry for exact Fetch routes: ConnectionFetchRoute {path, methods, requestBody, fetch} is registered by HostConnectionFetch.register(route) and returns an asynchronous disposer; only owner Peers reach an exact route. The AIOS Host registers /api/aios-watchdog/connections through ctx.connection.fetch.register at index.js:3204-3240; the staged connection record, including its OAuth and allowedTools slice, is served through that route.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-DSH-040",
+      "locator": "packages/client/connection/src/rpc.ts:145-173; snapshot E31; runtime binding RB-CONNECTION-FETCH-ROUTE",
+      "evidenceRef": "research/aios-plugin-distribution/pinned/dsh-0.4.0-rc.1-container-grounding.md",
+      "registerIds": [
+        "EXT-DSH",
+        "EXT-DSH-040"
+      ]
+    },
+    {
+      "id": "CON-CONTAINER-DSH-GROUNDING",
+      "kind": "constraint",
+      "claim": "All 93 enumerated logical schema paths of the three target schemas - container-record.schema.json (56), containers-document.schema.json (14) and connection-oauth.schema.json (23) - are mapped exactly once in container-dsh-grounding.json: 18 dsh-contract entries cite the pinned DSH 0.4.0-rc.1 source at commit a27af8b2726eccfcbdbffc1c79b5100248bb81bc with verbatim snapshot quotes, and 75 aios-extension entries cite real AIOS sources (lib/containers.js, index.js, lib/watchdog-policy.js). scripts/harness-grounding-gate.mjs fails closed on missing/duplicate/non-existent paths, wrong pin/version, unsourced or unknown classifications, quote/snapshot mismatch and missing AIOS sources, and passes on the repository in portable mode; optional --source strict mode additionally checks git HEAD and every excerpt/quote against the pinned checkout.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-DSH-040",
+      "locator": "research/aios-plugin-distribution/container-dsh-grounding.json; scripts/harness-grounding-gate.mjs; test/harness-grounding-gate.test.mjs; coverage 93/93 (18 dsh-contract, 75 aios-extension)",
+      "evidenceRef": "research/aios-plugin-distribution/container-dsh-grounding.json"
     }
   ]
 }

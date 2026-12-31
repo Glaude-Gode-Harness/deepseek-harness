@@ -1454,7 +1454,16 @@ export async function handleContainersAction(ctx, body, serviceRuntime, connecti
       grants: input.grants,
       attachSessionId: attach,
     }
-  } else if (action === 'attach_session' || action === 'detach_session' || action === 'attach_app' || action === 'detach_app') {
+  } else if (action === 'attach_session' || action === 'detach_session') {
+    requireManage()
+    // No session-to-account binding exists in the local profile store yet, so
+    // only an administrator may attach or detach a session (consistent with the
+    // admin-only create+attach rule and the adopted role-matrix note). This
+    // blocks the two-step bypass: create an unattached container, then attach
+    // another principal's session to it.
+    if (principal.role !== 'admin') throw statusError(403, 'Only an administrator can attach or detach sessions until Host session ownership verification is available.')
+    change = Object.assign({}, input, { action, containerId: targetId, principalId: principal.id, role: principal.role })
+  } else if (action === 'attach_app' || action === 'detach_app') {
     requireManage()
     change = Object.assign({}, input, { action, containerId: targetId, principalId: principal.id, role: principal.role })
   } else if (action === 'set_status' || action === 'bind_connection' || action === 'unbind_connection' || action === 'set_docs' || action === 'set_repo' || action === 'update' || action === 'delete') {
