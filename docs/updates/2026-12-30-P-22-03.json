@@ -5,14 +5,14 @@
   "generatedAt": "2026-12-31T03:53:17.634Z",
   "author": "lead",
   "status": "open-decisions",
-  "summary": "Governance knowledge-graph research is complete (six auditor reports and peer review). Peer review accepted the result and the \"derived, rebuildable, read-mostly projection; never authority\" boundary, and required six pre-Phase-1 corrections. Eleven owner decisions D1-D11 are presented here in Watchdog: vocabulary/crosswalk ownership and standards authority ranking (D1), semantic formalism (D2), runtime topology (D3), board D1 role (D4), enforcement-evidence-inclusive v1 scope (D5), HMAC key custody and evidence anchoring (D6), external OSS policy (D7), FlowGate contract change (D8), retention/privacy (D9), FlowGate base-pin split/source-only labels (D10), and governing-docs registry hygiene (D11). Recommended defaults are option A in each decision. D1, D2, D3, D5, D10 and D11 unblock Phase 1. No implementation is committed; the uncommitted builder draft was removed.",
+  "summary": "Governance knowledge-graph research is complete (six auditor reports and peer review). Peer review accepted the result and the \"derived, rebuildable, read-mostly projection; never authority\" boundary, and required six pre-Phase-1 corrections. Eleven owner decisions D1-D11 were presented in Watchdog; D10 is recorded (FlowGate source-only; containers complete the loop) and D11 is recorded (ratified registry-hygiene amendment first). D1-D9 remain open: vocabulary/crosswalk ownership and standards authority ranking (D1), semantic formalism (D2), runtime topology (D3), board D1 role (D4), enforcement-evidence-inclusive v1 scope (D5), HMAC key custody and evidence anchoring (D6), external OSS policy (D7), FlowGate contract change (D8), retention/privacy (D9), FlowGate base-pin split/source-only labels (D10), and governing-docs registry hygiene (D11). Recommended defaults are option A in each decision. D1, D2, D3 and D5 remain the key decisions that unblock Phase 1; D10 and D11 are recorded. No implementation is committed; the uncommitted builder draft was removed.",
   "gates": [
     {
       "id": "GATE-GRAPH-PHASE1",
       "title": "Phase-1 governance graph build authorization",
       "status": "open",
-      "closesWhen": "Owner records decisions D1-D11 in this artifact and authorizes Phase-1 build task T-872.",
-      "ownerAction": "Review the governance-graph proposal and record D1-D11 in the Watchdog decision queue."
+      "closesWhen": "Owner records the remaining decisions D1-D9 in this artifact (D10 and D11 recorded) and authorizes Phase-1 build task T-872.",
+      "ownerAction": "Review the governance-graph proposal and record D1-D9 in the Watchdog decision queue; D10 (source-only FlowGate; containers complete the loop) and D11 (registry-hygiene amendment first) are recorded."
     },
     {
       "id": "GATE-COMMS",
@@ -100,37 +100,52 @@
     {
       "id": "GATE-GRAPH-D9",
       "title": "Owner decision D9 — retention, privacy and backup",
-      "status": "open",
-      "closesWhen": "Owner records D9 in the Watchdog decision card.",
-      "ownerAction": "Select option A, B or C for D9 in the Watchdog decision queue; the lead records the choice in this artifact and updates the Phase-1 proposal."
+      "status": "pass",
+      "checks": [
+        {
+          "id": "owner-decision",
+          "status": "pass",
+          "evidence": "decision: D9=A recorded by owner at 2026-12-31T04:02:57.414Z"
+        }
+      ]
     },
     {
       "id": "GATE-GRAPH-D10",
       "title": "Owner decision D10 — FlowGate base-pin split",
-      "status": "open",
-      "closesWhen": "Owner records D10 in the Watchdog decision card.",
-      "ownerAction": "Select option A, B or C for D10 in the Watchdog decision queue; the lead records the choice in this artifact and updates the Phase-1 proposal."
+      "status": "pass",
+      "checks": [
+        {
+          "id": "owner-decision",
+          "status": "pass",
+          "evidence": "decision: D10=A recorded by owner at 2026-12-31T04:01:48.670Z — Owner direction via chat 2026-12-30: FlowGate is source only, but with our Container model it is end to end. FlowGate remains the pinned process/source contract; the Container model (Host Container, repo Containers, reusable Workers, delegated execution, execution evidence) completes the runtime loop. No FlowGate 0.4 port is required for this path."
+        }
+      ]
     },
     {
       "id": "GATE-GRAPH-D11",
       "title": "Owner decision D11 — governing-docs registry hygiene",
-      "status": "open",
-      "closesWhen": "Owner records D11 in the Watchdog decision card.",
-      "ownerAction": "Select option A, B or C for D11 in the Watchdog decision queue; the lead records the choice in this artifact and updates the Phase-1 proposal."
+      "status": "pass",
+      "checks": [
+        {
+          "id": "owner-decision",
+          "status": "pass",
+          "evidence": "decision: D11=A recorded by owner at 2026-12-31T03:59:25.556Z"
+        }
+      ]
     }
   ],
   "updates": [
     {
       "id": "U-GRAPH-01",
-      "title": "Governance graph research complete; Phase-1 build blocked on owner decisions D1-D11",
+      "title": "Governance graph research complete; Phase-1 build blocked on remaining owner decisions D1-D9",
       "state": "blocked",
       "gate": {
         "id": "GATE-GRAPH-PHASE1",
         "status": "open"
       },
-      "logic": "Six governance auditors mapped the approved standards, AIOS Governing Documents, DSH structure/agent loop, FlowGate gates/artifacts/validation and AIOS Kernel/Shell/containers/apps/agents/workers. Verdict: no FlowGate or approved-governance-org source ships a governance database or knowledge graph; a derived, rebuildable, read-mostly SQLite projection over the pinned systems of record is recommended. Peer review accepted the boundary and required six corrections: include AIOS enforcement evidence (containers, guard denials, review ledger/gate results, baseline/reference manifests) in v1; label FlowGate edges source-only or port/test on 0.4; settle HMAC key custody; ratified crosswalks + primary-source-per-concept standards ranking; fix governing-docs hygiene via amendment path; separate governance graph from RuleGraph. All 11 decisions are open in this artifact. No product code is committed.",
-      "blockedBy": "Owner decisions D1-D11 in this artifact (the Watchdog decision queue).",
-      "next": "Owner records D1-D11; on approval build schema v0 -> deterministic builder including the AIOS enforcement-evidence family -> parity run -> read-only CLI/MCP -> commit + fresh completed-work review.",
+      "logic": "Six governance auditors mapped the approved standards, AIOS Governing Documents, DSH structure/agent loop, FlowGate gates/artifacts/validation and AIOS Kernel/Shell/containers/apps/agents/workers. Verdict: no FlowGate or approved-governance-org source ships a governance database or knowledge graph; a derived, rebuildable, read-mostly SQLite projection over the pinned systems of record is recommended. Peer review accepted the boundary and required six corrections: include AIOS enforcement evidence (containers, guard denials, review ledger/gate results, baseline/reference manifests) in v1; label FlowGate edges source-only or port/test on 0.4; settle HMAC key custody; ratified crosswalks + primary-source-per-concept standards ranking; fix governing-docs hygiene via amendment path; separate governance graph from RuleGraph. All 11 decisions are open in this artifact. No product code is committed. Owner direction 2026-12-30: FlowGate is source-only; the Container model completes the loop end-to-end; D10 is recorded as A (no FlowGate 0.4 port required for this path). Recorded: D10=A (FlowGate source-only; containers complete the loop; no FlowGate 0.4 port required for this path) and D11=A (ratified registry-hygiene amendment first).",
+      "blockedBy": "Owner decisions D1-D9 in this artifact (D10 and D11 recorded).",
+      "next": "Owner records D1-D9; on approval build schema v0 -> deterministic builder including the AIOS enforcement-evidence family and the container/worker/execution-event nodes (DESIGN until implemented) -> parity run -> read-only CLI/MCP -> commit + fresh completed-work review; in parallel the governing-docs registry-hygiene amendment.",
       "deliverables": [
         {
           "path": "docs/audits/aios-governance-knowledge-graph-research-2026-12-30.md",
@@ -577,10 +592,10 @@
         "closesWhen": "Owner records D9 in the Watchdog decision card.",
         "evidenceRequired": "D9 status decided with decidedBy owner, chosen option and decidedAt timestamp in this artifact."
       },
-      "status": "open",
-      "decision": null,
-      "decidedBy": null,
-      "decidedAt": null
+      "status": "decided",
+      "decision": "A",
+      "decidedBy": "owner",
+      "decidedAt": "2026-12-31T04:02:57.414Z"
     },
     {
       "id": "D10",
@@ -619,16 +634,17 @@
         }
       ],
       "recommended": "A",
-      "logic": "The peer review calls D10 a real blocker for end-to-end traces. Option A labels all v1 FlowGate nodes/edges status source-only (static gate/artifact/ledger model; no change-to-session-to-receipt binding claimed). Option B ports/tests FlowGate on 0.4.0-rc.1 in flowgate-dev first (matches the earlier adoption list; raises port scope/risk and revisits the base decision). Option C keeps source-only v1 and authorizes a parallel port/test candidate in flowgate-dev; runtime-bound edges are enabled only after the test passes. Recommendation: A for v1; C only if you want the port candidate started now.",
+      "logic": "The peer review calls D10 a real blocker for end-to-end traces. Option A labels all v1 FlowGate nodes/edges status source-only (static gate/artifact/ledger model; no change-to-session-to-receipt binding claimed). Option B ports/tests FlowGate on 0.4.0-rc.1 in flowgate-dev first (matches the earlier adoption list; raises port scope/risk and revisits the base decision). Option C keeps source-only v1 and authorizes a parallel port/test candidate in flowgate-dev; runtime-bound edges are enabled only after the test passes. Recommendation: A for v1; C only if you want the port candidate started now. Owner direction 2026-12-30: FlowGate is source-only; the Container model completes the loop end-to-end; no FlowGate 0.4 port is required for this path. Recorded D10=A.",
       "gate": {
         "id": "GATE-GRAPH-D10",
         "closesWhen": "Owner records D10 in the Watchdog decision card.",
         "evidenceRequired": "D10 status decided with decidedBy owner, chosen option and decidedAt timestamp in this artifact."
       },
-      "status": "open",
-      "decision": null,
-      "decidedBy": null,
-      "decidedAt": null
+      "status": "decided",
+      "decision": "A",
+      "decidedBy": "owner",
+      "decidedAt": "2026-12-31T04:01:48.670Z",
+      "decisionNote": "Owner direction via chat 2026-12-30: FlowGate is source only, but with our Container model it is end to end. FlowGate remains the pinned process/source contract; the Container model (Host Container, repo Containers, reusable Workers, delegated execution, execution evidence) completes the runtime loop. No FlowGate 0.4 port is required for this path."
     },
     {
       "id": "D11",
@@ -667,16 +683,16 @@
         }
       ],
       "recommended": "A",
-      "logic": "The governing-docs registry itself is a parity finding: G-3 broken-reference validation skips dict-form refs, 24 machine-ID refs dangle, 571/771 cross-references are untyped and some aliases are dropped. Option A fixes these first through a ratified registry-hygiene amendment, with the graph emitting broken-ref findings and a source-not-clean caveat until fixed. Option B builds on the current registry with defects reported and a caveat; faster but parity runs sit on a known-broken source. Option C defers governing-docs ingestion until the amendment passes; standards/FlowGate/AIOS evidence come first but authority-layer coverage is absent. Recommendation: A.",
+      "logic": "The governing-docs registry itself is a parity finding: G-3 broken-reference validation skips dict-form refs, 24 machine-ID refs dangle, 571/771 cross-references are untyped and some aliases are dropped. Option A fixes these first through a ratified registry-hygiene amendment, with the graph emitting broken-ref findings and a source-not-clean caveat until fixed. Option B builds on the current registry with defects reported and a caveat; faster but parity runs sit on a known-broken source. Option C defers governing-docs ingestion until the amendment passes; standards/FlowGate/AIOS evidence come first but authority-layer coverage is absent. Recommendation: A. Owner recorded D11=A via the Watchdog decision card at 2026-12-31T03:59:25.556Z.",
       "gate": {
         "id": "GATE-GRAPH-D11",
         "closesWhen": "Owner records D11 in the Watchdog decision card.",
         "evidenceRequired": "D11 status decided with decidedBy owner, chosen option and decidedAt timestamp in this artifact."
       },
-      "status": "open",
-      "decision": null,
-      "decidedBy": null,
-      "decidedAt": null
+      "status": "decided",
+      "decision": "A",
+      "decidedBy": "owner",
+      "decidedAt": "2026-12-31T03:59:25.556Z"
     }
   ],
   "communicationGate": {
@@ -696,7 +712,7 @@
       {
         "id": "owner-visible",
         "status": "pass",
-        "evidence": "Latest P-22 docs/updates artifact by generatedAt; /api/aios-chat/decisions serves 11 open P-22 decisions for the Watchdog."
+        "evidence": "This is the latest P-22 docs/updates artifact by generatedAt; /api/aios-chat/decisions serves it and the Watchdog decision queue presents 9 open decisions (D1-D9) plus recorded D10 and D11."
       },
       {
         "id": "value-free",
@@ -707,7 +723,7 @@
     "failedExamples": []
   },
   "definitionOfDone": {
-    "scope": "Owner decision slate D1-D11 for governance graph Phase 1 (G-205/T-872) and authorization of the Phase-1 build.",
+    "scope": "Owner decision slate D1-D11 for governance graph Phase 1 (G-205/T-872); D10 (source-only FlowGate; containers complete the loop) and D11 (registry-hygiene amendment first) are recorded; remaining decisions D1-D9 authorize the build.",
     "doneWhen": [
       {
         "id": "DOD-D1",
@@ -777,18 +793,19 @@
       },
       {
         "id": "DOD-PHASE1",
-        "condition": "Owner records D1-D11 and authorizes Phase-1 governance graph build under the peer-review-corrected contract.",
+        "condition": "Owner records the remaining decisions D1-D9 (D10 and D11 recorded) and authorizes Phase-1 governance graph build under the peer-review-corrected contract.",
         "gate": "GATE-GRAPH-PHASE1",
         "evidence": "This artifact shows all decisions decided; T-872 moves to in_progress; commit and completed-work review record."
       }
     ],
     "notDoneUntil": [
-      "No Phase-1 implementation is authorized until the owner records D1-D11; no product code is committed (the uncommitted builder draft was removed).",
+      "No Phase-1 implementation is authorized until the owner records the remaining decisions D1-D9 (D10 and D11 recorded); no product code is committed (the uncommitted builder draft was removed).",
       "No conformance claim is made against AGAF, TRACE, AGF AAP or Agile AI Foundation.",
       "The governing-docs registry is not modified by this artifact; remediation follows the ratified amendment path.",
       "The governance graph remains separate from RuleGraph; no runtime tool-call graph is merged or duplicated.",
       "No external OSS dependency, FlowGate source change, profile/pin change or secret handling is authorized by this artifact."
     ],
     "acceptedBy": "human:Jason Trindade (owner)"
-  }
+  },
+  "updatedAt": "2026-12-31T04:02:57.414Z"
 }

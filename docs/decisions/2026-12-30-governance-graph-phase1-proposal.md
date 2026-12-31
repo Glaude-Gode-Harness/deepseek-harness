@@ -19,6 +19,10 @@
 
 Additional accepted constraints: no conformance claim (crosswalk ≠ conformance); `node:sqlite` is Release Candidate (pin Node version and add an engine proof like the ledger proof); AIOS design-only entities (Super Container, Governance Container, six-role, delegation, execution events) carry `status: DESIGN` and never read as observed facts; register the graph as repo tooling + read-only MCP/CLI (not inside Open Chat), declare files in `fileStructure`, and take the non-evidence change through commit + fresh review (review-ledger STALE rule will fire until then).
 
+### 1.1 Owner direction — container-completed loop (2026-12-30)
+
+The owner directed: *"for the Flowgate model, it looks like our container model essentially completes the loop so Flowgate is source only but with our containers it is end to end."* Recorded as **D10=A** in Watchdog artifact `UPD-2026-12-30-P22-03`: FlowGate remains the source-only process model; no FlowGate 0.4 port is required for this path. The Container model completes the runtime loop end to end (Governance Container → Super Container → repo Containers → Host Container → reusable Worker + task-scoped delegation → execution events/evidence → FlowGate source gate/task/receipt references → Super Container release). Full architecture, loop legs, and the gaps that must be closed before "end to end" is proven are recorded in [2026-12-30-container-completed-agent-loop.md](2026-12-30-container-completed-agent-loop.md) (D-CONTAINER-14..18). The owner also recorded **D11=A** in Watchdog: ratified registry-hygiene amendment first. D10 and D11 are therefore settled; the remaining open decisions are D1–D9.
+
 ## 2. Proposed standards authority ranking (primary source per concept)
 
 | Concept | Primary (normative) | Supporting | Boundary |
@@ -47,8 +51,8 @@ Additional accepted constraints: no conformance claim (crosswalk ≠ conformance
 | **D7** | External OSS licence policy | No v1 dependency. Quipu/kgg (Apache-2.0) are phase-2 evaluation candidates; legal/supply-chain review before adoption. Neo4j GPLv3 / Memgraph BSL / PhiGraph unsettled not candidates. |
 | **D8** | FlowGate schemaVersion/graph-ready events change? | **Pure projection for v1** — no FlowGate change. Any schemaVersion/event-field change is a separate approved change. |
 | **D9** | Retention/privacy/backup | Evidence refs only (locator + sha256), no secret values or private bodies by default; local retention policy; DB snapshots secondary to deterministic rebuild; no tokens in graph/logs. |
-| **D10** | Base-pin split: port FlowGate to 0.4 or label source-only? | **v1: label FlowGate nodes/edges `status: source-only`**; no end-to-end binding claims. Port/test FlowGate on 0.4.0-rc.1 in `flowgate-dev` only if the owner chooses the port path (separate approved change); base stays 0.2.1 per the earlier rollback. |
-| **D11** | Governing-docs remediation route | **Ratified registry-hygiene amendment first** (G-3 dict-ref validation, 24 dangling refs, 571 untyped edges, missing docs/aliases), then clean parity runs. Graph emits broken-ref findings + "source not clean" caveat until fixed; it never rewrites the registry. |
+| **D10** | Base-pin split: port FlowGate to 0.4 or label source-only? | **RECORDED — owner direction (A): FlowGate source-only; containers complete the loop end-to-end.** No FlowGate 0.4 port is required for this path. Runtime bindings come from the Container model (Host/Worker/delegation/execution events) referencing FlowGate process IDs, not from modifying FlowGate. See [container-completed loop](2026-12-30-container-completed-agent-loop.md). |
+| **D11** | Governing-docs remediation route | **RECORDED — owner (A): ratified registry-hygiene amendment first** (G-3 dict-ref validation, dangling refs, untyped edges, missing docs/aliases), then clean parity runs. Graph emits broken-ref findings + "source not clean" caveat until fixed; it never rewrites the registry. |
 
 ## 4. Phase-1 build contract (if these decisions are approved)
 
@@ -61,6 +65,6 @@ Additional accepted constraints: no conformance claim (crosswalk ≠ conformance
 
 ## 5. What happens next
 
-1. Owner records D1–D11 (D1/D2/D3/D5/D10/D11 unblock Phase 1). If approved as recommended, the six corrections above are the build contract.
-2. On approval: schema v0 → deterministic builder (with AIOS enforcement-evidence family) → parity run → read-only CLI/MCP → commit + fresh completed-work review.
-3. In parallel (separate approval paths): governing-docs registry-hygiene amendment (D11); optional FlowGate 0.4 port/test candidate (D10 alternative).
+1. Owner records the remaining D1–D9 (D1/D2/D3/D5 still unblock Phase 1; D10 and D11 are recorded). If approved as recommended, the six corrections above are the build contract.
+2. On approval: schema v0 → deterministic builder (with AIOS enforcement-evidence family plus container/worker/delegation/execution-event nodes marked DESIGN until implemented) → parity run → read-only CLI/MCP → commit + fresh completed-work review.
+3. On D11: start the ratified governing-docs registry-hygiene amendment (G-3 dict-ref validation, dangling refs, untyped edges, aliases). The FlowGate 0.4 port candidate is **not** pursued under the recorded D10 direction unless the owner reopens it as a separate change.

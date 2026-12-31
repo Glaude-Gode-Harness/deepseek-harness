@@ -1244,6 +1244,15 @@
           "REQ-012",
           "REQ-013"
         ]
+      },
+      {
+        "path": "docs/decisions/2026-12-30-container-completed-agent-loop.md",
+        "action": "create",
+        "responsibility": "Owner direction D-CONTAINER-14..18: FlowGate source-only process model; Container model completes the agent loop end-to-end (Governance/Super/repo/Host Containers, reusable Workers, task-scoped delegation, execution events/evidence); parity requirements and gaps; D10=A and D11=A recorded",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
       }
     ],
     "moduleMap": [
