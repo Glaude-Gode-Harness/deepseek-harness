@@ -4,6 +4,7 @@
   "node": ">=22.19.0",
   "pins": "docs/audits/aios-governance-container-pins-2026-12-30.json",
   "flowgateState": ".flowgate",
+  "containerArtifacts": "aios/container-artifacts.jsonl",
   "sources": {
     "governingDocs": "governance/aios-governing-docs",
     "agf": "governance/agf-standards",

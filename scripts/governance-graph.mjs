@@ -2,7 +2,7 @@
 /**
  * Governance graph CLI (Phase 1; derived, read-mostly SQLite projection).
  *
- *   node scripts/governance-graph.mjs build [--sources <pinned-refs>] [--flowgate <src>] [--flowgate-state <.flowgate dir>] [--storages <dsh-storages>] [--db <path>]
+ *   node scripts/governance-graph.mjs build [--sources <pinned-refs>] [--flowgate <src>] [--flowgate-state <.flowgate dir>] [--container-artifacts <jsonl>] [--storages <dsh-storages>] [--db <path>]
  *   node scripts/governance-graph.mjs status [--db <path>]
  *   node scripts/governance-graph.mjs parity [--db <path>]
  *   node scripts/governance-graph.mjs get <node-id>
@@ -11,7 +11,7 @@
  *   node scripts/governance-graph.mjs coverage
  *   node scripts/governance-graph.mjs sql "<SELECT/WITH ...>"   (read-only; no semicolons)
  *
- * Environment defaults: AIOS_GOVERNANCE_SOURCES, AIOS_FLOWGATE_SOURCE, AIOS_FLOWGATE_STATE, AIOS_DSH_STORAGES / DSH_HOME,
+ * Environment defaults: AIOS_GOVERNANCE_SOURCES, AIOS_FLOWGATE_SOURCE, AIOS_FLOWGATE_STATE, AIOS_CONTAINER_ARTIFACTS, AIOS_DSH_STORAGES / DSH_HOME,
  * AIOS_GOVERNANCE_GRAPH_DB, and --settings/--pins overrides. The builder never reads a FlowGate ledger
  * key, never writes a source, and never stores secrets. Read-only commands open SQLite read-only.
  */
@@ -53,6 +53,7 @@ function main() {
       sourcesRoot: flags.sources || process.env.AIOS_GOVERNANCE_SOURCES,
       flowgateRoot: flags.flowgate || process.env.AIOS_FLOWGATE_SOURCE,
       flowgateStateDir: flags['flowgate-state'] || process.env.AIOS_FLOWGATE_STATE,
+      containerArtifactsFile: flags['container-artifacts'] || process.env.AIOS_CONTAINER_ARTIFACTS,
       storagesRoot: flags.storages || process.env.AIOS_DSH_STORAGES,
       dbPath,
       settingsPath: flags.settings,

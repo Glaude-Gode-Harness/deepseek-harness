@@ -1343,6 +1343,51 @@
           "REQ-012",
           "REQ-013"
         ]
+      },
+      {
+        "path": "settings/container-artifact-pipeline.json",
+        "action": "create",
+        "responsibility": "Pipeline step gate definitions for the Container artifact: per stage the outcome, required outcome production, validation evidence and FlowGate gate/checks/approval",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "lib/container-artifact.js",
+        "action": "create",
+        "responsibility": "Container artifact model aios.container-artifact/1: immutable revisions, digest chain, observed container + FlowGate state readers, shape role mapping, pipeline gate resolution, verify",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "scripts/container-artifact.mjs",
+        "action": "create",
+        "responsibility": "Keyless container artifact CLI: record/list/verify; appends a revision when observed material changes; local store under DSH home aios/container-artifacts.jsonl",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "test/container-artifact.test.mjs",
+        "action": "create",
+        "responsibility": "Pipeline gate definitions, artifact revision/gate/role/evidence/digest chain/tamper, active-change gate movement, container store reader",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "docs/decisions/2026-12-30-container-artifact-evolution.md",
+        "action": "create",
+        "responsibility": "Owner direction D-CONTAINER-19..24: Container as versioned artifact evolved through the pipeline; gate = outcome required + validation; first revision r1; honest limits",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
       }
     ],
     "moduleMap": [

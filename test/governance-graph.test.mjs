@@ -7,6 +7,7 @@ import path from 'node:path'
 import {
   buildGovernanceGraph, graphCoverage, graphFind, graphGet, graphNeighbors, graphParity, graphReadOnlySql, graphStatus,
 } from '../lib/governance-graph.js'
+import { appendArtifactRevision, buildArtifactRevision } from '../lib/container-artifact.js'
 
 function write(file, text) {
   fs.mkdirSync(path.dirname(file), { recursive: true })
@@ -109,20 +110,27 @@ function makeFixture() {
   write(path.join(repoRoot, 'research', 'aios-plugin-distribution', 'baseline-tree-manifest.json'), JSON.stringify({ schema: 1, kind: 'baseline-tree', fileCount: 2, files: [] }, null, 2))
   write(path.join(repoRoot, 'research', 'aios-plugin-distribution', 'reference-baseline-manifest.json'), JSON.stringify({ schema: 1, references: [] }, null, 2))
   write(path.join(repoRoot, 'research', 'aios-plugin-distribution', 'external-dependencies.json'), JSON.stringify({ dependencies: [{ registerId: 'EXT-FLOWGATE', title: 'FlowGate', status: 'VERIFIED' }], referencePins: [] }, null, 2))
+  const containerRecord = {
+    schema: 'aios.container/1', id: 'cnt_fixture', name: 'Fixture Container', revision: 1, owner: 'usr_fixture', status: 'active', mode: 'developer',
+    resources: { repo: { root: 'fixture/repo', branch: 'main', remote: '', cwd: '', provider: 'Git' }, docs: null, artifacts: [], connections: ['board'] },
+    policy: { allowedTools: null, deniedTools: [] }, access: { grants: [] },
+    attachments: { sessions: [{ sessionId: 'session-fixture', principalId: 'usr_fixture', role: 'admin', kind: 'session' }], apps: [] },
+    createdAt: '2026-12-30T23:30:50.977Z', updatedAt: '2026-12-30T23:31:47.394Z',
+  }
   write(path.join(storagesRoot, 'aios_containers.json'), JSON.stringify({
     unit: { name: 'aios_containers', version: 1 },
     global: {
       revision: 1,
-      containers: {
-        cnt_fixture: {
-          schema: 'aios.container/1', id: 'cnt_fixture', name: 'Fixture Container', revision: 1, owner: 'usr_fixture', status: 'active', mode: 'developer',
-          resources: { repo: { root: 'fixture/repo', branch: 'main', remote: '', cwd: '', provider: 'Git' }, docs: null, artifacts: [], connections: ['board'] },
-          policy: { allowedTools: null, deniedTools: [] }, access: { grants: [] },
-          attachments: { sessions: [{ sessionId: 'session-fixture', principalId: 'usr_fixture', role: 'admin', kind: 'session' }], apps: [] },
-        },
-      },
+      containers: { cnt_fixture: containerRecord },
     },
   }, null, 2))
+  const artifact = buildArtifactRevision({
+    container: containerRecord,
+    flowgate: { initialized: true, project: 'Fixture project', stage: 'S0', stageStatus: 'pending', changeId: null, ledgerEntries: 0, ledgerHeadSeq: null, ledgerHeadMac: null, projectHash: null, configHash: null, changes: [] },
+    recordedAt: '2026-12-30T21:00:00.000Z',
+    flowgateStateDir: '.flowgate',
+  })
+  appendArtifactRevision(path.join(root, 'aios', 'container-artifacts.jsonl'), artifact)
 
   return { root, repoRoot, sourcesRoot, flowgateRoot, storagesRoot, settingsPath, pinsPath, dbPath: path.join(root, 'graph.sqlite') }
 }
@@ -185,6 +193,25 @@ test('builds an enforcement-evidence-inclusive derived graph with DESIGN and sou
     assert.ok(superNode.outgoing.some((e) => e.kind === 'DESIGN_RELEASES' && e.dst_id === 'aios:design:product-release'))
     const ex = graphGet(fx.dbPath, 'aios:design:execution-event')
     assert.ok(ex.outgoing.some((e) => e.kind === 'DESIGN_EMITS' && e.dst_id === 'aios:design:evidence-receipt'))
+    assert.equal(result.counts.containerArtifacts.revisions, 1)
+    assert.equal(result.counts.containerArtifacts.latestStage, 'S0')
+    assert.equal(result.counts.containerArtifacts.latestGate, 'G0')
+    assert.equal(result.counts.containerArtifacts.latestGateStatus, 'pending')
+    assert.ok(result.checks.some((c) => c.id === 'containers.artifact-revisions' && c.status === 'pass'))
+    const artifactRev = graphGet(fx.dbPath, 'aios:container-artifact:cnt_fixture:r1')
+    assert.ok(artifactRev, 'container artifact revision node exists')
+    assert.equal(artifactRev.node.kind, 'ContainerArtifactRevision')
+    assert.equal(artifactRev.node.status, 'VERIFIED')
+    assert.equal(artifactRev.node.attrs.gate.id, 'G0')
+    assert.equal(artifactRev.node.attrs.gate.status, 'pending')
+    assert.ok(artifactRev.node.attrs.gate.required.length >= 3)
+    assert.match(artifactRev.node.attrs.gate.outcome, /Change record exists/)
+    assert.equal(artifactRev.node.attrs.role.shape, 'repo-container')
+    assert.equal(artifactRev.node.attrs.role.confidence, 'candidate')
+    assert.ok(artifactRev.incoming.some((e) => e.kind === 'HAS_ARTIFACT_REVISION' && e.src_id === 'aios:container:cnt_fixture'))
+    assert.ok(artifactRev.outgoing.some((e) => e.kind === 'RECORDED_AT_STAGE' && e.dst_id === 'flowgate:stage:S0'))
+    assert.ok(artifactRev.outgoing.some((e) => e.kind === 'DESIGN_EVALUATED_AT_GATE' && e.dst_id === 'flowgate:gate:G0'))
+    assert.ok(artifactRev.outgoing.some((e) => e.kind === 'DESIGN_MAPS_TO_ROLE' && e.dst_id === 'aios:design:repo-container'))
     const neighbors = graphNeighbors(fx.dbPath, 'aios:workspace:ai-os-desktop-2027', { depth: 2 })
     assert.ok(neighbors.nodes.some((n) => n.node_id === 'aios:container:cnt_fixture'))
   } finally { fs.rmSync(fx.root, { recursive: true, force: true }) }
