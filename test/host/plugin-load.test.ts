@@ -55,10 +55,10 @@ describe('插件导出形态', () => {
     }
   })
 
-  it('全部功能模块安装成功（12 个模块无 failed）', async () => {
+  it('全部功能模块安装成功（13 个模块无 failed）', async () => {
     harness = await setupPlugin()
     const status = moduleInstallStatus()
-    expect(Object.keys(status).length).toBe(12)
+    expect(Object.keys(status).length).toBe(13)
     for (const [stage, value] of Object.entries(status)) {
       expect(value, `${stage} 安装失败`).toBe('ok')
     }

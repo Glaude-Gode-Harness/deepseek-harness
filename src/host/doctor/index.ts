@@ -18,7 +18,6 @@ const CAPABILITY_LABELS: [key: string, label: string][] = [
   ['tools', '工具注册表'],
   ['toolsGuard', '单调守卫 ctx.tools.guard'],
   ['toolsRestrict', '工具限制 restrict'],
-  ['toolsPresentAs', '原生工具模式 presentAs'],
   ['toolsExecute', 'tools/execute 包装层'],
   ['toolsPostExecute', 'tools/post-execute'],
   ['commands', '命令注册 ctx.commands'],
@@ -29,7 +28,7 @@ const CAPABILITY_LABELS: [key: string, label: string][] = [
   ['subagents', '子 agent startActivation'],
   ['sessionQuery', '会话查询 sessionQuery'],
   ['sessionAppend', '自定义会话事件'],
-  ['sessionAppendPluginRecord', 'appendPluginRecord'],
+  ['sessionAppendPluginRecord', 'appendPluginRecord（@deepseek-ai/dsh-session-store）'],
   ['userQuestions', '结构化提问'],
 ]
 
@@ -101,7 +100,7 @@ export async function formatDoctorReport(runtime: HostRuntime): Promise<string> 
   lines.push('')
   lines.push('工具覆盖自检：')
   if (!coverage) {
-    lines.push('  未检查（宿主缺少 ctx.tools.schemas 或尚未就绪）')
+    lines.push('  未检查（宿主缺少 ctx.tools.getAll 或尚未就绪）')
   } else {
     lines.push(`  已覆盖可写工具 ${coverage.coveredWritable} 个，未覆盖 ${coverage.uncoveredWritable} 个（检查于 ${coverage.checkedAt}）`)
     const uncovered = coverage.entries.filter((entry) => !entry.covered && entry.category !== 'read' && entry.category !== 'flowgate')

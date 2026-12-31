@@ -10,10 +10,10 @@
  *  - no @deepseek-ai packages may be nested in the tarball (NFR-3)
  */
 import { execFileSync } from 'node:child_process'
-import { mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
@@ -35,8 +35,16 @@ const npmEnv = {
 
 let manifest
 try {
+  // Windows: `npm` is npm.cmd and cannot be spawned without a shell. Prefer the
+  // npm CLI script that ships next to the running Node binary and run it with
+  // process.execPath (portable across Windows/Linux/macOS); fall back to `npm`.
+  const npmCli = process.env.FLOWGATE_NPM_CLI ?? join(dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js')
+  const npmArgs = ['pack', '--dry-run', '--json']
+  const stdout = existsSync(npmCli)
+    ? execFileSync(process.execPath, [npmCli, ...npmArgs], { cwd: ROOT, encoding: 'utf8', env: npmEnv })
+    : execFileSync('npm', npmArgs, { cwd: ROOT, encoding: 'utf8', env: npmEnv, shell: process.platform === 'win32' })
   manifest = JSON.parse(
-    execFileSync('npm', ['pack', '--dry-run', '--json'], { cwd: ROOT, encoding: 'utf8', env: npmEnv }),
+    stdout,
   )[0]
 } catch (error) {
   console.error('无法生成包清单：', error.message)

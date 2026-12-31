@@ -23,13 +23,32 @@ import { FlowEngine } from '../core/engine.js'
 import { NodeFileSystem } from '../host/adapters/node-fs.js'
 import { NodeGit } from '../host/adapters/node-git.js'
 import { NodeCommandRunner } from '../host/adapters/node-command-runner.js'
+import { ensureLedgerKey } from '../host/state/ledger-key.js'
+import { randomKeyHex } from '../core/util/hash.js'
 import { systemClock } from '../core/util/fs.js'
 
 const LEDGER_KEY_PATH = join(homedir(), '.dsh', 'flowgate', 'ledger.key')
 
+async function pluginVersion(): Promise<string> {
+  // Built entry lives at `tools/admin.js`; source lives at `src/dev/admin.ts`.
+  for (const candidate of ['../package.json', '../../package.json']) {
+    try {
+      const manifest = JSON.parse(await readFile(new URL(candidate, import.meta.url), 'utf8')) as { version?: unknown }
+      if (typeof manifest.version === 'string' && manifest.version !== '') return manifest.version
+    } catch {
+      // try next candidate
+    }
+  }
+  return '0.0.0-dev'
+}
+
 async function createEngine(root: string): Promise<FlowEngine> {
   const fs = new NodeFileSystem(root)
-  const ledgerKey = (await readFile(LEDGER_KEY_PATH, 'utf8')).trim()
+  // Same key file the host plugin uses (`~/.dsh/flowgate/ledger.key`; on Windows
+  // `~` is USERPROFILE). Create it on first use so an isolated clone can be
+  // initialized (`init`) without a browser session; set USERPROFILE/DSH_HOME to
+  // keep it out of the daily profile.
+  const ledgerKey = await ensureLedgerKey(LEDGER_KEY_PATH, { randomKeyHex: (bytes) => randomKeyHex(bytes) })
   const git = new NodeGit()
   const runner = new NodeCommandRunner()
   const engine = new FlowEngine({
@@ -38,7 +57,7 @@ async function createEngine(root: string): Promise<FlowEngine> {
     clock: systemClock,
     git,
     commandRunner: runner,
-    pluginVersion: '0.1.0-dev',
+    pluginVersion: await pluginVersion(),
     ledgerKey,
     sessionId: 'session-admin-cli',
     sessionLabel: 'admin-cli',
@@ -50,7 +69,7 @@ async function createEngine(root: string): Promise<FlowEngine> {
 async function main(): Promise<void> {
   const [root, command, ...args] = process.argv.slice(2)
   if (!root || !command) {
-    console.error('用法：node tools/admin.js <projectRoot> <status|approve|reject|doctor|pause>')
+    console.error('用法：node tools/admin.js <projectRoot> <init|status|approve|reject|doctor|pause>')
     process.exit(2)
   }
   const engine = await createEngine(root)
@@ -64,6 +83,12 @@ async function main(): Promise<void> {
 
 async function runCommand(engine: FlowEngine, command: string, args: string[]): Promise<void> {
   switch (command) {
+    case 'init': {
+      // Same engine.init() that the host `/flow init` command calls.
+      const result = await engine.init()
+      console.log(result.message)
+      return
+    }
     case 'status': {
       const snapshot = engine.snapshot()
       console.log(JSON.stringify({ snapshot, current: engine.currentChange()?.id ?? null, stage: engine.currentChange()?.stage ?? null }, null, 2))

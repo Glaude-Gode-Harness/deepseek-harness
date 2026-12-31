@@ -61,11 +61,10 @@ export interface ServiceMap {
 }
 
 const ALL_CAPABILITIES: HostCapabilities = {
-  tools: false,
-  toolsGuard: false,
-  toolsRestrict: false,
-  toolsPresentAs: false,
-  toolsExecute: false,
+    tools: false,
+    toolsGuard: false,
+    toolsRestrict: false,
+    toolsExecute: false,
   toolsPostExecute: false,
   commands: false,
   systemPrompt: false,

@@ -78,7 +78,7 @@ for (const file of files) {
       if (spec.startsWith('@deepseek-ai/')) {
         // Host may import a tiny allowlist of DSH value APIs as peerDependencies
         // (externalized at build time). Types stay local & structural.
-        const HOST_DSH_ALLOWLIST = ['@deepseek-ai/dsh-session']
+        const HOST_DSH_ALLOWLIST = ['@deepseek-ai/dsh-session', '@deepseek-ai/dsh-session-store']
         if (!HOST_DSH_ALLOWLIST.includes(spec)) {
           errors.push(`${rel}:${line} host 只允许 import 白名单里的 DSH 包 [${HOST_DSH_ALLOWLIST.join(', ')}]，当前 ${spec}；其余请用本地结构性类型`)
         }

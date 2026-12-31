@@ -45,7 +45,7 @@ export const DEFAULT_SCHEMAS: DshToolSchema[] = [
 export interface SetupOptions {
   engine?: FlowEngine
   schemas?: DshToolSchema[]
-  missingTools?: ('guard' | 'restrict' | 'presentAs' | 'schemas')[]
+  missingTools?: ('guard' | 'restrict' | 'getAll')[]
   services?: Record<string, unknown>
   /** 从假 ctx 的可用服务里移除这些服务名（模拟宿主组合缺服务）。 */
   missingServices?: string[]

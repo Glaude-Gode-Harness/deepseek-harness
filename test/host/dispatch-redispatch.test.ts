@@ -375,7 +375,7 @@ describe('中断任务重新派发：确认已停止或负责人授权后放行'
       ...(state.current as ChangeStatus),
       tasks: { T1: makeTaskState('T1', { status: 'interrupted' }) },
     }
-    resolveResult({ output: [], structured: { summary: '完成' }, stopReason: 'completed' })
+    resolveResult({ output: [{ type: 'text', text: JSON.stringify({ summary: '完成' }) }], stopReason: 'completed' })
     await flush(20)
     // 旧子 agent 已 dispose → 资源已释放，即使 agents 服务不可用也可以确认。
     const second = await runTool(h, 'flow_dispatch_next', {})

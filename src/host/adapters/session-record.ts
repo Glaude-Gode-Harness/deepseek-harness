@@ -1,15 +1,16 @@
 /**
  * 写入会话日志的插件记录（H6 确认路径）。
  *
- * rc.5 官方逃生舱是 `appendPluginRecord(session, 'plugin:<owner>/<record>', data)`
- * （见 docs/impl/dsh-plugin-api-cheatsheet.md §5.6/§10-3）：
+ * DSH 0.4.0-rc.1 官方逃生舱是 `appendPluginRecord(session, 'plugin:<owner>/<record>', data)`，
+ * 由 `@deepseek-ai/dsh-session-store` 导出（0.4 起从 `@deepseek-ai/dsh-session` 移出，
+ * 见 docs/compat/0.4.0-rc.1.md 与 docs/impl/dsh-plugin-api-cheatsheet.md）：
  * - 事件标记 `ignorable: true`，不进模型可见面，fork/resume 会带上；
  * - 投影在自己的 `apply` 里按事件 type 字符串折叠。
  *
  * 为什么用「非字面量动态 import」而不是静态 import：
  * - 我们的包不把 @deepseek-ai/* 放进 dependencies，本地开发/单测环境没有该包；
  * - tsdown 输出 ESM，动态 import 保留到运行时，由真实宿主进程解析；
- * - 解析失败时**不**降级写 `session.append('plugin:...')`：rc.5 会把未声明类型持久化成
+ * - 解析失败时**不**降级写 `session.append('plugin:...')`：宿主会把未声明类型持久化成
  *   语义不完整的 SessionEvent，下次加载报 "lacks an identified message" 并损坏会话。
  *   此时投影退回 host 内存快照（latest-snapshot 兜底），doctor 报告降级。
  */
@@ -26,11 +27,16 @@ export interface PluginSessionApi {
 
 let cachedApi: PluginSessionApi | null | undefined
 
-/** 尝试加载 `@deepseek-ai/dsh-session` 的 appendPluginRecord；失败缓存 null。 */
+/**
+ * 尝试加载 `@deepseek-ai/dsh-session-store` 的 appendPluginRecord；失败缓存 null。
+ *
+ * 0.4.0-rc.1 起该函数不再由 `@deepseek-ai/dsh-session` 导出；这里只认新家，
+ * 避免在 0.4 宿主上静默拿到 undefined 而丢掉会话级持久化。
+ */
 export async function loadPluginSessionApi(): Promise<PluginSessionApi | null> {
   if (cachedApi !== undefined) return cachedApi
   try {
-    const specifier = '@deepseek-ai/dsh-session'
+    const specifier = '@deepseek-ai/dsh-session-store'
     const mod = (await import(/* @vite-ignore */ specifier)) as { appendPluginRecord?: unknown }
     if (typeof mod.appendPluginRecord === 'function') {
       cachedApi = { appendPluginRecord: mod.appendPluginRecord as PluginSessionApi['appendPluginRecord'] }

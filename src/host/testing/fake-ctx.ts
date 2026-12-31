@@ -3,7 +3,7 @@
  *
  * 目标：让 host 层在不启动 DSH、不碰真实 core 的情况下单测：
  * - 假 Cordis ctx：`inject`/`on`/`effect`/`get` 的最小实现，事件可手动触发；
- * - 假服务：tools（含 guard/restrict/presentAs/schemas）、commands、
+ * - 假服务：tools（含 guard/restrict/getAll，按 DSH 0.4.0-rc.1 形状）、commands、
  *   systemPrompt、sessionProjections、subagents、sessionQuery、sessions；
  * - 假 agent/session：记录 inject/steer 与 append 的事件；
  * - 假 engine：可注入 evaluateAction 结果、记录所有调用；
@@ -192,18 +192,16 @@ export interface FakeToolRuntime extends DshToolRuntime {
     tools: Map<string, DshToolDefinition>
     guards: DshToolGuard[]
     restrictions: DshToolRestriction[]
-    presentations: string[]
     schemasList: DshToolSchema[]
   }
 }
 
-export function createFakeToolRuntime(options: { schemas?: DshToolSchema[]; missing?: ('guard' | 'restrict' | 'presentAs' | 'schemas')[] } = {}): FakeToolRuntime {
+export function createFakeToolRuntime(options: { schemas?: DshToolSchema[]; missing?: ('guard' | 'restrict' | 'getAll')[] } = {}): FakeToolRuntime {
   const missing = new Set(options.missing ?? [])
   const state: FakeToolRuntime['state'] = {
     tools: new Map(),
     guards: [],
     restrictions: [],
-    presentations: [],
     schemasList: options.schemas ?? [],
   }
   const runtime = {
@@ -224,7 +222,11 @@ export function createFakeToolRuntime(options: { schemas?: DshToolSchema[]; miss
     restrict(filter: DshToolRestriction): () => void {
       if (missing.has('restrict')) throw new Error('restrict unavailable')
       const known = new Set(state.schemasList.map((schema) => schema.name))
-      for (const name of [...(filter.allow ?? []), ...(filter.deny ?? [])]) {
+      // 0.4：restrict 不接受保留的 PTC 入口 run_code；deny 接受任意名字，只有 allow 要求已知。
+      if ([...(filter.allow ?? []), ...(filter.deny ?? [])].includes('run_code')) {
+        throw new Error('tools.restrict() cannot name reserved PTC program entry "run_code"')
+      }
+      for (const name of filter.allow ?? []) {
         if (!known.has(name)) throw new Error(`unknown global tool "${name}"`)
       }
       state.restrictions.push(filter)
@@ -233,16 +235,8 @@ export function createFakeToolRuntime(options: { schemas?: DshToolSchema[]; miss
         if (index >= 0) state.restrictions.splice(index, 1)
       }
     },
-    presentAs(mode: 'native' | 'ptc'): () => void {
-      if (missing.has('presentAs')) throw new Error('presentAs unavailable')
-      state.presentations.push(mode)
-      return () => {
-        const index = state.presentations.indexOf(mode)
-        if (index >= 0) state.presentations.splice(index, 1)
-      }
-    },
-    schemas(): DshToolSchema[] {
-      if (missing.has('schemas')) throw new Error('schemas unavailable')
+    getAll(_scope?: unknown): readonly { name: string; parameters?: Record<string, unknown> }[] {
+      if (missing.has('getAll')) throw new Error('getAll unavailable')
       return [...state.schemasList]
     },
     get(name: string): DshToolDefinition | undefined {
@@ -364,15 +358,36 @@ export function createFakeSubagents(options: { providers?: string[]; start?: (sp
   state: { started: unknown[] }
 } {
   const state = { started: [] as unknown[] }
+  const providers = new Set(options.providers ?? ['spawn'])
   return {
     state,
-    list: () => options.providers ?? ['spawn'],
+    getProvider(name: string): unknown {
+      return providers.has(name) ? { name } : undefined
+    },
     async startActivation(spec: unknown): Promise<DshSubagentActivation> {
       state.started.push(spec)
       if (options.start) return await options.start(spec)
       return {
         childId: `child-${state.started.length}`,
-        result: Promise.resolve({ output: [{ type: 'text', text: 'fake child output' }], structured: { verdict: 'pass', summary: 'ok', findings: [] }, stopReason: 'completed' }),
+        result: Promise.resolve({
+          output: [
+            {
+              type: 'text',
+              text: JSON.stringify({
+                verdict: 'pass',
+                summary: 'ok',
+                findings: [],
+                readFiles: ['src/a.ts'],
+                filesChanged: [],
+                evidenceIds: [],
+                remaining: [],
+                questions: [],
+                done: true,
+              }),
+            },
+          ],
+          stopReason: 'completed',
+        }),
         dispose: async () => {},
       }
     },

@@ -162,7 +162,9 @@ function subagentsReturning(result: DshSubagentResult, childId = 'child-review',
 }
 
 function reviewResult(structured: unknown, stopReason = 'completed'): DshSubagentResult {
-  return { output: [{ type: 'text', text: '审查结论' }], structured, stopReason }
+  // DSH 0.4：没有 result.structured；子 agent 最后一条消息输出约定的 JSON 文本。
+  const text = structured === null || structured === undefined ? '审查结论（没有结构化输出）' : JSON.stringify(structured)
+  return { output: [{ type: 'text', text }], stopReason }
 }
 
 function passStructured(overrides: Record<string, unknown> = {}): unknown {
@@ -174,7 +176,7 @@ function specAt(subagents: FakeSubagents, index: number): DshSubagentActivationS
 }
 
 function promptText(spec: DshSubagentActivationSpec): string {
-  return spec.request.prompt.map((block) => (block.type === 'text' ? String(block.text ?? '') : '')).join('\n')
+  return spec.prompt.map((block) => (block.type === 'text' ? String(block.text ?? '') : '')).join('\n')
 }
 
 // ---------------------------------------------------------------------------
@@ -281,10 +283,14 @@ describe('结构化结论归一化', () => {
     expect(spec.provider).toBe('spawn')
     expect(spec.label).toBe('flowgate-review-T1-1')
     expect(spec.delivery).toBe('caller')
-    expect(spec.request.agentPreset).toBe(FLOWGATE_PRESETS.reviewer)
-    expect(spec.request.outputSchema).toBe(REVIEW_OUTPUT_SCHEMA)
-    expect(spec.request.cwd).toBe('/fake/project')
+    // DSH 0.4：扁平 activation 规格（无嵌套 request / outputSchema）。
+    expect(spec.agentPreset).toBe(FLOWGATE_PRESETS.reviewer)
+    expect(spec.parent).toBe(h.agent)
+    expect(spec.cwd).toBe('/fake/project')
+    expect((spec as unknown as { request?: unknown }).request).toBeUndefined()
+    expect((spec as unknown as { outputSchema?: unknown }).outputSchema).toBeUndefined()
     const prompt = promptText(spec)
+    expect(prompt).toContain(JSON.stringify(REVIEW_OUTPUT_SCHEMA))
     expect(prompt).toContain('实现幂等')
     expect(prompt).toContain('src/a.ts')
     expect(prompt).toContain('改动 diff')
@@ -446,7 +452,7 @@ describe('只读调查子 agent', () => {
     expect(outcome.message).toContain('耗时')
     expect(outcome.message).toContain('token：未知')
     const spec = specAt(subagents, 0)
-    expect(spec.request.agentPreset).toBe(FLOWGATE_PRESETS.reviewer)
+    expect(spec.agentPreset).toBe(FLOWGATE_PRESETS.reviewer)
     expect(spec.delivery).toBe('caller')
     expect(spec.label).toContain('flowgate-investigate-')
     const prompt = promptText(spec)
@@ -540,7 +546,7 @@ describe('S5 终审生产者', () => {
     expect(outcome.verdict).toBe('pass')
     expect(recordedKinds(engine)).toEqual(['final'])
     const spec = specAt(subagents, 0)
-    expect(spec.request.agentPreset).toBe(FLOWGATE_PRESETS.reviewer)
+    expect(spec.agentPreset).toBe(FLOWGATE_PRESETS.reviewer)
     expect(promptText(spec)).toContain('终审')
     expect(promptText(spec)).toContain('相对 S2 基线')
   })
@@ -649,7 +655,6 @@ describe('调查并发上限（T4.10）', () => {
           await gate
           return {
             output: [{ type: 'text', text: '调查报告' }],
-            structured: null,
             stopReason: 'completed',
           } as unknown as DshSubagentResult
         })(),
@@ -677,7 +682,70 @@ describe('审查模型配置（T4.3 死配置修复）', () => {
     engine.getConfig().review.model = 'cheap-reviewer'
     const outcome = await runTaskReview(h.runtime, 'T1')
     expect(outcome.ok).toBe(true)
-    const spec = (subagents as unknown as { state: { started: { request: { agentOptions?: { model?: string } } }[] } }).state.started[0]
-    expect(spec?.request.agentOptions?.model).toBe('cheap-reviewer')
+    const spec = (subagents as unknown as { state: { started: { agentOptions?: { model?: string } }[] } }).state.started[0]
+    expect(spec?.agentOptions?.model).toBe('cheap-reviewer')
+  })
+})
+
+// ---------------------------------------------------------------------------
+// DSH 0.4 文本 JSON 约定：缺 outputSchema/structured 后的 fail-closed 回归
+// ---------------------------------------------------------------------------
+
+describe('DSH 0.4 文本 JSON 结论（fail-closed）', () => {
+  it('子 agent 输出不是 JSON（例如只说"看起来没问题"）→ changes-required，绝不放行为 pass', async () => {
+    const subagents = subagentsReturning(
+      { output: [{ type: 'text', text: '审查结论：看起来没问题，可以通过。' }], stopReason: 'completed' },
+      'child-nonjson',
+    )
+    const h = await start({
+      engine: makeEngine(),
+      services: { subagents, sessionQuery: sessionQueryWith({ 'child-nonjson': ['src/a.ts'] }) },
+    })
+    withDiff(h)
+    const outcome = await runTaskReview(h.runtime, 'T1')
+    expect(outcome.ok).toBe(false)
+    expect(outcome.verdict).toBe('changes-required')
+    expect(outcome.coverageOk).toBe(false)
+    expect(outcome.findings).toEqual([])
+  })
+
+  it('JSON 缺少必填 verdict/summary → changes-required 且读取覆盖判不满足', async () => {
+    const subagents = subagentsReturning(reviewResult({ verdict: 'pass', findings: [] }), 'child-nosummary')
+    const h = await start({
+      engine: makeEngine(),
+      services: { subagents, sessionQuery: sessionQueryWith({ 'child-nosummary': ['src/a.ts'] }) },
+    })
+    withDiff(h)
+    const outcome = await runTaskReview(h.runtime, 'T1')
+    expect(outcome.ok).toBe(false)
+    expect(outcome.verdict).toBe('changes-required')
+    expect(outcome.coverageOk).toBe(false)
+  })
+
+  it('verdict=pass 但 readFiles 字段类型错误 → 判不满足读取覆盖，不通过', async () => {
+    const subagents = subagentsReturning(reviewResult({ ...(passStructured() as Record<string, unknown>), readFiles: 'src/a.ts' }), 'child-badreadfiles')
+    const h = await start({
+      engine: makeEngine(),
+      services: { subagents, sessionQuery: sessionQueryWith({ 'child-badreadfiles': ['src/a.ts'] }) },
+    })
+    withDiff(h)
+    const outcome = await runTaskReview(h.runtime, 'T1')
+    expect(outcome.verdict).toBe('pass')
+    expect(outcome.coverageOk).toBe(false)
+    expect(outcome.ok).toBe(false)
+  })
+
+  it('JSON 包在 markdown 围栏与说明文字里仍能解析并正常通过', async () => {
+    const text = ['审查完成，结论如下：', '```json', JSON.stringify(passStructured()), '```', '以上。'].join('\n')
+    const subagents = subagentsReturning({ output: [{ type: 'text', text }], stopReason: 'completed' }, 'child-fenced')
+    const h = await start({
+      engine: makeEngine(),
+      services: { subagents, sessionQuery: sessionQueryWith({ 'child-fenced': ['src/a.ts'] }) },
+    })
+    withDiff(h)
+    const outcome = await runTaskReview(h.runtime, 'T1')
+    expect(outcome.ok).toBe(true)
+    expect(outcome.verdict).toBe('pass')
+    expect(outcome.coverageOk).toBe(true)
   })
 })

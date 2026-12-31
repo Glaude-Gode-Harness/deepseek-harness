@@ -180,7 +180,7 @@ function specAt(subagents: FakeSubagents, index: number): DshSubagentActivationS
 }
 
 function promptText(spec: DshSubagentActivationSpec): string {
-  return spec.request.prompt.map((block) => (block.type === 'text' ? String(block.text ?? '') : '')).join('\n')
+  return spec.prompt.map((block) => (block.type === 'text' ? String(block.text ?? '') : '')).join('\n')
 }
 
 function injectedTexts(h: PluginHarness): string[] {
@@ -289,11 +289,16 @@ describe('顺序批次派发', () => {
     expect(spec.provider).toBe('spawn')
     expect(spec.label).toBe('flowgate-exec-T1')
     expect(spec.delivery).toBe('caller')
-    expect(spec.request.agentPreset).toBe(FLOWGATE_PRESETS.executor)
-    expect(spec.request.outputSchema).toBe(EXECUTOR_OUTPUT_SCHEMA)
-    expect(spec.request.maxDepth).toBe(1)
-    expect(spec.request.cwd).toBe('/fake/project')
+    // DSH 0.4：activation 规格扁平（无嵌套 request），且没有 outputSchema；
+    // 结构化回传改为提示词里的 JSON 约定（schema 原文写进 prompt）。
+    expect(spec.agentPreset).toBe(FLOWGATE_PRESETS.executor)
+    expect(spec.parent).toBe(h.agent)
+    expect(spec.maxDepth).toBe(1)
+    expect(spec.cwd).toBe('/fake/project')
+    expect((spec as unknown as { request?: unknown }).request).toBeUndefined()
+    expect((spec as unknown as { outputSchema?: unknown }).outputSchema).toBeUndefined()
     const prompt = promptText(spec)
+    expect(prompt).toContain(JSON.stringify(EXECUTOR_OUTPUT_SCHEMA))
     expect(prompt).toContain('T1')
     expect(prompt).toContain('任务卡正文')
     expect(prompt).toContain('src/a.ts')
@@ -378,8 +383,8 @@ describe('并行批次 worktree', () => {
       expect(gitCalls.some((line) => line === `worktree add -b flowgate-tasks/C-001/T1 ${wtT1} main`)).toBe(true)
       expect(gitCalls.some((line) => line === `worktree add -b flowgate-tasks/C-001/T2 ${wtT2} main`)).toBe(true)
       // 执行者 cwd 指向各自 worktree；摘要行展示 worktree 路径。
-      expect(specAt(subagents, 0).request.cwd).toBe(wtT1)
-      expect(specAt(subagents, 1).request.cwd).toBe(wtT2)
+    expect(specAt(subagents, 0).cwd).toBe(wtT1)
+    expect(specAt(subagents, 1).cwd).toBe(wtT2)
       expect(promptText(specAt(subagents, 0))).toContain('独立 worktree')
       expect(value.summary).toContain(`worktree=.flowgate/worktrees/C-001/T1`)
       expect(value.summary).toContain(`worktree=.flowgate/worktrees/C-001/T2`)
@@ -425,7 +430,7 @@ describe('并行批次 worktree', () => {
       expect(h.runtime.featureNotes.dispatch?.join('；')).toContain('worktree 创建失败，批次降级为顺序执行')
       // 降级后仍在主工作区启动，且 dispatched 条目不谎报 worktree。
       expect(subagents.state.started.length).toBe(1)
-      expect(specAt(subagents, 0).request.cwd).toBe(projectRoot)
+    expect(specAt(subagents, 0).cwd).toBe(projectRoot)
       expect((value.data?.dispatched as Record<string, unknown>[])[0]?.worktree).toBeUndefined()
       await flush()
       expect(dispatchBusy()).toBe(false)
@@ -474,8 +479,7 @@ describe('dispatchBusy 互斥', () => {
 
     // 子 agent 结束 → 后台结算 → 互斥解除。
     resolveResult({
-      output: [{ type: 'text', text: '完成' }],
-      structured: { summary: '完成', filesChanged: ['src/a.ts'], evidenceIds: ['E-1'] },
+      output: [{ type: 'text', text: JSON.stringify({ summary: '完成', filesChanged: ['src/a.ts'], evidenceIds: ['E-1'] }) }],
       stopReason: 'completed',
     })
     await flush()
@@ -496,7 +500,6 @@ describe('dispatchBusy 互斥', () => {
         childId: 'child-abort',
         result: Promise.resolve({
           output: [],
-          structured: { summary: '中途取消' },
           stopReason: 'cancelled',
         } satisfies DshSubagentResult),
         dispose: async () => {},
@@ -579,7 +582,7 @@ describe('结算幂等（执行者已自行 flow_task_done）', () => {
     const subagents = createFakeSubagents({
       start: async () => ({
         childId: 'child-done',
-        result: Promise.resolve({ output: [], structured: { summary: '已完成但被取消' }, stopReason: 'cancelled' }),
+        result: Promise.resolve({ output: [], stopReason: 'cancelled' }),
         dispose: async () => {},
       }),
     })
@@ -657,5 +660,78 @@ describe('并行批次集成检查点', () => {
     expect(completed[0]?.result.ok).toBe(false)
     expect(completed[0]?.result.detail).toContain('冲突')
     expect(calls.some((line) => line.startsWith('worktree remove --force'))).toBe(false)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// DSH 0.4 文本 JSON 摘要约定：缺失/畸形输出 fail-closed（不把"没回传结论"当成功）
+// ---------------------------------------------------------------------------
+
+describe('执行者结构化摘要（DSH 0.4 文本 JSON，fail-closed）', () => {
+  it('子 agent 只回传普通文本（无可解析 JSON）→ 任务失败结算，不 taskDone', async () => {
+    const engine = makeEngine()
+    const subagents = createFakeSubagents({
+      start: async () => ({
+        childId: 'child-badjson',
+        result: Promise.resolve({ output: [{ type: 'text', text: '我做完了，一切正常。' }], stopReason: 'completed' }),
+        dispose: async () => {},
+      }),
+    })
+    stubDispatch(engine, { dispatched: [makeEnvelope('T1')], batchId: 'B1', mode: 'sequential', message: '已派发任务 T1（顺序批次 B1）。' })
+    const h = await start({ engine, services: { subagents } })
+    const { value } = await runTool(h, 'flow_dispatch_next', {})
+    expect(value.ok).toBe(true)
+    await flush()
+    expect(engineState(engine).calls.taskDone).toEqual([])
+    expect(engineState(engine).calls.taskFailed).toHaveLength(1)
+    expect(engineState(engine).calls.taskFailed[0]?.taskId).toBe('T1')
+    expect(engineState(engine).calls.taskFailed[0]?.reason).toContain('结构化摘要')
+    expect(lastNotice(h)).toContain('按失败结算')
+  })
+
+  it('JSON 可解析但缺少非空 summary → 任务失败结算', async () => {
+    const engine = makeEngine()
+    const subagents = createFakeSubagents({
+      start: async () => ({
+        childId: 'child-nosummary',
+        result: Promise.resolve({ output: [{ type: 'text', text: JSON.stringify({ filesChanged: ['src/a.ts'] }) }], stopReason: 'completed' }),
+        dispose: async () => {},
+      }),
+    })
+    stubDispatch(engine, { dispatched: [makeEnvelope('T1')], batchId: 'B1', mode: 'sequential', message: '已派发任务 T1（顺序批次 B1）。' })
+    const h = await start({ engine, services: { subagents } })
+    await runTool(h, 'flow_dispatch_next', {})
+    await flush()
+    expect(engineState(engine).calls.taskDone).toEqual([])
+    expect(engineState(engine).calls.taskFailed[0]?.reason).toContain('结构化摘要')
+  })
+
+  it('JSON 包在围栏与说明文字里仍正常结算并保留摘要内容', async () => {
+    const engine = makeEngine()
+    const subagents = createFakeSubagents({
+      start: async () => ({
+        childId: 'child-fenced',
+        result: Promise.resolve({
+          output: [
+            {
+              type: 'text',
+              text: ['完成，摘要如下：', '```json', JSON.stringify({ summary: '完成', filesChanged: ['src/a.ts'], evidenceIds: ['E-1'] }), '```'].join('\n'),
+            },
+          ],
+          stopReason: 'completed',
+        }),
+        dispose: async () => {},
+      }),
+    })
+    stubDispatch(engine, { dispatched: [makeEnvelope('T1')], batchId: 'B1', mode: 'sequential', message: '已派发任务 T1（顺序批次 B1）。' })
+    const h = await start({ engine, services: { subagents } })
+    await runTool(h, 'flow_dispatch_next', {})
+    await flush()
+    expect(engineState(engine).calls.taskDone).toEqual(['T1'])
+    expect(engineState(engine).calls.taskFailed).toEqual([])
+    const text = lastNotice(h)
+    expect(text).toContain('摘要：完成')
+    expect(text).toContain('改动文件：src/a.ts')
+    expect(text).toContain('证据：E-1')
   })
 })

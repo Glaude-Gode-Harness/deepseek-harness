@@ -28,10 +28,15 @@
  *   node scripts/smoke-host.mjs --keep          # 保留日志与临时目录（排障）
  *   node scripts/smoke-host.mjs --plugin /tmp/old-build --expect-fail
  *                                               # 用已知坏构建验证本门确实能抓住旧 bug
+ *   node scripts/smoke-host.mjs --plugin ./dsh-flowgate-0.1.0.tgz
+ *                                               # 用打包产物（file: 安装）走真机冒烟
  *   DSH=/path/to/dsh node scripts/smoke-host.mjs
+ *   node scripts/smoke-host.mjs --dsh C:/.../dsh/lib/bin.js --flowgate <dir>
  *
- * 依赖：本机安装 DSH 桌面端（或设置 DSH 指向其 CLI），仓库先 `pnpm build`
- * （脚本不代你构建；缺 lib/host.js 时直接报错退出 2）。
+ * 依赖：本机安装 DSH 桌面端（或设置 DSH / --dsh 指向其 CLI 可执行文件或 JS 入口），
+ * 仓库先 `pnpm build`（脚本不代你构建；缺 lib/host.js 时直接报错退出 2）。
+ * 隔离：脚本自建临时 DSH_HOME / HOME，并在 Windows 上同时重定向 USERPROFILE
+ * （os.homedir() 在 Windows 读取 USERPROFILE），保证 ledger.key 绝不落到真实 ~/.dsh。
  */
 import { execFileSync, spawn } from 'node:child_process'
 import {
@@ -51,12 +56,32 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const DEFAULT_DSH = '/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh'
-const DSH = process.env.DSH ?? DEFAULT_DSH
 const args = process.argv.slice(2)
 
 function flagValue(name) {
   const index = args.indexOf(name)
   return index >= 0 ? args[index + 1] : undefined
+}
+
+// `--dsh` > `$DSH` > macOS default. A JS entry (.js/.mjs/.cjs) is run through
+// the Node binary (DSH_NODE overrides it); an executable path / command runs directly.
+const DSH = flagValue('--dsh') ?? process.env.DSH ?? DEFAULT_DSH
+const DSH_NODE = process.env.DSH_NODE
+const DSH_IS_JS = /\.(?:m?js|cjs)$/i.test(DSH)
+function dshArgv(cliArgs) {
+  if (DSH_NODE) return { command: DSH_NODE, args: [DSH, ...cliArgs] }
+  if (DSH_IS_JS) return { command: process.execPath, args: [DSH, ...cliArgs] }
+  return { command: DSH, args: cliArgs }
+}
+/** Extra env that redirects os.homedir() on Windows (USERPROFILE) away from the real profile. */
+function isolatedHomeEnv(home) {
+  const env = { HOME: home, USERPROFILE: home }
+  if (process.env.HOMEDRIVE && process.env.HOMEPATH) {
+    // HOMEDRIVE=^ "C:" + HOMEPATH=^ "\Users\jason" -> derive drive/path from the temp home.
+    env.HOMEDRIVE = home.slice(0, 2)
+    env.HOMEPATH = home.slice(2)
+  }
+  return env
 }
 
 const HELP = `FlowGate verify:host —— 真机宿主冒烟（新建会话不报 not lossless JSON）
@@ -71,7 +96,11 @@ const HELP = `FlowGate verify:host —— 真机宿主冒烟（新建会话不�
 选项：
   --help, -h          显示本帮助并退出
   --keep              失败/成功后都保留临时 DSH_HOME、workspace、host 日志（打印路径）
-  --plugin <dir>      安装指定路径的插件构建（默认：本仓库；用于对比旧构建/快照）
+  --plugin <path>     安装指定路径的插件构建：目录用 link:（默认：本仓库）；.tgz 用 file: 安装
+                      （用于验证打包产物 / 对比旧构建或快照）
+  --dsh <path>        指定 DSH CLI 可执行文件或 JS 入口（默认：$DSH 或 macOS 桌面端路径）
+  --flowgate <dir>    复制进临时 workspace 的 .flowgate 初始化工件目录（默认：仓库 .flowgate/；
+                      仓库尚未 /flow init 时用 --workspace 指向已初始化的临时项目）
   --profile <name>    隔离 profile 名（默认 flowgate-smoke；每次在全新 DSH_HOME 里创建）
   --timeout <ms>      等待宿主就绪与请求的总超时（默认 180000 = 3 分钟）
   --port <n>          宿主端口（默认 0 = 让操作系统选空闲端口）
@@ -84,7 +113,7 @@ const HELP = `FlowGate verify:host —— 真机宿主冒烟（新建会话不�
                       （用于拿已知坏构建验证本门有效，不是常规回归）
 
 前置：
-  - 本机安装 DSH 桌面端；或用 DSH=/path/to/dsh 指定 CLI
+  - 本机安装 DSH 桌面端；或用 DSH=/path/to/dsh、--dsh <path> 指定 CLI/JS 入口
   - 仓库已 pnpm build（本脚本只验证构建产物，不替你构建）
   - 零模型请求：脚本只创建空会话、不发送消息，并把模型 key 置为假值
 
@@ -99,12 +128,13 @@ if (args.includes('--help') || args.includes('-h')) {
 const KEEP = args.includes('--keep')
 const EXPECT_FAIL = args.includes('--expect-fail')
 const PLUGIN = resolve(flagValue('--plugin') ?? ROOT)
+const FLOWGATE_FIXTURE = flagValue('--flowgate')
 const PROFILE = flagValue('--profile') ?? 'flowgate-smoke'
 const TIMEOUT = Number(flagValue('--timeout') ?? 180_000)
 const PORT = Number(flagValue('--port') ?? 0)
 const SESSIONS = Number(flagValue('--sessions') ?? 3)
 const WORKSPACE_ARG = flagValue('--workspace')
-const DSH_ENV_NAME = process.env.DSH ? '$DSH' : '默认桌面端 CLI'
+const DSH_ENV_NAME = flagValue('--dsh') ? '--dsh' : process.env.DSH ? '$DSH' : '默认桌面端 CLI'
 
 if (!Number.isFinite(TIMEOUT) || TIMEOUT < 10_000) {
   console.error('✗ --timeout 需要 ≥10000 的毫秒数')
@@ -120,11 +150,12 @@ if (!Number.isInteger(SESSIONS) || SESSIONS < 2) {
 }
 if (!existsSync(DSH)) {
   console.error(`✗ 找不到 DSH CLI：${DSH}（${DSH_ENV_NAME}）`)
-  console.error('  用 DSH=/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh 指定桌面端自带 CLI。')
+  console.error('  用 DSH=<path>、--dsh <path> 指定 DSH CLI 可执行文件或 JS 入口（Windows 传 .../dsh/lib/bin.js）。')
   process.exit(2)
 }
 const pluginHost = join(PLUGIN, 'lib', 'host.js')
-if (!existsSync(pluginHost)) {
+const PLUGIN_IS_TARBALL = /\.(?:tgz|tar\.gz)$/i.test(PLUGIN)
+if (!PLUGIN_IS_TARBALL && !existsSync(pluginHost)) {
   console.error(`✗ 缺少构建产物：${pluginHost}`)
   console.error('  先在本仓库执行 `pnpm build`（本脚本不代你构建，也不改源码）。')
   process.exit(2)
@@ -198,18 +229,28 @@ try {
   console.log(`插件构建：${PLUGIN}（入口 ${basename(pluginHost)}）`)
   console.log(`profile：${PROFILE}（--from-default-profile web）`)
 
-  const cliEnv = { ...process.env, DSH_HOME: dshHome }
+  // CLI（建 profile / 装插件）也隔离 HOME/USERPROFILE：绝不让插件 key 或缓存落到真实 home。
+  const cliEnv = { ...process.env, DSH_HOME: dshHome, ...isolatedHomeEnv(home), HOME: home, USERPROFILE: home }
   function runDsh(cliArgs, timeout = 300_000) {
-    return execFileSync(DSH, cliArgs, { env: cliEnv, encoding: 'utf8', timeout })
+    const { command, args: argv } = dshArgv(cliArgs)
+    return execFileSync(command, argv, { env: cliEnv, encoding: 'utf8', timeout })
   }
 
   // ---- 1) 临时 workspace：复制仓库 .flowgate/（bug 只在已初始化项目触发）----
   const repoFlowgate = join(ROOT, '.flowgate')
-  if (existsSync(repoFlowgate)) {
-    cpSync(repoFlowgate, join(workspace, '.flowgate'), { recursive: true })
+  const workspaceFlowgate = join(workspace, '.flowgate')
+  const fixtureFlowgate = FLOWGATE_FIXTURE ? resolve(FLOWGATE_FIXTURE) : repoFlowgate
+  if (existsSync(join(workspaceFlowgate, 'config.yaml'))) {
+    check('workspace 已带 FlowGate 初始化产物（.flowgate/）', true, workspace)
+  } else if (existsSync(fixtureFlowgate)) {
+    cpSync(fixtureFlowgate, workspaceFlowgate, { recursive: true })
     check('workspace 已带 FlowGate 初始化产物（.flowgate/）', existsSync(join(workspace, '.flowgate', 'config.yaml')), workspace)
   } else {
-    check('workspace 已带 FlowGate 初始化产物（.flowgate/）', false, `仓库缺少 ${repoFlowgate}；该 bug 只在已初始化项目触发，请先 /flow init`)
+    check(
+      'workspace 已带 FlowGate 初始化产物（.flowgate/）',
+      false,
+      `缺少 ${fixtureFlowgate}；该 bug 只在已初始化项目触发，请先 /flow init，或用 --flowgate <dir> / --workspace <已初始化目录> 提供初始化工件`,
+    )
   }
   if (checks.some((item) => !item.ok)) throw new Error('前置检查失败')
 
@@ -219,20 +260,24 @@ try {
   }
   check('隔离 web profile 已创建', existsSync(join(dshHome, 'profiles', PROFILE, 'package.json')), `DSH_HOME=${dshHome}`)
 
-  // ---- 3) 安装本仓库构建 ----
-  const install = runDsh(['plugin', '--profile', PROFILE, 'add', `link:${PLUGIN}`], 300_000)
+  // ---- 3) 安装本仓库构建（目录 link: / 打包产物 file:）----
+  const installSpec = PLUGIN_IS_TARBALL ? `file:${PLUGIN}` : `link:${PLUGIN}`
+  const install = runDsh(['plugin', '--profile', PROFILE, 'add', installSpec], 300_000)
   const dump = runDsh(['--profile', PROFILE, '--dump-config'], 180_000)
-  check('插件已安装且组合树包含 dsh-flowgate', /dsh-flowgate/.test(dump), `plugin add 输出 ${install.trim().split('\n').length} 行`)
+  check('插件已安装且组合树包含 dsh-flowgate', /dsh-flowgate/.test(dump), `${installSpec}；plugin add 输出 ${install.trim().split('\n').length} 行`)
 
   // ---- 4) 起真实 Web 宿主 ----
   const hostArgs = ['--profile', PROFILE, '--no-open', '--host', '127.0.0.1', '--port', String(PORT)]
   const hostEnv = {
     ...process.env,
     DSH_HOME: dshHome,
-    HOME: home, // 插件 ledger.key 默认 ~/.dsh/flowgate/ledger.key → 必须隔离
+    // 插件 ledger.key 默认 ~/.dsh/flowgate/ledger.key → 必须隔离；
+    // Windows 上 os.homedir() 读 USERPROFILE，所以同时覆盖 HOME/USERPROFILE（及 HOMEDRIVE/HOMEPATH）。
+    ...isolatedHomeEnv(home),
     DEEPSEEK_API_KEY: 'sk-flowgate-smoke-no-model-request',
   }
-  child = spawn(DSH, hostArgs, { env: hostEnv, stdio: ['ignore', 'pipe', 'pipe'] })
+  const hostInvocation = dshArgv(hostArgs)
+  child = spawn(hostInvocation.command, hostInvocation.args, { env: hostEnv, stdio: ['ignore', 'pipe', 'pipe'] })
   childLog = ''
   const appendLog = (chunk) => {
     const text = chunk.toString()

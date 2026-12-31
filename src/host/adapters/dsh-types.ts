@@ -3,19 +3,20 @@
  *
  * 约束（见 docs/impl/module-contracts.md §7 与 docs/03-技术方案.md §13）：
  * host 层**禁止** `import '@deepseek-ai/*'`，也不把宿主核心包放进 dependencies。
- * 这里按 rc.5 的真实 d.ts 手抄出我们用到的最小形状，运行时用能力探测
+ * 这里按 DSH 0.4.0-rc.1 的真实 d.ts 手抄出我们用到的最小形状，运行时用能力探测
  * （`ctx.get('tools')`、`typeof svc.guard === 'function'`）判断是否存在。
  *
- * 形状来源（npm pack 产物，行号为该文件行号）：
- * - @deepseek-ai/dsh-tools/lib/types/index.d.ts:47,58,70,92,516-522,527-656
- * - @deepseek-ai/dsh-commands/lib/types/index.d.ts:36-52,74-96
- * - @deepseek-ai/dsh-agent/lib/types/runtime-types.d.ts:32-40,104-190
- *   @deepseek-ai/dsh-agent/lib/types/index.d.ts:26-48
- * - @deepseek-ai/dsh-session/lib/types/index.d.ts:40-56,158
- * - @deepseek-ai/dsh-session-projection/lib/types/index.d.ts:14-31
- * - @deepseek-ai/dsh-system-prompt/lib/types/index.d.ts:10-31,96-120
- * - @deepseek-ai/dsh-subagent/lib/types/types.d.ts:20-110
- * - @deepseek-ai/dsh-session-query/lib/types/index.d.ts:44-90
+ * 形状来源（0.4.0-rc.1 包声明）：
+ * - @deepseek-ai/dsh-tools/lib/types/index.d.ts（register/guard/restrict/get/getAll/checkGuards）
+ * - @deepseek-ai/dsh-tools/lib/types/contracts.d.ts（ToolDefinition/ToolExecution/ToolGuard/决策）
+ * - @deepseek-ai/dsh-commands/lib/types/index.d.ts（register/CommandInvocation）
+ * - @deepseek-ai/dsh-agent/lib/types/runtime-types.d.ts、index.d.ts
+ * - @deepseek-ai/dsh-session/lib/types/index.d.ts、types.d.ts（Session/事件/插件记录）
+ * - @deepseek-ai/dsh-session-store/lib/types/index.d.ts（appendPluginRecord）
+ * - @deepseek-ai/dsh-session-projection/lib/types/index.d.ts
+ * - @deepseek-ai/dsh-system-prompt/lib/types/index.d.ts
+ * - @deepseek-ai/dsh-subagent/lib/types/types.d.ts、index.d.ts（扁平 activation、getProvider）
+ * - @deepseek-ai/dsh-session-query/lib/types/index.d.ts
  * - @deepseek-ai/cordis/lib/types/context.d.ts / registry.d.ts / events.d.ts
  *
  * 说明：所有 `unknown` 成员刻意放宽——宿主小版本升级时形状可能变化，
@@ -169,9 +170,9 @@ export interface DshToolRestriction {
 export interface DshToolRuntime {
   guard(guard: DshToolGuard): () => void
   register(definition: DshToolDefinition): () => void
-  presentAs?(mode: 'native' | 'ptc'): () => void
   restrict?(filter: DshToolRestriction): () => void
-  schemas?(scope?: unknown): DshToolSchema[]
+  /** 0.4 取代 rc.5 `schemas()`：列出某作用域根上声明的工具条目。 */
+  getAll?(scope?: unknown): readonly DshToolDefinition[]
   get?(name: string, scope?: unknown): DshToolDefinition | undefined
 }
 
@@ -339,15 +340,20 @@ export interface DshAgentRegistry {
 // dsh-subagent
 // ---------------------------------------------------------------------------
 
-/** 子 agent 结果（subagent types.d.ts:94-99）。 */
+/**
+ * 子 agent 结果（subagent types.d.ts 0.4.0-rc.1）。
+ *
+ * 0.4 移除了 `outputSchema` 与 `structured`：只保留最终 assistant 输出块、
+ * 诊断与停止原因。FlowGate 改为从 `output` 文本里提取 JSON 约定
+ * （见 adapters/structured-output.ts）。
+ */
 export interface DshSubagentResult {
   readonly output: readonly DshContentBlock[]
-  readonly structured?: unknown
   readonly diagnostic?: string
   readonly stopReason: string
 }
 
-/** 子 agent 启动规格（subagent types.d.ts:20-34 + activation 的返回值）。 */
+/** 子 agent 启动任务字段（0.4.0-rc.1 `SubagentStartRequest` 去掉 label/signal）。 */
 export interface DshSubagentStartRequest {
   readonly cwd?: string
   readonly agentPreset?: string
@@ -356,16 +362,20 @@ export interface DshSubagentStartRequest {
   readonly parent: DshAgent
   readonly signal: AbortSignal
   readonly agentOptions?: { provider?: string; model?: string; reasoningEffort?: string; maxTokens?: number }
-  readonly outputSchema?: Record<string, unknown>
   readonly maxDepth?: number
 }
 
-export interface DshSubagentActivationSpec {
+/**
+ * 0.4.0-rc.1 `SubagentActivationSpec` 是**扁平**的：直接继承 `SubagentStartRequest`
+ * 并加上 provider/label/signal/delivery；不再有嵌套 `request`。
+ */
+export interface DshSubagentActivationSpec extends Omit<DshSubagentStartRequest, 'label' | 'signal'> {
   readonly provider: string
   readonly label: string
-  readonly request: DshSubagentStartRequest
   readonly signal: AbortSignal
   readonly delivery: 'parent' | 'caller'
+  readonly name?: string
+  readonly childId?: unknown
 }
 
 /** activation 句柄（subagent types.d.ts:37-42）。 */
@@ -378,7 +388,8 @@ export interface DshSubagentActivation {
 
 /** ctx.subagents（subagent index.d.ts:96-160 的公开成员子集）。 */
 export interface DshSubagentRuntime {
-  list?(): string[]
+  /** 0.4 移除了 `list()`；按名字探测已注册的 provider。 */
+  getProvider?(name: string): unknown
   startActivation(spec: DshSubagentActivationSpec): Promise<DshSubagentActivation>
   waitForChildren?(parent: DshAgent): Promise<boolean>
   sendMessage?(sender: DshAgent, targetId: unknown, content: DshContentBlock[], options: { signal: AbortSignal }): Promise<unknown>

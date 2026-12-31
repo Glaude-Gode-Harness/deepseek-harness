@@ -358,7 +358,7 @@ describe('并行批次并发上限排队（max_agents=2）', () => {
 
       // P1-2：T1 结算释放一个槽位 → 宿主自动补位 T3（无需主会话再次调用 dispatch）。
       running = 1 // fake 容量模拟：T1 结算后 core 侧只剩 1 个 running。
-      resolvers.get('flowgate-exec-T1')?.({ output: [], structured: { summary: 'T1 完成' }, stopReason: 'completed' })
+      resolvers.get('flowgate-exec-T1')?.({ output: [{ type: 'text', text: JSON.stringify({ summary: 'T1 完成' }) }], stopReason: 'completed' })
       await flush(30)
       expect(engineDispatchCalls).toBeGreaterThanOrEqual(2)
       expect(subagents.state.started).toHaveLength(3)
@@ -366,8 +366,8 @@ describe('并行批次并发上限排队（max_agents=2）', () => {
       expect(dispatchBusy()).toBe(true) // T2/T3 仍在跑
 
       // 其余任务结算后收敛。
-      resolvers.get('flowgate-exec-T2')?.({ output: [], structured: { summary: 'T2 完成' }, stopReason: 'completed' })
-      resolvers.get('flowgate-exec-T3')?.({ output: [], structured: { summary: 'T3 完成' }, stopReason: 'completed' })
+      resolvers.get('flowgate-exec-T2')?.({ output: [{ type: 'text', text: JSON.stringify({ summary: 'T2 完成' }) }], stopReason: 'completed' })
+      resolvers.get('flowgate-exec-T3')?.({ output: [{ type: 'text', text: JSON.stringify({ summary: 'T3 完成' }) }], stopReason: 'completed' })
       await flush(30)
       expect(dispatchBusy()).toBe(false)
     } finally {

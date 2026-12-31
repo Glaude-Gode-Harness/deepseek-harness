@@ -6,6 +6,30 @@ FlowGate（npm 包名 `dsh-flowgate`）的重要变更记录在这里。格式�
 > 第六轮（独立复验后的接线修复，代码提交 `cea85dd`、文档提交 `25fffac`）已推送 `main`，CI run [41197243594](https://github.com/ChthollyWn/dsh-flowgate/actions/runs/41197243594) **success**。
 > 发布物料与发布前检查清单见 [docs/release/v0.1.0.md](docs/release/v0.1.0.md)；本次发布信息已按实际日期（2026-10-31）回填。首版为本地 `npm publish`（无 provenance）；**GitHub Release 待补建**（命令见发布说明文末）。
 
+## [0.2.0-rc.1] — FlowGate + Containers combined bundle（DSH 0.4.0-rc.1 port，2026-12-31）
+
+> 开发分支 `feat/containers-0.4.0-rc.1`；尚未发布 npm。基准：FlowGate `0ac2d48` 前向移植到 DSH `0.4.0-rc.1`，并把 AI OS 的容器产物演进逻辑并入本仓库。
+
+### Added
+
+- **Containers parity 模块**（`src/core/containers/{pipeline,observe,artifact}.ts` + `src/host/containers/index.ts`）：容器作为 FlowGate 每个流水线点的 parity 产物。FlowGate 状态变化（引擎就绪/投影事件）时，从观察到的 `.flowgate` 状态（`status.json` 的 stage/lifecycle/gates[].state/items[].passed、tasks/evidence/reviews、ledger 链头）生成不可变、带摘要链的 `aios.container-artifact/1` 修订，追加到 `$DSH_HOME/aios/container-artifacts.jsonl`。门禁 `validated` 仅在观察到的门为 `passed`、所有声明检查 `passed:true`、人工门观察到批准时为真；不推断。账本损坏/链校验失败时停止追加并写入 `/flow doctor`；跨进程文件锁；`config.containers` 可配置 store/ledger/containerIds/debounce/recordUninitialized/enabled。
+- Pipeline `aios.container-artifact-pipeline/1` **v1.1.0**：与 FlowGate 阶段/门禁/52 项检查 ID 对齐（补 `gr.roadmapScale`）。
+
+### Changed
+
+- **DSH 0.4.0-rc.1 移植（B1–B5）**：`appendPluginRecord` 改从 `@deepseek-ai/dsh-session-store` 动态加载；subagent provider 发现改 `getProvider('spawn'|'local'|'fork')`；4 处 `startActivation` 扁平化；`outputSchema`/`structured` 移除后的替代为「提示词携带 JSON Schema + 最终文本 JSON 提取 + 代码侧校验」，畸形/缺字段一律 fail-closed（review → `changes-required`，executor → 任务失败）；移除 `presentAs`/`schemas`，`run_code` 不进 `restrict` deny（0.4 会抛错）但 R-DELEGATE 仍在调用时拒绝，守卫/`tools/pre-execute` 对含 PTC 嵌套调用仍生效。
+- `engines.dsh` → `>=0.4.0-rc.1 <0.5.0-0`；dev/peer 依赖与 `pnpm-workspace.yaml` 对齐 0.4.0-rc.1。
+- `scripts/smoke-host.mjs`：支持 JS CLI 入口（`--dsh`/`DSH`）、Windows `HOME`/`USERPROFILE`/`HOMEDRIVE`/`HOMEPATH` 隔离、`--plugin <tgz>`（`file:` 安装）、`--flowgate <dir>` fixture（默认仍要求仓库 `.flowgate/`）；`verify-dsh-compat.mjs` 要求显式 `DSH_HOME` 并新增运行时版本在 `engines.dsh` 范围内的检查；`verify-package.mjs` / `measure-startup.mjs` 适配 Windows。
+- `src/dev/admin.ts`（tools/admin.js，不发布）：新增 `init` 命令（调用与 `/flow init` 相同的 `engine.init()`）；ledger key 首次使用时自动创建并与宿主同路径；插件版本读 `package.json`。
+
+### Verified at 0.2.0-rc.1
+
+- `pnpm lint` / typecheck GREEN（154 源文件）；`pnpm test` **10 failed / 1915 passed**（134 文件）——10 个失败与移植前基线完全相同的 Windows/路径既有失败（coverage-host ×4、dispatch-checkpoint ×1、dispatch cwd ×1、guard ×2、review cwd ×1、evidence cargo ×1）；新增 29 个通过用例（容器产物 29）。
+- `pnpm build` GREEN（`lib/host.js` 1,401,481 B、`lib/client.js` 389,499 B）；`pnpm verify:package` GREEN（39 文件 / 1242.9KB）；`pnpm verify:client` GREEN（18 插槽、1 右栏 tab）。
+- `pnpm verify:compat` **14/14**（pinned 0.4.0-rc.1，隔离 `DSH_HOME`，`flowgate-dev`，dump-config 1499 行）。
+- 真机门 `pnpm verify:host`：移植阶段 link 构建与 tgz 构建均 3/3 新建会话成功、无 `not lossless JSON`；合并 Containers 后与自举 `/flow init` 后复核记录见 [docs/compat/0.4.0-rc.1.md](docs/compat/0.4.0-rc.1.md)。
+- 未执行真模型 S0→S6 / dispatch / review / PTC 运行（见 compat 文档「Remaining gaps」）；容器模块仅观察并记录 parity 产物，不管理容器服务/部署。
+
 ## [Unreleased]（v0.7：修复通道智能准入，2026-11-01）
 
 > 负责人追问："修复是走单独一条通道吗？为什么不是智能识别自动推导？"——修复车道保持为一等公民，

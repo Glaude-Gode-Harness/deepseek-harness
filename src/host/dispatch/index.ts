@@ -7,7 +7,8 @@
  * 2. 并行任务先建 git worktree（`.flowgate/worktrees/<变更>/<任务>/`，分支
  *    `flowgate/<变更>/<任务>`）并跑 `parallel.setup` 准备命令；
  * 3. 用 `ctx.subagents.startActivation` 以"执行者" preset 启动全新子 agent
- *    （`delivery:'caller'`，不带主会话历史，cwd 指向 worktree）；
+ *    （0.4 的扁平规格：provider/label/parent/prompt/agentPreset/cwd/signal 顶层；
+ *    `delivery:'caller'`，不带主会话历史，cwd 指向 worktree）；
  * 4. 工具**立即返回**任务清单；子 agent 结束后 host 跑任务门、审查、记账，
  *    并用 `agent.inject()` 把结构化摘要通知主会话（不唤醒，下一步生效）；
  * 5. 并行批次全部结束后做集成检查点（合并分支 + integration 命令），
@@ -24,6 +25,7 @@ import { defineHostTool, fail, ok } from '../tools/schema.js'
 import { HostError, toAgentError } from '../errors.js'
 import { FLOWGATE_PRESETS } from '../guard/delegation.js'
 import { reviewCapability, runTaskReview, taskReviewRounds } from '../review/index.js'
+import { extractStructuredOutput } from '../adapters/structured-output.js'
 import { runGit } from '../adapters/node-git.js'
 import { normalizeSlashes } from '../adapters/windows-path.js'
 import {
@@ -55,7 +57,13 @@ export {
 } from './pending.js'
 export { checkInterruptedRedispatch, DISPATCH_SAFETY_CATEGORY, recordDispatchedChild, recordReleasedChild } from './redispatch.js'
 
-/** 执行者子 agent 的结构化回传 schema。 */
+/**
+ * 执行者子 agent 的结构化回传 JSON 约定。
+ *
+ * 0.4 移除了 `outputSchema`/`SubagentResult.structured`；schema 现在写进执行者
+ * 提示词，子 agent 最后一条消息输出 JSON，host 从 `result.output` 提取并按此
+ * 归一化（见 adapters/structured-output.ts）。
+ */
 export const EXECUTOR_OUTPUT_SCHEMA: Record<string, unknown> = {
   type: 'object',
   properties: {
@@ -339,16 +347,12 @@ async function startExecutor(
     activation = await subagents.startActivation({
       provider,
       label: `flowgate-exec-${envelope.taskId}`,
-      request: {
-        parent,
-        agentPreset: FLOWGATE_PRESETS.executor,
-        prompt: buildExecutorPrompt(envelope, worktree),
-        outputSchema: EXECUTOR_OUTPUT_SCHEMA,
-        cwd,
-        signal: controller.signal,
-        maxDepth: 1,
-      },
+      parent,
+      agentPreset: FLOWGATE_PRESETS.executor,
+      prompt: buildExecutorPrompt(envelope, worktree),
+      cwd,
       signal: controller.signal,
+      maxDepth: 1,
       delivery: 'caller',
     })
   } catch (error) {
@@ -387,7 +391,15 @@ async function startExecutor(
         // 忽略 dispose 失败；此时不能宣称资源已释放，重新派发检查会保持阻塞。
       }
     }
-    const summary = parseExecutorSummary(result?.structured)
+    // 0.4 没有 host 侧 outputSchema 校验：摘要必须是可解析的 JSON 且含非空 summary，
+    // 否则按失败结算（fail-closed），不能把"没回传结论"当成任务成功。
+    const structured = extractStructuredOutput(result?.output)
+    const summaryInvalid = structured === null || typeof structured.summary !== 'string' || structured.summary.trim() === ''
+    const summary = summaryInvalid
+      ? result?.stopReason === 'completed' && result !== null
+        ? '执行者未回传有效的结构化摘要（JSON 无法解析或缺少 summary），按失败结算'
+        : parseExecutorSummary(null)
+      : parseExecutorSummary(structured)
     await finalizeTask(runtime, engine, envelope, result, summary, worktree)
   })()
 
@@ -422,7 +434,9 @@ function buildExecutorPrompt(envelope: DispatchTaskEnvelope, worktree?: string):
     '任务卡：',
     task.body,
     '',
-    '最后必须回传结构化摘要：summary（做了什么）、filesChanged、evidenceIds、remaining（遗留）、questions（需要负责人决定的问题）。',
+    '最后一条消息必须且只能是一个符合下面 JSON Schema 的 JSON 对象（不要输出解释文字）：',
+    JSON.stringify(EXECUTOR_OUTPUT_SCHEMA),
+    '其中 summary 写做了什么（必填），filesChanged/evidenceIds/remaining/questions 按实际填写，done 表示任务是否已收尾。',
   ].filter((line) => line !== '')
   return [{ type: 'text', text: lines.join('\n') }]
 }

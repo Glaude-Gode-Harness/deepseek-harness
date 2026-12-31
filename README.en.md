@@ -4,15 +4,16 @@
 
 [![CI](https://github.com/ChthollyWn/dsh-flowgate/actions/workflows/ci.yml/badge.svg)](https://github.com/ChthollyWn/dsh-flowgate/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![DSH 0.2.1-rc.5](https://img.shields.io/badge/DSH-0.2.1--rc.5-informational)](docs/compat/0.2.1-rc.5.md)
+[![DSH 0.4.0-rc.1](https://img.shields.io/badge/DSH-0.4.0--rc.1-informational)](docs/compat/0.4.0-rc.1.md)
 
 
 > **One sentence:** FlowGate turns the specification layer of OpenSpec, the execution discipline of Superpowers, and the delivery loop of gstack into a DSH plugin's own capabilities, and enforces a 7-stage development pipeline in code — if the previous stage is not complete, the next stage's writes are rejected, with an explanation of what is missing and how to unlock.
 
-- Host: DeepSeek Harness (DSH) `>=0.2.1-rc.5 <0.3.0` (Desktop / Web)
-- Package: `dsh-flowgate`, MIT licensed
+- Host: DeepSeek Harness (DSH) `>=0.4.0-rc.1 <0.5.0-0` (Desktop / Web)
+- Package: `dsh-flowgate` **0.2.0-rc.1** — FlowGate + Containers combined bundle, MIT licensed
 - Repository: <https://github.com/ChthollyWn/dsh-flowgate>
-- Status: **v0.1.0 published to npm (2026-10-31)** ([npm](https://www.npmjs.com/package/dsh-flowgate); after the sixth-round cleanup, functionality and docs are consistent; feature status table below; anything not done is marked as planned — see [docs/impl/implementation-status.md](docs/impl/implementation-status.md) for actual status and remaining items, and [docs/release/v0.1.0.md](docs/release/v0.1.0.md) for release notes)
+- Containers: bundled in this package (host module `containers`); records immutable `aios.container-artifact/1` revisions at every observed FlowGate pipeline point and pins each revision to the observed FlowGate state. See [docs/impl/containers.md](docs/impl/containers.md).
+- Status: **v0.2.0-rc.1 (DSH 0.4.0-rc.1 port + Containers bundle) is in development on branch `feat/containers-0.4.0-rc.1`; not yet published to npm.** The last npm release is **v0.1.0 (2026-10-31, DSH 0.2.1-rc.5 only)** ([npm](https://www.npmjs.com/package/dsh-flowgate); feature status table below; anything not done is marked as planned — see [docs/impl/implementation-status.md](docs/impl/implementation-status.md) for actual status and remaining items, and [docs/release/v0.1.0.md](docs/release/v0.1.0.md) for the v0.1.0 release notes).
 
 ---
 
@@ -77,8 +78,10 @@ DSH="/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"
 # 1. Create an isolated web profile (first time only; re-running overwrites that profile)
 "$DSH" flowgate-dev --from-default-profile web
 
-# 2a. Install the published version from npm (recommended)
-"$DSH" plugin --profile flowgate-dev add dsh-flowgate@0.1.0
+# 2a. Install a packed combined bundle (0.2.0-rc.1: DSH 0.4.0-rc.1 + Containers; build and pack from this checkout first)
+"$DSH" plugin --profile flowgate-dev add "file:/abs/path/dsh-flowgate-0.2.0-rc.1.tgz"
+
+#     (The published npm 0.1.0 is the older DSH 0.2.1-rc.5-only release: add dsh-flowgate@0.1.0)
 
 # 2b. Or link: a source checkout during development (isolated dev profile only; run pnpm install && pnpm build first)
 "$DSH" plugin --profile flowgate-dev add link:/path/to/dsh-flowgate
@@ -117,7 +120,9 @@ Day to day you only need **natural language and clicks** — every decision that
 >
 > Power users can still use the `/flow` commands listed below; they are equivalent to the cards. Normal flows never need a typed command.
 >
-> Host requirements: `engines.dsh >=0.2.1-rc.5 <0.3.0`; `@deepseek-ai/*` packages are peerDependencies only, so host core packages never enter the bundle.
+> Host requirements: `engines.dsh >=0.4.0-rc.1 <0.5.0-0`; `@deepseek-ai/*` packages are peerDependencies only, so host core packages never enter the bundle.
+>
+> Containers parity: this bundle carries the Containers module (artifact schema `aios.container-artifact/1`, pipeline `aios.container-artifact-pipeline/1` v1.1.0). On every observed FlowGate pipeline point it appends a digest-chained container artifact revision (`.flowgate` state → `$DSH_HOME/aios/container-artifacts.jsonl`), fail-closed on ledger corruption; disable with `config.containers.enabled=false`. See [docs/impl/containers.md](docs/impl/containers.md).
 
 ## Commands (human-only; never sent to the model; for power users/troubleshooting — normal flows use cards)
 

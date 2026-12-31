@@ -1,12 +1,14 @@
 /**
  * 审查 / 调查子 agent（P1，03 §7 / H12 / H20 / H24 / H25）。
  *
- * 能力组合（rc.5 事实见 docs/impl/dsh-plugin-api-cheatsheet.md §5.8）：
- * - `ctx.subagents.startActivation({ provider:'spawn', request:{ parent, agentPreset,
- *   cwd, prompt, outputSchema, signal }, delivery:'caller' })` 启动进程内子 agent；
+ * 能力组合（DSH 0.4.0-rc.1 事实，见 docs/compat/0.4.0-rc.1.md）：
+ * - `ctx.subagents.startActivation({ provider:'spawn', parent, agentPreset,
+ *   cwd, prompt, signal, agentOptions, delivery:'caller' })` 启动进程内子 agent
+ *   （0.4 的 activation 规格是**扁平**的：没有嵌套 `request`）；
  * - 只读取证 preset（cordis.patch.yml 里的 `flowgate-reviewer`，用 dsh-tool-fs
  *   config { read:true, write:false, edit:false } 保证文件工具只读）；
- * - 结构化结论 `activation.result.structured`；
+ * - 0.4 移除了 `outputSchema`/`SubagentResult.structured`：结构化结论改为提示词
+ *   约定的 JSON 文本，从 `activation.result.output` 提取（adapters/structured-output.ts）；
  * - `ctx.sessionQuery.readSession(childId)` 核对它实际读过哪些文件（读取覆盖）。
  *
  * 失败语义（03 §14）：启动失败/超时**不消耗审查轮次**，自动重试 1 次；
@@ -19,6 +21,7 @@ import type { ReviewFinding } from '../../core/types.js'
 import { HostError, toAgentError } from '../errors.js'
 import { sha256Hex } from '../../core/util/hash.js'
 import { FLOWGATE_PRESETS } from '../guard/delegation.js'
+import { extractStructuredOutput } from '../adapters/structured-output.js'
 
 /** 审查子 agent 的结构化输出 schema（spawn 本地后端要求 object root）。 */
 export const REVIEW_OUTPUT_SCHEMA: Record<string, unknown> = {
@@ -58,22 +61,37 @@ export function taskReviewRounds(engine: EngineLike): number {
   }
 }
 
-/** 子 agent 可用性：subagents 服务 + agent 工厂 + 已知 provider。 */
+/**
+ * 子 agent 可用性：subagents 服务 + agent 工厂 + 已知 provider。
+ *
+ * 0.4 移除了 `ctx.subagents.list()`；改用 `getProvider(name)` 探测已知的进程内
+ * provider 名。优先 `spawn`（FlowGate 执行者/审查者沿用），其次 `local`，再 `fork`。
+ */
 export function reviewCapability(runtime: HostRuntime): { available: boolean; provider?: string; reason?: string } {
   const subagents = runtime.getService<DshSubagentRuntime>('subagents')
   if (!subagents || typeof subagents.startActivation !== 'function') {
     return { available: false, reason: '宿主没有 ctx.subagents.startActivation' }
   }
   if (!runtime.mainAgent()) return { available: false, reason: '主会话尚未绑定' }
-  const providers = safeList(subagents)
+  const providers = availableProviders(subagents)
   const provider = providers.find((name) => name === 'spawn') ?? providers.find((name) => name === 'local') ?? providers[0]
   if (!provider) return { available: false, reason: '没有可用的子 agent provider（需要 dsh-subagent 本地后端）' }
   return { available: true, provider }
 }
 
-function safeList(subagents: DshSubagentRuntime): string[] {
+/** 0.4 进程内 provider 的已知注册名（spawn/fork 后端默认名，local 为兼容候选）。 */
+export const KNOWN_SUBAGENT_PROVIDERS = ['spawn', 'local', 'fork'] as const
+
+function availableProviders(subagents: DshSubagentRuntime): string[] {
   try {
-    return subagents.list?.() ?? []
+    if (typeof subagents.getProvider !== 'function') return []
+    return KNOWN_SUBAGENT_PROVIDERS.filter((name) => {
+      try {
+        return Boolean(subagents.getProvider?.(name))
+      } catch {
+        return false
+      }
+    })
   } catch {
     return []
   }
@@ -137,6 +155,8 @@ function buildReviewPrompt(input: {
     '- 至少读完改动文件与原文件的相关行；漏读或截断视为未覆盖，结论会被拒绝。',
     '- verdict 只能是 pass 或 changes-required；findings 的 severity 只能是 critical/major/minor。',
     '- 没有发现问题时 findings 为空数组，verdict 仍可为 pass。',
+    '- 你的最后一条消息必须且只能是一个符合下面 JSON Schema 的 JSON 对象（不要输出解释文字或额外字段）：',
+    JSON.stringify(REVIEW_OUTPUT_SCHEMA),
     '',
     input.files.length > 0 ? `涉及文件：${input.files.join('、')}` : '涉及文件：见 diff',
     '',
@@ -255,16 +275,12 @@ export async function runTaskReview(runtime: HostRuntime, taskId: string): Promi
       activation = await subagents.startActivation({
         provider: capability.provider,
         label: `flowgate-review-${taskId}-${attempt}`,
-        request: {
-          parent,
-          agentPreset: FLOWGATE_PRESETS.reviewer,
-          prompt,
-          outputSchema: REVIEW_OUTPUT_SCHEMA,
-          signal: controller.signal,
-          agentOptions: reviewerAgentOptions(runtime),
-          ...(runtime.root() ? { cwd: runtime.root() as string } : {}),
-        },
+        parent,
+        agentPreset: FLOWGATE_PRESETS.reviewer,
+        prompt,
         signal: controller.signal,
+        agentOptions: reviewerAgentOptions(runtime),
+        ...(runtime.root() ? { cwd: runtime.root() as string } : {}),
         delivery: 'caller',
       })
       runtime.registerAgentRole(String(activation.childId), 'reviewer', { changeId: change.id, taskId })
@@ -359,6 +375,8 @@ function buildFinalReviewPrompt(input: {
     '- 至少读完改动文件与原文件的相关行；漏读或截断视为未覆盖，结论会被拒绝。',
     '- verdict 只能是 pass 或 changes-required；findings 的 severity 只能是 critical/major/minor。',
     '- 没有发现问题时 findings 为空数组，verdict 仍可为 pass。',
+    '- 你的最后一条消息必须且只能是一个符合下面 JSON Schema 的 JSON 对象（不要输出解释文字或额外字段）：',
+    JSON.stringify(REVIEW_OUTPUT_SCHEMA),
     '',
     input.files.length > 0 ? `涉及文件：${input.files.join('、')}` : '涉及文件：见 diff',
     '',
@@ -512,16 +530,12 @@ async function runOneFinalPhase(input: {
       activation = await subagents.startActivation({
         provider: reviewCapability(runtime).provider!,
         label: `flowgate-final-${input.recordKind}-${attempt}`,
-        request: {
-          parent,
-          agentPreset: FLOWGATE_PRESETS.reviewer,
-          prompt,
-          outputSchema: REVIEW_OUTPUT_SCHEMA,
-          signal: controller.signal,
-          agentOptions: reviewerAgentOptions(runtime),
-          ...(runtime.root() ? { cwd: runtime.root() as string } : {}),
-        },
+        parent,
+        agentPreset: FLOWGATE_PRESETS.reviewer,
+        prompt,
         signal: controller.signal,
+        agentOptions: reviewerAgentOptions(runtime),
+        ...(runtime.root() ? { cwd: runtime.root() as string } : {}),
         delivery: 'caller',
       })
       runtime.registerAgentRole(String(activation.childId), 'reviewer')
@@ -584,11 +598,19 @@ interface ParsedReview {
 }
 
 function parseReviewResult(result: DshSubagentResult): ParsedReview {
-  const structured = result.structured
-  if (structured === null || typeof structured !== 'object') {
+  // 0.4：没有 result.structured，从最终 assistant 文本里提取约定的 JSON 对象。
+  const structured = extractStructuredOutput(result.output)
+  if (structured === null) {
     return { verdict: 'changes-required', findings: [], readFilesSatisfied: false }
   }
-  const record = structured as Record<string, unknown>
+  const record = structured
+  // 0.4 没有 host 侧 outputSchema 校验：missing/malformed 的必填字段按 fail-closed
+  // 处理（changes-required + 读取覆盖不满足），绝不放行成 pass。
+  const validVerdict = record.verdict === 'pass' || record.verdict === 'changes-required'
+  const validSummary = typeof record.summary === 'string' && record.summary.trim() !== ''
+  if (!validVerdict || !validSummary) {
+    return { verdict: 'changes-required', findings: [], readFilesSatisfied: false }
+  }
   const verdict = record.verdict === 'pass' ? 'pass' : 'changes-required'
   const findingsRaw = Array.isArray(record.findings) ? record.findings : []
   const findings: ReviewFinding[] = []
@@ -610,8 +632,10 @@ function parseReviewResult(result: DshSubagentResult): ParsedReview {
     findings.push(reviewFinding)
   }
   // 结构化输出里自带 readFiles 时，要求非空（说明审查者确实读过东西）。
-  const readFiles = Array.isArray(record.readFiles) ? record.readFiles : undefined
-  const readFilesSatisfied = readFiles === undefined ? true : readFiles.length > 0
+  // 若字段存在但不是数组，按格式错误处理（不满足），不能当成"未提供"而放行。
+  const readFilesRaw = record.readFiles
+  const readFilesSatisfied =
+    readFilesRaw === undefined ? true : Array.isArray(readFilesRaw) && readFilesRaw.length > 0
   return { verdict, findings, readFilesSatisfied }
 }
 
@@ -812,15 +836,12 @@ export async function runInvestigation(
     activation = await subagents.startActivation({
       provider: capability.provider,
       label: `flowgate-investigate-${Date.now()}`,
-      request: {
-        parent,
-        agentPreset: FLOWGATE_PRESETS.reviewer,
-        prompt,
-        signal: controller.signal,
-        agentOptions: reviewerAgentOptions(runtime),
-        ...(runtime.root() ? { cwd: runtime.root() as string } : {}),
-      },
+      parent,
+      agentPreset: FLOWGATE_PRESETS.reviewer,
+      prompt,
       signal: controller.signal,
+      agentOptions: reviewerAgentOptions(runtime),
+      ...(runtime.root() ? { cwd: runtime.root() as string } : {}),
       delivery: 'caller',
     })
     runtime.registerAgentRole(String(activation.childId), 'investigator')
@@ -863,21 +884,19 @@ export async function enforceChildReadOnly(runtime: HostRuntime, childId: string
     const agents = runtime.getService<{ get?(id: string): DshAgent | undefined }>('agents')
     const child = agents?.get?.(childId)
     const childTools = child?.ctx?.get?.('tools') as
-      | { schemas?(): { name: string }[]; restrict?(filter: { deny: readonly string[] }): () => void; presentAs?(mode: 'native' | 'ptc'): () => void }
+      | { getAll?(scope?: unknown): readonly { name: string }[]; restrict?(filter: { deny: readonly string[] }): () => void }
       | null
       | undefined
     if (!childTools || typeof childTools.restrict !== 'function') {
       runtime.noteFeature('review', '无法对只读取证子 agent 应用 restrict；仅依赖 preset 工具集与全局守卫')
       return
     }
-    const known = (childTools.schemas?.() ?? []).map((schema) => schema.name)
-    const deny = known.filter((name) => !READ_ONLY_ALLOW.has(name))
+    // 0.4：schemas() → getAll()；run_code 是保留的 PTC 程序入口，restrict 不接受它
+    // （preset 本身不启用 PTC 工具集；守卫仍会拒绝写/委派调用）。
+    const known = (childTools.getAll?.() ?? []).map((schema) => schema.name)
+    const deny = known.filter((name) => !READ_ONLY_ALLOW.has(name) && name !== 'run_code')
     if (deny.length > 0) {
       const dispose = childTools.restrict({ deny })
-      if (typeof dispose === 'function') runtime.registerDisposer(dispose)
-    }
-    if (typeof childTools.presentAs === 'function') {
-      const dispose = childTools.presentAs('native')
       if (typeof dispose === 'function') runtime.registerDisposer(dispose)
     }
   } catch (error) {

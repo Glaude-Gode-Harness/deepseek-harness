@@ -19,11 +19,11 @@ afterEach(async () => {
 })
 
 describe('能力标志（doctor 用）', () => {
-  it('注册 agent 生命周期、restrict、presentAs 后能力标志为 true', async () => {
+  it('注册 agent 生命周期、restrict、getAll 后能力标志为 true', async () => {
     harness = await setupPlugin()
     const caps = harness.runtime.capabilitySnapshot()
     expect(caps.agents).toBe(true)
-    // 覆盖自检在引擎就绪后用 agent scope 扫描：假宿主提供 schemas 时应产生条目。
+    // 覆盖自检在引擎就绪后用 agent scope 扫描：假宿主提供 getAll 时应产生条目。
     expect(harness.runtime.coverage()).not.toBeNull()
     const entries = harness.runtime.coverage()?.entries ?? []
     expect(entries.length).toBeGreaterThan(0)
@@ -64,10 +64,10 @@ describe('工具覆盖自检', () => {
     expect(harness.runtime.featureNotes.coverage?.join('；')).toContain('mcp__demo')
   })
 
-  it('宿主没有 tools.schemas 时降级为"未检查"而不是抛错', async () => {
-    harness = await setupPlugin({ missingTools: ['schemas'] })
+  it('宿主没有 tools.getAll 时降级为"未检查"而不是抛错', async () => {
+    harness = await setupPlugin({ missingTools: ['getAll'] })
     expect(harness.runtime.coverage()).toBeNull()
-    expect(harness.runtime.featureNotes.coverage?.join('；')).toContain('schemas')
+    expect(harness.runtime.featureNotes.coverage?.join('；')).toContain('getAll')
   })
 })
 
@@ -132,12 +132,14 @@ describe('工具覆盖自检 — tools/change 去抖与读取兜底', () => {
 })
 
 describe('受管控会话关闭原生委派', () => {
-  it('agent/created 后 presentAs(native) + restrict(deny) 生效，且只 deny 真实存在的工具', async () => {
+  it('agent/created 后 restrict(deny) 生效，且只 deny 真实存在的工具；不 deny 保留的 run_code', async () => {
     harness = await setupPlugin()
-    expect(harness.tools.state.presentations).toContain('native')
     expect(harness.tools.state.restrictions.length).toBe(1)
     const deny = harness.tools.state.restrictions[0]?.deny ?? []
-    expect(deny).toEqual(expect.arrayContaining(['subagent', 'subagent_fork', 'workflow', 'send_message', 'run_code']))
+    expect(deny).toEqual(expect.arrayContaining(['subagent', 'subagent_fork', 'workflow', 'send_message']))
+    // DSH 0.4：restrict 拒绝任何包含保留 PTC 入口 run_code 的过滤器（会抛错）；
+    // run_code 由守卫规则 R-DELEGATE 在调用时拒绝，不放进 deny。
+    expect(deny).not.toContain('run_code')
     expect(deny).not.toContain('read')
     expect(deny).not.toContain('flow_status')
     expect(harness.runtime.featureNotes.delegation?.join('；')).toContain('已关闭')
@@ -159,12 +161,10 @@ describe('受管控会话关闭原生委派', () => {
     const agent = createFakeAgent({ id: 'session-x', cwd: '/fake/project', ctx })
     await applyDelegationPolicy(runtime as never, agent)
     expect(tools.state.restrictions.length).toBe(0)
-    expect(tools.state.presentations.length).toBe(0)
   })
 
-  it('restrict/presentAs 缺失时只降级记录，不抛错', async () => {
-    harness = await setupPlugin({ missingTools: ['restrict', 'presentAs'] })
-    expect(harness.runtime.featureNotes.delegation?.join('；')).toContain('presentAs')
+  it('restrict 缺失时只降级记录，不抛错', async () => {
+    harness = await setupPlugin({ missingTools: ['restrict'] })
     expect(harness.runtime.featureNotes.delegation?.join('；')).toContain('restrict')
     // 模块本身仍安装成功。
     await flush(2)

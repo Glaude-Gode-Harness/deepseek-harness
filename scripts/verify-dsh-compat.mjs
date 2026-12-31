@@ -11,6 +11,15 @@
  * Usage:
  *   node scripts/verify-dsh-compat.mjs [--profile flowgate-dev]
  *
+ * Isolation (required): set `DSH_HOME` to a disposable/isolated DSH home that
+ * contains the `--profile` to check. The script refuses to run without it so
+ * it can never fall back to the daily `~/.dsh` profile.
+ *
+ * DSH CLI selection: `DSH` may be an executable, or a JS entry (`.js`/`.mjs`/
+ * `.cjs`), in which case it is invoked through the current Node binary (e.g.
+ * `DSH=.../runtime/node_modules/@deepseek-ai/dsh/lib/bin.js`). `DSH_NODE`
+ * overrides the Node binary used for JS entries.
+ *
  * The script never touches the daily profile. It exits non-zero on failure and
  * writes docs/compat/<dsh-version>.md when --write is passed.
  */
@@ -27,6 +36,26 @@ const args = process.argv.slice(2)
 const profileIndex = args.indexOf('--profile')
 const PROFILE = profileIndex >= 0 ? args[profileIndex + 1] : 'flowgate-dev'
 const WRITE = args.includes('--write')
+const DSH_HOME = process.env.DSH_HOME ?? ''
+
+/** Run the selected DSH CLI (executable or JS entry) synchronously. */
+function dshExec(dshArgs, options = {}) {
+  const env = { ...process.env, ...(options.env ?? {}), ...(DSH_HOME ? { DSH_HOME } : {}) }
+  const common = { ...options, env }
+  if (process.env.DSH_NODE) return execFileSync(process.env.DSH_NODE, [DSH, ...dshArgs], common)
+  if (/\.(?:m?js|cjs)$/i.test(DSH)) return execFileSync(process.execPath, [DSH, ...dshArgs], common)
+  return execFileSync(DSH, dshArgs, common)
+}
+
+/** Is the runtime version inside the plugin's `engines.dsh` range (>=0.4.0-rc.1 <0.5.0-0)? */
+function dshVersionInRange(version) {
+  const match = /^(\d+)\.(\d+)\.(\d+)(?:-rc\.(\d+))?/.exec(version)
+  if (!match) return false
+  const [major, minor, patch, rc] = [Number(match[1]), Number(match[2]), Number(match[3]), match[4] === undefined ? undefined : Number(match[4])]
+  if (major !== 0 || minor !== 4) return false
+  if (patch > 0) return true
+  return rc !== undefined && rc >= 1
+}
 
 const results = []
 function record(name, ok, detail) {
@@ -34,22 +63,26 @@ function record(name, ok, detail) {
   console.log(`${ok ? '✓' : '✗'} ${name}${detail ? ` — ${detail}` : ''}`)
 }
 
-if (!existsSync(DSH)) {
-  console.error(`找不到 DSH CLI：${DSH}\n设置环境变量 DSH 指向桌面端自带 CLI。`)
+if (!DSH_HOME) {
+  console.error('需要设置 DSH_HOME 指向隔离的 DSH home（包含待检查的 profile）；禁止使用每日 ~/.dsh。')
+  process.exit(2)
+}
+if (!existsSync(DSH) && !/\.(?:m?js|cjs)$/i.test(DSH)) {
+  console.error(`找不到 DSH CLI：${DSH}\n设置环境变量 DSH 指向 DSH CLI 可执行文件或其 JS 入口（如 .../dsh/lib/bin.js）。`)
   process.exit(2)
 }
 
 let version = 'unknown'
 try {
-  version = execFileSync(DSH, ['--version'], { encoding: 'utf8', timeout: 60_000 }).trim()
-  record('CLI 可用', true, version)
+  version = dshExec(['--version'], { encoding: 'utf8', timeout: 60_000 }).trim()
+  record('CLI 可用', true, `${version}（DSH_HOME=${DSH_HOME}）`)
 } catch (error) {
   record('CLI 可用', false, error.message)
 }
 
 let dump = ''
 try {
-  dump = execFileSync(DSH, ['--profile', PROFILE, '--dump-config'], { encoding: 'utf8', timeout: 120_000 })
+  dump = dshExec(['--profile', PROFILE, '--dump-config'], { encoding: 'utf8', timeout: 120_000 })
   record('组合配置可导出', true, `${dump.split('\n').length} 行`)
 } catch (error) {
   record('组合配置可导出', false, error.message)
@@ -66,6 +99,7 @@ try {
   const manifest = JSON.parse(readFileSync(packageJsonPath, 'utf8'))
   record('包清单 dsh.client 声明', Boolean(manifest.dsh?.client?.platform === 'web'), JSON.stringify(manifest.dsh?.client ?? null))
   record('engines.dsh 为范围声明', Boolean(manifest.engines?.dsh && /[<>=^~]/.test(manifest.engines.dsh)), manifest.engines?.dsh ?? 'missing')
+  record('运行时 DSH 版本在 engines.dsh 范围内', dshVersionInRange(version), `${version} ∈ ${manifest.engines?.dsh ?? 'missing'}`)
   record('不把 @deepseek-ai 放入 dependencies', !Object.keys(manifest.dependencies ?? {}).some((name) => name.startsWith('@deepseek-ai/')), 'NFR-3')
 } catch (error) {
   record('读取 package.json', false, error.message)
@@ -93,7 +127,7 @@ if (WRITE) {
   const dir = join(ROOT, 'docs', 'compat')
   mkdirSync(dir, { recursive: true })
   const safeVersion = version.replace(/[^0-9A-Za-z._-]/g, '_')
-  const body = `# DSH 兼容验证 ${version}\n\n日期：${new Date().toISOString()}\nProfile：${PROFILE}\n\n| 检查项 | 结果 | 说明 |\n|---|---|---|\n${results
+  const body = `# DSH 兼容验证 ${version}\n\n日期：${new Date().toISOString()}\nProfile：${PROFILE}\nDSH_HOME：\`${DSH_HOME}\`\n\n| 检查项 | 结果 | 说明 |\n|---|---|---|\n${results
     .map((result) => `| ${result.name} | ${result.ok ? '通过' : '失败'} | ${(result.detail ?? '').replaceAll('|', '\\|')} |`)
     .join('\n')}\n`
   writeFileSync(join(dir, `${safeVersion}.md`), body)

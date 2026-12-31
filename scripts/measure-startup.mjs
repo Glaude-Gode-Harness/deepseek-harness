@@ -15,7 +15,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const hostBundle = join(ROOT, 'lib', 'host.js')
@@ -52,7 +52,8 @@ function median(values) {
 
 console.log(`采样 ${ITERS} 次（首轮预热丢弃），测量 lib/host.js 的模块加载成本。`)
 const base = measure(['--no-warnings', '--input-type=module', '-e', 'void 0'])
-const plugin = measure(['--no-warnings', '--input-type=module', '-e', `await import(${JSON.stringify(hostBundle)})`])
+// Windows 动态 import 需要 file:// URL；直接传盘符路径会报 ERR_UNSUPPORTED_ESM_URL_SCHEME。
+const plugin = measure(['--no-warnings', '--input-type=module', '-e', `await import(${JSON.stringify(pathToFileURL(hostBundle).href)})`])
 const delta = median(plugin) - median(base)
 const pass = delta < 200
 const lines = [

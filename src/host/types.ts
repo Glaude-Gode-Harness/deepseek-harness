@@ -63,6 +63,27 @@ export interface HostConfig {
    * 安装状态与降级原因也会写进 /flow doctor。
    */
   modules?: Partial<Record<HostModuleName, boolean>>
+  /** Containers 模块（容器产物自动记录）；缺省启用。 */
+  containers?: ContainersHostConfig
+}
+
+/**
+ * Containers 模块配置：在 FlowGate 状态变化时把容器记录写成
+ * `aios.container-artifact/1` 修订（容器 = 每个流水线点的 parity 产物）。
+ */
+export interface ContainersHostConfig {
+  /** false 时不安装模块；默认 true。 */
+  enabled?: boolean
+  /** 容器存储文件；默认 `$DSH_HOME/storages/aios_containers.json`。 */
+  storeFile?: string
+  /** 只增产物账本；默认 `$DSH_HOME/aios/container-artifacts.jsonl`。 */
+  artifactLedger?: string
+  /** 只记录这些容器（id 或 name）；默认记录容器存储内的全部容器。 */
+  containerIds?: string[]
+  /** 状态事件去抖毫秒数（0–5000，默认 40）。 */
+  debounceMs?: number
+  /** FlowGate 尚未初始化时也记录（默认 false：只有进入流水线后才记录）。 */
+  recordUninitialized?: boolean
 }
 
 /** 可单独开关的宿主功能模块（与 index.ts 的安装顺序一致）。 */
@@ -79,6 +100,7 @@ export type HostModuleName =
   | 'commands'
   | 'tools'
   | 'dispatch'
+  | 'containers'
 
 /** 单个模块的安装结果（doctor 可见）。 */
 export interface HostModuleInfo {
@@ -181,7 +203,6 @@ export interface HostCapabilities {
   tools: boolean
   toolsGuard: boolean
   toolsRestrict: boolean
-  toolsPresentAs: boolean
   toolsExecute: boolean
   toolsPostExecute: boolean
   commands: boolean

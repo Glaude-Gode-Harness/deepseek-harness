@@ -1,7 +1,7 @@
 /**
  * 工具覆盖自检（03 §4.3）。
  *
- * 会话开始（引擎就绪）时枚举当前 agent 可见的全部工具 schema，用 core 的
+ * 会话开始（引擎就绪）时枚举当前 agent 可见的全部工具条目，用 core 的
  * `classifyTool` 分类：read / write / shell / delegate / mcp / flowgate / unknown。
  * 未分类或未覆盖的可写类工具在 doctor 与面板里标红（"转人工确认"）：
  * 守卫无法保证这类工具不写文件，因此策略是——不静默放行它的副作用，而是把
@@ -92,8 +92,10 @@ export const COVERAGE_SCAN_DEBOUNCE_MS = 100
 export function installCoverage(runtime: HostRuntime): void {
   runtime.injectService('tools', (scoped: DshContext) => {
     const tools = scoped.get('tools') as DshToolRuntime | null
-    if (!tools || typeof tools.schemas !== 'function') {
-      runtime.noteFeature('coverage', '宿主 tools 服务没有 schemas()，覆盖自检降级为"未检查"')
+    // DSH 0.4.0-rc.1：rc.5 的 `schemas(scope?)` 已移除，改为 `getAll(scope?)`
+    // （返回该作用域根声明的工具条目，含 name/parameters）。
+    if (!tools || typeof tools.getAll !== 'function') {
+      runtime.noteFeature('coverage', '宿主 tools 服务没有 getAll()，覆盖自检降级为"未检查"')
       return
     }
     let scanned = false
@@ -108,15 +110,16 @@ export function installCoverage(runtime: HostRuntime): void {
     const scan = (agent?: unknown): void => {
       if (!runtime.isEnabled()) return
       try {
-        // rc.5: `schemas(scope?: ScopeKey)` — the scope key is the AGENT object
-        // (not its ctx). With an agent scope this returns all inherited global
-        // tools; without it only tools registered on this plugin's own context.
+        // 0.4: `getAll(scope?: ScopeKey)` — the scope key is the AGENT object
+        // (not its ctx). With an agent scope this returns the entries the root
+        // declares for that scope (native root: visible registrations after
+        // shadowing/restrictions); without it only this plugin's own context root.
         let schemas: readonly { name: string; parameters?: Record<string, unknown> }[] = []
         const scopeAgent = agent ?? runtime.mainAgent()
         try {
-          schemas = scopeAgent !== undefined && scopeAgent !== null ? tools.schemas?.(scopeAgent) ?? [] : tools.schemas?.() ?? []
+          schemas = scopeAgent !== undefined && scopeAgent !== null ? tools.getAll?.(scopeAgent) ?? [] : tools.getAll?.() ?? []
         } catch {
-          schemas = tools.schemas?.() ?? []
+          schemas = tools.getAll?.() ?? []
         }
         const report = computeCoverage(runtime, schemas, runtime.isoNow())
         runtime.setCoverage(report)

@@ -6,13 +6,14 @@
 
 [![CI](https://github.com/ChthollyWn/dsh-flowgate/actions/workflows/ci.yml/badge.svg)](https://github.com/ChthollyWn/dsh-flowgate/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![DSH 0.2.1-rc.5](https://img.shields.io/badge/DSH-0.2.1--rc.5-informational)](docs/compat/0.2.1-rc.5.md)
+[![DSH 0.4.0-rc.1](https://img.shields.io/badge/DSH-0.4.0--rc.1-informational)](docs/compat/0.4.0-rc.1.md)
 
 
-- 宿主：DeepSeek Harness（DSH）≥ `0.2.1-rc.5 < 0.3.0`（Desktop / Web）
-- 包名：`dsh-flowgate`，MIT 许可
+- 宿主：DeepSeek Harness（DSH）`>=0.4.0-rc.1 <0.5.0-0`（Desktop / Web）
+- 包名：`dsh-flowgate` **0.2.0-rc.1** —— FlowGate + Containers 合并包，MIT 许可
 - 仓库：<https://github.com/ChthollyWn/dsh-flowgate>
-- 状态：**v0.1.0 已发布到 npm（2026-10-31）**（[npm](https://www.npmjs.com/package/dsh-flowgate)；第六轮清理后功能与文档一致；功能状态见下表；实现状态、已知缺口与剩余项见 [docs/impl/implementation-status.md](docs/impl/implementation-status.md)，发布说明见 [docs/release/v0.1.0.md](docs/release/v0.1.0.md)）
+- 容器：本包内置 Containers 模块（宿主模块 `containers`）；在 FlowGate 每个观察到的流水线点追加不可变 `aios.container-artifact/1` 修订，并把每个修订钉在观察到的 FlowGate 状态上。详见 [docs/impl/containers.md](docs/impl/containers.md)。
+- 状态：**v0.2.0-rc.1（DSH 0.4.0-rc.1 端口 + Containers 合并包）在分支 `feat/containers-0.4.0-rc.1` 开发中，尚未发布到 npm。** 最近一次 npm 发布是 **v0.1.0（2026-10-31，仅 DSH 0.2.1-rc.5）**（[npm](https://www.npmjs.com/package/dsh-flowgate)；功能状态见下表；实现状态、已知缺口与剩余项见 [docs/impl/implementation-status.md](docs/impl/implementation-status.md)，v0.1.0 发布说明见 [docs/release/v0.1.0.md](docs/release/v0.1.0.md)）
 
 ---
 
@@ -77,8 +78,10 @@ DSH="/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"
 # 1. 从官方 web 模板建一个隔离 profile（只在第一次执行；重复执行会覆盖该 profile）
 "$DSH" flowgate-dev --from-default-profile web
 
-# 2a. 从 npm 安装已发布版本（推荐）
-"$DSH" plugin --profile flowgate-dev add dsh-flowgate@0.1.0
+# 2a. 安装打包好的合并包（0.2.0-rc.1：DSH 0.4.0-rc.1 + Containers；先在本检出里 build 并 pack）
+"$DSH" plugin --profile flowgate-dev add "file:/abs/path/dsh-flowgate-0.2.0-rc.1.tgz"
+
+#     （npm 上已发布的 0.1.0 是旧的 DSH 0.2.1-rc.5 专用版本：add dsh-flowgate@0.1.0）
 
 # 2b. 或开发中用 link: 指向源码仓库（仅限隔离 dev profile；需先 pnpm install && pnpm build）
 "$DSH" plugin --profile flowgate-dev add link:/path/to/dsh-flowgate
@@ -114,7 +117,9 @@ DSH="/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"
 >
 > 进阶用户仍可使用 `/flow` 命令（见下表）；命令与卡片等价，正常流程不需要输入命令。
 >
-> 插件对 DSH 的要求：`engines.dsh >=0.2.1-rc.5 <0.3.0`；`@deepseek-ai/*` 只作 peerDependencies，不把宿主核心包打进依赖树。
+> 插件对 DSH 的要求：`engines.dsh >=0.4.0-rc.1 <0.5.0-0`；`@deepseek-ai/*` 只作 peerDependencies，不把宿主核心包打进依赖树。
+>
+> 容器 parity：本包内置 Containers 模块（产物 schema `aios.container-artifact/1`，流水线 `aios.container-artifact-pipeline/1` v1.1.0）。在 FlowGate 每个观察到的流水线点，把容器记录写成带摘要链的不可变修订（`.flowgate` 观察状态 → `$DSH_HOME/aios/container-artifacts.jsonl`）；账本损坏时停止追加（fail-closed）。可用 `config.containers.enabled=false` 关闭。详见 [docs/impl/containers.md](docs/impl/containers.md)。
 
 ## 命令表（人工专属，不会进入模型消息；高级用户/排障用，日常用授权卡片即可）
 

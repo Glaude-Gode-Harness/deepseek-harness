@@ -30,6 +30,7 @@ import { installGates } from './gates/index.js'
 import { installCommands } from './commands/index.js'
 import { installTools } from './tools/index.js'
 import { installDispatch } from './dispatch/index.js'
+import { installContainers } from './containers/index.js'
 
 export const name = 'dsh-flowgate'
 /** 不强制依赖任何服务；所有能力通过 ctx.inject 可选挂载。 */
@@ -118,6 +119,13 @@ export function startHostPlugin(ctx: DshContext, config: HostConfig = {}, deps?:
   installModule('commands', '命令族', () => installCommands(runtime))
   installModule('tools', '模型工具', () => installTools(runtime))
   installModule('dispatch', '任务派发', () => installDispatch(runtime))
+  if (config.containers?.enabled === false) {
+    moduleStatus['容器产物'] = 'skipped'
+    moduleRecords.push({ name: 'containers', stage: '容器产物', status: 'skipped', reason: '插件配置 containers.enabled=false' })
+    logger('warn', '模块「容器产物」已跳过：插件配置 containers.enabled=false')
+  } else {
+    installModule('containers', '容器产物', () => installContainers(runtime))
+  }
   runtime.setModuleInfo(moduleRecords)
 
   const effectiveCount = moduleRecords.filter((module) => module.status === 'ok').length

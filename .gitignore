@@ -4,6 +4,8 @@ lib.tmp/
 /coverage/
 spike/node_modules/
 spike/*.tgz
+# packed artifacts are never committed (dev-loop.md: keep known-good tgz in a local backup dir)
+*.tgz
 *.log
 # 评测原始证据：每轮 stderr 是运行记录的一部分（不受 *.log 忽略）
 !docs/evaluation-data/**/rounds/*.stderr.log
