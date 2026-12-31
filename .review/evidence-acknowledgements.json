@@ -1,7 +1,7 @@
 {
   "schema": "aios.evidence-acknowledgements/1",
   "planId": "aios-plugin-distribution",
-  "recordedAt": "2026-12-31T10:18:17.138Z",
+  "recordedAt": "2026-12-31T20:51:53.316Z",
   "policy": "Changed files since design.baseCommit that are not declared in design.fileStructure must be acknowledged here. Only review/audit evidence under the review-evidence roots may be acknowledged as evidence. Owner-facing governance artifacts under docs/updates/ and docs/decisions/ are NOT evidence-only: they must be acknowledged with kind \"governance-artifact\", and each must be an owner-approved decision or be covered by the latest completed-work review pass. Code, tests, specs, plans, scripts, package/config and docs outside those roots must be declared in design.fileStructure instead of being acknowledged here.",
   "allowedEvidenceRoots": [
     ".review/",
@@ -1288,6 +1288,776 @@
       "action": "create",
       "reason": "Deterministic verifier: default validates research completeness (PASS at this commit); --completion requires every claim/flow verified with evidence (currently 74 unverified; exit 1).",
       "acknowledgedIn": "T-898; G-212; K-815; Gate R1 research stage"
+    },
+    {
+      "kind": "review-record",
+      "path": ".review/gate-result-t922-completed-work.json",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "review-return",
+      "path": ".review/returns-t922/mechanics-reviewer.json",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "review-return",
+      "path": ".review/returns-t922/merged-result.json",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "review-return",
+      "path": ".review/returns-t922/policy-router.json",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "review-return",
+      "path": ".review/returns-t922/repository-reviewer.json",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "review-return",
+      "path": ".review/returns-t922/security-reviewer.json",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-component-claims-2026-12-31/FINDINGS-RESOLUTION.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-component-claims-2026-12-31/common.mjs",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-component-claims-2026-12-31/ledger.mjs",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-component-claims-2026-12-31/reviews/claims-rereview.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-component-claims-2026-12-31/reviews/claims-review.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-component-claims-2026-12-31/reviews/flows-rereview-r2.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-component-claims-2026-12-31/reviews/flows-rereview.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-component-claims-2026-12-31/reviews/flows-review.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-component-claims-2026-12-31/reviews/method-rereview-r2.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-component-claims-2026-12-31/reviews/method-rereview.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-component-claims-2026-12-31/reviews/method-review.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-component-claims-2026-12-31/selftest-verifier.mjs",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-component-claims-2026-12-31/slices.json",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-component-claims-2026-12-31/subject-inputs.mjs",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-component-claims-2026-12-31/verification/README.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-component-claims-2026-12-31/verification/artifacts/README.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-container-github-pins-2026-12-31/README.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-container-github-pins-2026-12-31/backups/aios_containers.json.before-github-pins",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-container-github-pins-2026-12-31/evidence/container-tests.txt",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-container-github-pins-2026-12-31/evidence/engine-proof-containers.json",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-container-github-pins-2026-12-31/evidence/engine-proof-containers.stderr.txt",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-container-github-pins-2026-12-31/evidence/github-pin-verification.json",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-container-github-pins-2026-12-31/evidence/grounding-gate.txt",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-container-github-pins-2026-12-31/evidence/grounding-tests.txt",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-container-github-pins-2026-12-31/evidence/structure-gate.txt",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-container-github-pins-2026-12-31/evidence/verify-script.txt",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-container-github-pins-2026-12-31/pins/deepseek-harness.json",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-container-github-pins-2026-12-31/pins/flowgate.json",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-container-github-pins-2026-12-31/review/independent-review-r2.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-container-github-pins-2026-12-31/review/independent-review.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-container-github-pins-2026-12-31/review/review-check.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-container-github-pins-2026-12-31/tools/update-grounding.mjs",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-subsystems-runbook-2026-12-31/README.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-subsystems-runbook-2026-12-31/core-systems.json",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-subsystems-runbook-2026-12-31/core-systems.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-subsystems-runbook-2026-12-31/evidence/directory-listing-crosscheck.json",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-subsystems-runbook-2026-12-31/owner-provided-flowgate-setup-runbook.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-subsystems-runbook-2026-12-31/review/line-by-line-confirmation-r2.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-subsystems-runbook-2026-12-31/review/line-by-line-confirmation-r3.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-subsystems-runbook-2026-12-31/review/line-by-line-validation.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-subsystems-runbook-2026-12-31/review/review-check.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-subsystems-runbook-2026-12-31/runbook-requirements.json",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-subsystems-runbook-2026-12-31/source/docs__architecture.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-subsystems-runbook-2026-12-31/source/docs__core-guidelines__README.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-subsystems-runbook-2026-12-31/source/docs__core-guidelines__backend.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-subsystems-runbook-2026-12-31/source/docs__core-guidelines__data-exchange.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-subsystems-runbook-2026-12-31/source/docs__core-guidelines__frontend.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-subsystems-runbook-2026-12-31/source/docs__core-guidelines__general.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-subsystems-runbook-2026-12-31/source/docs__core-guidelines__prompt.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-subsystems-runbook-2026-12-31/source/docs__subsystems__README.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-subsystems-runbook-2026-12-31/source/manifest.json",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-subsystems-runbook-2026-12-31/subsystems.json",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-subsystems-runbook-2026-12-31/subsystems.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-subsystems-runbook-2026-12-31/tools/build-catalog.mjs",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-flowgate-agent-ack-2026-12-31/evidence.json",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-flowgate-agent-ack-2026-12-31/pinned-flowgate-live.png",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-flowgate-onboarding-2026-12-31/ONBOARDING.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-flowgate-onboarding-2026-12-31/onboarding-claims.json",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-flowgate-onboarding-2026-12-31/plan.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-flowgate-onboarding-2026-12-31/research.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-flowgate-onboarding-2026-12-31/review/independent-review-r2.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-flowgate-onboarding-2026-12-31/review/independent-review.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-flowgate-setup-2026-12-31/README.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-flowgate-setup-2026-12-31/evidence-hashes.json",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-flowgate-setup-2026-12-31/evidence/aios-base-dump-config.txt",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-flowgate-setup-2026-12-31/evidence/flowgate-doctor-after.txt",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-flowgate-setup-2026-12-31/evidence/flowgate-doctor-before.txt",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-flowgate-setup-2026-12-31/evidence/flowgate-init.txt",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-flowgate-setup-2026-12-31/evidence/flowgate-status.txt",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-flowgate-setup-2026-12-31/evidence/host-startup.txt",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-flowgate-setup-2026-12-31/evidence/session.json",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-flowgate-setup-2026-12-31/evidence/test-project-flowgate-state.json",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-flowgate-setup-2026-12-31/evidence/tools-registered.json",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-flowgate-setup-2026-12-31/tools/flowgate-rpc-driver.mjs",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-profile-structure-2026-12-31/README.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-profile-structure-2026-12-31/file-tree-baseline.json",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-readme-container-parity-2026-12-31.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-sdk-minimal-wiring-2026-12-31/README.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-sdk-minimal-wiring-2026-12-31/evidence/dump-config.txt",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-sdk-minimal-wiring-2026-12-31/evidence/dump-default-config.txt",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-sdk-minimal-wiring-2026-12-31/evidence/handshake.json",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-sdk-minimal-wiring-2026-12-31/evidence/launcher-help.txt",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-sdk-minimal-wiring-2026-12-31/evidence/launcher.cmd",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-sdk-minimal-wiring-2026-12-31/evidence/profile.package.json",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-sdk-minimal-wiring-2026-12-31/evidence/verify-home.txt",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-sdk-minimal-wiring-2026-12-31/sdk-minimal-smoke.mjs",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-ui-shell-claim-plan-2026-12-31.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-workspace-flowgate-fix-2026-12-31/README.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-workspace-flowgate-fix-2026-12-31/evidence/flowgate-LICENSE.txt",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-workspace-flowgate-fix-2026-12-31/evidence/flowgate-THIRD_PARTY_NOTICES.md",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-workspace-flowgate-fix-2026-12-31/evidence/flowgate-dev-dump-config.txt",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-workspace-flowgate-fix-2026-12-31/evidence/flowgate-dogfood-dump-config.txt",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-workspace-flowgate-fix-2026-12-31/evidence/flowgate-skills-copy.json",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-workspace-flowgate-fix-2026-12-31/evidence/flowgate-verify-host.txt",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-workspace-flowgate-fix-2026-12-31/evidence/grounding-gate.txt",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-workspace-flowgate-fix-2026-12-31/evidence/hashes.json",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-workspace-flowgate-fix-2026-12-31/evidence/platform-accounts-test.txt",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-workspace-flowgate-fix-2026-12-31/evidence/regression-tests.txt",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-workspace-flowgate-fix-2026-12-31/evidence/structure-gate.txt",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-workspace-flowgate-fix-2026-12-31/evidence/verify-script.txt",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-workspace-flowgate-fix-2026-12-31/evidence/workspace-relocation.json",
+      "action": "create",
+      "reason": "Retained T-922/T-923 review or audit evidence under an allowed evidence root; not product implementation.",
+      "acknowledgedIn": "T-923; G-217; final completed-work review at this HEAD"
+    },
+    {
+      "kind": "governance-artifact",
+      "path": "docs/decisions/2026-12-31-budget-change-control.md",
+      "action": "create",
+      "reason": "Owner-facing governance artifact from the FlowGate/base work; covered by the fresh completed-work pass at this HEAD (decision status remains as recorded: budget-change decisions open).",
+      "acknowledgedIn": "T-923; G-217; covered by the fresh completed-work pass at this HEAD"
+    },
+    {
+      "kind": "governance-artifact",
+      "path": "docs/updates/2026-12-31-P-22-04.json",
+      "action": "create",
+      "reason": "Owner-facing governance artifact from the FlowGate/base work; covered by the fresh completed-work pass at this HEAD (decision status remains as recorded: budget-change decisions open).",
+      "acknowledgedIn": "T-923; G-217; covered by the fresh completed-work pass at this HEAD"
+    },
+    {
+      "kind": "governance-artifact",
+      "path": "docs/updates/2026-12-31-P-22-04.md",
+      "action": "create",
+      "reason": "Owner-facing governance artifact from the FlowGate/base work; covered by the fresh completed-work pass at this HEAD (decision status remains as recorded: budget-change decisions open).",
+      "acknowledgedIn": "T-923; G-217; covered by the fresh completed-work pass at this HEAD"
     }
   ],
   "governanceArtifactRoots": [

@@ -1,0 +1,277 @@
+﻿node : PLAN GATE FAIL (104 problems):
+At line:14 char:1
++ node scripts/plan-gate.mjs 2>&1 | Out-File -Encoding utf8 docs/contai ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (PLAN GATE FAIL (104 problems)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ - plans/aios-plugin-distribution.manifest.json: design.baseCommit "4944dbf829faf2113fd9570e3894f1c0c7c29d97" does not 
+resolve to a commit in this repository
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[0].path 
+.review/gate-result-aios-plugin-distribution-documentation.json is declared create but already exists on disk (declare 
+modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[1].path 
+.review/gate-result-aios-plugin-distribution-schema.json is declared create but already exists on disk (declare 
+modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[2].path 
+.review/gate-result-aios-plugin-distribution-schema-t866.json is declared create but already exists on disk (declare 
+modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[5].path 
+docs/audits/aios-plugin-inventory-2026-12-29.json is declared create but already exists on disk (declare modify, or 
+list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[6].path 
+docs/audits/aios-plugin-inventory-2026-12-29.md is declared create but already exists on disk (declare modify, or list 
+only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[7].path 
+docs/decisions/2026-12-30-aios-plugin-inventory-scope.md is declared create but already exists on disk (declare 
+modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[8].path docs/DETAIL.md is declared create but 
+already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[9].path 
+examples/hello-desktop-app/docs/DETAIL.md is declared create but already exists on disk (declare modify, or list only 
+build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[12].path examples/hello-desktop-app/README.md is 
+declared create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[13].path examples/pulsegrid/docs/DETAIL.md is 
+declared create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[16].path examples/will-run/docs/DETAIL.md is 
+declared create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[24].path 
+research/aios-plugin-distribution/baseline-tree-manifest-unborn-417.json is declared create but already exists on disk 
+(declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[27].path 
+research/aios-plugin-distribution/inventory-source-map.json is declared create but already exists on disk (declare 
+modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[29].path 
+research/aios-plugin-distribution/reference-baseline-manifest.json is declared create but already exists on disk 
+(declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[30].path 
+research/aios-plugin-distribution/reference-cache-verification.json is declared create but already exists on disk 
+(declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[31].path 
+research/aios-plugin-distribution/reference-source-pins.md is declared create but already exists on disk (declare 
+modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[33].path scripts/bundle-manifest-gate.mjs is 
+declared create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[35].path scripts/plugin-gate-ledger.mjs is 
+declared create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[36].path scripts/plugin-inventory.mjs is 
+declared create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[37].path scripts/plugin-registry-check.mjs is 
+declared create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[38].path scripts/reference-cache.mjs is declared 
+create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[39].path scripts/verify-baseline-manifest.mjs is 
+declared create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[41].path settings/plugin-inventory-scope.json is 
+declared create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[44].path 
+spec/schemas/aios-plugin-distribution/reference-baseline-manifest.schema.json is declared create but already exists on 
+disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[45].path test/baseline-tree-manifest.test.mjs is 
+declared create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[46].path test/bundle-manifest-gate.test.mjs is 
+declared create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[47].path test/plugin-gate-integration.test.mjs 
+is declared create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[48].path test/plugin-gate-ledger.test.mjs is 
+declared create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[49].path test/plugin-inventory.test.mjs is 
+declared create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[50].path test/plugin-registry-check.test.mjs is 
+declared create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[51].path test/reference-cache.test.mjs is 
+declared create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[52].path scripts/review-ledger.mjs is declared 
+create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[53].path test/review-ledger.test.mjs is declared 
+create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[57].path lib/containers.js is declared create 
+but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[62].path test/containers.test.mjs is declared 
+create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[63].path test/connections.test.mjs is declared 
+create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[64].path test/container-guard.test.mjs is 
+declared create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[65].path test/container-acceptance.test.mjs is 
+declared create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[66].path 
+docs/decisions/2026-12-30-container-first-class.md is declared create but already exists on disk (declare modify, or 
+list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[67].path 
+docs/decisions/2026-12-30-container-role-matrix.md is declared create but already exists on disk (declare modify, or 
+list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[69].path 
+docs/decisions/2026-12-30-sec-008-cordis-runtime-tokens.md is declared create but already exists on disk (declare 
+modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[70].path 
+docs/decisions/2026-12-30-container-role-matrix-proposal.md is declared create but already exists on disk (declare 
+modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[71].path 
+docs/decisions/2026-12-30-container-role-matrix-adopted.md is declared create but already exists on disk (declare 
+modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[72].path 
+docs/decisions/2026-12-30-super-container-product-bundle.md is declared create but already exists on disk (declare 
+modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[73].path 
+docs/decisions/2026-12-30-base-pin-rollback-flowgate.md is declared create but already exists on disk (declare modify, 
+or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[74].path 
+docs/decisions/2026-12-30-approved-governance-adoption.md is declared create but already exists on disk (declare 
+modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[75].path 
+docs/decisions/2026-12-30-governance-graph-phase1-proposal.md is declared create but already exists on disk (declare 
+modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[76].path 
+docs/decisions/2026-12-30-container-completed-agent-loop.md is declared create but already exists on disk (declare 
+modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[77].path settings/governance-graph.json is 
+declared create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[78].path lib/governance-graph.js is declared 
+create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[79].path scripts/governance-graph.mjs is 
+declared create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[80].path 
+research/governance-graph/engine-proof.mjs is declared create but already exists on disk (declare modify, or list only 
+build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[81].path test/governance-graph.test.mjs is 
+declared create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[82].path 
+docs/audits/aios-governance-graph-mvp-2026-12-30.md is declared create but already exists on disk (declare modify, or 
+list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[84].path 
+research/aios-plugin-distribution/pinned/flowgate-compat-0.1.0.md is declared create but already exists on disk 
+(declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[85].path 
+docs/decisions/2026-12-30-flowgate-in-place-owner-direction.md is declared create but already exists on disk (declare 
+modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[86].path 
+docs/audits/aios-flowgate-in-place-2026-12-30.md is declared create but already exists on disk (declare modify, or 
+list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[87].path 
+settings/container-artifact-pipeline.json is declared create but already exists on disk (declare modify, or list only 
+build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[88].path lib/container-artifact.js is declared 
+create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[89].path scripts/container-artifact.mjs is 
+declared create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[90].path test/container-artifact.test.mjs is 
+declared create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[91].path 
+docs/decisions/2026-12-30-container-artifact-evolution.md is declared create but already exists on disk (declare 
+modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[92].path 
+docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md is declared create but already exists on disk (declare 
+modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[93].path 
+pilot/dsh-aios-artifact-inspector/package.json is declared create but already exists on disk (declare modify, or list 
+only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[94].path 
+pilot/dsh-aios-artifact-inspector/cordis.patch.yml is declared create but already exists on disk (declare modify, or 
+list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[95].path 
+pilot/dsh-aios-artifact-inspector/lib/index.js is declared create but already exists on disk (declare modify, or list 
+only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[96].path 
+pilot/dsh-aios-artifact-inspector/test/plugin.test.mjs is declared create but already exists on disk (declare modify, 
+or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[97].path 
+pilot/dsh-aios-artifact-inspector/README.md is declared create but already exists on disk (declare modify, or list 
+only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[98].path 
+pilot/dsh-aios-artifact-inspector/scripts/probe-cordis.mjs is declared create but already exists on disk (declare 
+modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[99].path 
+research/aios-plugin-pilot/spec-brief.md is declared create but already exists on disk (declare modify, or list only 
+build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[100].path 
+research/aios-plugin-pilot/check-spec.mjs is declared create but already exists on disk (declare modify, or list only 
+build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[101].path 
+research/aios-plugin-pilot/verification/verification.md is declared create but already exists on disk (declare modify, 
+or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[102].path 
+docs/decisions/2026-12-30-budget-pricing-audit-proposal.md is declared create but already exists on disk (declare 
+modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[103].path research/budget-audit/audit-report.md 
+is declared create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[104].path 
+research/budget-audit/telemetry-review.md is declared create but already exists on disk (declare modify, or list only 
+build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[105].path 
+research/budget-audit/pricing-model.json is declared create but already exists on disk (declare modify, or list only 
+build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[106].path research/budget-audit/analyze.mjs is 
+declared create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[107].path 
+research/budget-audit/analysis-output.json is declared create but already exists on disk (declare modify, or list only 
+build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[108].path 
+research/budget-audit/hourly-pricing-peer-review.md is declared create but already exists on disk (declare modify, or 
+list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[109].path 
+research/budget-audit/hourly-physics.mjs is declared create but already exists on disk (declare modify, or list only 
+build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[110].path 
+research/budget-audit/hourly-physics.json is declared create but already exists on disk (declare modify, or list only 
+build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[111].path 
+research/budget-audit/process-efficiency-connected-hour.md is declared create but already exists on disk (declare 
+modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[112].path 
+research/budget-audit/connected-hour-model.mjs is declared create but already exists on disk (declare modify, or list 
+only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[113].path 
+research/budget-audit/connected-hour-model.json is declared create but already exists on disk (declare modify, or list 
+only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[114].path 
+research/budget-audit/local-model-worker-option.md is declared create but already exists on disk (declare modify, or 
+list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[115].path lib/resource-gate.js is declared 
+create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[116].path scripts/resource-gate.mjs is declared 
+create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[117].path test/resource-gate.test.mjs is 
+declared create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[118].path 
+docs/decisions/2026-12-30-load-resource-gate.md is declared create but already exists on disk (declare modify, or list 
+only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[119].path lib/review-artifacts.js is declared 
+create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[120].path test/review-artifacts.test.mjs is 
+declared create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[121].path 
+docs/decisions/2026-12-30-watchdog-review-artifacts.md is declared create but already exists on disk (declare modify, 
+or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[122].path 
+docs/decisions/2026-12-30-watchdog-content-first.md is declared create but already exists on disk (declare modify, or 
+list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[124].path 
+spec/schemas/aios-plugin-distribution/container-record.schema.json is declared create but already exists on disk 
+(declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[125].path 
+spec/schemas/aios-plugin-distribution/containers-document.schema.json is declared create but already exists on disk 
+(declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[126].path 
+spec/schemas/aios-plugin-distribution/connection-oauth.schema.json is declared create but already exists on disk 
+(declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[127].path 
+spec/schemas/aios-plugin-distribution/migrations/0002_container_store.sql is declared create but already exists on 
+disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[128].path 
+spec/schemas/aios-plugin-distribution/migrations/0002_container_store.rollback.sql is declared create but already 
+exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[129].path 
+research/aios-plugin-distribution/engine-proof-containers.mjs is declared create but already exists on disk (declare 
+modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[131].path 
+research/aios-plugin-distribution/container-dsh-grounding.json is declared create but already exists on disk (declare 
+modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[132].path 
+research/aios-plugin-distribution/pinned/dsh-0.4.0-rc.1-container-grounding.md is declared create but already exists 
+on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[133].path scripts/harness-grounding-gate.mjs is 
+declared create but already exists on disk (declare modify, or list only build-time files)
+ - plans/aios-plugin-distribution.manifest.json: design.fileStructure[134].path test/harness-grounding-gate.test.mjs 
+is declared create but already exists on disk (declare modify, or list only build-time files)

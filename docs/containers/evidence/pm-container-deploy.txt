@@ -1,0 +1,258 @@
+# Project Manager Container — live deploy and idempotency evidence
+# Date: 2026-12-31 (UTC)
+# Host paths redacted: $DSH_HOME, <workspace>, <home>, <host>.
+
+# Command 1: node scripts/container-deploy.mjs deploy    [exit 0]
+# Effect: pre-deploy store revision 11 -> 13; create manager-container cnt_c1a0eae3bd58
+#         (parent cnt_d10984492467, key role:project-manager, 16 pins, connections ["watchdog"]);
+#         existing Super Container + 2 repository children unchanged (noop);
+#         16/16 FlowGate pins verified by real HEAD checks (exists, HTTP 200); allPinsValid true.
+# Backup: $DSH_HOME/backups/containers-deploy-2026-12-31T20-38-28-843Z/aios_containers.json
+{
+  "action": "deploy",
+  "backup": "$DSH_HOME\\backups\\containers-deploy-2026-12-31T20-38-28-843Z\\aios_containers.json",
+  "revision": 13,
+  "actions": [
+    {
+      "action": "noop",
+      "target": "super-container",
+      "containerId": "cnt_d10984492467"
+    },
+    {
+      "action": "noop",
+      "target": "repository-container",
+      "containerId": "cnt_ac9da952e2f2"
+    },
+    {
+      "action": "noop",
+      "target": "repository-container",
+      "containerId": "cnt_7ee2bb9ef079"
+    },
+    {
+      "action": "create",
+      "target": "manager-container",
+      "containerId": "cnt_c1a0eae3bd58",
+      "name": "Project Manager",
+      "parentId": "cnt_d10984492467",
+      "key": "role:project-manager",
+      "pins": 16,
+      "connections": [
+        "watchdog"
+      ]
+    }
+  ],
+  "superContainerId": "cnt_d10984492467",
+  "memberContainerIds": [
+    "cnt_ac9da952e2f2",
+    "cnt_7ee2bb9ef079",
+    "cnt_c1a0eae3bd58"
+  ],
+  "verification": [
+    {
+      "containerId": "cnt_d10984492467",
+      "name": "DSH Bundle for AI OS Desktop",
+      "state": "already-valid",
+      "pins": 13,
+      "status": "valid"
+    },
+    {
+      "containerId": "cnt_ac9da952e2f2",
+      "name": "ai-os-desktop-2027 (repository)",
+      "state": "already-valid",
+      "pins": 16,
+      "status": "valid"
+    },
+    {
+      "containerId": "cnt_7ee2bb9ef079",
+      "name": "deepseek-harness (fork repository)",
+      "state": "already-valid",
+      "pins": 13,
+      "status": "valid"
+    },
+    {
+      "containerId": "cnt_c1a0eae3bd58",
+      "name": "Project Manager",
+      "state": "verified",
+      "pins": 16,
+      "status": "valid",
+      "results": [
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/README.en.md",
+          "status": "exists",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/README.md",
+          "status": "exists",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/LICENSE",
+          "status": "exists",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/package.json",
+          "status": "exists",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/pnpm-lock.yaml",
+          "status": "exists",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/cordis.patch.yml",
+          "status": "exists",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/docs/impl/dev-loop.md",
+          "status": "exists",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/docs/impl/host-recovery.md",
+          "status": "exists",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/docs/compat/0.2.1-rc.5.md",
+          "status": "exists",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/docs/impl/implementation-status.md",
+          "status": "exists",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/docs/impl/repair-lane.md",
+          "status": "exists",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/docs/release/v0.1.0.md",
+          "status": "exists",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/scripts/smoke-host.mjs",
+          "status": "exists",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/scripts/host-recover.mjs",
+          "status": "exists",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/.github/workflows/ci.yml",
+          "status": "exists",
+          "httpStatus": 200
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/CHANGELOG.md",
+          "status": "exists",
+          "httpStatus": 200
+        }
+      ]
+    }
+  ],
+  "artifact": {
+    "artifactId": "dsh-bundle-aios-desktop",
+    "digest": "8cef25d08365c3bdf9126ff878422a8fc4f140a6a1d1640cdb50ef917abd43e4",
+    "bundlePath": "docs/containers/dsh-bundle-aios-desktop.container-artifact.json",
+    "desktopPath": "$DSH_HOME\\aios\\containers\\dsh-bundle-aios-desktop.container-artifact.json",
+    "bundleSha256": "e7bdf944c73f4e87bf5b78bd91616bfb43c9da8b62cf1ba79b1b583cf8dea626",
+    "desktopSha256": "e7bdf944c73f4e87bf5b78bd91616bfb43c9da8b62cf1ba79b1b583cf8dea626",
+    "previousArtifactsBackedUp": [
+      "$DSH_HOME\\backups\\containers-artifact-2026-12-31T20-38-29-414Z\\bundle-dsh-bundle-aios-desktop.container-artifact.json",
+      "$DSH_HOME\\backups\\containers-artifact-2026-12-31T20-38-29-414Z\\desktop-dsh-bundle-aios-desktop.container-artifact.json"
+    ]
+  },
+  "allPinsValid": true
+}
+
+
+# Command 2: node scripts/container-deploy.mjs deploy    [exit 0]  (idempotency rerun)
+# Effect: all four Containers noop; store revision stays 13; manager pins already-valid; allPinsValid true.
+# Backup: $DSH_HOME/backups/containers-deploy-2026-12-31T20-38-32-385Z/aios_containers.json
+# Note: deploy rebuilds the portable artifact with a new generatedAt each run, so the artifact
+# digest/sha differ between runs by timestamp; the checked-in artifact is from this second run.
+{
+  "action": "deploy",
+  "backup": "$DSH_HOME\\backups\\containers-deploy-2026-12-31T20-38-32-385Z\\aios_containers.json",
+  "revision": 13,
+  "actions": [
+    {
+      "action": "noop",
+      "target": "super-container",
+      "containerId": "cnt_d10984492467"
+    },
+    {
+      "action": "noop",
+      "target": "repository-container",
+      "containerId": "cnt_ac9da952e2f2"
+    },
+    {
+      "action": "noop",
+      "target": "repository-container",
+      "containerId": "cnt_7ee2bb9ef079"
+    },
+    {
+      "action": "noop",
+      "target": "manager-container",
+      "containerId": "cnt_c1a0eae3bd58"
+    }
+  ],
+  "superContainerId": "cnt_d10984492467",
+  "memberContainerIds": [
+    "cnt_ac9da952e2f2",
+    "cnt_7ee2bb9ef079",
+    "cnt_c1a0eae3bd58"
+  ],
+  "verification": [
+    {
+      "containerId": "cnt_d10984492467",
+      "name": "DSH Bundle for AI OS Desktop",
+      "state": "already-valid",
+      "pins": 13,
+      "status": "valid"
+    },
+    {
+      "containerId": "cnt_ac9da952e2f2",
+      "name": "ai-os-desktop-2027 (repository)",
+      "state": "already-valid",
+      "pins": 16,
+      "status": "valid"
+    },
+    {
+      "containerId": "cnt_7ee2bb9ef079",
+      "name": "deepseek-harness (fork repository)",
+      "state": "already-valid",
+      "pins": 13,
+      "status": "valid"
+    },
+    {
+      "containerId": "cnt_c1a0eae3bd58",
+      "name": "Project Manager",
+      "state": "already-valid",
+      "pins": 16,
+      "status": "valid"
+    }
+  ],
+  "artifact": {
+    "artifactId": "dsh-bundle-aios-desktop",
+    "digest": "d91899c527f073d522811e5d3326ee7e7159839c33220f6a90a36143b3437544",
+    "bundlePath": "docs/containers/dsh-bundle-aios-desktop.container-artifact.json",
+    "desktopPath": "$DSH_HOME\\aios\\containers\\dsh-bundle-aios-desktop.container-artifact.json",
+    "bundleSha256": "1f3fb47da704931496b0758a9b60e2dd494c1ede8a41b0971041557da05629db",
+    "desktopSha256": "1f3fb47da704931496b0758a9b60e2dd494c1ede8a41b0971041557da05629db",
+    "previousArtifactsBackedUp": [
+      "$DSH_HOME\\backups\\containers-artifact-2026-12-31T20-38-32-398Z\\bundle-dsh-bundle-aios-desktop.container-artifact.json",
+      "$DSH_HOME\\backups\\containers-artifact-2026-12-31T20-38-32-398Z\\desktop-dsh-bundle-aios-desktop.container-artifact.json"
+    ]
+  },
+  "allPinsValid": true
+}

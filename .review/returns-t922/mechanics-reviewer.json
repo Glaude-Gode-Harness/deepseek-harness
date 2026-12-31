@@ -1,0 +1,138 @@
+{
+  "agent": "mechanics-reviewer",
+  "checks": [
+    {
+      "id": "PLG-001",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Host and plugin versions recorded before reliance: running DSH 0.4.0-rc.1 (live dsh --version; grounding pin a27af8b2), Node v24.6.0, repo/plugin @local/dsh-aios-desktop-native 0.1.0 in manifest, artifact and test header, review-gate 1.3.0 / checklist 1.1.",
+      "evidence": [
+        "dsh --version -> 0.4.0-rc.1; node --version -> v24.6.0; review-gate package.json -> @local/dsh-review-gate 1.3.0; review_gate_contract -> schemaVersion 1.1",
+        "docs/containers/evidence/grounding-gate.txt:2 -> pin deepseek-ai/deepseek-harness@a27af8b2726eccfcbdbffc1c79b5100248bb81bc (0.4.0-rc.1, tag dsh-v0.4.0-rc.1); :6-7 pin.version/tag checks ok",
+        "docs/containers/evidence/container-tests.txt:1-4 -> run under @local/dsh-aios-desktop-native@0.1.0 container:test, 53 pass / 0 fail",
+        "docs/containers/dsh-bundle-aios-desktop.manifest.json:10-14 -> bundle.package @local/dsh-aios-desktop-native, version 0.1.0, profile aios-base; package.json:2-3,29-31 -> 0.1.0 and engines.dsh >=0.4.0-rc.1 <0.5.0-0",
+        "docs/containers/dsh-bundle-aios-desktop.container-artifact.json:16-23 -> bundle package/version 0.1.0/profile aios-base; :5 generatedAt 2026-12-31T13:54:39.413Z"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-003",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Scans stay read-only; write paths are explicit and bounded. plan/status/fork-check and artifact verify only read; deploy/artifact/fork-admit are explicit commands, deploy and fork-admit back up the store first, and the Host fork_repo action requires manage permission.",
+      "evidence": [
+        "scripts/container-deploy.mjs:154-177,213-222 -> plan/status/fork-check only read store, manifest and artifact, no write call",
+        "scripts/container-deploy.mjs:63-79,183,194,229-231 -> deploy and fork-admit call backupStore() before saveStore(); backup exists at $DSH_HOME/backups/containers-deploy-2026-12-31T13-53-57-081Z/aios_containers.json (Test-Path -> True)",
+        "scripts/container-deploy.mjs:116-131 -> writeArtifact only called from explicit deploy/artifact commands; docs/containers/README.md:3,14-15 -> owner direction 2026-12-31 and pre-deploy backup recorded",
+        "index.js:1445-1450,1503-1505 -> fork_repo route calls requireManage() (owner/manager/admin); test/container-deployment.test.mjs:57-67 -> non-manager denied CONTAINER-ACCESS-DENIED",
+        "docs/containers/evidence/structure-gate.txt:1 -> Security & structure check (read-only; no secret values read); RESULT: PASS workspace-blocking 0; docs/containers/evidence/fork-gate.txt -> ALLOW/ALLOW/DENY negative probe exit 1",
+        "scripts/container-artifact.mjs:55-68 -> list/verify read-only, record appends only on explicit record; node scripts/container-artifact.mjs verify -> PASS container artifacts: 7 revision(s), 3 container(s) exit 0; git status --porcelain unchanged after inspection",
+        "test/container-deployment.test.mjs:177-201 -> only temp fixture writes under os.tmpdir() via mkdtemp, removed in finally rmSync"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-004",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Findings name their evidence and remediation: README maps each check result to an evidence file; 15 owner/host OUT-OF-TREE-LINK findings each carry file:line and fix; the pre-existing 104 plan-gate failures are disclosed with gate output naming the correction, not hidden.",
+      "evidence": [
+        "docs/containers/README.md:101-111 -> verification table pairs each result with evidence file (container-tests.txt, grounding-gate.txt, verify-script.txt, structure-gate.txt, artifact-ledger-verify.txt, live-status.json)",
+        "docs/containers/evidence/structure-gate.txt -> 15 OUT-OF-TREE-LINK findings, each with $DSH_HOME/profiles/desktop/package.json:<line> and a fix: remediation; workspace-blocking 0; RESULT: PASS",
+        "docs/containers/README.md:111,124-131 -> repo plan gate FAIL 104 pre-existing findings disclosed (unresolvable design.baseCommit 4944dbf...; create-but-exists) and not modified to hide these; docs/containers/evidence/plan-gate-pre-existing.txt -> 104 problems with correction text",
+        "docs/containers/README.md:83-94 -> fork-gate denial rule ids, reason and unlock text; docs/containers/evidence/fork-gate.txt -> DENY CONTAINER-REPO-FORK-UNREGISTERED with UNLOCK",
+        "docs/containers/README.md:148-164 -> six declared limits each with reason/consequence; lib/container-artifact.js:218-222 -> two recordGaps entries"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-005",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Coverage gaps declared, never implied away: README section 7 and plan section 8 list Host not reloaded, UI not updated, partial target model, no remote fork, graph DB not rebuilt, owner acceptance separate; the pre-existing plan-gate FAIL 104 is disclosed; artifact recordGaps kept.",
+      "evidence": [
+        "docs/containers/README.md:148-164 -> section 7 Limits and not done (honest): Host not restarted, UI not updated, target model partial, no remote fork executed, graph DB not rebuilt, owner acceptance separate",
+        "docs/containers/DSH_BUNDLE_CONTAINER_PLAN.md:143-150 -> section 8 Limits / not claimed (Host reload, Containers UI, six-role/Workers/Delegations/ExecutionEvents, fork gate vs direct git, value-free artifact)",
+        "lib/container-artifact.js:218-222 -> recordGaps retained: membership/release/export/six-role/Kernel/Shell absent; Worker/Delegation/ExecutionEvent records absent; test/container-artifact.test.mjs:73 -> confidence observed",
+        "docs/containers/README.md:111,124-131 -> repo plan gate recorded FAIL pre-existing 104 findings and explicitly not a pass; docs/containers/evidence/plan-gate-pre-existing.txt -> 104 problems",
+        "docs/containers/README.md:96-97 -> fork gate only gates admission, caller ignoring it could still run git directly; :150-153 -> Host in-memory state risk plus backup",
+        "live read-only check: $DSH_HOME/storages/aios_containers.json rev 11 with 3 containers (1 super-container + 2 children, pins valid); bundle and desktop artifact sha256 both e06634e88b77c2b7d68c06f4741bc7dcd9cbb3126d0cf488c4545503b8d03e86; ledger 7 lines"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-006",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Structured, gate-readable artifacts exist: deployment manifest JSON, portable container artifact JSON with self-digest, live-status.json, captured check outputs and a structured API spec entry; container:plan/deploy/status/artifact/fork-check scripts expose them.",
+      "evidence": [
+        "docs/containers/dsh-bundle-aios-desktop.manifest.json -> schema aios.container-deployment/1, product/bundle/sharedDshData/superContainer/repositoryContainers/sources (2780 bytes)",
+        "docs/containers/dsh-bundle-aios-desktop.container-artifact.json -> schema aios.container-deployment-artifact/1, digest dde782449fc4999568d9dbe3c677321a4715b1c54c08ed7f08e86cd58a934cac, product/sharedDshData.observed/superContainer/repositoryContainers/forkGate (8515 bytes); verifyDeploymentArtifact at lib/container-deployment.js:373-380",
+        "docs/containers/evidence/live-status.json -> revision 11, plan 3x noop, artifact bundle/desktop ok with matching digest dde78244...; docs/containers/evidence/container-tests.txt -> 53 pass; docs/containers/evidence/fork-gate.txt -> ALLOW/ALLOW/DENY",
+        "spec/desktop-shell-api.json:420 -> POST action fork_repo and CONTAINER-REPO-FORK-* rules documented; docs/DEVELOPER_API.md:211,241-243 -> deployment CLI and module documented",
+        "package.json:80-87 -> container:plan, container:deploy, container:status, container:artifact, container:fork-check scripts; package.json:50 -> container-deployment.test.mjs in check"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-007",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: T-922 adds no base-skill-set or vertical composition. No SKILL.md or .dsh/skills file changed, package.json dsh field is unchanged and has no base/vertical fields, and the aios.container-deployment/1 manifest declares only a container bundle/product and shared DSH data.",
+      "evidence": [
+        "git status --porcelain=v1 -- '*SKILL.md' '.dsh/skills' -> empty; git status --porcelain=v1 -> only 9 modified and 4 untracked container files, no skill files",
+        "git diff -- package.json -> only check/container scripts and test list changed; package.json:32-48 dsh field unchanged (bundle.patch, client) with no base-skill-set/verticals field",
+        "focused Select-String across lib, scripts, settings, spec, docs, pilot, examples, research, test, plans for vertical overlay|base skill|baseSkill|skillSet|skill-set|owner seat|one owner per subject|verticals -> 0 matches",
+        "docs/containers/dsh-bundle-aios-desktop.manifest.json:1-71 -> schema aios.container-deployment/1 declares product, bundle (package/version/profile), sharedDshData, superContainer, repositoryContainers, sources; no skill sets or verticals"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-008",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: no base/vertical partition exists, so no skill is defined twice or overlaps. T-922 touches no SKILL.md or .dsh/skills file; the 20 existing skills are unchanged and the deployment manifest defines no skills.",
+      "evidence": [
+        "git status --porcelain=v1 -- '.dsh/skills' '*SKILL.md' -> empty (0 files); T-922 changes are lib/containers.js, lib/container-artifact.js, lib/container-deployment.js, scripts/container-deploy.mjs, index.js, docs/containers/*, tests and docs",
+        "Get-ChildItem .dsh/skills -Recurse -Filter SKILL.md -> 20 pre-existing distinct files (cloudflare-deploy-access, critical-security-audit, flow-analysis..flow-verify, flowgate-session, planning-runbook, schema-first); none added, renamed or removed",
+        "package.json:32-48 -> unchanged dsh field, no base/vertical skill fields; docs/containers/dsh-bundle-aios-desktop.manifest.json -> no skills[] or vertical declarations; focused grep for vertical/base skill terms -> 0 matches"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-009",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: no vertical overlay is introduced, so no base skill, question or gate is removed or downgraded. T-922 has no file deletions; package.json check retains every prior gate/test command and adds only container checks, --test-isolation=none and two tests.",
+      "evidence": [
+        "git diff --name-status -> 9 modified, 0 deleted; git status --porcelain=v1 -> 4 untracked additions, no deletions",
+        "package.json check comparison HEAD vs working tree: 21 -> 24 '&&' commands; the only changed prior command is node --test gaining --test-isolation=none; all prior 21 test files retained and test/container-artifact.test.mjs + test/container-deployment.test.mjs added; all prior gate commands (verify, plan-gate, harness-grounding-gate, review-ledger, bundle-manifest-gate, plugin-registry-check, plugin-inventory, update-artifact, reference:verify, security-structure-check --gate, game:test) retained",
+        "docs/containers/dsh-bundle-aios-desktop.manifest.json -> no vertical overlay, skill, question or gate ids; git diff lib/containers.js -> fork gate adds CONTAINER-REPO-FORK-* deny rule ids and removes no existing CONTAINER-* rule",
+        "package.json:50 -> check adds node --check lib/container-artifact.js, lib/container-deployment.js, scripts/container-deploy.mjs; git diff --numstat package.json -> 7 insertions, 2 deletions"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-010",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: no owned-subject vertical or second bundle is forked. No package.json was added; the single modified root package stays @local/dsh-aios-desktop-native@0.1.0 and the manifest reuses existing product/Super Container cnt_d10984492467; live store has one super-container.",
+      "evidence": [
+        "git status --porcelain=v1 -- '*package.json' -> only M package.json; no new package is untracked; package names remain unique: root @local/dsh-aios-desktop-native@0.1.0, examples @local/dsh-hello-desktop-app@1.0.0, @local/dsh-pulsegrid@0.1.0, @local/dsh-will-run@1.0.0, pilot dsh-aios-artifact-inspector@0.1.0, services pulsegrid-service@0.1.0, template react-example@0.0.0",
+        "docs/containers/dsh-bundle-aios-desktop.manifest.json:4-8,30-59 -> product.key product:ai-os-desktop with existingId cnt_d10984492467; repositoryContainers reuse existingId cnt_ac9da952e2f2 plus the DSH fork child, no second product bundle",
+        "live read-only check: $DSH_HOME/storages/aios_containers.json rev 11 -> exactly one kind=super-container (cnt_d10984492467) and two kind=container children parented to it; no duplicate Super Container",
+        "Test-Path bundles -> False; Test-Path ai-os-plugins -> False; focused grep for vertical/owner seat/one owner per subject -> 0 matches; no SKILL.md added"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    }
+  ]
+}

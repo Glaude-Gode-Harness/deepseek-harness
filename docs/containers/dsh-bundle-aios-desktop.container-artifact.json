@@ -1,0 +1,334 @@
+{
+  "digest": "d91899c527f073d522811e5d3326ee7e7159839c33220f6a90a36143b3437544",
+  "schema": "aios.container-deployment-artifact/1",
+  "id": "dsh-bundle-aios-desktop",
+  "generatedAt": "2026-12-31T20:38:32.397Z",
+  "product": {
+    "name": "DSH Bundle for AI OS Desktop",
+    "key": "product:ai-os-desktop",
+    "kind": "super-container",
+    "superContainerId": "cnt_d10984492467",
+    "revision": 3,
+    "status": "active",
+    "owner": "usr_8f9d670ab08e088a"
+  },
+  "artifactPath": "docs/containers/dsh-bundle-aios-desktop.container-artifact.json",
+  "bundle": {
+    "package": "@local/dsh-aios-desktop-native",
+    "version": "0.1.0",
+    "profile": "aios-base",
+    "includedBy": [
+      "package.json files[] -> docs"
+    ]
+  },
+  "desktopDsh": {
+    "home": "$DSH_HOME",
+    "overlayProfile": "desktop",
+    "bundleProfile": "aios-base",
+    "artifactCopy": "$DSH_HOME/aios/containers/dsh-bundle-aios-desktop.container-artifact.json",
+    "artifactLedger": "$DSH_HOME/aios/container-artifacts.jsonl",
+    "shared": true
+  },
+  "sharedDshData": {
+    "home": "$DSH_HOME",
+    "overlayProfile": "desktop",
+    "bundleProfile": "aios-base",
+    "description": "The bundle and the desktop overlay share the same DSH home: containers, workspaces, sessions, board data and the MCP connections below. The artifact records only non-secret container/workspace counts, session count and project-office presence; it does not open profiles, credential files, connection payloads or review payloads. Both child repository Containers bind the same connections explicitly; containment itself grants no access. The Project Manager role Container declared under managerContainers is not a repository Container: it binds only the watchdog connection, uses the local project board (pm_* tools) and the FlowGate workspace instead of the stale remote board mirror, and excludes board, cloudflare, identity and microsoft_learn.",
+    "connections": [
+      "cloudflare",
+      "identity",
+      "microsoft_learn",
+      "watchdog",
+      "board"
+    ],
+    "storages": [
+      "aios_containers.json",
+      "workspace.json"
+    ],
+    "observed": {
+      "home": "$DSH_HOME",
+      "sources": {
+        "containers": {
+          "present": true,
+          "revision": 13,
+          "containerCount": 4
+        },
+        "workspace": {
+          "present": true,
+          "workspaceCount": 17,
+          "defaultWorkspaceId": "6e038eaf-0d2b-41e6-b2a0-d99c663247ed"
+        }
+      },
+      "notRead": [
+        "aios_profiles.json",
+        "aios_watchdog_connections.json",
+        "aios_review_artifacts.json",
+        "aios_watchdog_policy.json",
+        "session bodies",
+        "credentials"
+      ],
+      "sessions": {
+        "path": "$DSH_HOME/sessions",
+        "count": 233
+      },
+      "projectOffice": {
+        "path": "$DSH_HOME/project-office",
+        "present": true,
+        "sqlite": "project-office.sqlite"
+      }
+    }
+  },
+  "superContainer": {
+    "id": "cnt_d10984492467",
+    "name": "DSH Bundle for AI OS Desktop",
+    "revision": 3,
+    "status": "active",
+    "connections": [
+      "cloudflare",
+      "identity",
+      "microsoft_learn",
+      "watchdog",
+      "board"
+    ],
+    "artifacts": [
+      {
+        "path": "docs/containers/dsh-bundle-aios-desktop.container-artifact.json",
+        "label": "DSH Bundle container artifact"
+      }
+    ],
+    "githubPins": {
+      "count": 13,
+      "repos": [
+        "deepseek-ai/deepseek-harness"
+      ],
+      "commits": [
+        "c66d0951286d8351e85186dc50d660ae2703ba4c"
+      ],
+      "pinsDigest": "aef04c8f5ceb7fab839e82118cda09cd0c9ceb55910a462ff3237a2e3a3b8585",
+      "validation": {
+        "status": "valid",
+        "checkedAt": "2026-12-31T12:01:06.989Z",
+        "checkedBy": "container-github-pins-cli",
+        "results": 13
+      }
+    },
+    "members": [
+      "cnt_ac9da952e2f2",
+      "cnt_7ee2bb9ef079",
+      "cnt_c1a0eae3bd58"
+    ],
+    "repositoryMembers": [
+      "cnt_ac9da952e2f2",
+      "cnt_7ee2bb9ef079"
+    ],
+    "managerMembers": [
+      "cnt_c1a0eae3bd58"
+    ]
+  },
+  "repositoryContainers": [
+    {
+      "id": "cnt_ac9da952e2f2",
+      "name": "ai-os-desktop-2027 (repository)",
+      "kind": "container",
+      "parentId": "cnt_d10984492467",
+      "revision": 6,
+      "status": "active",
+      "repo": {
+        "cwd": "",
+        "root": "$WORKSPACE",
+        "remote": "",
+        "branch": "feature/flowgate-onboarding-2026-12-31",
+        "provider": "Git"
+      },
+      "connections": [
+        "cloudflare",
+        "identity",
+        "microsoft_learn",
+        "watchdog",
+        "board"
+      ],
+      "artifacts": [
+        {
+          "path": "docs/containers/dsh-bundle-aios-desktop.container-artifact.json",
+          "label": "DSH Bundle container artifact"
+        }
+      ],
+      "githubPins": {
+        "count": 16,
+        "repos": [
+          "ChthollyWn/dsh-flowgate"
+        ],
+        "commits": [
+          "0ac2d48f3dedbc655e29f9f9ffadc449fcea5384"
+        ],
+        "pinsDigest": "5e765d45806dc9a537f958f8d3e4e9ffc5bc4b3f54d4549cc1d97719d5ecba92",
+        "validation": {
+          "status": "valid",
+          "checkedAt": "2026-12-31T12:01:06.699Z",
+          "checkedBy": "container-github-pins-cli",
+          "results": 16
+        }
+      },
+      "forkGate": {
+        "required": true,
+        "ruleIds": [
+          "CONTAINER-REPO-FORK-UNREGISTERED",
+          "CONTAINER-REPO-FORK-DENIED",
+          "CONTAINER-REPO-FORK-DSH-DATA-UNBOUND",
+          "CONTAINER-REPO-FORK-ARTIFACT-MISSING"
+        ]
+      }
+    },
+    {
+      "id": "cnt_7ee2bb9ef079",
+      "name": "deepseek-harness (fork repository)",
+      "kind": "container",
+      "parentId": "cnt_d10984492467",
+      "revision": 2,
+      "status": "active",
+      "repo": {
+        "cwd": "",
+        "root": "$AIOS_DSH_FORK_ROOT",
+        "remote": "https://github.com/Glaude-Gode-Harness/deepseek-harness.git",
+        "branch": "master",
+        "provider": "Git"
+      },
+      "connections": [
+        "cloudflare",
+        "identity",
+        "microsoft_learn",
+        "watchdog",
+        "board"
+      ],
+      "artifacts": [
+        {
+          "path": "docs/containers/dsh-bundle-aios-desktop.container-artifact.json",
+          "label": "DSH Bundle container artifact"
+        }
+      ],
+      "githubPins": {
+        "count": 13,
+        "repos": [
+          "deepseek-ai/deepseek-harness"
+        ],
+        "commits": [
+          "c66d0951286d8351e85186dc50d660ae2703ba4c"
+        ],
+        "pinsDigest": "aef04c8f5ceb7fab839e82118cda09cd0c9ceb55910a462ff3237a2e3a3b8585",
+        "validation": {
+          "status": "valid",
+          "checkedAt": "2026-12-31T13:53:57.086Z",
+          "checkedBy": "usr_8f9d670ab08e088a",
+          "results": 13
+        }
+      },
+      "forkGate": {
+        "required": true,
+        "ruleIds": [
+          "CONTAINER-REPO-FORK-UNREGISTERED",
+          "CONTAINER-REPO-FORK-DENIED",
+          "CONTAINER-REPO-FORK-DSH-DATA-UNBOUND",
+          "CONTAINER-REPO-FORK-ARTIFACT-MISSING"
+        ]
+      }
+    }
+  ],
+  "managerContainers": [
+    {
+      "id": "cnt_c1a0eae3bd58",
+      "role": "project-manager",
+      "name": "Project Manager",
+      "kind": "container",
+      "key": "role:project-manager",
+      "parentId": "cnt_d10984492467",
+      "revision": 2,
+      "status": "active",
+      "repo": null,
+      "docs": null,
+      "connections": [
+        "watchdog"
+      ],
+      "artifacts": [
+        {
+          "path": "docs/containers/dsh-bundle-aios-desktop.container-artifact.json",
+          "label": "DSH Bundle container artifact"
+        },
+        {
+          "path": "docs/containers/PROJECT_MANAGER_CONTAINER.md",
+          "label": "Project Manager Container record"
+        }
+      ],
+      "policy": {
+        "allowedTools": [
+          "pm_*",
+          "flow_*",
+          "mcp__watchdog__*",
+          "read",
+          "glob",
+          "grep",
+          "todo_write"
+        ],
+        "deniedTools": [
+          "mcp__board__*"
+        ]
+      },
+      "access": {
+        "grants": [
+          {
+            "role": "owner",
+            "level": "manage"
+          },
+          {
+            "role": "admin",
+            "level": "manage"
+          },
+          {
+            "role": "user",
+            "level": "use"
+          }
+        ]
+      },
+      "githubPins": {
+        "count": 16,
+        "repos": [
+          "ChthollyWn/dsh-flowgate"
+        ],
+        "commits": [
+          "0ac2d48f3dedbc655e29f9f9ffadc449fcea5384"
+        ],
+        "pinsDigest": "5e765d45806dc9a537f958f8d3e4e9ffc5bc4b3f54d4549cc1d97719d5ecba92",
+        "validation": {
+          "status": "valid",
+          "checkedAt": "2026-12-31T20:38:28.847Z",
+          "checkedBy": "usr_8f9d670ab08e088a",
+          "results": 16
+        }
+      }
+    }
+  ],
+  "forkGate": {
+    "schema": "aios.repo-fork-gate/1",
+    "enforcedBy": "applyContainerChange action fork_repo; CLI scripts/container-deploy.mjs fork-check|fork-admit",
+    "requirements": [
+      "an active child Container under the active product Super Container",
+      "both Container and Super Container commit-pinned GitHub files validated",
+      "the Container repo root/remote matches the fork target and the actor can manage it",
+      "the Container binds the same shared DSH connections as the Super Container",
+      "both records reference this container artifact"
+    ]
+  },
+  "sources": [
+    "docs/decisions/2026-12-30-super-container-product-bundle.md",
+    "docs/decisions/2026-12-30-container-first-class.md",
+    "docs/decisions/2026-12-30-base-pin-rollback-flowgate.md",
+    "docs/FLOWGATE_AGENT_ACK.md",
+    "docs/containers/PROJECT_MANAGER_CONTAINER.md",
+    "docs/audits/aios-container-github-pins-2026-12-31/README.md",
+    "docs/audits/aios-container-github-pins-2026-12-31/pins/deepseek-harness.json",
+    "docs/audits/aios-container-github-pins-2026-12-31/pins/flowgate.json",
+    "spec/schemas/aios-plugin-distribution/container-record.schema.json",
+    "lib/containers.js",
+    "lib/container-deployment.js",
+    "scripts/container-deploy.mjs"
+  ]
+}

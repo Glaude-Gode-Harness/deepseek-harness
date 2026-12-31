@@ -1,0 +1,93 @@
+{
+  "schema": "aios.container-deployment/1",
+  "id": "dsh-bundle-aios-desktop",
+  "product": {
+    "name": "DSH Bundle for AI OS Desktop",
+    "existingId": "cnt_d10984492467",
+    "key": "product:ai-os-desktop"
+  },
+  "artifactPath": "docs/containers/dsh-bundle-aios-desktop.container-artifact.json",
+  "bundle": {
+    "package": "@local/dsh-aios-desktop-native",
+    "version": "0.1.0",
+    "profile": "aios-base"
+  },
+  "sharedDshData": {
+    "home": "$DSH_HOME",
+    "overlayProfile": "desktop",
+    "bundleProfile": "aios-base",
+    "description": "The bundle and the desktop overlay share the same DSH home: containers, workspaces, sessions, board data and the MCP connections below. The artifact records only non-secret container/workspace counts, session count and project-office presence; it does not open profiles, credential files, connection payloads or review payloads. Both child repository Containers bind the same connections explicitly; containment itself grants no access. The Project Manager role Container declared under managerContainers is not a repository Container: it binds only the watchdog connection, uses the local project board (pm_* tools) and the FlowGate workspace instead of the stale remote board mirror, and excludes board, cloudflare, identity and microsoft_learn.",
+    "connections": ["cloudflare", "identity", "microsoft_learn", "watchdog", "board"],
+    "storages": [
+      "aios_containers.json",
+      "workspace.json"
+    ]
+  },
+  "superContainer": {
+    "pinsFile": "docs/audits/aios-container-github-pins-2026-12-31/pins/deepseek-harness.json"
+  },
+  "repositoryContainers": [
+    {
+      "id": "ai-os-desktop-2027",
+      "existingId": "cnt_ac9da952e2f2",
+      "name": "ai-os-desktop-2027 (repository)",
+      "key": "workspace:80c7fb36-cdb7-4a97-8760-fb69df547b29",
+      "repo": {
+        "root": "$WORKSPACE",
+        "remote": "",
+        "branch": "feature/flowgate-onboarding-2026-12-31",
+        "provider": "Git"
+      },
+      "pinsFile": "docs/audits/aios-container-github-pins-2026-12-31/pins/flowgate.json"
+    },
+    {
+      "id": "deepseek-harness-fork",
+      "name": "deepseek-harness (fork repository)",
+      "key": "repo:glaude-gode-harness/deepseek-harness@c66d0951286d8351e85186dc50d660ae2703ba4c",
+      "repo": {
+        "root": "$AIOS_DSH_FORK_ROOT",
+        "remote": "https://github.com/Glaude-Gode-Harness/deepseek-harness.git",
+        "branch": "master",
+        "provider": "Git"
+      },
+      "pinsFile": "docs/audits/aios-container-github-pins-2026-12-31/pins/deepseek-harness.json"
+    }
+  ],
+  "managerContainers": [
+    {
+      "id": "project-manager",
+      "name": "Project Manager",
+      "key": "role:project-manager",
+      "pinsFile": "docs/audits/aios-container-github-pins-2026-12-31/pins/flowgate.json",
+      "connections": ["watchdog"],
+      "policy": {
+        "allowedTools": ["pm_*", "flow_*", "mcp__watchdog__*", "read", "glob", "grep", "todo_write"],
+        "deniedTools": ["mcp__board__*"]
+      },
+      "grants": [
+        { "role": "owner", "level": "manage" },
+        { "role": "admin", "level": "manage" },
+        { "role": "user", "level": "use" }
+      ],
+      "repo": null,
+      "docs": null,
+      "artifacts": [
+        { "path": "docs/containers/PROJECT_MANAGER_CONTAINER.md", "label": "Project Manager Container record" }
+      ]
+    }
+  ],
+  "sources": [
+    "docs/decisions/2026-12-30-super-container-product-bundle.md",
+    "docs/decisions/2026-12-30-container-first-class.md",
+    "docs/decisions/2026-12-30-base-pin-rollback-flowgate.md",
+    "docs/FLOWGATE_AGENT_ACK.md",
+    "docs/containers/PROJECT_MANAGER_CONTAINER.md",
+    "docs/audits/aios-container-github-pins-2026-12-31/README.md",
+    "docs/audits/aios-container-github-pins-2026-12-31/pins/deepseek-harness.json",
+    "docs/audits/aios-container-github-pins-2026-12-31/pins/flowgate.json",
+    "spec/schemas/aios-plugin-distribution/container-record.schema.json",
+    "lib/containers.js",
+    "lib/container-deployment.js",
+    "scripts/container-deploy.mjs"
+  ]
+}

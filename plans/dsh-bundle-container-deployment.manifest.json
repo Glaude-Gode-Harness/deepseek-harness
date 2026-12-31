@@ -1,0 +1,1771 @@
+{
+  "schemaVersion": "2.0",
+  "planId": "aios-plugin-distribution",
+  "title": "DSH Bundle for AI OS Desktop — container deployment, repository fork gate and Project Manager Container (T-922)",
+  "planFile": "plans/dsh-bundle-container-deployment.plan.md",
+  "planType": "implementation",
+  "status": "in_review",
+  "owner": "human:Jason Trindade",
+  "createdAt": "2026-12-31T21:10:00.000Z",
+  "openSourceRepos": [
+    {
+      "name": "deepseek-ai/deepseek-harness",
+      "url": "https://github.com/deepseek-ai/deepseek-harness",
+      "commit": "c66d0951286d8351e85186dc50d660ae2703ba4c",
+      "license": "MIT",
+      "usage": "Pinned upstream repository for the product Super Container and the DSH fork repository child Container: 13 commit-pinned files at c66d0951286d8351e85186dc50d660ae2703ba4c validated by read-only HEAD checks; the local fork remote is Glaude-Gode-Harness/deepseek-harness. No source code is copied into this slice; pins only."
+    },
+    {
+      "name": "ChthollyWn/dsh-flowgate",
+      "url": "https://github.com/ChthollyWn/dsh-flowgate",
+      "commit": "0ac2d48f3dedbc655e29f9f9ffadc449fcea5384",
+      "license": "MIT",
+      "usage": "Pinned FlowGate 0.1.0 source: 16 commit-pinned files on the workspace repository child Container and on the Project Manager role Container; the pinned FlowGate host runs DSH 0.2.1-rc.5. No FlowGate source is copied into this slice; pins only."
+    }
+  ],
+  "apiDocs": [
+    {
+      "title": "DSH 0.4.0-rc.1 bundle, metadata and market contract",
+      "kind": "external",
+      "path": "research/aios-plugin-distribution/pinned/dsh-bundle-market-contract.md",
+      "localPath": "research/aios-plugin-distribution/pinned/dsh-bundle-market-contract.md",
+      "version": "0.4.0-rc.1",
+      "versionPin": "DSH 0.4.0-rc.1 installed runtime; dsh-package-manifest, dsh-app-boot, dsh-plugin-manager, dsh-plugin-detail, dsh-plugin-market and dsh-plugin-market-index source inspection",
+      "retrievedAt": "2026-12-29",
+      "section": "Bundle/profile, engines.dsh, locale/detail/icon, format-1 registry and policy-vs-enforcement",
+      "capabilityIds": [
+        "CAP-BUNDLE-PATCH",
+        "CAP-ENGINES",
+        "CAP-META-DETAIL",
+        "CAP-MARKET-INDEX",
+        "CAP-PACKAGING-POLICY",
+        "CAP-DSH-STORAGE-DOMAIN",
+        "CAP-DSH-SESSIONS",
+        "CAP-DSH-WORKSPACES",
+        "CAP-DSH-MCP-CONNECTIONS",
+        "CAP-DSH-CREDENTIAL-TEMPLATES",
+        "CAP-DSH-TOOL-GUARD",
+        "CAP-DSH-TOOL-REGISTRY",
+        "CAP-DSH-CONNECTION-FETCH"
+      ],
+      "status": "VERIFIED",
+      "note": "Pinned local note; the source was the installed runtime, not a web page."
+    },
+    {
+      "title": "dsh-bundles format-1 index and pin pattern",
+      "kind": "external",
+      "path": "research/aios-plugin-distribution/pinned/dsh-bundles-pattern.md",
+      "localPath": "research/aios-plugin-distribution/pinned/dsh-bundles-pattern.md",
+      "version": "commit acac3e77d723a812a0654bac5dc36ae05e5c003d",
+      "versionPin": "commit acac3e77d723a812a0654bac5dc36ae05e5c003d",
+      "commit": "acac3e77d723a812a0654bac5dc36ae05e5c003d",
+      "retrievedAt": "2026-12-29",
+      "section": "Observed index/bundle layout and dirty working-tree divergence",
+      "capabilityIds": [
+        "CAP-REGISTRY-PATTERN"
+      ],
+      "status": "VERIFIED",
+      "note": "Local read-only reference; no code copied or installed."
+    },
+    {
+      "kind": "external",
+      "path": "research/aios-plugin-distribution/pinned/flowgate-compat-0.1.0.md",
+      "localPath": "research/aios-plugin-distribution/pinned/flowgate-compat-0.1.0.md",
+      "title": "FlowGate DSH 0.4 compatibility snapshot",
+      "versionPin": "commit 0ac2d48f3dedbc655e29f9f9ffadc449fcea5384; version 0.1.0; engines.dsh >=0.2.1-rc.5 <0.3.0",
+      "retrievedAt": "2026-12-30",
+      "capabilityIds": [
+        "CAP-FLOWGATE-COMPAT"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "title": "Pinned DSH 0.4.0-rc.1 container grounding source",
+      "kind": "external",
+      "path": "research/aios-plugin-distribution/pinned/dsh-0.4.0-rc.1-container-grounding.md",
+      "localPath": "research/aios-plugin-distribution/pinned/dsh-0.4.0-rc.1-container-grounding.md",
+      "version": "0.4.0-rc.1",
+      "versionPin": "tag dsh-v0.4.0-rc.1, commit a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "commit": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "retrievedAt": "2026-12-31",
+      "section": "Pinned DSH 0.4.0-rc.1 source excerpts (31) for storage domain, sessions, workspaces, MCP connections, credential templates, tool guard, tool registry and connection.fetch",
+      "capabilityIds": [
+        "CAP-DSH-STORAGE-DOMAIN",
+        "CAP-DSH-SESSIONS",
+        "CAP-DSH-WORKSPACES",
+        "CAP-DSH-MCP-CONNECTIONS",
+        "CAP-DSH-CREDENTIAL-TEMPLATES",
+        "CAP-DSH-TOOL-GUARD",
+        "CAP-DSH-TOOL-REGISTRY",
+        "CAP-DSH-CONNECTION-FETCH"
+      ],
+      "status": "VERIFIED",
+      "note": "Pinned source snapshot used by scripts/harness-grounding-gate.mjs to verify every dsh-contract quote; repository-relative, no host path stored."
+    },
+    {
+      "title": "AI OS desktop shell API contract — hardened fork_repo and container deployment",
+      "kind": "contract",
+      "path": "spec/desktop-shell-api.json",
+      "version": "shell contract 2026-12-31 (T-922)",
+      "versionPin": "repository spec/desktop-shell-api.json at the T-922 revision; shellExperience.containers.route, forkRepoContract and containerDeployment",
+      "retrievedAt": "2026-12-31",
+      "status": "VERIFIED",
+      "capabilityIds": [
+        "ENT-CONTAINER",
+        "FLD-CONTAINER-ID"
+      ]
+    },
+    {
+      "title": "Container deployment manifest schema (aios.container-deployment/1)",
+      "kind": "contract",
+      "path": "spec/schemas/aios-plugin-distribution/container-deployment-manifest.schema.json",
+      "version": "1",
+      "versionPin": "JSON Schema draft 2020-12; T-922 deployment manifest incl. optional managerContainers",
+      "retrievedAt": "2026-12-31",
+      "status": "VERIFIED",
+      "capabilityIds": [
+        "ENT-CONTAINER",
+        "FLD-CONTAINER-ID",
+        "FLD-CONTAINER-BINDINGS"
+      ]
+    },
+    {
+      "title": "Container deployment artifact schema (aios.container-deployment-artifact/1)",
+      "kind": "contract",
+      "path": "spec/schemas/aios-plugin-distribution/container-deployment-artifact.schema.json",
+      "version": "1",
+      "versionPin": "JSON Schema draft 2020-12; T-922 deployment artifact with self-digest and managerContainers",
+      "retrievedAt": "2026-12-31",
+      "status": "VERIFIED",
+      "capabilityIds": [
+        "ENT-CONTAINER",
+        "FLD-CONTAINER-STATUS",
+        "FLD-CONTAINER-GRANTS"
+      ]
+    },
+    {
+      "title": "fork_repo request schema",
+      "kind": "contract",
+      "path": "spec/schemas/aios-plugin-distribution/fork-repo-request.schema.json",
+      "version": "1",
+      "versionPin": "JSON Schema draft 2020-12; POST /api/aios-containers action fork_repo request",
+      "retrievedAt": "2026-12-31",
+      "status": "VERIFIED",
+      "capabilityIds": [
+        "ENT-CONTAINER",
+        "FLD-CONTAINER-ID",
+        "CAP-DSH-CONNECTION-FETCH"
+      ]
+    },
+    {
+      "title": "fork_repo response schema",
+      "kind": "contract",
+      "path": "spec/schemas/aios-plugin-distribution/fork-repo-response.schema.json",
+      "version": "1",
+      "versionPin": "JSON Schema draft 2020-12; fork_repo success response and denial error envelope",
+      "retrievedAt": "2026-12-31",
+      "status": "VERIFIED",
+      "capabilityIds": [
+        "ENT-CONTAINER",
+        "FLD-CONTAINER-STATUS",
+        "CAP-DSH-TOOL-GUARD"
+      ]
+    },
+    {
+      "title": "Committed deployment manifest (DSH Bundle for AI OS Desktop)",
+      "kind": "contract",
+      "path": "docs/containers/dsh-bundle-aios-desktop.manifest.json",
+      "version": "aios.container-deployment/1",
+      "versionPin": "committed manifest at base 8f24fcfb working tree; managerContainers landed",
+      "retrievedAt": "2026-12-31",
+      "status": "VERIFIED",
+      "capabilityIds": [
+        "ENT-CONTAINER",
+        "FLD-CONTAINER-BINDINGS"
+      ]
+    },
+    {
+      "title": "Committed deployment artifact (DSH Bundle for AI OS Desktop)",
+      "kind": "contract",
+      "path": "docs/containers/dsh-bundle-aios-desktop.container-artifact.json",
+      "version": "aios.container-deployment-artifact/1",
+      "versionPin": "committed artifact digest d91899c527f073d522811e5d3326ee7e7159839c33220f6a90a36143b3437544",
+      "retrievedAt": "2026-12-31",
+      "status": "VERIFIED",
+      "capabilityIds": [
+        "ENT-CONTAINER",
+        "FLD-CONTAINER-STATUS"
+      ]
+    },
+    {
+      "title": "T-922 deployment projection migration",
+      "kind": "contract",
+      "path": "spec/schemas/aios-plugin-distribution/migrations/0003_container_deployment.sql",
+      "version": "0003",
+      "versionPin": "derived SQLite forward migration; never authoritative",
+      "retrievedAt": "2026-12-31",
+      "status": "VERIFIED",
+      "capabilityIds": [
+        "ENT-CONTAINER",
+        "FLD-CONTAINER-STATUS"
+      ]
+    },
+    {
+      "title": "T-922 deployment projection rollback",
+      "kind": "contract",
+      "path": "spec/schemas/aios-plugin-distribution/migrations/0003_container_deployment.rollback.sql",
+      "version": "0003",
+      "versionPin": "derived SQLite rollback migration; leaves 0 application tables",
+      "retrievedAt": "2026-12-31",
+      "status": "VERIFIED",
+      "capabilityIds": [
+        "ENT-CONTAINER",
+        "FLD-CONTAINER-STATUS"
+      ]
+    },
+    {
+      "title": "Container record schema (aios.container/1)",
+      "kind": "contract",
+      "path": "spec/schemas/aios-plugin-distribution/container-record.schema.json",
+      "version": "1",
+      "versionPin": "JSON Schema draft 2020-12; aios.container/1 normalized record",
+      "retrievedAt": "2026-12-31",
+      "status": "VERIFIED",
+      "capabilityIds": [
+        "ENT-CONTAINER",
+        "FLD-CONTAINER-ID",
+        "FLD-CONTAINER-STATUS"
+      ]
+    }
+  ],
+  "validationMethod": {
+    "commands": [
+      "node scripts/plan-gate.mjs",
+      "node scripts/verify.mjs",
+      "node scripts/harness-grounding-gate.mjs",
+      "node scripts/security-structure-check.mjs --gate",
+      "node --test --test-isolation=none test/container-schemas.test.mjs",
+      "node --test --test-isolation=none test/container-deployment.test.mjs",
+      "node --test --test-isolation=none test/container-artifact.test.mjs",
+      "node --test --test-isolation=none test/container-deployment.test.mjs test/container-artifact.test.mjs",
+      "npm run container:test",
+      "node scripts/container-deploy.mjs status",
+      "node scripts/container-deploy.mjs plan",
+      "node scripts/container-deploy.mjs fork-check --container cnt_ac9da952e2f2",
+      "node scripts/container-artifact.mjs verify",
+      "node scripts/update-artifact.mjs check",
+      "npm pack --dry-run --json"
+    ],
+    "checks": [
+      "The plan manifest and all six plans validate against spec/plan-manifest.schema.json; dsh-bundle-container-deployment.manifest.json is PASS with schemaGate MISSING and documentationGate MISSING honestly listed as open.",
+      "The real deployment manifest and real deployment artifact conform to the authoritative draft 2020-12 schemas; malformed/unsafe variants are rejected; artifact digest recomputes (d91899c5…).",
+      "The real builder driven by the real manifest produces a conforming artifact including the Project Manager role Container with watchdog-only connection, allow/deny policy, grants, 16 FlowGate pins and manager membership.",
+      "fork_repo request/response fixtures validate; the real gate requires an explicit target and ignores caller override fields; real denial messages match the forkDenialError pattern.",
+      "Migration 0003 applies on node:sqlite, accepts rows derived from the real manifest/artifact/fork fixtures, enforces CHECK/foreign-key guards and rolls back to zero application tables.",
+      "Container suites pass: deployment 12/12, artifact 5/5, schema 9/9, npm run container:test 60/60; verify, grounding 119/119, structure gate 0 workspace-blocking, update-artifact 8/8 and container-artifact verify 7 revisions/3 containers pass.",
+      "Live deployment status: store revision 13, four noop actions, artifact bundle and desktop ok with equal digest d91899c5…; no owner acceptance is claimed."
+    ],
+    "evidence": [
+      "Citation appendix rows C-01..C-13 in plans/dsh-bundle-container-deployment.plan.md, re-run by the independent reviewer on the reviewed tree.",
+      "docs/containers/evidence/pm-container-plan.txt, pm-container-deploy.txt, pm-container-status.txt, pm-container-tests.txt, pm-container-security-gate.txt, fork-gate.txt, artifact-ledger-verify.txt.",
+      "docs/containers/dsh-bundle-aios-desktop.container-artifact.json (self-digest) and the live status output; the fresh independent completed-work review record when it exists (not yet recorded)."
+    ]
+  },
+  "completionValidation": {
+    "commands": [
+      "node scripts/plan-gate.mjs",
+      "node scripts/verify.mjs",
+      "node scripts/harness-grounding-gate.mjs",
+      "node scripts/security-structure-check.mjs --gate",
+      "node --test --test-isolation=none test/container-schemas.test.mjs",
+      "node --test --test-isolation=none test/container-deployment.test.mjs",
+      "node --test --test-isolation=none test/container-artifact.test.mjs",
+      "node --test --test-isolation=none test/container-deployment.test.mjs test/container-artifact.test.mjs",
+      "npm run container:test",
+      "node scripts/container-deploy.mjs status",
+      "node scripts/container-deploy.mjs plan",
+      "node scripts/container-deploy.mjs fork-check --container cnt_ac9da952e2f2",
+      "node scripts/container-artifact.mjs verify",
+      "node scripts/update-artifact.mjs check",
+      "npm pack --dry-run --json"
+    ],
+    "checks": [
+      "The plan manifest and all six plans validate against spec/plan-manifest.schema.json; dsh-bundle-container-deployment.manifest.json is PASS with schemaGate MISSING and documentationGate MISSING honestly listed as open.",
+      "The real deployment manifest and real deployment artifact conform to the authoritative draft 2020-12 schemas; malformed/unsafe variants are rejected; artifact digest recomputes (d91899c5…).",
+      "The real builder driven by the real manifest produces a conforming artifact including the Project Manager role Container with watchdog-only connection, allow/deny policy, grants, 16 FlowGate pins and manager membership.",
+      "fork_repo request/response fixtures validate; the real gate requires an explicit target and ignores caller override fields; real denial messages match the forkDenialError pattern.",
+      "Migration 0003 applies on node:sqlite, accepts rows derived from the real manifest/artifact/fork fixtures, enforces CHECK/foreign-key guards and rolls back to zero application tables.",
+      "Container suites pass: deployment 12/12, artifact 5/5, schema 9/9, npm run container:test 60/60; verify, grounding 119/119, structure gate 0 workspace-blocking, update-artifact 8/8 and container-artifact verify 7 revisions/3 containers pass.",
+      "Live deployment status: store revision 13, four noop actions, artifact bundle and desktop ok with equal digest d91899c5…; no owner acceptance is claimed."
+    ],
+    "evidence": [
+      "Citation appendix rows C-01..C-13 in plans/dsh-bundle-container-deployment.plan.md, re-run by the independent reviewer on the reviewed tree.",
+      "docs/containers/evidence/pm-container-plan.txt, pm-container-deploy.txt, pm-container-status.txt, pm-container-tests.txt, pm-container-security-gate.txt, fork-gate.txt, artifact-ledger-verify.txt.",
+      "docs/containers/dsh-bundle-aios-desktop.container-artifact.json (self-digest) and the live status output; the fresh independent completed-work review record when it exists (not yet recorded)."
+    ]
+  },
+  "planReview": {
+    "gate": "plan-review",
+    "reviewerRole": "independent plan reviewer who is neither the author nor the repairer",
+    "resultPath": ".review/gate-result-dsh-bundle-container-deployment-plan.json",
+    "checklist": "review_gate_contract plan-review checklist 1.1 including REP-018–REP-029",
+    "checklistVersion": "1.1",
+    "revision": 1,
+    "reviewerIdentity": "pending — no independent plan review of this new plan package is recorded yet; the prior completed-work record .review/gate-result.json is FAIL and is not a plan review"
+  },
+  "relatedBoard": {
+    "goalId": "G-216",
+    "taskIds": [
+      "T-922"
+    ]
+  },
+  "research": {
+    "index": "research/aios-plugin-distribution/research.md",
+    "provenance": "research/aios-plugin-distribution/provenance.json",
+    "openQuestions": "research/aios-plugin-distribution/open-questions.json",
+    "artifacts": [
+      {
+        "kind": "landscape",
+        "path": "research/aios-plugin-distribution/01-landscape.md",
+        "note": "Landscape reused from the plugin-distribution research bundle; plan id shares spec/schemas/aios-plugin-distribution."
+      },
+      {
+        "kind": "oss",
+        "path": "research/aios-plugin-distribution/02-oss.md",
+        "note": "OSS reference pattern (dsh-bundles) reused unchanged."
+      },
+      {
+        "kind": "schemas",
+        "path": "research/aios-plugin-distribution/03-specs/schemas/README.md",
+        "note": "Schema derivation map; the four T-922 schemas are additionally grounded by PROV comments to the same provenance entries."
+      },
+      {
+        "kind": "capabilities",
+        "path": "research/aios-plugin-distribution/04-capabilities.md",
+        "note": "Verified DSH, reference and container capabilities."
+      },
+      {
+        "kind": "qualification",
+        "path": "research/aios-plugin-distribution/05-qualification.md",
+        "note": "Adopt/adapt/reject decisions, limits and owner decisions."
+      },
+      {
+        "kind": "external-dependencies",
+        "path": "research/aios-plugin-distribution/external-dependencies.json",
+        "note": "Canonical external-dependencies register for the pinned DSH contract, dsh-bundles reference, FlowGate compatibility and DSH 0.4.0-rc.1 grounding."
+      }
+    ],
+    "gates": {
+      "documentationGate": {
+        "decision": "MISSING",
+        "note": "T-922 plan documentation gate is pending the fresh independent review. The reused research bundle carries a separate independent documentation pass for the plugin-distribution plan at .review/gate-result-aios-plugin-distribution-documentation.json (reviewer documentation-gate-reviewer, checkedAt 2026-12-30); that is not a T-922 gate. Engine validation evidence lives in schemaRefs.migrations[0].engineEvidence."
+      }
+    }
+  },
+  "schemaRefs": {
+    "entities": [
+      {
+        "name": "DeploymentManifest",
+        "jsonSchema": "spec/schemas/aios-plugin-distribution/container-deployment-manifest.schema.json",
+        "tables": [
+          "container_deployments"
+        ],
+        "researchEntries": [
+          "ENT-CONTAINER",
+          "ENT-CONTAINERS-DOC",
+          "FLD-CONTAINER-ID",
+          "FLD-CONTAINER-STATUS",
+          "FLD-CONTAINER-BINDINGS",
+          "FLD-CONTAINER-POLICY",
+          "FLD-CONTAINER-GRANTS",
+          "CAP-DSH-STORAGE-DOMAIN",
+          "CAP-DSH-MCP-CONNECTIONS",
+          "CON-CONTAINER-DSH-GROUNDING"
+        ]
+      },
+      {
+        "name": "DeploymentArtifact",
+        "jsonSchema": "spec/schemas/aios-plugin-distribution/container-deployment-artifact.schema.json",
+        "tables": [
+          "container_deployment_artifacts"
+        ],
+        "researchEntries": [
+          "ENT-CONTAINER",
+          "ENT-CONTAINERS-DOC",
+          "FLD-CONTAINER-ID",
+          "FLD-CONTAINER-STATUS",
+          "FLD-CONTAINER-BINDINGS",
+          "FLD-CONTAINER-GRANTS",
+          "CAP-DSH-STORAGE-DOMAIN",
+          "CAP-DSH-WORKSPACES",
+          "CAP-DSH-SESSIONS",
+          "CAP-DSH-MCP-CONNECTIONS",
+          "CON-CONTAINER-DSH-GROUNDING"
+        ]
+      },
+      {
+        "name": "ForkRepoRequest",
+        "jsonSchema": "spec/schemas/aios-plugin-distribution/fork-repo-request.schema.json",
+        "tables": [
+          "container_fork_requests"
+        ],
+        "researchEntries": [
+          "ENT-CONTAINER",
+          "FLD-CONTAINER-ID",
+          "FLD-CONTAINER-BINDINGS",
+          "CAP-DSH-CONNECTION-FETCH",
+          "CAP-DSH-TOOL-GUARD",
+          "CON-CONTAINER-DSH-GROUNDING"
+        ]
+      },
+      {
+        "name": "ForkRepoResponse",
+        "jsonSchema": "spec/schemas/aios-plugin-distribution/fork-repo-response.schema.json",
+        "tables": [
+          "container_fork_responses"
+        ],
+        "researchEntries": [
+          "ENT-CONTAINER",
+          "ENT-CONTAINERS-DOC",
+          "FLD-CONTAINER-ID",
+          "FLD-CONTAINER-STATUS",
+          "FLD-CONTAINER-BINDINGS",
+          "CAP-DSH-CONNECTION-FETCH",
+          "CAP-DSH-TOOL-GUARD",
+          "CON-CONTAINER-DSH-GROUNDING"
+        ]
+      }
+    ],
+    "migrations": [
+      {
+        "path": "spec/schemas/aios-plugin-distribution/migrations/0003_container_deployment.sql",
+        "rollbackPath": "spec/schemas/aios-plugin-distribution/migrations/0003_container_deployment.rollback.sql",
+        "engine": "node:sqlite (Node v24.6.0; local derived T-922 deployment projection, never authoritative)",
+        "engineEvidence": "node --test --test-isolation=none test/container-schemas.test.mjs -> tests 9, pass 9, fail 0 (exit 0). Migration subtest: forward SQL creates container_deployments, container_deployment_artifacts, container_fork_requests, container_fork_responses; rows derived from the real manifest, real artifact and real fork gate denial insert with counts 1/1/1/1; CHECK rejects ../escape.json and schema aios.container-deployment/2; FK rejects an orphan response; rollback leaves 0 application tables on the real node:sqlite engine. Dependency-free subset validator, not a full draft 2020-12 engine; independent schemaGate review pending (schemaGate MISSING).",
+        "researchEntries": [
+          "ENT-CONTAINER",
+          "ENT-CONTAINERS-DOC",
+          "FLD-CONTAINER-ID",
+          "FLD-CONTAINER-STATUS",
+          "FLD-CONTAINER-BINDINGS"
+        ]
+      }
+    ],
+    "schemaGate": {
+      "decision": "MISSING",
+      "note": "Independent schemaGate review of the four new T-922 schemas (deployment manifest, deployment artifact, fork_repo request, fork_repo response) and migration 0003 is pending the fresh independent review; the engine validation evidence is recorded in migrations[0].engineEvidence. No schema-gate pass is claimed."
+    }
+  },
+  "design": {
+    "workflows": [
+      {
+        "id": "W1",
+        "name": "Deployment reconcile and artifact publish",
+        "entrypoint": "node scripts/container-deploy.mjs deploy",
+        "steps": [
+          "load store and expected revision",
+          "backupStore copies aios_containers.json and the desktop artifact",
+          "planContainerDeployment computes super/repository/manager actions",
+          "applyContainerDeployment reconciles Super Container, repository children and manager children",
+          "verifyTargets runs read-only GitHub HEAD checks for unvalidated pins",
+          "saveStore re-reads and saves with expected-revision check (temp write + rename)",
+          "buildDeploymentArtifact builds the self-digested artifact from the store and the value-free shared DSH summary",
+          "writeArtifact backs up existing artifacts and writes bundle + desktop copies",
+          "status verifies all-noop plan and equal digests"
+        ],
+        "invariants": [
+          "plan/status/fork-check are read-only",
+          "second deploy is all-noop on the store",
+          "artifact self-digest recomputes",
+          "writes stay under docs/containers/ and $DSH_HOME/aios/containers/"
+        ],
+        "failureModes": [
+          "invalid manifest or unsafe artifactPath",
+          "store revision changed before save (CAS refusal)",
+          "unvalidated GitHub pins",
+          "artifact write fails after saveStore (partial failure; no automatic store rollback; re-run artifact/deploy or restore backup)"
+        ],
+        "diagramIds": [
+          "D-1",
+          "D-2",
+          "D-3",
+          "D-4"
+        ]
+      },
+      {
+        "id": "W2",
+        "name": "Repository fork admission gate",
+        "entrypoint": "POST /api/aios-containers action fork_repo | node scripts/container-deploy.mjs fork-check",
+        "steps": [
+          "resolve acting principal; route requires containerId and management permission",
+          "normalizeForkTarget keeps only explicit target fields (repo/cwd/root/remote/branch/provider)",
+          "evaluateRepoForkGate: explicit target, registered active child, principal/manage, Super Container parent active, parent and child GitHub pins valid, target match, shared connections bound, artifact referenced by both",
+          "on allow applyContainerChange fork_repo records target/branch and revision +1, adding the artifact reference if absent",
+          "fork-admit backs up the store then saves with expected-revision check"
+        ],
+        "invariants": [
+          "explicit repository target required",
+          "request override fields requiredConnections/artifactPath/principal are never forwarded and never weaken the gate",
+          "artifact path fixed to docs/containers/dsh-bundle-aios-desktop.container-artifact.json",
+          "required connections derived from the parent Super Container"
+        ],
+        "failureModes": [
+          "CONTAINER-REPO-FORK-DENIED",
+          "CONTAINER-REPO-FORK-UNREGISTERED",
+          "CONTAINER-REPO-FORK-DSH-DATA-UNBOUND",
+          "CONTAINER-REPO-FORK-ARTIFACT-MISSING",
+          "CONTAINER-ACCESS-DENIED / CONTAINER-PRINCIPAL-UNRESOLVED",
+          "CONTAINER-PAUSED / CONTAINER-CLOSED / CONTAINER-SUPER-CONTAINER-INACTIVE",
+          "CONTAINER-GITHUB-PINS-* / CONTAINER-SUPER-CONTAINER-PINS-INVALID"
+        ],
+        "diagramIds": [
+          "D-1",
+          "D-2",
+          "D-5"
+        ]
+      },
+      {
+        "id": "W3",
+        "name": "Partial-failure recovery and rollback",
+        "entrypoint": "node scripts/container-deploy.mjs artifact | deploy | restore recorded store backup",
+        "steps": [
+          "detect artifact write failure after saveStore",
+          "re-run artifact (build+write from saved store, no store change) or re-run deploy (all-noop on store, then rebuild+write)",
+          "alternatively restore the recorded store backup and reload the Host",
+          "verify with status",
+          "roll back derived migration 0003 with the rollback SQL (0 application tables)"
+        ],
+        "invariants": [
+          "no automatic rollback of a saved store",
+          "backups are kept per run",
+          "artifact ledger is append-only and never rewritten",
+          "migration rollback leaves zero application tables"
+        ],
+        "failureModes": [
+          "artifact write error (disk/permission/verify)",
+          "backup missing",
+          "store changed between retries (CAS refusal)",
+          "Host still holding pre-change in-memory state"
+        ],
+        "diagramIds": [
+          "D-3",
+          "D-4"
+        ]
+      }
+    ],
+    "diagrams": [
+      {
+        "id": "D-1",
+        "kind": "context",
+        "type": "mermaid",
+        "caption": "Component and context view: CLI, deployment manifest/artifact, DSH store, Host route/guard, fork gate, Project Manager role Container and shared desktop DSH data",
+        "workflowIds": [
+          "W1",
+          "W2"
+        ],
+        "anchor": "Component and context view",
+        "path": "docs/containers/DSH_BUNDLE_CONTAINER_PLAN.md"
+      },
+      {
+        "id": "D-2",
+        "kind": "dataflow",
+        "type": "mermaid",
+        "caption": "Data and control flow from manifest/pins/live store to reconciled Containers, self-digested artifact and the partial-failure recovery branch",
+        "workflowIds": [
+          "W1",
+          "W2"
+        ],
+        "anchor": "Data and control flow",
+        "path": "docs/containers/DSH_BUNDLE_CONTAINER_PLAN.md"
+      },
+      {
+        "id": "D-3",
+        "kind": "sequence",
+        "type": "mermaid",
+        "caption": "Deployment sequence: backup, reconcile, pin verification, saveStore before writeArtifact, and the partial-failure branch",
+        "workflowIds": [
+          "W1",
+          "W3"
+        ],
+        "anchor": "Sequence and partial-failure path",
+        "path": "docs/containers/DSH_BUNDLE_CONTAINER_PLAN.md"
+      },
+      {
+        "id": "D-4",
+        "kind": "state",
+        "type": "mermaid",
+        "caption": "State transitions: deployment/artifact states including StoreAheadOfArtifact, plus Container lifecycle",
+        "workflowIds": [
+          "W1",
+          "W3"
+        ],
+        "anchor": "State transitions",
+        "path": "docs/containers/DSH_BUNDLE_CONTAINER_PLAN.md"
+      },
+      {
+        "id": "D-5",
+        "kind": "flowchart",
+        "type": "mermaid",
+        "caption": "Fork admission gate decision flow with deny rule ids",
+        "workflowIds": [
+          "W2"
+        ],
+        "anchor": "Fork admission gate decision flow",
+        "path": "docs/containers/DSH_BUNDLE_CONTAINER_PLAN.md"
+      }
+    ],
+    "fileStructure": [
+      {
+        "path": ".review/gate-result-t922-completed-work.json",
+        "action": "create",
+        "responsibility": "Per-target advisory completed-work gate result record (fail record; mirror of .review/gate-result.json).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": ".review/gate-result.json",
+        "action": "modify",
+        "responsibility": "Advisory completed-work gate result (decision fail: 13 repository-engineering blockers + 4 policy/legal sign-offs); prior record, not a pass.",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": ".review/returns-t922/mechanics-reviewer.json",
+        "action": "create",
+        "responsibility": "Independent mechanics reviewer return (prior advisory round).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": ".review/returns-t922/merged-result.json",
+        "action": "create",
+        "responsibility": "Merged advisory review result (prior round).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": ".review/returns-t922/policy-router.json",
+        "action": "create",
+        "responsibility": "Policy router return: 4 policy/legal items routed to the owner (POL-001/002/006/007).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": ".review/returns-t922/repository-reviewer.json",
+        "action": "create",
+        "responsibility": "Independent repository reviewer return: 13 blocker findings recorded.",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": ".review/returns-t922/security-reviewer.json",
+        "action": "create",
+        "responsibility": "Independent security reviewer return (7/7 pass).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "README.md",
+        "action": "modify",
+        "responsibility": "Root README T-922 container deployment references (API/state parity).",
+        "requirements": [
+          "REQ-008"
+        ]
+      },
+      {
+        "path": "docs/DEVELOPER_API.md",
+        "action": "modify",
+        "responsibility": "Developer API guide: deployment CLI/module text added in the T-922 change; root must review for hardened fork_repo + schemas (not edited by this plan author).",
+        "requirements": [
+          "REQ-008"
+        ]
+      },
+      {
+        "path": "docs/PROJECT_BOARD_SOURCE_OF_TRUTH.md",
+        "action": "create",
+        "responsibility": "Local project board source-of-truth note (local P-22 board authoritative; remote board MCP mirror disabled), cited by the Project Manager Container record.",
+        "requirements": [
+          "REQ-006"
+        ]
+      },
+      {
+        "path": "docs/WATCHDOG.md",
+        "action": "modify",
+        "responsibility": "Watchdog provider/runner status documentation update (owner-approved 2026-12-31 profile change; separate in-progress Watchdog work, collected here only for change-set reconciliation; not edited by this plan author).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "docs/containers/DSH_BUNDLE_CONTAINER_PLAN.md",
+        "action": "create",
+        "responsibility": "Engineering deployment plan: REQ ids, component/context/dataflow/sequence/state/error-retry model, Mermaid D-1..D-5 with %% anchors, requirement-to-test matrix, journey map, roles/skills, acceptance revision log.",
+        "requirements": [
+          "REQ-008"
+        ]
+      },
+      {
+        "path": "docs/containers/PROJECT_MANAGER_CONTAINER.md",
+        "action": "create",
+        "responsibility": "Project Manager role Container record: purpose, live record, connections/policy/grants rationale, FlowGate/local-board boundary, deployment/verification and honest limits.",
+        "requirements": [
+          "REQ-006"
+        ]
+      },
+      {
+        "path": "docs/containers/README.md",
+        "action": "create",
+        "responsibility": "Deployment record: status/section pointers, live store and PM facts, verification evidence table, review status (prior FAIL, fresh review pending), limits.",
+        "requirements": [
+          "REQ-008"
+        ]
+      },
+      {
+        "path": "docs/containers/dsh-bundle-aios-desktop.container-artifact.json",
+        "action": "create",
+        "responsibility": "Portable deployment artifact aios.container-deployment-artifact/1 (self-digest d91899c5…; bundle copy equal to desktop copy; includes managerContainers).",
+        "requirements": [
+          "REQ-002",
+          "REQ-007"
+        ]
+      },
+      {
+        "path": "docs/containers/dsh-bundle-aios-desktop.manifest.json",
+        "action": "create",
+        "responsibility": "Deployment manifest aios.container-deployment/1: product/bundle/sharedDshData/superContainer/repositoryContainers/managerContainers/sources.",
+        "requirements": [
+          "REQ-001"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/artifact-ledger-verify.txt",
+        "action": "create",
+        "responsibility": "Captured container-artifact.mjs verify output (7 revisions, 3 containers).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/clean-install.txt",
+        "action": "create",
+        "responsibility": "Clean-install parity evidence (branch contents, ignores, pinned FlowGate, profile structure).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/compat-0.2.1.txt",
+        "action": "create",
+        "responsibility": "FlowGate 0.1.0 / DSH 0.2.1-rc.5 compatibility and clean-install separation evidence.",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/container-tests.txt",
+        "action": "create",
+        "responsibility": "Historical container test output (55 pass at the pre-PM T-922 round).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/fork-gate.txt",
+        "action": "create",
+        "responsibility": "Live fork-check evidence: ALLOW/ALLOW, missing-target DENY exit 1, unregistered DENY exit 1.",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/grounding-gate.txt",
+        "action": "create",
+        "responsibility": "Harness grounding gate output (119/119 paths).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/live-status.json",
+        "action": "create",
+        "responsibility": "Historical pre-PM live status capture (store revision 11, artifact digest 34397658…).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/npm-pack-dry-run.json",
+        "action": "create",
+        "responsibility": "Historical npm pack dry-run capture (467 files at the pre-PM round).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/plan-gate-pre-existing.txt",
+        "action": "create",
+        "responsibility": "Historical pre-remediation plan-gate transcript (104 findings); superseded by current PASS, kept as history only.",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/pm-container-deploy.txt",
+        "action": "create",
+        "responsibility": "PM deploy + idempotency evidence (create cnt_c1a0eae3bd58, store rev 11→13, 16/16 pins HEAD-verified, backups).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/pm-container-plan.txt",
+        "action": "create",
+        "responsibility": "PM pre-deploy read-only plan against the revision-11 backup (3 noop + create manager-container Project Manager).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/pm-container-security-gate.txt",
+        "action": "create",
+        "responsibility": "Security/structure gate output after PM deployment (PASS, 0 workspace-blocking, 15 pre-existing owner/host links).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/pm-container-status.txt",
+        "action": "create",
+        "responsibility": "PM post-deploy status (rev 13, four noop, artifact bundle/desktop ok, digest d91899c5…, ledger verify).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/pm-container-tests.txt",
+        "action": "create",
+        "responsibility": "Focused 17/17 and npm run container:test 60/60 test output after PM work.",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/structure-gate.txt",
+        "action": "create",
+        "responsibility": "Historical structure gate capture (PASS, 0 workspace-blocking, 15 owner/host links).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/update-artifact-check.txt",
+        "action": "create",
+        "responsibility": "update-artifact check output (PASS 8 artifacts).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/verify-script.txt",
+        "action": "create",
+        "responsibility": "node scripts/verify.mjs PASS output.",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "index.js",
+        "action": "modify",
+        "responsibility": "Host route POST /api/aios-containers: manage permission, fork_repo field allowlist (overrides ignored), snapshot + action response.",
+        "requirements": [
+          "REQ-003"
+        ]
+      },
+      {
+        "path": "lib/container-artifact.js",
+        "action": "modify",
+        "responsibility": "Observed container artifact snapshots: kind/parent/github/githubValidation/access; super-container/repo-container classification; honest recordGaps; PM classified container/unclassified (observed).",
+        "requirements": [
+          "REQ-006",
+          "REQ-007"
+        ]
+      },
+      {
+        "path": "lib/container-deployment.js",
+        "action": "create",
+        "responsibility": "Manifest validation, plan/apply reconcile (super/repository/manager Containers), artifact build/verify/self-digest, value-free shared DSH summary.",
+        "requirements": [
+          "REQ-001",
+          "REQ-002",
+          "REQ-004",
+          "REQ-005",
+          "REQ-006"
+        ]
+      },
+      {
+        "path": "lib/containers.js",
+        "action": "modify",
+        "responsibility": "Container model, evaluateRepoForkGate, fork_repo action and deny rule ids, normalizeForkTarget, fixed container artifact path.",
+        "requirements": [
+          "REQ-003"
+        ]
+      },
+      {
+        "path": "package.json",
+        "action": "modify",
+        "responsibility": "Scripts: check additions, container:test, container:plan/deploy/status/artifact/fork-check; no dependency added.",
+        "requirements": [
+          "TOOLING"
+        ]
+      },
+      {
+        "path": "plans/aios-plugin-distribution.manifest.json",
+        "action": "modify",
+        "responsibility": "Existing plugin-distribution plan manifest: review-ledger reference-snapshot sweep declaration + changed-path acknowledgement (root integration; not edited by this plan author).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "plans/aios-plugin-distribution.plan.md",
+        "action": "modify",
+        "responsibility": "Existing plugin-distribution plan: changed-path evidence references for the review-ledger sweep (root integration).",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "plans/dsh-bundle-container-deployment.manifest.json",
+        "action": "create",
+        "responsibility": "SchemaVersion 2.0 plan manifest validated by scripts/plan-gate.mjs.",
+        "requirements": [
+          "REQ-008",
+          "TOOLING"
+        ]
+      },
+      {
+        "path": "plans/dsh-bundle-container-deployment.plan.md",
+        "action": "create",
+        "responsibility": "This plan: REQ ids, research, schema-first, systems logic, Mermaid D-1..D-5, behaviour specs, journey map, skills, task cards, acceptance revision log, citation appendix.",
+        "requirements": [
+          "REQ-008"
+        ]
+      },
+      {
+        "path": "research/aios-plugin-distribution/container-dsh-grounding.json",
+        "action": "modify",
+        "responsibility": "Grounding map locators relocated after lib/containers.js edits; grounding gate 119/119 paths.",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": "scripts/container-deploy.mjs",
+        "action": "create",
+        "responsibility": "CLI plan/deploy/artifact/status/fork-check/fork-admit with backups, store CAS, path containment and artifact writes.",
+        "requirements": [
+          "REQ-004",
+          "REQ-007",
+          "REQ-009"
+        ]
+      },
+      {
+        "path": "scripts/review-ledger.mjs",
+        "action": "modify",
+        "responsibility": "Review-ledger reference-snapshot declaration/audit mechanism (review-ledger-fix; root integration).",
+        "requirements": [
+          "TOOLING"
+        ]
+      },
+      {
+        "path": "spec/desktop-shell-api.json",
+        "action": "modify",
+        "responsibility": "Shell API contract: hardened fork_repo route, forkRepoContract, containerDeployment contract and schema references.",
+        "requirements": [
+          "REQ-003"
+        ]
+      },
+      {
+        "path": "spec/schemas/aios-plugin-distribution/container-deployment-artifact.schema.json",
+        "action": "create",
+        "responsibility": "Authoritative draft 2020-12 JSON Schema for aios.container-deployment-artifact/1 incl. optional managerContainers and superContainer membership.",
+        "requirements": [
+          "REQ-002"
+        ]
+      },
+      {
+        "path": "spec/schemas/aios-plugin-distribution/container-deployment-manifest.schema.json",
+        "action": "create",
+        "responsibility": "Authoritative draft 2020-12 JSON Schema for aios.container-deployment/1 incl. optional managerContainers.",
+        "requirements": [
+          "REQ-001"
+        ]
+      },
+      {
+        "path": "spec/schemas/aios-plugin-distribution/fork-repo-request.schema.json",
+        "action": "create",
+        "responsibility": "fork_repo request schema: action + containerId + explicit target required; override fields documented IGNORED.",
+        "requirements": [
+          "REQ-003"
+        ]
+      },
+      {
+        "path": "spec/schemas/aios-plugin-distribution/fork-repo-response.schema.json",
+        "action": "create",
+        "responsibility": "fork_repo success response (snapshot + action/containerId/container) and denial error envelope schemas.",
+        "requirements": [
+          "REQ-003"
+        ]
+      },
+      {
+        "path": "spec/schemas/aios-plugin-distribution/migrations/0003_container_deployment.rollback.sql",
+        "action": "create",
+        "responsibility": "Rollback for migration 0003: drop the 4 derived projection tables; leaves 0 application tables.",
+        "requirements": [
+          "REQ-009"
+        ]
+      },
+      {
+        "path": "spec/schemas/aios-plugin-distribution/migrations/0003_container_deployment.sql",
+        "action": "create",
+        "responsibility": "Derived local SQLite projection migration: 4 tables with CHECK/FK guards; never authoritative.",
+        "requirements": [
+          "REQ-009"
+        ]
+      },
+      {
+        "path": "test/container-artifact.test.mjs",
+        "action": "modify",
+        "responsibility": "Artifact snapshot tests updated: role confidence observed + Project Manager role Container classification.",
+        "requirements": [
+          "REQ-006",
+          "REQ-007"
+        ]
+      },
+      {
+        "path": "test/container-deployment.test.mjs",
+        "action": "create",
+        "responsibility": "Fork gate/action, deployment reconcile, manager Container create/update/artifact, manifest path/manager validation, shared-DSH non-read tests (12).",
+        "requirements": [
+          "REQ-003",
+          "REQ-004",
+          "REQ-005",
+          "REQ-006"
+        ]
+      },
+      {
+        "path": "test/container-schemas.test.mjs",
+        "action": "create",
+        "responsibility": "Schema conformance, real manifest/artifact, builder+PM artifact, fork request/response fixtures, node:sqlite migration proof, API spec contract (9).",
+        "requirements": [
+          "REQ-001",
+          "REQ-002",
+          "REQ-003",
+          "REQ-006",
+          "REQ-008",
+          "REQ-009",
+          "REQ-010"
+        ]
+      },
+      {
+        "path": "test/review-ledger.test.mjs",
+        "action": "modify",
+        "responsibility": "Review-ledger declaration tests (review-ledger-fix).",
+        "requirements": [
+          "TOOLING"
+        ]
+      }
+    ],
+    "moduleMap": [
+      {
+        "module": "lib/container-deployment.js",
+        "responsibility": "Manifest validation, plan/apply reconcile (super/repository/manager), artifact build/verify, value-free shared DSH summary",
+        "requirements": [
+          "REQ-001",
+          "REQ-002",
+          "REQ-004",
+          "REQ-005",
+          "REQ-006"
+        ],
+        "dependsOn": [
+          "lib/containers.js",
+          "lib/github-pins.js",
+          "lib/watchdog-policy.js"
+        ]
+      },
+      {
+        "module": "lib/containers.js",
+        "responsibility": "Container model, applyContainerChange incl. fork_repo, evaluateRepoForkGate, normalizeForkTarget, rule ids",
+        "requirements": [
+          "REQ-003",
+          "REQ-006"
+        ],
+        "dependsOn": [
+          "lib/github-pins.js"
+        ]
+      },
+      {
+        "module": "lib/container-artifact.js",
+        "responsibility": "Observed container snapshots, role classification, artifact ledger verification",
+        "requirements": [
+          "REQ-006",
+          "REQ-007"
+        ],
+        "dependsOn": [
+          "lib/containers.js"
+        ]
+      },
+      {
+        "module": "scripts/container-deploy.mjs",
+        "responsibility": "CLI commands, backups, store CAS, artifact writes, fork check/admit",
+        "requirements": [
+          "REQ-004",
+          "REQ-007",
+          "REQ-009"
+        ],
+        "dependsOn": [
+          "lib/container-deployment.js",
+          "lib/containers.js",
+          "lib/github-pins.js"
+        ]
+      },
+      {
+        "module": "index.js",
+        "responsibility": "Host route POST /api/aios-containers; manage permission; fork_repo field allowlist; tool guard",
+        "requirements": [
+          "REQ-003"
+        ],
+        "dependsOn": [
+          "lib/containers.js",
+          "lib/github-pins.js"
+        ]
+      },
+      {
+        "module": "spec/schemas/aios-plugin-distribution/container-deployment-manifest.schema.json",
+        "responsibility": "Authoritative JSON Schema for aios.container-deployment/1",
+        "requirements": [
+          "REQ-001"
+        ],
+        "dependsOn": []
+      },
+      {
+        "module": "spec/schemas/aios-plugin-distribution/container-deployment-artifact.schema.json",
+        "responsibility": "Authoritative JSON Schema for aios.container-deployment-artifact/1",
+        "requirements": [
+          "REQ-002"
+        ],
+        "dependsOn": []
+      },
+      {
+        "module": "spec/schemas/aios-plugin-distribution/fork-repo-request.schema.json",
+        "responsibility": "fork_repo request contract (explicit target, ignored overrides)",
+        "requirements": [
+          "REQ-003"
+        ],
+        "dependsOn": []
+      },
+      {
+        "module": "spec/schemas/aios-plugin-distribution/fork-repo-response.schema.json",
+        "responsibility": "fork_repo response + denial error envelope contract",
+        "requirements": [
+          "REQ-003"
+        ],
+        "dependsOn": [
+          "spec/schemas/aios-plugin-distribution/container-record.schema.json"
+        ]
+      },
+      {
+        "module": "spec/desktop-shell-api.json",
+        "responsibility": "Shell API contract: hardened fork_repo route + deployment contract",
+        "requirements": [
+          "REQ-003"
+        ],
+        "dependsOn": []
+      },
+      {
+        "module": "test/container-deployment.test.mjs",
+        "responsibility": "Fork gate/action, deployment reconcile, manager Container, shared DSH non-read tests (12)",
+        "requirements": [
+          "REQ-003",
+          "REQ-004",
+          "REQ-005",
+          "REQ-006"
+        ],
+        "dependsOn": [
+          "lib/container-deployment.js",
+          "lib/containers.js"
+        ]
+      },
+      {
+        "module": "test/container-artifact.test.mjs",
+        "responsibility": "Artifact snapshot/role tests incl. Project Manager classification (5)",
+        "requirements": [
+          "REQ-006",
+          "REQ-007"
+        ],
+        "dependsOn": [
+          "lib/container-artifact.js"
+        ]
+      },
+      {
+        "module": "test/container-schemas.test.mjs",
+        "responsibility": "Schema conformance, real manifest/artifact, builder+PM artifact, fork contract fixtures, node:sqlite migration proof, API spec contract (9)",
+        "requirements": [
+          "REQ-001",
+          "REQ-002",
+          "REQ-003",
+          "REQ-006",
+          "REQ-008",
+          "REQ-009",
+          "REQ-010"
+        ],
+        "dependsOn": [
+          "lib/container-deployment.js",
+          "lib/containers.js",
+          "spec/schemas/aios-plugin-distribution/container-deployment-manifest.schema.json"
+        ]
+      },
+      {
+        "module": "docs/containers/DSH_BUNDLE_CONTAINER_PLAN.md",
+        "responsibility": "Engineering deployment plan with REQ ids, diagrams, matrix, acceptance revision log",
+        "requirements": [
+          "REQ-008"
+        ],
+        "dependsOn": []
+      },
+      {
+        "module": "docs/containers/README.md",
+        "responsibility": "Deployment record, verification evidence, review status, PM Container section",
+        "requirements": [
+          "REQ-008"
+        ],
+        "dependsOn": []
+      }
+    ],
+    "parameterSource": "settings/cloudflare.json",
+    "credentialRefs": [
+      "CLOUDFLARE_API_TOKEN",
+      "CLOUDFLARE_ACCOUNT_ID"
+    ],
+    "baseCommit": "8f24fcfbab7885f0b24af8d5c49014f768918ff5"
+  },
+  "behaviourSpecs": [
+    {
+      "id": "B-01",
+      "requirementIds": [
+        "REQ-001"
+      ],
+      "unit": "deployment manifest schema and real manifest",
+      "inputs": "committed docs/containers/dsh-bundle-aios-desktop.manifest.json plus malformed variants (missing/unsafe artifactPath, wrong schema const, unknown field, empty manager name, manager artifact outside docs/containers, non-array policy, empty repo target)",
+      "outputs": "real manifest validates against aios.container-deployment/1 schema; managerContainers and env-token roots described",
+      "errors": "malformed/unsafe variants rejected at the expected paths",
+      "boundaries": "managerContainers optional for backward compatibility; repo root uses $WORKSPACE/$AIOS_DSH_FORK_ROOT tokens",
+      "testRef": "test/container-schemas.test.mjs",
+      "command": "node --test --test-isolation=none test/container-schemas.test.mjs"
+    },
+    {
+      "id": "B-02",
+      "requirementIds": [
+        "REQ-002"
+      ],
+      "unit": "deployment artifact schema, self-digest and value-free fields",
+      "inputs": "committed docs/containers/dsh-bundle-aios-desktop.container-artifact.json plus malformed variants",
+      "outputs": "real artifact validates; digest equals sha256 of body without digest; no drive-letter path; no raw-store sha256; notRead lists profiles/credentials; PM members consistent when managerContainers present",
+      "errors": "malformed digest, unknown field, malformed member id, wrong forkGate schema, missing fork rule ids, added profiles observed source, negative manager pin count rejected",
+      "boundaries": "managerContainers optional in the schema; real artifact includes it",
+      "testRef": "test/container-schemas.test.mjs",
+      "command": "node --test --test-isolation=none test/container-schemas.test.mjs"
+    },
+    {
+      "id": "B-03",
+      "requirementIds": [
+        "REQ-002",
+        "REQ-006"
+      ],
+      "unit": "buildDeploymentArtifact driven by the real manifest incl. Project Manager",
+      "inputs": "real manifest, fresh container doc, real pin files, temp DSH home observed summary",
+      "outputs": "conforming artifact; Project Manager child of Super Container, watchdog-only connection, policy allow/deny, grants owner/admin manage + user use, 16 FlowGate pins, artifacts incl. PROJECT_MANAGER_CONTAINER.md, managerMembers; portable $WORKSPACE/$AIOS_DSH_FORK_ROOT roots; second apply all noop",
+      "errors": "missing/undeployed manager or negative pin count fails; manager connections are checked against the manifest",
+      "boundaries": "manager binds only declared connections; PM repo/docs null",
+      "testRef": "test/container-schemas.test.mjs",
+      "command": "node --test --test-isolation=none test/container-schemas.test.mjs"
+    },
+    {
+      "id": "B-04",
+      "requirementIds": [
+        "REQ-003"
+      ],
+      "unit": "fork_repo request contract",
+      "inputs": "valid repo-object, flat-target and override-bearing requests; missing containerId, non-fork action, no target, empty target, empty repo object, malformed containerId",
+      "outputs": "valid requests validate; invalid requests rejected at the expected paths; override fields requiredConnections/artifactPath/principal documented IGNORED",
+      "errors": "missing containerId, wrong action, no/empty target, malformed containerId",
+      "boundaries": "unknown fields ignored and never forwarded; explicit target required",
+      "testRef": "test/container-schemas.test.mjs",
+      "command": "node --test --test-isolation=none test/container-schemas.test.mjs"
+    },
+    {
+      "id": "B-05",
+      "requirementIds": [
+        "REQ-003",
+        "REQ-009"
+      ],
+      "unit": "real evaluateRepoForkGate + fork_repo action + denial message contract",
+      "inputs": "validated fixture with override fields; child with reduced connections; no target; unregistered target; non-manager; allowed action",
+      "outputs": "allowed true with server-side artifactPath DEFAULT_CONTAINER_ARTIFACT_PATH and sharedConnections; denials CONTAINER-REPO-FORK-DSH-DATA-UNBOUND, CONTAINER-REPO-FORK-DENIED, CONTAINER-REPO-FORK-UNREGISTERED, CONTAINER-ACCESS-DENIED; action records branch and revision +1; real denial messages match $defs.forkDenialError",
+      "errors": "rule ids and unlock hints",
+      "boundaries": "normalizeForkTarget drops override fields; overrides cannot weaken the gate",
+      "testRef": "test/container-schemas.test.mjs",
+      "command": "node --test --test-isolation=none test/container-schemas.test.mjs"
+    },
+    {
+      "id": "B-06",
+      "requirementIds": [
+        "REQ-003"
+      ],
+      "unit": "fork gate, fork_repo action and manifest artifact-path containment",
+      "inputs": "validated child, unregistered/non-manager/unverified pins/unbound connections/missing artifact/paused Super Container; fork_repo action; artifact path escape variants",
+      "outputs": "gate allows only validated child under validated active Super Container; denials use documented rule ids; action records allowed target; artifactPath traversal/absolute/outside docs/containers rejected",
+      "errors": "rule ids + unlock text; path containment errors",
+      "boundaries": "deployment manifest artifactPath must be a relative JSON path directly under docs/containers/",
+      "testRef": "test/container-deployment.test.mjs",
+      "command": "node --test --test-isolation=none test/container-deployment.test.mjs"
+    },
+    {
+      "id": "B-07",
+      "requirementIds": [
+        "REQ-004",
+        "REQ-006"
+      ],
+      "unit": "deployment reconcile + Project Manager Container create/update/idempotency",
+      "inputs": "manifest fixture and real manifest with pins; manager create and update changes",
+      "outputs": "Super Container + repository children + manager created; second reconcile all noop; manager update reconciles name/policy/connections/pins/grants/artifacts; manager policy/grants/artifact validation; artifact records PM membership",
+      "errors": "invalid manager policy patterns, invalid grants, manager artifact paths outside docs/containers rejected",
+      "boundaries": "manager binds only its declared connections; grants reconciliation is deployment-layer",
+      "testRef": "test/container-deployment.test.mjs",
+      "command": "node --test --test-isolation=none test/container-deployment.test.mjs"
+    },
+    {
+      "id": "B-08",
+      "requirementIds": [
+        "REQ-005"
+      ],
+      "unit": "shared DSH data value-free observation (secret-store non-read)",
+      "inputs": "temp DSH home with a decoy profile store containing a sentinel key; missing stores",
+      "outputs": "summary opens only aios_containers.json and workspace.json; sentinel and \"sha256\" absent; notRead includes aios_profiles.json and credentials; missing stores report present:false",
+      "errors": "no profile/connection/review/policy/session-body or credential read",
+      "boundaries": "sessions counted by directory names; project-office checked for presence; no raw-store hash",
+      "testRef": "test/container-deployment.test.mjs",
+      "command": "node --test --test-isolation=none test/container-deployment.test.mjs"
+    },
+    {
+      "id": "B-09",
+      "requirementIds": [
+        "REQ-006"
+      ],
+      "unit": "Project Manager role Container snapshot classification",
+      "inputs": "observed Project Manager role record (policy, grants, watchdog-only connection)",
+      "outputs": "artifact snapshot carries policy/grants/watchdog-only connection honestly; role classified container/unclassified with confidence observed; ledger remains 7 revisions / 3 containers (PM not recorded)",
+      "errors": "missing policy/grants rejected; PM ledger revision is an open follow-up, not claimed",
+      "boundaries": "artifact ledger append-only; no fabricated PM revision",
+      "testRef": "test/container-artifact.test.mjs",
+      "command": "node --test --test-isolation=none test/container-artifact.test.mjs"
+    },
+    {
+      "id": "B-10",
+      "requirementIds": [
+        "REQ-009"
+      ],
+      "unit": "migration 0003 forward/CHECK/FK/rollback on node:sqlite",
+      "inputs": "forward and rollback SQL; rows derived from the real manifest, real artifact, valid fork request fixture and a real gate denial",
+      "outputs": "4 tables; counts 1/1/1/1; CHECK rejects unsafe artifact path and wrong schema id; FK rejects orphan response; rollback leaves 0 application tables",
+      "errors": "unsafe artifact_path, invalid schema_id, orphan response rejected",
+      "boundaries": "derived local projection only, never authoritative; rollback deletes no authoritative record",
+      "testRef": "test/container-schemas.test.mjs",
+      "command": "node --test --test-isolation=none test/container-schemas.test.mjs"
+    },
+    {
+      "id": "B-11",
+      "requirementIds": [
+        "REQ-008",
+        "REQ-003"
+      ],
+      "unit": "API spec hardened fork_repo contract and deployment schema references",
+      "inputs": "spec/desktop-shell-api.json",
+      "outputs": "forkRepoContract documents explicit target, ignored override fields, rule ids and both fork schemas; containerDeployment documents both deployment schemas, managerContainers, plan package and partial-failure recovery; route mentions explicit matching repo target",
+      "errors": "missing schema reference, explicit-target or ignored-override text fails the test",
+      "boundaries": "contract-first ordering recorded honestly as after-the-fact remediation",
+      "testRef": "test/container-schemas.test.mjs",
+      "command": "node --test --test-isolation=none test/container-schemas.test.mjs"
+    },
+    {
+      "id": "B-12",
+      "requirementIds": [
+        "REQ-007",
+        "REQ-010"
+      ],
+      "unit": "artifact parity, packaging and gate verification",
+      "inputs": "real artifact, live status, artifact ledger, gate commands",
+      "outputs": "artifact digest d91899c5…; bundle and desktop SHA-256 1f3fb47d…; artifact included in npm bundle; ledger PASS 7 revisions / 3 containers; plan-gate 6 plans PASS; verify, grounding 119/119, structure gate 0 workspace-blocking, update-artifact PASS",
+      "errors": "digest mismatch, verify failure, non-zero gate exit; Host not restarted; PM ledger revision open",
+      "boundaries": "evidence recorded in citation rows C-01..C-13; fresh independent review pending",
+      "testRef": "test/container-artifact.test.mjs",
+      "command": "node scripts/container-artifact.mjs verify"
+    }
+  ],
+  "journeyMap": [
+    {
+      "stepId": "J-01",
+      "actor": "Operator",
+      "step": "Plan the deployment read-only and inspect per-Container actions",
+      "surface": "container-deploy CLI",
+      "servedBy": [
+        {
+          "kind": "job",
+          "ref": "node scripts/container-deploy.mjs plan",
+          "evidence": "scripts/container-deploy.mjs"
+        }
+      ],
+      "testRef": "test/container-deployment.test.mjs"
+    },
+    {
+      "stepId": "J-02",
+      "actor": "Operator",
+      "step": "Deploy: backup, reconcile Super Container + repository children + Project Manager, verify unvalidated pins, save store, rebuild artifact",
+      "surface": "container-deploy CLI",
+      "servedBy": [
+        {
+          "kind": "job",
+          "ref": "node scripts/container-deploy.mjs deploy",
+          "evidence": "scripts/container-deploy.mjs"
+        }
+      ],
+      "testRef": "test/container-deployment.test.mjs"
+    },
+    {
+      "stepId": "J-03",
+      "actor": "Operator",
+      "step": "Check status: store revision, all-noop plan, artifact bundle/desktop digest parity",
+      "surface": "container-deploy CLI",
+      "servedBy": [
+        {
+          "kind": "job",
+          "ref": "node scripts/container-deploy.mjs status",
+          "evidence": "scripts/container-deploy.mjs"
+        }
+      ],
+      "testRef": "test/container-schemas.test.mjs"
+    },
+    {
+      "stepId": "J-04",
+      "actor": "Operator",
+      "step": "Rebuild and write only the artifact (also the partial-failure recovery step)",
+      "surface": "container-deploy CLI",
+      "servedBy": [
+        {
+          "kind": "job",
+          "ref": "node scripts/container-deploy.mjs artifact",
+          "evidence": "docs/containers/evidence/pm-container-deploy.txt"
+        }
+      ],
+      "testRef": "test/container-deployment.test.mjs"
+    },
+    {
+      "stepId": "J-05",
+      "actor": "Operator",
+      "step": "Check whether a repository fork would be admitted (read-only, exit 0 allow / 1 deny)",
+      "surface": "container-deploy fork-check CLI",
+      "servedBy": [
+        {
+          "kind": "job",
+          "ref": "node scripts/container-deploy.mjs fork-check --container cnt_ac9da952e2f2",
+          "evidence": "docs/containers/evidence/fork-gate.txt"
+        }
+      ],
+      "testRef": "test/container-deployment.test.mjs"
+    },
+    {
+      "stepId": "J-06",
+      "actor": "Operator",
+      "step": "Admit a fork: backup, run the gate action, record target/branch, save with expected-revision check",
+      "surface": "container-deploy fork-admit CLI",
+      "servedBy": [
+        {
+          "kind": "job",
+          "ref": "node scripts/container-deploy.mjs fork-admit --container cnt_7ee2bb9ef079",
+          "evidence": "scripts/container-deploy.mjs"
+        }
+      ],
+      "testRef": "test/container-deployment.test.mjs"
+    },
+    {
+      "stepId": "J-07",
+      "actor": "Agent or operator",
+      "step": "Admit a fork through the Host route: manage permission on containerId, explicit target, override fields ignored",
+      "surface": "Host containers route",
+      "servedBy": [
+        {
+          "kind": "api",
+          "ref": "POST /api/aios-containers",
+          "evidence": "index.js"
+        }
+      ],
+      "testRef": "test/container-deployment.test.mjs"
+    },
+    {
+      "stepId": "J-08",
+      "actor": "Agent or operator",
+      "step": "Validate that the real manifest/artifact/fork contracts conform to the authoritative schemas and that migration 0003 rolls back",
+      "surface": "schema test suite",
+      "servedBy": [
+        {
+          "kind": "job",
+          "ref": "node --test --test-isolation=none test/container-schemas.test.mjs",
+          "evidence": "test/container-schemas.test.mjs"
+        }
+      ],
+      "testRef": "test/container-schemas.test.mjs"
+    },
+    {
+      "stepId": "J-09",
+      "actor": "Operator",
+      "step": "Verify the append-only container artifact ledger",
+      "surface": "container-artifact CLI",
+      "servedBy": [
+        {
+          "kind": "job",
+          "ref": "node scripts/container-artifact.mjs verify",
+          "evidence": "docs/containers/evidence/artifact-ledger-verify.txt"
+        }
+      ],
+      "testRef": "test/container-artifact.test.mjs"
+    },
+    {
+      "stepId": "J-10",
+      "actor": "Owner or operator",
+      "step": "Read the Project Manager Container record, policy, grants, FlowGate/local-board boundary and honest limits",
+      "surface": "deployment record",
+      "servedBy": [
+        {
+          "kind": "job",
+          "ref": "docs/containers/PROJECT_MANAGER_CONTAINER.md",
+          "evidence": "docs/containers/PROJECT_MANAGER_CONTAINER.md"
+        }
+      ],
+      "testRef": "test/container-artifact.test.mjs"
+    },
+    {
+      "stepId": "J-11",
+      "actor": "Agent or operator",
+      "step": "Inspect the acceptance-criteria revision log and review state (no owner acceptance claimed)",
+      "surface": "plan package",
+      "servedBy": [
+        {
+          "kind": "job",
+          "ref": "plans/dsh-bundle-container-deployment.plan.md",
+          "evidence": "plans/dsh-bundle-container-deployment.manifest.json"
+        }
+      ],
+      "testRef": "test/container-schemas.test.mjs"
+    }
+  ],
+  "skills": [
+    {
+      "role": "planner",
+      "name": "planning-runbook",
+      "source": "repo",
+      "path": ".dsh/skills/planning-runbook/SKILL.md",
+      "versionPin": "repository copy read 2026-12-31; plan standard 2.0 runbook",
+      "verifiedAt": "2026-12-31",
+      "usedFor": "Plan structure, blocks and revision log"
+    },
+    {
+      "role": "planner",
+      "name": "flowgate-session",
+      "source": "repo",
+      "path": ".dsh/skills/flowgate-session/SKILL.md",
+      "versionPin": "repository copy read 2026-12-31; FLOWGATE-AGENT-ACK-v1",
+      "verifiedAt": "2026-12-31",
+      "usedFor": "Session-start acknowledgment; .flowgate/ as process source of truth; no hand-edit of plugin/derived files"
+    },
+    {
+      "role": "builder",
+      "name": "schema-first",
+      "source": "repo",
+      "path": ".dsh/skills/schema-first/SKILL.md",
+      "versionPin": "repository copy read 2026-12-31",
+      "verifiedAt": "2026-12-31",
+      "usedFor": "Schema-first contracts for deployment manifest/artifact and fork_repo"
+    },
+    {
+      "role": "builder",
+      "name": "critical-security-audit",
+      "source": "repo",
+      "path": ".dsh/skills/critical-security-audit/SKILL.md",
+      "versionPin": "repository copy read 2026-12-31",
+      "verifiedAt": "2026-12-31",
+      "usedFor": "Security/structure findings; no secret/parameter files; path contract"
+    },
+    {
+      "role": "plan-reviewer",
+      "name": "plan-review",
+      "source": "plugin",
+      "plugin": "@local/dsh-review-gate",
+      "versionPin": "1.3.0 checklist 1.1",
+      "verifiedAt": "2026-12-31",
+      "usedFor": "Independent plan review — PENDING (no result recorded yet)"
+    },
+    {
+      "role": "completed-work-reviewer",
+      "name": "critical-security-audit",
+      "source": "repo",
+      "path": ".dsh/skills/critical-security-audit/SKILL.md",
+      "versionPin": "repository copy read 2026-12-31",
+      "verifiedAt": "2026-12-31",
+      "usedFor": "Security bucket of the completed-work review; prior advisory record is FAIL; fresh review pending"
+    },
+    {
+      "role": "completed-work-reviewer",
+      "name": "completed-work-review",
+      "source": "plugin",
+      "plugin": "@local/dsh-review-gate",
+      "versionPin": "1.3.0 checklist 1.1",
+      "verifiedAt": "2026-12-31",
+      "usedFor": "Independent completed-work review — PENDING at the current tree"
+    },
+    {
+      "role": "gate-lead",
+      "name": "planning-runbook",
+      "source": "repo",
+      "path": ".dsh/skills/planning-runbook/SKILL.md",
+      "versionPin": "repository copy read 2026-12-31",
+      "verifiedAt": "2026-12-31",
+      "usedFor": "Gate orchestration and evidence review"
+    },
+    {
+      "role": "release-operator",
+      "name": "cloudflare-deploy-access",
+      "source": "repo",
+      "path": ".dsh/skills/cloudflare-deploy-access/SKILL.md",
+      "versionPin": "repository copy read 2026-12-31",
+      "verifiedAt": "2026-12-31",
+      "usedFor": "Deployment access checks; no live provider deploy or credential use in this slice"
+    }
+  ],
+  "taskGates": [
+    {
+      "cardId": "T922-CLEANUP",
+      "boardTaskId": "T-922",
+      "goalId": "G-216",
+      "gateId": "GATE-T922-DEPLOY",
+      "reads": "docs/containers/DSH_BUNDLE_CONTAINER_PLAN.md; plans/dsh-bundle-container-deployment.plan.md; plans/dsh-bundle-container-deployment.manifest.json; docs/containers/dsh-bundle-aios-desktop.manifest.json; docs/containers/dsh-bundle-aios-desktop.container-artifact.json; docs/containers/PROJECT_MANAGER_CONTAINER.md; spec/schemas/aios-plugin-distribution/*.schema.json; test/container-schemas.test.mjs; test/container-deployment.test.mjs; test/container-artifact.test.mjs; docs/containers/evidence/pm-container-*.txt",
+      "pass": "node scripts/plan-gate.mjs exits 0 and lists dsh-bundle-container-deployment.manifest.json: PASS; node scripts/verify.mjs, node scripts/harness-grounding-gate.mjs, node scripts/security-structure-check.mjs --gate, node scripts/update-artifact.mjs check and node scripts/container-artifact.mjs verify exit 0; node --test --test-isolation=none test/container-schemas.test.mjs (9/9), test/container-deployment.test.mjs (12/12), test/container-artifact.test.mjs (5/5) and npm run container:test (60/60) pass; every behaviour spec B-01..B-12 passes",
+      "fail": "any non-zero exit, failing assertion, plan-gate failure, schema/real-artifact mismatch, non-noop second deploy, artifact digest mismatch, or a claimed pass without evidence; report open and do not waive",
+      "evidence": "citation appendix C-01..C-13; live status output (revision 13, all-noop, artifact ok); docs/containers/evidence/pm-container-tests.txt, pm-container-plan.txt, pm-container-deploy.txt, pm-container-status.txt, pm-container-security-gate.txt; fresh independent completed-work review record when it exists (not yet recorded)",
+      "behaviourSpecIds": [
+        "B-01",
+        "B-02",
+        "B-03",
+        "B-04",
+        "B-05",
+        "B-06",
+        "B-07",
+        "B-08",
+        "B-09",
+        "B-10",
+        "B-11",
+        "B-12"
+      ]
+    }
+  ],
+  "citationAppendix": {
+    "heading": "Citation verification appendix",
+    "total": 13,
+    "verified": 13,
+    "unverified": 0,
+    "planned": 0
+  },
+  "applicationStructure": {
+    "structureDoc": "docs/APPLICATION_STRUCTURE.md",
+    "approvedRoots": [
+      "."
+    ],
+    "layout": [
+      {
+        "path": "lib",
+        "purpose": "Dependency-free Host/client libraries, including container deployment, containers, github pins and container artifact."
+      },
+      {
+        "path": "test",
+        "purpose": "Node test suites for containers, deployment, artifacts and schemas."
+      },
+      {
+        "path": "scripts",
+        "purpose": "Deterministic repository checks and gates, including container-deploy CLI."
+      },
+      {
+        "path": "settings",
+        "purpose": "Non-secret policy and parameter configuration; parameter source settings/cloudflare.json."
+      },
+      {
+        "path": "spec/schemas/aios-plugin-distribution",
+        "purpose": "Authoritative JSON Schemas and derived migrations; T-922 deployment/fork schemas live here."
+      },
+      {
+        "path": "docs",
+        "purpose": "Operator/developer docs, structure contract and audit evidence."
+      },
+      {
+        "path": "docs/containers",
+        "purpose": "Container deployment plan, manifest, portable artifact, deployment record, Project Manager Container record and evidence."
+      },
+      {
+        "path": "research",
+        "purpose": "Pinned research notes, provenance and schema derivation reused by this plan."
+      },
+      {
+        "path": "plans",
+        "purpose": "Implementation plans and manifests gated by scripts/plan-gate.mjs."
+      },
+      {
+        "path": "examples",
+        "purpose": "Example bundles that follow the same packaging gate as the root bundle."
+      }
+    ],
+    "parameterSource": "settings/cloudflare.json",
+    "pathResolution": "Repository-relative paths resolve from the runtime workspace root. Host-local roots are passed to the CLI as environment values ($WORKSPACE, $DSH_HOME, $AIOS_DSH_FORK_ROOT) and never written into the manifest, artifact or plan as absolute host paths; the manifest uses $DSH_HOME/$WORKSPACE/$AIOS_DSH_FORK_ROOT tokens and the artifact records $DSH_HOME/$WORKSPACE/$AIOS_DSH_FORK_ROOT only."
+  },
+  "secretsAndCredentials": {
+    "source": "DSH Host credential service / owner-only Vault by reference; settings/cloudflare.json is the non-secret parameter source. T-922 reads no credential value, acquires no credential and creates no credential request.",
+    "credentialRefs": [
+      "CLOUDFLARE_API_TOKEN",
+      "CLOUDFLARE_ACCOUNT_ID"
+    ],
+    "fileReadsAllowed": false,
+    "ownerEntryOnly": true,
+    "sweepRule": "No secret value is read, copied, printed or embedded; no secret/parameter file is read. T-922 opens only aios_containers.json and workspace.json under $DSH_HOME/storages plus directory/existence checks for sessions and project-office; profiles, connection payloads, review artifacts, policy stores, session bodies and credentials are listed in notRead and never opened. The three pre-existing host-side Cordis token files under the daily DSH home are covered by owner decision D-SEC008-01..04, are not read/copied/modified and are not referenced by path in this plan. Project Manager Watchdog token issuance is not exercised here and remains governed by the owner-only credential route."
+  },
+  "deploymentAccess": {
+    "route": "Local desktop DSH storage deployment only: $DSH_HOME/storages/aios_containers.json and artifact copies under docs/containers/ and $DSH_HOME/aios/containers/ via scripts/container-deploy.mjs. No live provider deployment, publish, install, repository creation or profile mutation tool in this slice.",
+    "scopes": [
+      "none: local repository and DSH storage writes only"
+    ],
+    "credentialRef": "CLOUDFLARE_API_TOKEN",
+    "ttlMinutes": 1,
+    "approval": "Owner direction 2026-12-31 (\"ok, lets do that\") approved the T-922 cleanup and the Watchdog/board/Container work; the lead performed the local deployment as local deploy operator under that direction. Owner acceptance of done is NOT recorded; any external publish, push, remote fork or credential use needs separate owner approval.",
+    "revocation": "Not applicable: no credential is acquired in this slice. Watchdog-governed Cloudflare token issuance and GitHub branch-push publishing are separate in-progress work (team task-5, watchdog-engineer) and are not claimed, exercised or depended on by this plan.",
+    "tooling": "scripts/container-deploy.mjs",
+    "vaultReady": true
+  },
+  "securityHold": {
+    "status": "No separate security/release hold is asserted by this plan. The prior advisory completed-work record .review/gate-result.json is FAIL (13 repository-engineering blocker findings + 4 policy/legal sign-offs open: POL-001 retention, POL-002 shared-data/identity metadata processing, POL-006 SMS/identity connection consent basis, POL-007 existing icon licensing). T-922 adds no artwork and no messaging code; the policy/legal items are owner/counsel decisions, not agent-resolvable. Fresh independent plan and completed-work reviews are pending; owner acceptance is pending.",
+    "remediationComplete": false,
+    "accepted": false
+  }
+}

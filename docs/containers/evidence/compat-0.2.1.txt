@@ -1,0 +1,48 @@
+0.2.1-rc.5 compatibility probe for the current AI OS Desktop bundle (2026-12-31)
+
+Runtime: pinned DSH 0.2.1-rc.5 (<pinned-home>/runtime).
+Profile: isolated temp DSH_HOME .compat-021, profile aios-compat, materialized from the shipped web template.
+Bundle under test: @local/dsh-aios-desktop-native@0.1.0 (working tree, feature/flowgate-onboarding-2026-12-31).
+
+1) Declared ranges
+   AI OS bundle engines.dsh: >=0.4.0-rc.1 <0.5.0-0
+   dsh-flowgate@0.1.0 engines.dsh: >=0.2.1-rc.5 <0.3.0
+   AI OS bundle peerDependencies: none declared.
+
+2) Install WITHOUT exemption: rejected by the DSH 0.2.1-rc.5 plugin preflight, before any plugin code runs.
+   dsh: installation rejected: Plugin @local/dsh-aios-desktop-native@0.1.0 is incompatible with dsh 0.2.1-rc.5:
+   requirements {"engines.dsh":">=0.4.0-rc.1 <0.5.0-0"}. Running it may cause crashes or data loss.
+   Exact-version exemption: not active. dsh: nothing was installed.
+   This failure is the bundle's own declared engines range, not FlowGate.
+
+3) Install WITH exact-version exemption (isolated temp profile only, no live profile changed):
+   allow-version @local/dsh-aios-desktop-native@0.1.0 --dsh-version 0.2.1-rc.5 --accept-risk -> exit 0
+   add -w link:<workspace> -> exit 0, package added.
+   --dump-config -> exit 0, composed tree contains:
+     # == @local/dsh-aios-desktop-native
+     - id: aios-desktop-native
+       name: '@local/dsh-aios-desktop-native'
+       config: {}
+   So composition itself succeeds once the version guard is bypassed.
+
+4) Boot with the exemption: exit 1, fatal load failure inside the AI OS bundle (not FlowGate):
+   dsh: fatal load failure: CordisError: cannot create effect on inactive context
+     at Fiber.assertActive (cordis/lib/index.js:1133:9)
+     at Fiber.effect (cordis/lib/index.js:1170:8)
+     at index.js:3100:53
+     code: INACTIVE_EFFECT
+   index.js:3100 is:
+     ctx.inject(['workspaceRegistry'], (scope) => {
+       ...
+       scope.effect(() => () => { ... }, 'aios-desktop-native.profile-workspace-registry')
+     })
+   The 0.2.1 Cordis runtime rejects that effect on the injected context. Other 0.4-era inject/effect
+   call sites in index.js/client.js are unexercised because boot stops at the first failure.
+
+5) Conclusion
+   - First failure: packaging preflight because our bundle declares engines.dsh >=0.4.0-rc.1; FlowGate is not involved.
+   - Second failure after exemption: our bundle's Host code is not 0.2.1-Cordis-compatible at index.js:3100
+     (INACTIVE_EFFECT). That is a real plugin compatibility defect for 0.2.1, not a FlowGate failure.
+   - The current bundle is 0.4.0-rc.1-targeted; running it on 0.2.1-rc.5 requires a compatibility port (Cordis
+     effect lifetime + client API audit) or a 0.4-compatible FlowGate build. Neither was performed here.
+   - The temp profile .compat-021 was removed after the probe; no live profile, FlowGate state or budget changed.

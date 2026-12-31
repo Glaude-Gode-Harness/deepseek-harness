@@ -1,0 +1,8 @@
+﻿ALLOW ok
+ALLOW ok
+DENY CONTAINER-REPO-FORK-DENIED — A repository fork needs an explicit repository target (remote URL or root path).
+UNLOCK: Pass the fork repository remote or root so the gate can match it to a validated repository Container.
+no-target-exit=1
+DENY CONTAINER-REPO-FORK-UNREGISTERED — No repository Container is registered for this fork (https://github.com/example/not-registered-fork.git).
+UNLOCK: Create a child Container under the product Super Container for "DSH Bundle for AI OS Desktop", pin its repository files at a commit, verify the pins, bind the shared DSH connections and reference the container artifact before forking.
+unregistered-exit=1

@@ -1,0 +1,56 @@
+﻿harness-grounding-gate: PASS
+pin: deepseek-ai/deepseek-harness@a27af8b2726eccfcbdbffc1c79b5100248bb81bc (0.4.0-rc.1, tag dsh-v0.4.0-rc.1)
+mode: portable snapshot
+schema paths: 119; entries: 119; dsh-contract: 18; aios-extension: 101; snapshot excerpts: 31; components: 8; runtime bindings: 6
+ok   pin.commit: pinnedDsh.commit must equal a27af8b2726eccfcbdbffc1c79b5100248bb81bc; got "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+ok   pin.version: pinnedDsh.version must equal 0.4.0-rc.1; got "0.4.0-rc.1"
+ok   pin.tag: pinnedDsh.tag must equal dsh-v0.4.0-rc.1; got "dsh-v0.4.0-rc.1"
+ok   pin.repo: pinnedDsh.repo must equal deepseek-ai/deepseek-harness; got "deepseek-ai/deepseek-harness"
+ok   pin.snapshot: pinnedDsh.sourceSnapshot must equal research/aios-plugin-distribution/pinned/dsh-0.4.0-rc.1-container-grounding.md; got "research/aios-plugin-distribution/pinned/dsh-0.4.0-rc.1-container-grounding.md"
+ok   map.planId: map.planId must equal aios-plugin-distribution; got "aios-plugin-distribution"
+ok   map.schemaVersion: map.schemaVersion must be a non-empty string
+ok   map.hygiene: grounding map must not contain absolute host paths (use repo-relative paths and <dsh-source-root>)
+ok   schemas.readable: the three target schemas must be readable JSON Schema documents
+ok   schemas.declared.container-record: map.schemas must declare {schema:"container-record", file:"container-record.schema.json"}
+ok   schemas.declared.containers-document: map.schemas must declare {schema:"containers-document", file:"containers-document.schema.json"}
+ok   schemas.declared.connection-oauth: map.schemas must declare {schema:"connection-oauth", file:"connection-oauth.schema.json"}
+ok   snapshot.pin.repo: snapshot Repo header must equal deepseek-ai/deepseek-harness; got "deepseek-ai/deepseek-harness"
+ok   snapshot.pin.tag: snapshot Tag header must equal dsh-v0.4.0-rc.1; got "dsh-v0.4.0-rc.1"
+ok   snapshot.pin.version: snapshot Version header must equal 0.4.0-rc.1; got "0.4.0-rc.1"
+ok   snapshot.pin.commit: snapshot Commit header must equal a27af8b2726eccfcbdbffc1c79b5100248bb81bc; got "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+ok   snapshot.hygiene: pinned snapshot must not contain absolute host paths (use <dsh-source-root> and package-relative paths)
+ok   snapshot.excerpts: pinned snapshot must contain excerpt blocks
+ok   snapshot.ids: pinned snapshot excerpt ids must be unique
+ok   components.valid: map.components must be structurally valid
+ok   provenance.source.type: provenance SRC-DSH-040.type must be "source-repo" (plan-gate source type vocabulary; the pin is carried by repo/commit/tag/version); got "source-repo"
+ok   provenance.source.commit: provenance SRC-DSH-040.commit must equal a27af8b2726eccfcbdbffc1c79b5100248bb81bc; got "a27af8b2726eccfcbdbffc1c79b5100248bb81bc"
+ok   provenance.source.version: provenance SRC-DSH-040.version must equal 0.4.0-rc.1; got "0.4.0-rc.1"
+ok   provenance.source.tag: provenance SRC-DSH-040.tag must equal dsh-v0.4.0-rc.1; got "dsh-v0.4.0-rc.1"
+ok   provenance.source.repo: provenance SRC-DSH-040.repo must equal deepseek-ai/deepseek-harness; got "deepseek-ai/deepseek-harness"
+ok   provenance.source.path: provenance SRC-DSH-040.path must equal research/aios-plugin-distribution/pinned/dsh-0.4.0-rc.1-container-grounding.md; got "research/aios-plugin-distribution/pinned/dsh-0.4.0-rc.1-container-grounding.md"
+ok   provenance.CAP-DSH-STORAGE-DOMAIN.status: provenance CAP-DSH-STORAGE-DOMAIN.status must be VERIFIED
+ok   provenance.CAP-DSH-STORAGE-DOMAIN.sourceRef: provenance CAP-DSH-STORAGE-DOMAIN.sourceRef must be SRC-DSH-040
+ok   provenance.CAP-DSH-SESSIONS.status: provenance CAP-DSH-SESSIONS.status must be VERIFIED
+ok   provenance.CAP-DSH-SESSIONS.sourceRef: provenance CAP-DSH-SESSIONS.sourceRef must be SRC-DSH-040
+ok   provenance.CAP-DSH-WORKSPACES.status: provenance CAP-DSH-WORKSPACES.status must be VERIFIED
+ok   provenance.CAP-DSH-WORKSPACES.sourceRef: provenance CAP-DSH-WORKSPACES.sourceRef must be SRC-DSH-040
+ok   provenance.CAP-DSH-MCP-CONNECTIONS.status: provenance CAP-DSH-MCP-CONNECTIONS.status must be VERIFIED
+ok   provenance.CAP-DSH-MCP-CONNECTIONS.sourceRef: provenance CAP-DSH-MCP-CONNECTIONS.sourceRef must be SRC-DSH-040
+ok   provenance.CAP-DSH-CREDENTIAL-TEMPLATES.status: provenance CAP-DSH-CREDENTIAL-TEMPLATES.status must be VERIFIED
+ok   provenance.CAP-DSH-CREDENTIAL-TEMPLATES.sourceRef: provenance CAP-DSH-CREDENTIAL-TEMPLATES.sourceRef must be SRC-DSH-040
+ok   provenance.CAP-DSH-TOOL-GUARD.status: provenance CAP-DSH-TOOL-GUARD.status must be VERIFIED
+ok   provenance.CAP-DSH-TOOL-GUARD.sourceRef: provenance CAP-DSH-TOOL-GUARD.sourceRef must be SRC-DSH-040
+ok   provenance.CAP-DSH-TOOL-REGISTRY.status: provenance CAP-DSH-TOOL-REGISTRY.status must be VERIFIED
+ok   provenance.CAP-DSH-TOOL-REGISTRY.sourceRef: provenance CAP-DSH-TOOL-REGISTRY.sourceRef must be SRC-DSH-040
+ok   provenance.CAP-DSH-CONNECTION-FETCH.status: provenance CAP-DSH-CONNECTION-FETCH.status must be VERIFIED
+ok   provenance.CAP-DSH-CONNECTION-FETCH.sourceRef: provenance CAP-DSH-CONNECTION-FETCH.sourceRef must be SRC-DSH-040
+ok   provenance.grounding.status: provenance CON-CONTAINER-DSH-GROUNDING.status must be VERIFIED
+ok   provenance.grounding.evidence: provenance CON-CONTAINER-DSH-GROUNDING.evidenceRef must name an existing repo file
+ok   coverage.complete: all 119 enumerated schema paths must be covered exactly once
+ok   coverage.no-unknown: the map must not reference non-existent schema paths
+ok   coverage.unique: each schema path must appear exactly once
+ok   classification.counts: every entry must be classified dsh-contract or aios-extension
+ok   coverage.declared.total: map.coverage.total must equal 119; got 119
+ok   coverage.declared.dshContract: map.coverage.dshContract must equal 18; got 18
+ok   coverage.declared.aiosExtension: map.coverage.aiosExtension must equal 101; got 101
+note plans/aios-plugin-distribution.manifest.json: no pinnedDsh/dshPin declaration present; declared-pin cross-check skipped

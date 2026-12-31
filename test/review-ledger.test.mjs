@@ -120,7 +120,7 @@ function addAck(repo, relativePath, kind) {
   fs.writeFileSync(ackPath, `${JSON.stringify(ack, null, 2)}\n`, 'utf8')
 }
 
-function setupChain({ onlyFail = false, shortRecordHash = false } = {}) {
+function setupChain({ onlyFail = false, shortRecordHash = false, referenceSnapshots = undefined, openSourceRepos = undefined, beforePassFiles = null } = {}) {
   const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'review-ledger-'))
   createdRoots.push(repo)
   git(repo, ['init', '-q', '-b', 'main'])
@@ -137,6 +137,8 @@ function setupChain({ onlyFail = false, shortRecordHash = false } = {}) {
       ],
     },
   }
+  if (referenceSnapshots !== undefined) manifest.design.referenceSnapshots = referenceSnapshots
+  if (openSourceRepos !== undefined) manifest.openSourceRepos = openSourceRepos
   write(repo, MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`)
   write(repo, 'scripts/impl.mjs', 'export const version = 1\n')
   const failTarget = commit(repo, 'implementation with a blocker')
@@ -154,6 +156,9 @@ function setupChain({ onlyFail = false, shortRecordHash = false } = {}) {
   let passSha = null
   if (!onlyFail) {
     write(repo, 'scripts/impl.mjs', 'export const version = 2\n')
+    if (beforePassFiles) {
+      for (const [relativePath, content] of Object.entries(beforePassFiles)) write(repo, relativePath, content)
+    }
     passTarget = commit(repo, 'resolve the blocker')
     passPath = '.review/gate-result-fixture-completed.json'
     write(
@@ -437,4 +442,211 @@ test('allows an owner-approved decision artifact to extend the pass when acknowl
   const result = runCheck(fixture.repo)
   assert.equal(result.status, 0, JSON.stringify(result.json, null, 2))
   assert.ok(result.json.notes.some((note) => note.includes('owner-approved governance')), result.json.notes.join('\n'))
+})
+
+const SNAPSHOT_COMMIT = 'a'.repeat(40)
+
+function snapshotDeclaration(root, overrides = {}) {
+  return {
+    root,
+    repository: 'example/snapshot',
+    commit: SNAPSHOT_COMMIT,
+    ...overrides,
+  }
+}
+
+function openSourceSnapshot(root, name = 'example/snapshot', overrides = {}) {
+  return {
+    name,
+    url: `https://github.com/${name}`,
+    localPath: root,
+    commit: SNAPSHOT_COMMIT,
+    license: 'MIT',
+    usage: 'Pinned fixture reference snapshot for review-ledger tests.',
+    ...overrides,
+  }
+}
+
+test('excludes changed paths under declared design.referenceSnapshots roots and reports the excluded count', () => {
+  const fixture = setupChain({
+    referenceSnapshots: [snapshotDeclaration('references/snap-a')],
+    beforePassFiles: {
+      'references/snap-a/docs/note.txt': 'note\n',
+      'references/snap-a/docs/说明.txt': 'unicode note\n',
+    },
+  })
+  const result = runCheck(fixture.repo)
+  assert.equal(result.status, 0, JSON.stringify(result.json, null, 2))
+  assert.equal(problemsOf(result).length, 0)
+  assert.ok(
+    result.json.notes.includes('reference snapshots: 1 pinned root, 2 changed paths excluded'),
+    result.json.notes.join('\n'),
+  )
+  assert.ok(result.json.notes.some((note) => note.startsWith('file-change audit: ')), result.json.notes.join('\n'))
+})
+
+test('excludes changed paths under openSourceRepos[].localPath snapshot roots and ignores remote-only entries', () => {
+  const fixture = setupChain({
+    openSourceRepos: [
+      openSourceSnapshot('references/snap-a'),
+      {
+        name: 'Platform-Economics/dsh-bundles',
+        url: 'https://github.com/Platform-Economics/dsh-bundles',
+        commit: 'acac3e77d723a812a0654bac5dc36ae05e5c003d',
+        license: 'Apache-2.0',
+        usage: 'Remote-only pattern reference without a local snapshot declaration.',
+      },
+      openSourceSnapshot('references/snap-b'),
+    ],
+    beforePassFiles: {
+      'references/snap-a/a.txt': 'a\n',
+      'references/snap-b/b.txt': 'b\n',
+      'references/snap-b/sub/c.txt': 'c\n',
+    },
+  })
+  const result = runCheck(fixture.repo)
+  assert.equal(result.status, 0, JSON.stringify(result.json, null, 2))
+  assert.equal(problemsOf(result).length, 0)
+  assert.ok(
+    result.json.notes.includes('reference snapshots: 2 pinned roots, 3 changed paths excluded'),
+    result.json.notes.join('\n'),
+  )
+})
+
+test('does not exclude sibling paths whose names merely share a declared snapshot root prefix', () => {
+  const fixture = setupChain({
+    referenceSnapshots: [snapshotDeclaration('references/snap-a')],
+    beforePassFiles: {
+      'references/snap-a/inside.txt': 'inside\n',
+      'references/snap-a-other/outside.txt': 'outside\n',
+    },
+  })
+  const result = runCheck(fixture.repo)
+  assert.equal(result.status, 1)
+  const orphan = problemsOf(result).find((problem) => problem.startsWith('ORPHAN:'))
+  assert.ok(orphan, problemsOf(result).join('\n'))
+  assert.ok(orphan.includes('references/snap-a-other/outside.txt'), orphan)
+  assert.ok(!orphan.includes('references/snap-a/inside.txt'), orphan)
+})
+
+test('keeps the old ORPHAN behavior when no snapshot roots are declared', () => {
+  const fixture = setupChain()
+  write(fixture.repo, 'references/snap-a/file.txt', 'orphan\n')
+  commit(fixture.repo, 'add an undeclared reference path')
+  const result = runCheck(fixture.repo)
+  assert.equal(result.status, 1)
+  const orphan = problemsOf(result).find((problem) => problem.startsWith('ORPHAN:'))
+  assert.ok(orphan && orphan.includes('references/snap-a/file.txt'), problemsOf(result).join('\n'))
+  assert.equal(
+    result.json.notes.some((note) => note.startsWith('reference snapshots:')),
+    false,
+    result.json.notes.join('\n'),
+  )
+})
+
+test('fails closed on malformed, escaping, missing, invalid-pin or overlapping snapshot declarations', () => {
+  const fixture = setupChain()
+  for (const relativePath of [
+    'references/snap-a/placeholder.txt',
+    'references/snap-a/sub/placeholder.txt',
+    'references/other/placeholder.txt',
+  ]) {
+    write(fixture.repo, relativePath, 'placeholder\n')
+  }
+  const manifestFile = path.join(fixture.repo, MANIFEST)
+  const baseManifest = fs.readFileSync(manifestFile, 'utf8')
+  const cases = [
+    {
+      name: 'non-array design.referenceSnapshots',
+      mutate: (manifest) => { manifest.design.referenceSnapshots = {} },
+      expect: 'design.referenceSnapshots must be an array when present',
+    },
+    {
+      name: 'non-object entry',
+      mutate: (manifest) => { manifest.design.referenceSnapshots = ['references/snap-a'] },
+      expect: 'must be an object',
+    },
+    {
+      name: 'root outside references',
+      mutate: (manifest) => { manifest.design.referenceSnapshots = [snapshotDeclaration('scripts')] },
+      expect: 'must be under references/',
+    },
+    {
+      name: 'root traverses out of references',
+      mutate: (manifest) => { manifest.design.referenceSnapshots = [snapshotDeclaration('references/../scripts')] },
+      expect: 'safe repository-relative path under references/',
+    },
+    {
+      name: 'root is bare references',
+      mutate: (manifest) => { manifest.design.referenceSnapshots = [snapshotDeclaration('references')] },
+      expect: 'must be under references/',
+    },
+    {
+      name: 'missing root directory',
+      mutate: (manifest) => { manifest.design.referenceSnapshots = [snapshotDeclaration('references/missing')] },
+      expect: 'does not exist on disk',
+    },
+    {
+      name: 'root is a file',
+      mutate: (manifest) => { manifest.design.referenceSnapshots = [snapshotDeclaration('references/snap-a/placeholder.txt')] },
+      expect: 'must be a directory',
+    },
+    {
+      name: 'short commit',
+      mutate: (manifest) => { manifest.design.referenceSnapshots = [snapshotDeclaration('references/snap-a', { commit: 'a'.repeat(39) })] },
+      expect: '40-character lowercase hex SHA',
+    },
+    {
+      name: 'non-hex commit',
+      mutate: (manifest) => { manifest.design.referenceSnapshots = [snapshotDeclaration('references/snap-a', { commit: 'g'.repeat(40) })] },
+      expect: '40-character lowercase hex SHA',
+    },
+    {
+      name: 'invalid repository',
+      mutate: (manifest) => { manifest.design.referenceSnapshots = [snapshotDeclaration('references/snap-a', { repository: 'not-a-repo' })] },
+      expect: 'repository must be a non-empty owner/name',
+    },
+    {
+      name: 'overlapping roots',
+      mutate: (manifest) => {
+        manifest.design.referenceSnapshots = [
+          snapshotDeclaration('references/snap-a'),
+          snapshotDeclaration('references/snap-a/sub'),
+        ]
+      },
+      expect: 'overlaps or duplicates',
+    },
+    {
+      name: 'duplicate roots',
+      mutate: (manifest) => {
+        manifest.design.referenceSnapshots = [
+          snapshotDeclaration('references/snap-a'),
+          snapshotDeclaration('references/snap-a'),
+        ]
+      },
+      expect: 'overlaps or duplicates',
+    },
+    {
+      name: 'openSourceRepos not an array',
+      mutate: (manifest) => { manifest.openSourceRepos = {} },
+      expect: 'openSourceRepos must be an array when present',
+    },
+    {
+      name: 'openSourceRepos localPath outside references',
+      mutate: (manifest) => { manifest.openSourceRepos = [openSourceSnapshot('scripts')] },
+      expect: 'must be under references/',
+    },
+  ]
+  for (const testCase of cases) {
+    write(fixture.repo, MANIFEST, baseManifest)
+    const manifest = JSON.parse(baseManifest)
+    testCase.mutate(manifest)
+    write(fixture.repo, MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`)
+    const result = runCheck(fixture.repo)
+    assert.equal(result.status, 1, testCase.name)
+    assert.ok(
+      problemsOf(result).some((problem) => problem.includes(testCase.expect)),
+      `${testCase.name}: expected ${JSON.stringify(testCase.expect)} in:\n${problemsOf(result).join('\n')}`,
+    )
+  }
 })

@@ -213,7 +213,9 @@ test('builds an enforcement-evidence-inclusive derived graph with DESIGN and sou
     assert.ok(artifactRev.node.attrs.gate.required.length >= 3)
     assert.match(artifactRev.node.attrs.gate.outcome, /Change record exists/)
     assert.equal(artifactRev.node.attrs.role.shape, 'repo-container')
-    assert.equal(artifactRev.node.attrs.role.confidence, 'candidate')
+    // T-922: aios.container/1 now carries kind/parentId, so the repo-container role is
+    // classified from observed fields (was 'candidate' before kind existed).
+    assert.equal(artifactRev.node.attrs.role.confidence, 'observed')
     assert.ok(artifactRev.incoming.some((e) => e.kind === 'HAS_ARTIFACT_REVISION' && e.src_id === 'aios:container:cnt_fixture'))
     assert.ok(artifactRev.outgoing.some((e) => e.kind === 'RECORDED_AT_STAGE' && e.dst_id === 'flowgate:stage:S0'))
     assert.ok(artifactRev.outgoing.some((e) => e.kind === 'DESIGN_EVALUATED_AT_GATE' && e.dst_id === 'flowgate:gate:G0'))

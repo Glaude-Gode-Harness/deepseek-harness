@@ -1,0 +1,25 @@
+{
+  "command": "npm pack --dry-run --json",
+  "package": "@local/dsh-aios-desktop-native",
+  "version": "0.1.0",
+  "fileCount": 468,
+  "size": 30140670,
+  "containerArtifacts": [
+    "docs/containers/DSH_BUNDLE_CONTAINER_PLAN.md",
+    "docs/containers/dsh-bundle-aios-desktop.container-artifact.json",
+    "docs/containers/dsh-bundle-aios-desktop.manifest.json",
+    "docs/containers/evidence/artifact-ledger-verify.txt",
+    "docs/containers/evidence/clean-install.txt",
+    "docs/containers/evidence/compat-0.2.1.txt",
+    "docs/containers/evidence/container-tests.txt",
+    "docs/containers/evidence/fork-gate.txt",
+    "docs/containers/evidence/grounding-gate.txt",
+    "docs/containers/evidence/live-status.json",
+    "docs/containers/evidence/npm-pack-dry-run.json",
+    "docs/containers/evidence/plan-gate-pre-existing.txt",
+    "docs/containers/evidence/structure-gate.txt",
+    "docs/containers/evidence/update-artifact-check.txt",
+    "docs/containers/evidence/verify-script.txt",
+    "docs/containers/README.md"
+  ]
+}

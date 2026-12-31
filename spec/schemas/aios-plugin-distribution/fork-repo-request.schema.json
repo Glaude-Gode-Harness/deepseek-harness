@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.aios/schemas/aios-plugin-distribution/fork-repo-request.schema.json",
+  "title": "fork_repo request contract — POST /api/aios-containers action fork_repo",
+  "description": "Request body contract for POST /api/aios-containers with action fork_repo, as implemented by handleContainersAction in index.js (route allowlist) and normalizeForkTarget/evaluateRepoForkGate in lib/containers.js. Required: action \"fork_repo\" and containerId — the child repository Container being admitted; the route resolves the target record from containerId and requires management permission on it (HTTP 404 when it does not exist, HTTP 403 CONTAINER-ACCESS-DENIED when the acting principal cannot manage it). The repository target is explicit: either a repo object with at least one non-empty cwd/root/remote, or flat cwd/root/remote fields; a request without a target is denied HTTP 403 CONTAINER-REPO-FORK-DENIED and the API route never infers the target from containerId (the CLI fork-check|fork-admit --container resolves the stored repo first and then calls the same gate). Request override fields are ignored: the handler forwards only containerId plus repo/cwd/root/remote/branch/provider, so requiredConnections, artifactPath and principal never come from the request. The gate fixes the artifact to docs/containers/dsh-bundle-aios-desktop.container-artifact.json and derives required connections from the parent Super Container. Unknown fields are ignored and never forwarded.",
+  "$comment": "PROV: ENT-CONTAINER, FLD-CONTAINER-ID, FLD-CONTAINER-BINDINGS, CAP-DSH-CONNECTION-FETCH, CAP-DSH-TOOL-GUARD, CON-CONTAINER-DSH-GROUNDING",
+  "type": "object",
+  "required": ["action", "containerId"],
+  "additionalProperties": true,
+  "properties": {
+    "action": { "const": "fork_repo" },
+    "containerId": {
+      "type": "string",
+      "pattern": "^cnt_[a-f0-9]{8,32}$",
+      "description": "Child repository Container being admitted. The route checks management permission on this record before the gate runs."
+    },
+    "repo": { "$ref": "#/$defs/repoTarget" },
+    "cwd": { "type": "string", "maxLength": 1000 },
+    "root": { "type": "string", "maxLength": 1000 },
+    "remote": { "type": "string", "maxLength": 500 },
+    "branch": { "type": "string", "maxLength": 200 },
+    "provider": { "type": "string", "maxLength": 80 },
+    "requiredConnections": {
+      "description": "IGNORED override field. Never forwarded by the route handler; required connections are the parent Super Container's declared shared connections (server-side policy).",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "artifactPath": {
+      "description": "IGNORED override field. Never forwarded; the gate fixes the artifact to docs/containers/dsh-bundle-aios-desktop.container-artifact.json (DEFAULT_CONTAINER_ARTIFACT_PATH).",
+      "type": "string"
+    },
+    "principal": {
+      "description": "IGNORED override field. Never forwarded; the acting principal is resolved from the signed-in local profile.",
+      "type": "object"
+    }
+  },
+  "anyOf": [
+    { "required": ["repo"] },
+    { "required": ["cwd"], "properties": { "cwd": { "minLength": 1 } } },
+    { "required": ["root"], "properties": { "root": { "minLength": 1 } } },
+    { "required": ["remote"], "properties": { "remote": { "minLength": 1 } } }
+  ],
+  "$defs": {
+    "repoTarget": {
+      "description": "Explicit repository target accepted on the fork_repo request. At least one of cwd, root or remote must be non-empty; normalizeForkTarget defaults provider to Git.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cwd": { "type": "string", "maxLength": 1000 },
+        "root": { "type": "string", "maxLength": 1000 },
+        "remote": { "type": "string", "maxLength": 500 },
+        "branch": { "type": "string", "maxLength": 200 },
+        "provider": { "type": "string", "maxLength": 80 }
+      },
+      "anyOf": [
+        { "required": ["cwd"], "properties": { "cwd": { "minLength": 1 } } },
+        { "required": ["root"], "properties": { "root": { "minLength": 1 } } },
+        { "required": ["remote"], "properties": { "remote": { "minLength": 1 } } }
+      ]
+    }
+  }
+}

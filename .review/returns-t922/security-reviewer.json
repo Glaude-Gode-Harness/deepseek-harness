@@ -1,0 +1,113 @@
+{
+  "agent": "security-reviewer",
+  "checks": [
+    {
+      "id": "SEC-001",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Pass: fork gate ignores caller overrides and requires a repo target. Route allowlists only containerId and repo fields; gate uses the fixed artifact path and parent connections; a user-owner's requiredConnections:[]/artifactPath override and no-target call are denied 403, non-manager denied, valid fork allowed. Regression test added; deployment suite 8/8 passes.",
+      "evidence": [
+        "index.js:1503-1517 — fork_repo stays behind requireManage() and builds change from an allowlist (containerId, repo, cwd, root, remote, branch, provider) only; requiredConnections/artifactPath/principal are not forwarded.",
+        "lib/containers.js:903-910,987-999 — evaluateRepoForkGate fixes artifactPath to DEFAULT_CONTAINER_ARTIFACT_PATH, derives requiredConnections from parent.resources.connections, and denies a missing target with CONTAINER-REPO-FORK-DENIED.",
+        "Probe (node --input-type=module, in-memory handleContainersAction): user-owner child with connections ['board'] + body requiredConnections:[]/artifactPath:'any/path.json' -> 403 CONTAINER-REPO-FORK-DSH-DATA-UNBOUND; no-target fork_repo -> 403 CONTAINER-REPO-FORK-DENIED; non-manager -> 403 access denied; valid owner fork with explicit repo target -> ok:true (branch feature/ok) and flat root/remote fields -> ok:true (feature/flat).",
+        "Probe (in-memory): evaluateRepoForkGate(doc,{principal:ownerUser,repo,requiredConnections:[],artifactPath:'any/path.json'}) -> allowed:false CONTAINER-REPO-FORK-DSH-DATA-UNBOUND; no-target -> allowed:false CONTAINER-REPO-FORK-DENIED; direct applyContainerChange override -> 403 CONTAINER-REPO-FORK-DSH-DATA-UNBOUND, no-target -> 403 CONTAINER-REPO-FORK-DENIED; valid direct action -> fork.allowed:true with artifactPath docs/containers/dsh-bundle-aios-desktop.container-artifact.json.",
+        "test/container-deployment.test.mjs:108-129 — new regression 'fork gate ignores caller overrides and refuses a fork with no repository target' covers gate override, action override, gate no-target and action no-target.",
+        "node --test --test-isolation=none test/container-deployment.test.mjs -> tests 8, pass 8, fail 0; npm run container:test -> tests 55, pass 55, fail 0."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-002",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Pass: no sandbox, approval or policy widening. The diff touches no cordis/profile/settings/policy/sandbox/approval surface; fork_repo is added only to the existing manage-gated container actions, and the fork gate is deny-only, forwarding no escalation or approval.",
+      "evidence": [
+        "git diff --name-status + untracked files — only README.md, docs/DEVELOPER_API.md, index.js, lib/container-artifact.js, lib/containers.js, package.json, research/aios-plugin-distribution/container-dsh-grounding.json, spec/desktop-shell-api.json, test/container-artifact.test.mjs, docs/containers/*, lib/container-deployment.js, scripts/container-deploy.mjs, test/container-deployment.test.mjs; no cordis.patch.yml, profile, settings/policy, sandbox or approval file.",
+        "index.js:1503-1517 — fork_repo enters the existing requireManage() branch with a field allowlist; no approval, permission or escalation behavior is added; evaluateContainerGuard remains unchanged and deny-only.",
+        "lib/containers.js:556-565,903-1006 — gate failure throws fail(403,...,{ruleId,unlock}); the gate returns decision(false/true) only and writes no sandbox/approval field.",
+        "scripts/container-deploy.mjs:204-286 — plan/status/fork-check are read-only; deploy/artifact/fork-admit write only under explicit commands; added lines contain no approval/sandbox/safe-mode/takeover/escalation setting or forwarding.",
+        "package.json:47-50 — only check/container test scripts and container:* npm scripts added; no permission, approval or policy setting."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-003",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Pass: untrusted inputs stay data. Manifest, pins, live storage JSON and GitHub responses are parsed/read as data only; changed modules add no eval, new Function, child_process or shell; pin URLs are regex-restricted to commit-pinned GitHub blob permalinks and the only fetch is an unauthenticated HEAD whose status alone is read.",
+      "evidence": [
+        "grep of lib/containers.js, lib/container-deployment.js, lib/container-artifact.js, scripts/container-deploy.mjs and the index.js diff for eval(/new Function/child_process/execSync/exec(/spawn( — no hits in added code (index.js child_process uses are pre-existing video paths, unchanged).",
+        "lib/github-pins.js:25,48-61,180-214 — GITHUB_BLOB_URL restricts pins to https://github.com/<owner>/<repo>/blob/<40-hex commit>/<path>; verifyGithubPins performs HEAD only and reads response.status only; no body/HTML content from GitHub is executed.",
+        "lib/container-deployment.js:28-43,396-443 — manifest/pins use JSON.parse only; inspectSharedDshData parses storage JSON as data and emits counts/revisions/ids; no dynamic import/eval of values.",
+        "scripts/container-deploy.mjs:65-70,101-103,178-202 — store/pins JSON parsed and CLI flags turned into plain data; no shell/exec; docs/containers content was read as data only."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-004",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Pass: no credential, token or key value enters output, logs, artifacts or URLs. Secret-pattern scans of all changed/new files found no credential values; inspectSharedDshData emits only counts and ids with no raw-store hash or profile fields; GitHub checks are unauthenticated HEAD with no token in header or query; CLI output carries only pin URLs, statuses, digests and paths.",
+      "evidence": [
+        "Secret-pattern scan (sbp_/sk-/ghp_/github_pat_/xox/AKIA/AIza/Bearer/JWT/private-key/credential-assignment regexes) of lib/containers.js, lib/container-artifact.js, lib/container-deployment.js, scripts/container-deploy.mjs, test/container-deployment.test.mjs and docs/containers/* -> no credential-like value; only pre-existing unrelated index.js disk-encryption labels matched in changed index.js.",
+        "lib/container-deployment.js:396-443 — inspectSharedDshData opens only aios_containers.json and workspace.json (plus sessions/project-office directory names) and emits revision/containerCount/workspaceCount/defaultWorkspaceId/session count/presence only; no apiKey, phone, email, token, connection payload or raw-store hash.",
+        "docs/containers/dsh-bundle-aios-desktop.container-artifact.json — verifyDeploymentArtifact ok:true digest 34397658fef35017b2582685c8c735ec348bd09df6b6b0824a5f5450986d7571; JSON contains no sha256 field, observed sources only ['containers','workspace'], and includes notRead[]; grep of docs/containers for credential patterns -> no matches.",
+        "lib/github-pins.js:180-214 — raw.githubusercontent.com requests are unauthenticated HEAD; no Authorization header or credential query string; scripts/container-deploy.mjs:32-34,45-62 reads only path-valued env vars (AIOS_WORKSPACE_ROOT, DSH_HOME, DSH_STORAGES, AIOS_CONTAINER_MANIFEST, AIOS_DSH_FORK_ROOT).",
+        "scripts/container-deploy.mjs:63,250-255,258-262,274-284 — CLI output contains only plan/verification statuses, pin URLs, digests, revision, backup/artifact paths; no credential value."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-005",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Pass: write targets are validated and backed up. loadDeploymentManifest rejects absolute, drive, backslash, traversal and non-docs/containers artifactPath values; writeArtifact enforces the canonical path plus containment under docs/containers and $DSH_HOME/aios/containers and backs up existing artifacts; saveStore refuses a changed store revision; path tests pass.",
+      "evidence": [
+        "lib/container-deployment.js:28-43 — loadDeploymentManifest rejects backslash, path.isAbsolute and drive-letter artifactPath, '..' segments and any value not directly under docs/containers with a safe JSON filename.",
+        "scripts/container-deploy.mjs:131-174 — writeArtifact requires manifest.artifactPath === DEFAULT_CONTAINER_ARTIFACT_PATH, computes bundleRel/desktopRel with path.relative and refuses paths starting '..', absolute or containing a separator; backs up existing bundle and desktop artifacts under $DSH_HOME/backups/containers-artifact-* before writeFileSync.",
+        "scripts/container-deploy.mjs:82-94 — saveStore reloads the store, throws when loaded.doc.revision !== expectedRevision, validates the target is a valid aios_containers document via loadStore() and writes temp+rename; deploy (:245) and fork-admit (:282) pass the initial doc.revision.",
+        "scripts/container-deploy.mjs:45-46,131-174,258-262 — artifact writes are explicit-command only and the artifact command now backs up existing files too; the store path is the explicit --storages/DSH_STORAGES/default $DSH_HOME/storages path and no manifest-derived value reaches storeFile.",
+        "test/container-deployment.test.mjs:152-161 — new test 'deployment manifest rejects an artifact path outside docs/containers' rejects ../escape.json, C:/tmp/escape.json, docs/containers/../escape.json, /tmp/escape.json, a backslash variant and docs/elsewhere/artifact.json; node --test --test-isolation=none test/container-deployment.test.mjs -> 8/8 pass.",
+        "test/container-deployment.test.mjs:211-238 — mkdtemp fixtures are removed in finally; no repository delete/move; test/container-deployment.test.mjs:1-239 inspect only."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-007",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Pass: the direct secret-store read is removed. inspectSharedDshData opens only the non-secret aios_containers.json and workspace.json registries and records no raw-store SHA-256; the committed artifact has no sha256 field, lists profile/connection/review/policy stores under notRead, and the test's fake profile key never enters it.",
+      "evidence": [
+        "lib/container-deployment.js:396-443 — inspectSharedDshData's readJson is called only for aios_containers.json (:405) and workspace.json (:410); returns revision/containerCount/workspaceCount/defaultWorkspaceId/session count/project-office presence and a notRead list; no profiles, watchdog connections/policy, review artifacts, session bodies or raw-store hash.",
+        "scripts/container-deploy.mjs:126-129,230-262 — buildArtifact/deploy/artifact only pass the non-secret summary to buildDeploymentArtifact; no credential/vault lookup or secret-file read.",
+        "docs/containers/dsh-bundle-aios-desktop.container-artifact.json:48-79 — observed.sources contains only containers and workspace; notRead lists aios_profiles.json, aios_watchdog_connections.json, aios_review_artifacts.json, aios_watchdog_policy.json, session bodies, credentials; verifyDeploymentArtifact ok:true digest 34397658fef35017b2582685c8c735ec348bd09df6b6b0824a5f5450986d7571.",
+        "test/container-deployment.test.mjs:211-230 — test writes a fake profile store containing a sentinel key, calls inspectSharedDshData/buildDeploymentArtifact, asserts no profiles source, no sentinel in the artifact, no sha256 field and notRead includes the profile store; node --test --test-isolation=none test/container-deployment.test.mjs -> 8/8 pass; npm run container:test -> 55/55 pass.",
+        "lib/container-deployment.js:390-395,435 and docs/containers/README.md:45-50, DSH_BUNDLE_CONTAINER_PLAN.md:64-74 — the code and deployment record now state the profile/connection/review/policy stores and session bodies are not opened.",
+        "git diff --name-only + untracked list — no vault/.env/token/credential file added or changed; the deployment and verification paths require no credential."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-008",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Pass: no stray secret or parameter file is added or replicated. New/changed files are code, tests, docs and value-free evidence; the .gitignore baseline covers env/secret/token/vault files; the three pre-existing ~/.dsh/*.token files are Cordis runtime tokens under owner decision D-SEC008-01..04 and are not touched.",
+      "evidence": [
+        "git diff --name-only + git ls-files --others --exclude-standard — new/changed files are code/tests/docs/evidence (including docs/containers/evidence/clean-install.txt and npm-pack-dry-run.json); none is a secret, token or parameter file.",
+        ".gitignore:11-24,38 — baseline ignores .env, .env.*, *.env, .secrets.env, *.token, *-token.txt, .credentials.yaml/.yml, *.pem, *.key, *.p12, *.pfx, vault/* (with schema exception), extensions/aios-companion/config.js and sidecar/bridge-token.txt.",
+        "git ls-files secret pattern scan — only template/.env.example and references/deepseek-harness/apps/desktop/.env.*.example templates; no tracked token, credential or secret file.",
+        "docs/decisions/2026-12-30-sec-008-cordis-runtime-tokens.md D-SEC008-01..04 — the three ~/.dsh board-mcp.token, cloudflare-mcp.token, findings-mcp.token files are Cordis runtime tokens, not Vault-owned, stay in place and are ignore-listed; this change does not read, copy or modify them.",
+        "Secret-pattern scan of docs/containers/* and changed code returned no credential-like values; deploy creates only aios_containers.json backups and container-artifact.json copies (scripts/container-deploy.mjs:72-80,147-164), not secret or parameter files.",
+        "docs/containers/evidence/live-status.json and docs/containers/dsh-bundle-aios-desktop.container-artifact.json contain only revision/count/id/digest/pin metadata; no secret values."
+      ],
+      "reviewer": "model:security-reviewer"
+    }
+  ]
+}

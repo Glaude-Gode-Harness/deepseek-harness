@@ -1,0 +1,12 @@
+# Project Manager Container — pre-deploy plan (read-only)
+# Date: 2026-12-31 (UTC)
+# Command: node scripts/container-deploy.mjs plan --storages <copy of pre-deploy backup>
+# Input: pre-deploy store backup $DSH_HOME/backups/containers-deploy-2026-12-31T20-38-28-843Z/aios_containers.json (store revision 11)
+# Exit: 0
+# Host paths redacted: $DSH_HOME, <workspace>, <home>, <host>.
+
+Deployment plan: DSH Bundle for AI OS Desktop
+  [noop] super-container cnt_d10984492467 DSH Bundle for AI OS Desktop changes=
+  [noop] repository-container cnt_ac9da952e2f2 ai-os-desktop-2027 (repository) changes=
+  [noop] repository-container cnt_7ee2bb9ef079 deepseek-harness (fork repository) changes=
+  [create] manager-container  Project Manager

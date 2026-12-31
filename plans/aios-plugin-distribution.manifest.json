@@ -14,6 +14,30 @@
       "commit": "acac3e77d723a812a0654bac5dc36ae05e5c003d",
       "license": "Apache-2.0",
       "usage": "Pattern reference only for one repository with separate bundle directories and one official format-1 market index. No code copied, installed or vendored; the committed package and index match at the pinned commit while the dirty working tree diverges, which is treated as a finding to prevent, not a pattern to copy."
+    },
+    {
+      "name": "deepseek-ai/deepseek-harness",
+      "url": "https://github.com/deepseek-ai/deepseek-harness",
+      "localPath": "references/deepseek-harness",
+      "commit": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+      "license": "MIT",
+      "usage": "Pinned external reference snapshot at references/deepseek-harness (0.4.0-rc.1, full working tree at tag dsh-v0.4.0-rc.1); vendored read-only source reference, not installed from this tree and not product code. Declared as a reference snapshot root excluded from the product file-change audit by review-ledger."
+    },
+    {
+      "name": "deepseek-ai/deepseek-harness",
+      "url": "https://github.com/deepseek-ai/deepseek-harness",
+      "localPath": "references/deepseek-harness-0.2.1",
+      "commit": "b830ec950faba0a46dda564be3e2d854afed94f1",
+      "license": "MIT",
+      "usage": "Pinned external reference snapshot at references/deepseek-harness-0.2.1 (sparse docs/website checkout at tag dsh-v0.2.1-rc.5); vendored read-only source reference, not installed from this tree and not product code. Declared as a reference snapshot root excluded from the product file-change audit by review-ledger."
+    },
+    {
+      "name": "ChthollyWn/dsh-flowgate",
+      "url": "https://github.com/ChthollyWn/dsh-flowgate",
+      "localPath": "references/dsh-flowgate",
+      "commit": "0ac2d48f3dedbc655e29f9f9ffadc449fcea5384",
+      "license": "MIT",
+      "usage": "Pinned external reference snapshot at references/dsh-flowgate (0.1.0 source, built lib/, docs and skills); vendored read-only source reference, not installed from this tree and not product code. Declared as a reference snapshot root excluded from the product file-change audit by review-ledger."
     }
   ],
   "apiDocs": [
@@ -2441,6 +2465,721 @@
         "path": "test/harness-grounding-gate.test.mjs",
         "action": "create",
         "responsibility": "23 grounding-gate tests: enumerator path counts, portable pass on the real repository and copied root, coverage/duplicate/classification/citation/tamper/pin/host-path failures, optional manifest pin check, strict --source mode on a fixture checkout and CLI argument refusal (22 pass, 1 optional strict-checkout skip when DSH_PINNED_SOURCE is unset)",
+        "requirements": [
+          "REQ-012"
+        ]
+      },
+      {
+        "path": ".dsh/skills/flow-analysis/SKILL.md",
+        "action": "create",
+        "responsibility": "FlowGate built-in skill copy for DSH local project discovery (flow-analysis)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": ".dsh/skills/flow-analysis/learn.md",
+        "action": "create",
+        "responsibility": "FlowGate built-in skill copy for DSH local project discovery (flow-analysis)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": ".dsh/skills/flow-clarify/SKILL.md",
+        "action": "create",
+        "responsibility": "FlowGate built-in skill copy for DSH local project discovery (flow-clarify)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": ".dsh/skills/flow-clarify/learn.md",
+        "action": "create",
+        "responsibility": "FlowGate built-in skill copy for DSH local project discovery (flow-clarify)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": ".dsh/skills/flow-context/SKILL.md",
+        "action": "create",
+        "responsibility": "FlowGate built-in skill copy for DSH local project discovery (flow-context)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": ".dsh/skills/flow-context/learn.md",
+        "action": "create",
+        "responsibility": "FlowGate built-in skill copy for DSH local project discovery (flow-context)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": ".dsh/skills/flow-debug/SKILL.md",
+        "action": "create",
+        "responsibility": "FlowGate built-in skill copy for DSH local project discovery (flow-debug)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": ".dsh/skills/flow-debug/learn.md",
+        "action": "create",
+        "responsibility": "FlowGate built-in skill copy for DSH local project discovery (flow-debug)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": ".dsh/skills/flow-design/SKILL.md",
+        "action": "create",
+        "responsibility": "FlowGate built-in skill copy for DSH local project discovery (flow-design)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": ".dsh/skills/flow-design/learn.md",
+        "action": "create",
+        "responsibility": "FlowGate built-in skill copy for DSH local project discovery (flow-design)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": ".dsh/skills/flow-orchestrate/SKILL.md",
+        "action": "create",
+        "responsibility": "FlowGate built-in skill copy for DSH local project discovery (flow-orchestrate)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": ".dsh/skills/flow-orchestrate/learn.md",
+        "action": "create",
+        "responsibility": "FlowGate built-in skill copy for DSH local project discovery (flow-orchestrate)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": ".dsh/skills/flow-plan/SKILL.md",
+        "action": "create",
+        "responsibility": "FlowGate built-in skill copy for DSH local project discovery (flow-plan)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": ".dsh/skills/flow-plan/learn.md",
+        "action": "create",
+        "responsibility": "FlowGate built-in skill copy for DSH local project discovery (flow-plan)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": ".dsh/skills/flow-qa/SKILL.md",
+        "action": "create",
+        "responsibility": "FlowGate built-in skill copy for DSH local project discovery (flow-qa)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": ".dsh/skills/flow-qa/learn.md",
+        "action": "create",
+        "responsibility": "FlowGate built-in skill copy for DSH local project discovery (flow-qa)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": ".dsh/skills/flow-retro/SKILL.md",
+        "action": "create",
+        "responsibility": "FlowGate built-in skill copy for DSH local project discovery (flow-retro)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": ".dsh/skills/flow-retro/learn.md",
+        "action": "create",
+        "responsibility": "FlowGate built-in skill copy for DSH local project discovery (flow-retro)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": ".dsh/skills/flow-review/SKILL.md",
+        "action": "create",
+        "responsibility": "FlowGate built-in skill copy for DSH local project discovery (flow-review)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": ".dsh/skills/flow-review/learn.md",
+        "action": "create",
+        "responsibility": "FlowGate built-in skill copy for DSH local project discovery (flow-review)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": ".dsh/skills/flow-roadmap/SKILL.md",
+        "action": "create",
+        "responsibility": "FlowGate built-in skill copy for DSH local project discovery (flow-roadmap)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": ".dsh/skills/flow-roadmap/learn.md",
+        "action": "create",
+        "responsibility": "FlowGate built-in skill copy for DSH local project discovery (flow-roadmap)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": ".dsh/skills/flow-scope/SKILL.md",
+        "action": "create",
+        "responsibility": "FlowGate built-in skill copy for DSH local project discovery (flow-scope)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": ".dsh/skills/flow-scope/learn.md",
+        "action": "create",
+        "responsibility": "FlowGate built-in skill copy for DSH local project discovery (flow-scope)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": ".dsh/skills/flow-ship/SKILL.md",
+        "action": "create",
+        "responsibility": "FlowGate built-in skill copy for DSH local project discovery (flow-ship)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": ".dsh/skills/flow-ship/learn.md",
+        "action": "create",
+        "responsibility": "FlowGate built-in skill copy for DSH local project discovery (flow-ship)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": ".dsh/skills/flow-tdd/SKILL.md",
+        "action": "create",
+        "responsibility": "FlowGate built-in skill copy for DSH local project discovery (flow-tdd)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": ".dsh/skills/flow-tdd/learn.md",
+        "action": "create",
+        "responsibility": "FlowGate built-in skill copy for DSH local project discovery (flow-tdd)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": ".dsh/skills/flow-verify/SKILL.md",
+        "action": "create",
+        "responsibility": "FlowGate built-in skill copy for DSH local project discovery (flow-verify)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": ".dsh/skills/flow-verify/learn.md",
+        "action": "create",
+        "responsibility": "FlowGate built-in skill copy for DSH local project discovery (flow-verify)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": ".dsh/skills/flowgate-session/SKILL.md",
+        "action": "create",
+        "responsibility": "Workspace FlowGate session-start contract skill",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": ".gitignore",
+        "action": "modify",
+        "responsibility": "Ignore local worktree pools and container evidence scratch paths",
+        "requirements": [
+          "REQ-013",
+          "REQ-014"
+        ]
+      },
+      {
+        "path": "AGENTS.md",
+        "action": "modify",
+        "responsibility": "Mandatory FlowGate session-start acknowledgment and status/scope rules",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "docs/FLOWGATE_AGENT_ACK.md",
+        "action": "create",
+        "responsibility": "FlowGate agent acknowledgment artifact (FLOWGATE-AGENT-ACK-v1)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "docs/ONBOARDING.md",
+        "action": "modify",
+        "responsibility": "Onboarding/profile documentation updated for the FlowGate and container setup",
+        "requirements": [
+          "REQ-013",
+          "REQ-014"
+        ]
+      },
+      {
+        "path": "docs/PROJECT_BOARD_SOURCE_OF_TRUTH.md",
+        "action": "create",
+        "responsibility": "Local project board source-of-truth record, remote paid mirror boundary and one-way mirror design",
+        "requirements": [
+          "REQ-013",
+          "REQ-014"
+        ]
+      },
+      {
+        "path": "docs/containers/DSH_BUNDLE_CONTAINER_PLAN.md",
+        "action": "create",
+        "responsibility": "T-922 container deployment plan with REQ trace, diagrams, error model and acceptance revision log",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "docs/containers/PROJECT_MANAGER_CONTAINER.md",
+        "action": "create",
+        "responsibility": "Project Manager role child Container: FlowGate pins, local board, policy, grants and limits",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "docs/containers/README.md",
+        "action": "create",
+        "responsibility": "Container deployment record, live state, verification evidence index and limits",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "docs/containers/dsh-bundle-aios-desktop.container-artifact.json",
+        "action": "create",
+        "responsibility": "Generated portable container deployment artifact (digest, live records, managerContainers)",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "docs/containers/dsh-bundle-aios-desktop.manifest.json",
+        "action": "create",
+        "responsibility": "Container deployment manifest (Super Container, repository children, Project Manager managerContainers[])",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/artifact-ledger-verify.txt",
+        "action": "create",
+        "responsibility": "Container deployment evidence transcript (artifact-ledger-verify.txt)",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/clean-install.txt",
+        "action": "create",
+        "responsibility": "Container deployment evidence transcript (clean-install.txt)",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/compat-0.2.1.txt",
+        "action": "create",
+        "responsibility": "Container deployment evidence transcript (compat-0.2.1.txt)",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/container-tests.txt",
+        "action": "create",
+        "responsibility": "Container deployment evidence transcript (container-tests.txt)",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/fork-gate.txt",
+        "action": "create",
+        "responsibility": "Container deployment evidence transcript (fork-gate.txt)",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/grounding-gate.txt",
+        "action": "create",
+        "responsibility": "Container deployment evidence transcript (grounding-gate.txt)",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/live-status.json",
+        "action": "create",
+        "responsibility": "Container deployment evidence transcript (live-status.json)",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/npm-pack-dry-run.json",
+        "action": "create",
+        "responsibility": "Container deployment evidence transcript (npm-pack-dry-run.json)",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/plan-gate-pre-existing.txt",
+        "action": "create",
+        "responsibility": "Container deployment evidence transcript (plan-gate-pre-existing.txt)",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/pm-container-deploy.txt",
+        "action": "create",
+        "responsibility": "Container deployment evidence transcript (pm-container-deploy.txt)",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/pm-container-plan.txt",
+        "action": "create",
+        "responsibility": "Container deployment evidence transcript (pm-container-plan.txt)",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/pm-container-security-gate.txt",
+        "action": "create",
+        "responsibility": "Container deployment evidence transcript (pm-container-security-gate.txt)",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/pm-container-status.txt",
+        "action": "create",
+        "responsibility": "Container deployment evidence transcript (pm-container-status.txt)",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/pm-container-tests.txt",
+        "action": "create",
+        "responsibility": "Container deployment evidence transcript (pm-container-tests.txt)",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/structure-gate.txt",
+        "action": "create",
+        "responsibility": "Container deployment evidence transcript (structure-gate.txt)",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/update-artifact-check.txt",
+        "action": "create",
+        "responsibility": "Container deployment evidence transcript (update-artifact-check.txt)",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "docs/containers/evidence/verify-script.txt",
+        "action": "create",
+        "responsibility": "Container deployment evidence transcript (verify-script.txt)",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "lib/container-deployment.js",
+        "action": "create",
+        "responsibility": "Container deployment planning/apply/artifact module with managerContainers reconciliation",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "lib/github-pins.js",
+        "action": "create",
+        "responsibility": "Commit-pinned GitHub file pin normalization, digest and validation helpers",
+        "requirements": [
+          "REQ-009",
+          "REQ-012"
+        ]
+      },
+      {
+        "path": "plans/dsh-bundle-container-deployment.manifest.json",
+        "action": "create",
+        "responsibility": "T-922 container deployment plan package (dsh-bundle-container-deployment.manifest.json)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "plans/dsh-bundle-container-deployment.plan.md",
+        "action": "create",
+        "responsibility": "T-922 container deployment plan package (dsh-bundle-container-deployment.plan.md)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "references/README.md",
+        "action": "create",
+        "responsibility": "Index and pin table for the read-only pinned external reference snapshots",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "scripts/container-deploy.mjs",
+        "action": "create",
+        "responsibility": "Container deployment and fork-gate CLI (plan/deploy/artifact/status/fork-check/fork-admit)",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "scripts/container-github-pins.mjs",
+        "action": "create",
+        "responsibility": "Container GitHub pin verification CLI",
+        "requirements": [
+          "REQ-009",
+          "REQ-012"
+        ]
+      },
+      {
+        "path": "scripts/profile-structure-check.mjs",
+        "action": "create",
+        "responsibility": "Read-only profile file-tree structure check CLI",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "spec/schemas/aios-plugin-distribution/container-deployment-artifact.schema.json",
+        "action": "create",
+        "responsibility": "JSON Schema for the container deployment artifact (aios.container-deployment-artifact/1)",
+        "requirements": [
+          "REQ-011",
+          "REQ-012"
+        ]
+      },
+      {
+        "path": "spec/schemas/aios-plugin-distribution/container-deployment-manifest.schema.json",
+        "action": "create",
+        "responsibility": "JSON Schema for the container deployment manifest (aios.container-deployment/1)",
+        "requirements": [
+          "REQ-011",
+          "REQ-012"
+        ]
+      },
+      {
+        "path": "spec/schemas/aios-plugin-distribution/fork-repo-request.schema.json",
+        "action": "create",
+        "responsibility": "JSON Schema for the fork_repo request contract",
+        "requirements": [
+          "REQ-011",
+          "REQ-012"
+        ]
+      },
+      {
+        "path": "spec/schemas/aios-plugin-distribution/fork-repo-response.schema.json",
+        "action": "create",
+        "responsibility": "JSON Schema for the fork_repo response/denial contract",
+        "requirements": [
+          "REQ-011",
+          "REQ-012"
+        ]
+      },
+      {
+        "path": "spec/schemas/aios-plugin-distribution/migrations/0003_container_deployment.rollback.sql",
+        "action": "create",
+        "responsibility": "Rebuildable container deployment projection SQL migration rollback (never authoritative)",
+        "requirements": [
+          "REQ-011",
+          "REQ-012"
+        ]
+      },
+      {
+        "path": "spec/schemas/aios-plugin-distribution/migrations/0003_container_deployment.sql",
+        "action": "create",
+        "responsibility": "Rebuildable container deployment projection SQL migration (never authoritative)",
+        "requirements": [
+          "REQ-011",
+          "REQ-012"
+        ]
+      },
+      {
+        "path": "spec/schemas/budget-change/budget-change.schema.json",
+        "action": "create",
+        "responsibility": "Budget change control record schema (aios.budget-change/1)",
+        "requirements": [
+          "REQ-011",
+          "REQ-012"
+        ]
+      },
+      {
+        "path": "test/container-deployment.test.mjs",
+        "action": "create",
+        "responsibility": "Container deployment/manager-container/fork-gate tests",
+        "requirements": [
+          "REQ-012"
+        ]
+      },
+      {
+        "path": "test/container-github-pins.test.mjs",
+        "action": "create",
+        "responsibility": "Container GitHub pin gate tests",
+        "requirements": [
+          "REQ-012"
+        ]
+      },
+      {
+        "path": "test/container-schemas.test.mjs",
+        "action": "create",
+        "responsibility": "Schema/contract tests for deployment manifest/artifact and fork_repo",
+        "requirements": [
+          "REQ-012"
+        ]
+      },
+      {
+        "path": "test/helpers/container-pins.mjs",
+        "action": "create",
+        "responsibility": "Test helper fixtures for container GitHub pins",
         "requirements": [
           "REQ-012"
         ]

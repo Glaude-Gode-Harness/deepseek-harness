@@ -1,0 +1,66 @@
+﻿# Clean-install / filesystem verification (2026-12-31)
+
+## Git branch and feature-branch content
+## feature/flowgate-onboarding-2026-12-31
+HEAD: 8f24fcfbab7885f0b24af8d5c49014f768918ff5
+research docs present: True True
+AI OS bundle present: True True True True
+
+## .gitignore coverage
+.flowgate/.gitignore:1:*	.flowgate/state/ledger.jsonl
+.gitignore:66:.agents/worktrees/	.agents/worktrees/usr_8f9d670ab08e088a/ctx.mjs
+.gitignore:69:relay/	relay/HANDOFF-20261231T103044Z.md
+--- .flowgate/.gitignore ---
+*
+--- .agents/worktrees/.gitignore ---
+*
+
+## Pinned FlowGate bundle (isolated DSH 0.2.1-rc.5 home)
+{
+  "name": "dsh-profile-aios-base",
+  "private": true,
+  "dependencies": {
+    "dsh-flowgate": "file:$DSH_PIN_HOME/src/dsh-flowgate/dsh-flowgate-0.1.0.tgz"
+  },
+  "dsh": {
+    "profile": {
+      "bundles": [
+        "@deepseek-ai/dsh-base",
+        "@deepseek-ai/dsh-web-app",
+        "dsh-flowgate"
+      ]
+    }
+  }
+}
+--- pinned profile cordis.patch.yml ---
+# Your patch layer for this dsh profile, applied after every bundle layer:
+# a top-level YAML array of loader patch entries (id-targeted config
+# overrides, disables, and insert lists; `!!js` expressions allowed).
+- id: ui-settings-general
+  name: "@deepseek-ai/dsh-client-ui-settings-general"
+  config:
+    welcomeNoticeVersion: 2026-09-28.1
+- id: dsh-flowgate
+  config:
+    enabled: true
+    ledgerKeyPath: $DSH_PIN_HOME/home/flowgate/ledger.key
+    takeover: enforce
+FlowGate tarball sha256: 751616d0620ab4c3c94bdce29df7fc8f62c81cb837bd96b799563805b332e0e6
+FlowGate source HEAD: 0ac2d48f3dedbc655e29f9f9ffadc449fcea5384
+Pinned DSH runtime version: 0.2.1-rc.5
+Pinned FlowGate engine range: >=0.2.1-rc.5 <0.3.0
+AI OS bundle engine range: >=0.4.0-rc.1 <0.5.0-0
+
+## Routes
+ROUTE_PREFIXES unchanged vs HEAD: True
+ROUTE_PREFIXES: const ROUTE_PREFIXES = ['/aios-watchdog', '/aios-browser', '/aios-chat', '/api/aios-chat', '/api/aios-containers', '/aios-video-reviewer', '/api/aios-review-artifacts']
+index.js diff route lines: 1 added line(s); no new URL route prefix
+
+## Profile structure (new bundle profile ~/.dsh/profiles/aios-base)
+profile/manifest drift: 0
+policy findings: 18
+  [warning] SHARED-DAILY-HOME: Profile uses the default daily DSH home (~/.dsh); its workspaces, sessions, credentials and user memory are shared with the desktop profile. Use an isolated DSH_HOME for a new profile that should not inherit them.
+RESULT: PASS (warnings may remain; use --strict to fail on them)
+
+Caveat: the new bundle profile currently links the workspace package and shares the daily DSH home; profile-structure-check --check passes with 18 policy warnings, --strict fails. A clean isolated profile (packed tgz install, dedicated DSH_HOME, non-link dependency) is the next owner-approved install step; FlowGate cannot load in the same host because its engine range is <0.3.0 while the AI OS bundle requires >=0.4.0-rc.1.
+

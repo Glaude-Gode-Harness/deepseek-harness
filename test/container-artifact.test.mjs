@@ -70,7 +70,7 @@ test('container artifact revision records stage, gate requirements, role and obs
     assert.ok(rec.gate.validation.some((v) => /g0\.changeDir/.test(v)))
     assert.match(rec.gate.outcome, /Change record exists/)
     assert.equal(rec.role.shape, 'repo-container')
-    assert.equal(rec.role.confidence, 'candidate')
+    assert.equal(rec.role.confidence, 'observed')
     assert.equal(rec.role.shapeNode, 'aios:design:repo-container')
     assert.ok(rec.evidence.some((e) => e.ref === 'aios_containers.json#containers/cnt_fixture'))
     assert.ok(rec.evidence.some((e) => e.ref === '.flowgate/state/ledger.jsonl#seq=1'))
@@ -125,4 +125,45 @@ test('container store reader returns observed containers', () => {
     assert.equal(list.length, 1)
     assert.equal(list[0].id, 'cnt_fixture')
   } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})
+
+test('container artifact observes a Project Manager role Container policy, grants and watchdog-only connection honestly', () => {
+  const roleContainer = containerFixture({
+    id: 'cnt_manager0001', name: 'Project Manager', key: 'role:project-manager', kind: 'container', parentId: 'cnt_super0001',
+    resources: {
+      repo: null,
+      docs: null,
+      artifacts: [
+        { path: 'docs/containers/dsh-bundle-aios-desktop.container-artifact.json', label: 'DSH Bundle container artifact' },
+        { path: 'docs/containers/PROJECT_MANAGER_CONTAINER.md', label: 'Project Manager Container record' },
+      ],
+      connections: ['watchdog'],
+    },
+    policy: { allowedTools: ['pm_*', 'flow_*', 'mcp__watchdog__*', 'read', 'glob', 'grep', 'todo_write'], deniedTools: ['mcp__board__*'] },
+    access: { grants: [{ role: 'owner', level: 'manage' }, { role: 'admin', level: 'manage' }, { role: 'user', level: 'use' }] },
+  })
+  const rec = buildArtifactRevision({
+    container: roleContainer,
+    flowgate: { initialized: false, stage: 'S0', stageStatus: 'uninitialized', changeId: null, ledgerEntries: 0, ledgerHeadSeq: null, changes: [] },
+    recordedAt: '2026-12-31T14:00:00.000Z',
+  })
+  assert.equal(rec.container.kind, 'container')
+  assert.equal(rec.container.parentId, 'cnt_super0001')
+  assert.equal(rec.container.resources.repo, null)
+  assert.deepEqual(rec.container.resources.connections, ['watchdog'])
+  assert.deepEqual(rec.container.resources.artifacts.map((entry) => entry.path), [
+    'docs/containers/dsh-bundle-aios-desktop.container-artifact.json',
+    'docs/containers/PROJECT_MANAGER_CONTAINER.md',
+  ])
+  assert.deepEqual(rec.container.policy, {
+    allowedTools: ['pm_*', 'flow_*', 'mcp__watchdog__*', 'read', 'glob', 'grep', 'todo_write'],
+    deniedTools: ['mcp__board__*'],
+  })
+  assert.deepEqual(rec.container.access.grants.map((grant) => grant.role + ':' + grant.level), ['owner:manage', 'admin:manage', 'user:use'])
+  // The role-loop shape is not classified for a non-repository role Container yet; the artifact says so honestly.
+  assert.equal(rec.role.shape, 'container')
+  assert.equal(rec.role.confidence, 'unclassified')
+  assert.match(rec.role.note, /No repo resource/)
+  assert.equal(artifactDigest(rec), rec.digest)
+  assert.equal(verifyArtifacts([rec]).ok, true)
 })

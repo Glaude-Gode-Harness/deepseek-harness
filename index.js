@@ -1500,9 +1500,21 @@ export async function handleContainersAction(ctx, body, serviceRuntime, connecti
   } else if (action === 'attach_app' || action === 'detach_app') {
     requireManage()
     change = Object.assign({}, input, { action, containerId: targetId, principalId: principal.id, role: principal.role })
-  } else if (action === 'set_status' || action === 'bind_connection' || action === 'unbind_connection' || action === 'set_docs' || action === 'set_repo' || action === 'set_github_pins' || action === 'update' || action === 'delete') {
+  } else if (action === 'set_status' || action === 'bind_connection' || action === 'unbind_connection' || action === 'set_docs' || action === 'set_repo' || action === 'set_github_pins' || action === 'update' || action === 'delete' || action === 'fork_repo') {
     requireManage()
-    change = Object.assign({}, input, { action, containerId: targetId })
+    // fork_repo accepts only the target repository fields; requiredConnections
+    // and artifactPath are server-side policy and must never come from a request.
+    change = action === 'fork_repo'
+      ? {
+        action, containerId: targetId,
+        ...(input.repo !== undefined ? { repo: input.repo } : {}),
+        ...(input.cwd !== undefined ? { cwd: input.cwd } : {}),
+        ...(input.root !== undefined ? { root: input.root } : {}),
+        ...(input.remote !== undefined ? { remote: input.remote } : {}),
+        ...(input.branch !== undefined ? { branch: input.branch } : {}),
+        ...(input.provider !== undefined ? { provider: input.provider } : {}),
+      }
+      : Object.assign({}, input, { action, containerId: targetId })
     if (action === 'set_docs') change.docsRepo = normalizeDocsRepo(input.docsRepo)
   } else if (action === 'set_role_grants') {
     if (principal.role !== 'admin') throw statusError(403, 'Only an administrator can change role scope.')

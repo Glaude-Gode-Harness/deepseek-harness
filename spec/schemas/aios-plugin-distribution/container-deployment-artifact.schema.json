@@ -1,0 +1,442 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.aios/schemas/aios-plugin-distribution/container-deployment-artifact.schema.json",
+  "title": "AI OS container deployment artifact (aios.container-deployment-artifact/1)",
+  "description": "Portable, value-free container deployment artifact built by buildDeploymentArtifact in lib/container-deployment.js from the live aios_containers document and the deployment manifest, written to the bundle (docs/containers/<id>.container-artifact.json) and copied to $DSH_HOME/aios/containers/ by scripts/container-deploy.mjs writeArtifact. The artifact carries a self-digest: sha256 over JSON.stringify of the body without the digest field (verifyDeploymentArtifact). It records product Super Container, repository child Containers and optional managerContainers (Project Manager role Container) with pins, validation summaries, connections, artifacts and grants; shared desktop DSH data is a value-free observed summary (counts/revisions/ids only) and never contains credentials, profile payloads, connection payloads or session bodies. Paths use $DSH_HOME / $WORKSPACE / $AIOS_DSH_FORK_ROOT tokens, never drive-letter host paths. managerContainers, superContainer.repositoryMembers and superContainer.managerMembers are present when the deployment manifest declares managerContainers; earlier artifacts of the same schema carry only members. The SQLite container_deployment_artifacts table is a rebuildable local projection and never authoritative.",
+  "$comment": "PROV: ENT-CONTAINER, ENT-CONTAINERS-DOC, FLD-CONTAINER-ID, FLD-CONTAINER-STATUS, FLD-CONTAINER-BINDINGS, FLD-CONTAINER-GRANTS, FLD-CONTAINER-ATTACHMENTS, CAP-DSH-STORAGE-DOMAIN, CAP-DSH-WORKSPACES, CAP-DSH-SESSIONS, CAP-DSH-MCP-CONNECTIONS, CON-CONTAINER-DSH-GROUNDING",
+  "type": "object",
+  "required": ["digest", "schema", "id", "generatedAt", "product", "artifactPath", "bundle", "desktopDsh", "sharedDshData", "superContainer", "repositoryContainers", "forkGate", "sources"],
+  "additionalProperties": false,
+  "properties": {
+    "digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "schema": { "const": "aios.container-deployment-artifact/1" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{2,63}$" },
+    "generatedAt": { "type": "string", "minLength": 1, "format": "date-time" },
+    "product": {
+      "type": "object",
+      "required": ["name", "key", "kind", "superContainerId", "revision", "status", "owner"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "key": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "kind": { "const": "super-container" },
+        "superContainerId": { "$ref": "#/$defs/containerId" },
+        "revision": { "type": "integer", "minimum": 1 },
+        "status": { "enum": ["active", "paused", "closed"] },
+        "owner": { "type": "string", "minLength": 1, "maxLength": 128 }
+      }
+    },
+    "artifactPath": {
+      "type": "string",
+      "pattern": "^docs/containers/[A-Za-z0-9][A-Za-z0-9._-]*\\.json$"
+    },
+    "bundle": {
+      "type": "object",
+      "required": ["package", "version", "profile", "includedBy"],
+      "additionalProperties": false,
+      "properties": {
+        "package": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "version": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "profile": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "includedBy": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "desktopDsh": {
+      "type": "object",
+      "required": ["home", "overlayProfile", "bundleProfile", "artifactCopy", "artifactLedger", "shared"],
+      "additionalProperties": false,
+      "properties": {
+        "home": { "$ref": "#/$defs/envToken" },
+        "overlayProfile": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "bundleProfile": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "artifactCopy": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "artifactLedger": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "shared": { "const": true }
+      }
+    },
+    "sharedDshData": {
+      "type": "object",
+      "required": ["home", "overlayProfile", "bundleProfile", "description", "connections", "storages", "observed"],
+      "additionalProperties": false,
+      "properties": {
+        "home": { "$ref": "#/$defs/envToken" },
+        "overlayProfile": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "bundleProfile": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "description": { "type": "string", "minLength": 1 },
+        "connections": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/connectionName" }
+        },
+        "storages": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z0-9_][a-z0-9_.-]{1,80}\\.json$" }
+        },
+        "observed": { "$ref": "#/$defs/observedSharedData" }
+      }
+    },
+    "superContainer": {
+      "type": "object",
+      "required": ["id", "name", "revision", "status", "connections", "artifacts", "githubPins", "members"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/containerId" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "revision": { "type": "integer", "minimum": 1 },
+        "status": { "enum": ["active", "paused", "closed"] },
+        "connections": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/connectionName" }
+        },
+        "artifacts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/artifactEntry" }
+        },
+        "githubPins": { "$ref": "#/$defs/githubPins" },
+        "members": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/containerId" }
+        },
+        "repositoryMembers": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/containerId" }
+        },
+        "managerMembers": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/containerId" }
+        }
+      }
+    },
+    "repositoryContainers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "kind", "parentId", "revision", "status", "repo", "connections", "artifacts", "githubPins", "forkGate"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/containerId" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "kind": { "const": "container" },
+          "parentId": { "$ref": "#/$defs/containerId" },
+          "revision": { "type": "integer", "minimum": 1 },
+          "status": { "enum": ["active", "paused", "closed"] },
+          "repo": {
+            "anyOf": [
+              { "type": "null" },
+              { "$ref": "#/$defs/portableRepo" }
+            ]
+          },
+          "connections": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/connectionName" }
+          },
+          "artifacts": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/artifactEntry" }
+          },
+          "githubPins": { "$ref": "#/$defs/githubPins" },
+          "forkGate": { "$ref": "#/$defs/repositoryForkGate" }
+        }
+      }
+    },
+    "managerContainers": {
+      "description": "Optional non-repository role/manager child Containers declared by the deployment manifest managerContainers list (for example the Project Manager role Container). Present in artifacts built after the Project Manager Container work landed.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "role", "name", "kind", "key", "parentId", "revision", "status", "repo", "docs", "connections", "artifacts", "policy", "access", "githubPins"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/containerId" },
+          "role": {
+            "anyOf": [
+              { "type": "null" },
+              { "type": "string", "minLength": 1, "maxLength": 64 }
+            ]
+          },
+          "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "kind": { "const": "container" },
+          "key": { "type": "string", "minLength": 1, "maxLength": 500 },
+          "parentId": { "$ref": "#/$defs/containerId" },
+          "revision": { "type": "integer", "minimum": 1 },
+          "status": { "enum": ["active", "paused", "closed"] },
+          "repo": {
+            "anyOf": [
+              { "type": "null" },
+              { "$ref": "#/$defs/portableRepo" }
+            ]
+          },
+          "docs": {
+            "anyOf": [
+              { "type": "null" },
+              {
+                "type": "object",
+                "required": ["repo", "required"],
+                "additionalProperties": false,
+                "properties": {
+                  "repo": { "type": "string", "minLength": 1, "maxLength": 500 },
+                  "required": { "type": "boolean" }
+                }
+              }
+            ]
+          },
+          "connections": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/connectionName" }
+          },
+          "artifacts": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/artifactEntry" }
+          },
+          "policy": {
+            "type": "object",
+            "required": ["allowedTools", "deniedTools"],
+            "additionalProperties": false,
+            "properties": {
+              "allowedTools": {
+                "anyOf": [
+                  { "type": "null" },
+                  { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 128 } }
+                ]
+              },
+              "deniedTools": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": { "type": "string", "minLength": 1, "maxLength": 128 }
+              }
+            }
+          },
+          "access": {
+            "type": "object",
+            "required": ["grants"],
+            "additionalProperties": false,
+            "properties": {
+              "grants": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["level"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "principalId": { "type": "string", "minLength": 1, "maxLength": 128 },
+                    "role": { "type": "string", "minLength": 1, "maxLength": 32 },
+                    "groupId": { "type": "string", "minLength": 1, "maxLength": 128 },
+                    "level": { "enum": ["manage", "use"] }
+                  },
+                  "anyOf": [
+                    { "required": ["principalId"] },
+                    { "required": ["role"] },
+                    { "required": ["groupId"] }
+                  ]
+                }
+              }
+            }
+          },
+          "githubPins": { "$ref": "#/$defs/githubPins" }
+        }
+      }
+    },
+    "forkGate": {
+      "type": "object",
+      "required": ["schema", "enforcedBy", "requirements"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": { "const": "aios.repo-fork-gate/1" },
+        "enforcedBy": { "type": "string", "minLength": 1 },
+        "requirements": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/repoRelativePath" }
+    }
+  },
+  "$defs": {
+    "envToken": {
+      "type": "string",
+      "pattern": "^\\$[A-Z][A-Z0-9_]{1,63}$",
+      "description": "Environment token (for example $DSH_HOME); never an absolute host path."
+    },
+    "containerId": { "type": "string", "pattern": "^cnt_[a-f0-9]{8,32}$" },
+    "connectionName": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,32}$" },
+    "repoRelativePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!\\.\\.(?:[/\\\\]|$))(?!.*[/\\\\]\\.\\.(?:[/\\\\]|$)).+$"
+    },
+    "artifactEntry": {
+      "type": "object",
+      "required": ["path"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "label": {
+          "anyOf": [
+            { "type": "null" },
+            { "type": "string", "minLength": 1, "maxLength": 160 }
+          ]
+        }
+      }
+    },
+    "portableRepo": {
+      "description": "Portable repository target: roots use $WORKSPACE / $AIOS_DSH_FORK_ROOT tokens (or a non-host value); cwd is always empty in the artifact.",
+      "type": "object",
+      "required": ["cwd", "root", "remote", "branch", "provider"],
+      "additionalProperties": false,
+      "properties": {
+        "cwd": { "type": "string", "maxLength": 1000 },
+        "root": { "type": "string", "maxLength": 1000 },
+        "remote": { "type": "string", "maxLength": 500 },
+        "branch": { "type": "string", "maxLength": 200 },
+        "provider": { "type": "string", "maxLength": 80 }
+      }
+    },
+    "githubPins": {
+      "type": "object",
+      "required": ["count", "repos", "commits", "pinsDigest", "validation"],
+      "additionalProperties": false,
+      "properties": {
+        "count": { "type": "integer", "minimum": 0 },
+        "repos": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "commits": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "pinsDigest": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "validation": {
+          "anyOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["status", "checkedAt", "checkedBy", "results"],
+              "additionalProperties": false,
+              "properties": {
+                "status": { "enum": ["unverified", "valid", "invalid", "stale"] },
+                "checkedAt": {
+                  "anyOf": [
+                    { "type": "null" },
+                    { "type": "string", "minLength": 1 }
+                  ]
+                },
+                "checkedBy": {
+                  "anyOf": [
+                    { "type": "null" },
+                    { "type": "string", "minLength": 1 }
+                  ]
+                },
+                "results": { "type": "integer", "minimum": 0 }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "repositoryForkGate": {
+      "type": "object",
+      "required": ["required", "ruleIds"],
+      "additionalProperties": false,
+      "properties": {
+        "required": { "const": true },
+        "ruleIds": {
+          "type": "array",
+          "minItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "CONTAINER-REPO-FORK-UNREGISTERED",
+              "CONTAINER-REPO-FORK-DENIED",
+              "CONTAINER-REPO-FORK-DSH-DATA-UNBOUND",
+              "CONTAINER-REPO-FORK-ARTIFACT-MISSING"
+            ]
+          }
+        }
+      }
+    },
+    "observedSharedData": {
+      "description": "Value-free observed summary of the shared desktop DSH home: counts/revisions/ids only. Only the non-secret container and workspace registries are opened; profiles, connection payloads, review artifacts, policy stores and session bodies are listed under notRead and never opened; no raw-store hash is recorded.",
+      "type": "object",
+      "required": ["home", "sources", "notRead", "sessions", "projectOffice"],
+      "additionalProperties": false,
+      "properties": {
+        "home": { "$ref": "#/$defs/envToken" },
+        "sources": {
+          "type": "object",
+          "required": ["containers", "workspace"],
+          "additionalProperties": false,
+          "properties": {
+            "containers": {
+              "type": "object",
+              "required": ["present"],
+              "additionalProperties": false,
+              "properties": {
+                "present": { "type": "boolean" },
+                "revision": {
+                  "anyOf": [
+                    { "type": "null" },
+                    { "type": "integer", "minimum": 0 }
+                  ]
+                },
+                "containerCount": { "type": "integer", "minimum": 0 }
+              }
+            },
+            "workspace": {
+              "type": "object",
+              "required": ["present"],
+              "additionalProperties": false,
+              "properties": {
+                "present": { "type": "boolean" },
+                "workspaceCount": { "type": "integer", "minimum": 0 },
+                "defaultWorkspaceId": {
+                  "anyOf": [
+                    { "type": "null" },
+                    { "type": "string", "minLength": 1 }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "notRead": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "sessions": {
+          "type": "object",
+          "required": ["path", "count"],
+          "additionalProperties": false,
+          "properties": {
+            "path": { "type": "string", "minLength": 1 },
+            "count": {
+              "anyOf": [
+                { "type": "null" },
+                { "type": "integer", "minimum": 0 }
+              ]
+            }
+          }
+        },
+        "projectOffice": {
+          "type": "object",
+          "required": ["path", "present", "sqlite"],
+          "additionalProperties": false,
+          "properties": {
+            "path": { "type": "string", "minLength": 1 },
+            "present": { "type": "boolean" },
+            "sqlite": {
+              "anyOf": [
+                { "type": "null" },
+                { "type": "string", "minLength": 1 }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

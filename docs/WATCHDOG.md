@@ -432,15 +432,23 @@ tool, no credential value tool, and no direct provider mutation tool**. Owner
 approval remains in the Agents view / owner approval surface; approved provider
 execution remains in the Host runner.
 
-Live state on this Windows desktop Host (2026-12-28): MCP server **Connected**,
-7 tools; **Findings On**, **Approvals On**, **Runner Off**, **Cloudflare Off**,
-**GitHub Off**; missing `runner.relay`, `cloudflare`, `github`. Credential readiness:
-`CLOUDFLARE_API_TOKEN` Set, `CLOUDFLARE_ACCOUNT_ID` Not set. That means the desktop
-can queue and inspect governed requests, request scoped copies, and run approved
-inventory through the installed tools, but provider mutation execution needs the
-Host runner and provider adapters configured. The runnable runner is the WSL web
-Host. The Connections view shows these flags so the operator sees the gap instead of
-assuming a request will execute.
+Live state on this Windows desktop Host (owner-approved profile change 2026-12-31;
+**effective after the desktop Host restarts**): MCP server **Connected**, 7 tools;
+**Findings On**, **Approvals On**, **Runner Off** on Windows; **Cloudflare** and
+**GitHub** provider config are enabled in the profile (activation status reports them
+once reloaded); the only missing item is `runner.relay`, deliberately. Credential
+readiness (metadata via the Host seam only): `CLOUDFLARE_API_TOKEN` Set,
+`CLOUDFLARE_ACCOUNT_ID` Set (the earlier "Not set" note was stale), `GITHUB_PUBLISH_TOKEN`
+Set, `GITHUB_PAT` Set, `HOST_TOKEN` Set, `FINDINGS_TOKEN` Set. **The runnable runner is
+the WSL `dsh-web-host` user service** (owner direction 2026-12-31); no Windows runner is
+configured, because a second consumer against the shared relay could double-consume
+queued requests (`runner.listQueued`/`markMessage` are not an atomic claim; T-770). The
+desktop can queue and inspect governed requests, request scoped copies and run approved
+inventory once the Host is restarted, but provider mutation execution still requires the
+WSL runner to load the updated plugin. WSL was not reachable from the lead session
+(`Wsl/E_ACCESSDENIED`), so the WSL host was not restarted by this change. The Connections
+view shows these flags so the operator sees the gap instead of assuming a request will
+execute.
 
 ## 2. Project Office governance watchdog
 
@@ -501,8 +509,10 @@ Capabilities:
 - Single-flight Host runner consumes the agent-to-Watchdog relay inbox, executes only
   Host-approved requests through provider adapters and writes guarded receipts.
 - Provider operations include Cloudflare inventory, D1 create/migrate, governed
-  Worker deploy, findings/BI ingestion and planning assignment creation, plus GitHub
-  host adapter work.
+  Worker deploy, **governed short-lived per-Container token issuance/revocation**,
+  findings/BI ingestion and planning assignment creation, plus GitHub host adapter work
+  (**verify branch, open/inspect PR, owner-routed merge, governed fast-forward branch
+  push**). See §3.1.
 - Versioned DB approval routing policy with owner, plan + independent reviewer, and
   monitor/enforce modes. Protected resources (`race-team-findings`) stay owner-gated.
 - Reconciliation of historical blocked requests against later completed receipts and
@@ -526,6 +536,65 @@ Capabilities:
 
 This layer is the closest existing thing to a Watchdog "administration" plane. It is
 not a personal password manager or a general per-agent permission editor.
+
+### 3.1 Provider additions (2026-12-31): container tokens, GitHub branch push, WSL executor
+
+Owner-approved on 2026-12-31 (P-22/G-217/T-923). Plugin source: the profile-linked
+`@local/dsh-watchdog-admin` package (outside this repository; shared with the WSL
+executor). No live provider call was made in this change;
+all tests are offline with mocked fetch and an injectable git spawn. Token values are
+never read or printed, and never appear in a result, receipt, argv, stdout or stderr.
+
+- **Cloudflare `issue_container_token` / `revoke_container_token`.**
+  `issue_container_token` payload `{containerId, scopeProfile, ttlMinutes?, label?}`
+  (bound by `payloadRef` + `payloadSha256`); `revoke_container_token` payload
+  `{containerId, tokenId}` (32-hex token id only). The adapter resolves the account and
+  parent user token from `cloudflare.accountIdRef` / `cloudflare.apiTokenRef`, resolves
+  permission-group **ids at runtime** from
+  `GET /accounts/{account_id}/tokens/permission_groups`, and creates an account-owned
+  token (`POST /accounts/{account_id}/tokens`) with one `allow` policy on the account and
+  a short `expires_on`. The desktop profile enables `cloudflare.containerTokens`
+  (`enabled: true`, default TTL 30 min, hard cap 60 min, one least-privilege `read-only`
+  profile: `Workers Scripts Read`, `D1 Read`, `Workers KV Storage Read`). The minted value
+  is delivered only to the Host credential seam under
+  `CONTAINER_CLOUDFLARE_TOKEN_<containerId>` (via `ctx.credentials.set` + `describe`
+  confirmation); if delivery fails, the token is revoked and the request blocks.
+  Receipts record token id, ref name, expiry and scope names only. Revocation deletes the
+  provider token; it does **not** unset a stale Host credential ref.
+  **Not live-verified:** the parent token must carry `Account API Tokens Read` and
+  `Account API Tokens Write`; the permission-group endpoint and selectable names are
+  confirmed only against the local OpenAPI/docs; the first live issuance must confirm
+  them. Pagination is tolerant (stops on a short page).
+- **GitHub `publish_push_branch`.** Fast-forward-only push of an existing local commit:
+  payload `{repo, branch, commit}` plus optional allowlisted fields; `repo` must be in
+  the allowlist (now including `Glaude-Gode-Harness/deepseek-harness`), `branch` must
+  match the configured push-branch patterns and must not be a base branch (`main`/
+  `master` are both allowed base branches now), and `commit` must be the existing local
+  branch head. The local root must be configured under `github.localRepos` for that repo
+  (Windows and WSL roots may both be listed; the existing one is used). Remote ancestry
+  is checked before pushing; no `--force`/`-f`/force refspec is ever used; the token is
+  passed only through the child environment (`GIT_CONFIG_COUNT`,
+  `http.extraHeader`), never argv; remote head is read back after the push and the token
+  is redacted from all output and receipts. Existing operations (`publish_verify_branch`,
+  `publish_open_pr`, `publish_inspect_pr`, owner-routed `publish_merge_pr`) are
+  unchanged. The desktop profile enables `github` with the allowlist, `baseBranches:
+  [main, master]` and `localRepos` for `deepseek-harness` (workspace repo root as seen
+  from Windows and its WSL mount; `feature/*`, `fix/*`, `docs/*`, `chore/*`). A
+  non-allowlisted repo, base branch, non-fast-forward or missing root blocks. No live
+  Watchdog push was exercised; the already-pushed feature branch used the platform GCM
+  helper.
+- **Watchdog and the project board.** `findings` / `approvalRouting` keep using the
+  `race-team-findings` Worker with Host-seam `HOST_TOKEN`/`FINDINGS_TOKEN`; they do not
+  use the agent-facing `board` MCP connection, which is now disabled (`enabled: false`)
+  because the local board is the source of truth and the remote board is the paid
+  mirror. See [PROJECT_BOARD_SOURCE_OF_TRUTH.md](PROJECT_BOARD_SOURCE_OF_TRUTH.md).
+- **Reload requirement.** The WSL `dsh-web-host` runner and the desktop Host must reload
+  the updated plugin/profile before the new operations execute or the new activation
+  flags show. Plugin tests: `cloudflare-container-token.test.mjs` (17) and
+  `github-push-publish.test.mjs` (13) pass; the relevant adapter/index/execute suites
+  pass 74/74 offline. Two pre-existing full-suite failures remain unrelated
+  (`host-adapter.test.mjs` expects 5 ops while `lib/host-adapter.js` has 6;
+  `host-seams-live.test.mjs` expects a POSIX path on Windows).
 
 ### Vault sweep route, API and config
 
@@ -707,10 +776,13 @@ source tree; the vault and access views live in the Native Watchdog.
   the installed DSH 0.4.0-rc.1 MCP manager; staged versions are not DSH Settings >
   Connectors rows (the Connectors service is absent in this desktop composition).
 - Provider mutation execution on this Windows desktop Host: the Watchdog MCP server
-  and owner approval surface are live, but this profile has Runner and Cloudflare
-  Off and GitHub disabled. Enabling them requires owner-approved runner/provider
-  configuration and the Cloudflare account ID in the Host credential store. The MCP
-  bridge is local loopback only; there is no remote/public MCP endpoint.
+  and owner approval surface are live, and the owner-approved 2026-12-31 profile change
+  enables the Cloudflare and GitHub provider adapters (effective after reload), but the
+  Windows host remains **Runner Off** by design — the WSL `dsh-web-host` service is the
+  sole executor. Provider mutations therefore wait for the WSL host to reload the
+  updated plugin; no Windows runner may be enabled until the WSL runner is safely
+  retired/coordinated. The MCP bridge is local loopback only; there is no remote/public
+  MCP endpoint. No live token issuance or Watchdog push was exercised in this change.
 - Background device monitoring, automatic remediation or automatic takeover. The
   Native device checks are read-only and on-demand (Auto-watch while open).
 - Pause/steer controls in the Native Watchdog Agents view (the project-office API

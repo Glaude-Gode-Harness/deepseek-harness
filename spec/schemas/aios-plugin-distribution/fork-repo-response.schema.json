@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.aios/schemas/aios-plugin-distribution/fork-repo-response.schema.json",
+  "title": "fork_repo response contract — HTTP 200 success body and denial envelope",
+  "description": "HTTP 200 success body of POST /api/aios-containers action fork_repo: the normal containers snapshot returned by collectContainersSnapshot in index.js (ok:true, available, error, enforced, guardError, revision, defaultContainerId, activeContainerId, attached, containers, roleGrants, principal, roleOptions, connections, workspace, generatedAt) merged with action \"fork_repo\", the admitted containerId and the updated container record (aios.container/1, see container-record.schema.json). Denials are never this shape: the route returns HTTP 400/403/404/409/503/500 with the $defs.denialError envelope {ok:false,error}; a fork-gate denial is HTTP 403 with error text \"<CONTAINER-REPO-FORK-*>: <reason> Unlock: <unlock>\" ($defs.forkDenialError) and never mutates the store. Fork-gate denial rule ids: CONTAINER-REPO-FORK-UNREGISTERED, CONTAINER-REPO-FORK-DENIED (missing/ambiguous/mismatched target), CONTAINER-REPO-FORK-DSH-DATA-UNBOUND, CONTAINER-REPO-FORK-ARTIFACT-MISSING, plus CONTAINER-ACCESS-DENIED, CONTAINER-PRINCIPAL-UNRESOLVED, CONTAINER-PAUSED, CONTAINER-CLOSED, CONTAINER-GITHUB-PINS-* and CONTAINER-SUPER-CONTAINER-*.",
+  "$comment": "PROV: ENT-CONTAINER, ENT-CONTAINERS-DOC, FLD-CONTAINER-ID, FLD-CONTAINER-STATUS, FLD-CONTAINER-BINDINGS, CAP-DSH-CONNECTION-FETCH, CAP-DSH-TOOL-GUARD, CON-CONTAINER-DSH-GROUNDING",
+  "type": "object",
+  "required": ["ok", "action", "containerId", "container", "revision", "containers", "roleGrants", "principal", "connections", "workspace", "generatedAt"],
+  "additionalProperties": true,
+  "properties": {
+    "ok": { "const": true },
+    "action": { "const": "fork_repo" },
+    "containerId": { "$ref": "#/$defs/containerId" },
+    "container": { "$ref": "container-record.schema.json" },
+    "available": { "type": "boolean" },
+    "error": {
+      "anyOf": [
+        { "type": "null" },
+        { "type": "string", "minLength": 1 }
+      ]
+    },
+    "enforced": { "type": "boolean" },
+    "guardError": {
+      "anyOf": [
+        { "type": "null" },
+        { "type": "string", "minLength": 1 }
+      ]
+    },
+    "revision": { "type": "integer", "minimum": 1 },
+    "defaultContainerId": {
+      "anyOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/containerId" }
+      ]
+    },
+    "activeContainerId": {
+      "anyOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/containerId" }
+      ]
+    },
+    "attached": { "type": "boolean" },
+    "containers": {
+      "type": "array",
+      "items": { "type": "object", "minProperties": 10 }
+    },
+    "roleGrants": {
+      "type": "object",
+      "required": ["admin", "user"],
+      "additionalProperties": { "type": "object" }
+    },
+    "principal": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["id", "role"],
+          "additionalProperties": false,
+          "properties": {
+            "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+            "role": { "type": "string", "minLength": 1, "maxLength": 32 },
+            "groupRoles": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      ]
+    },
+    "roleOptions": { "type": "array", "items": { "type": "string" } },
+    "connections": { "type": "object" },
+    "workspace": {
+      "type": "object",
+      "required": ["sessionId", "workspaceId", "cwd", "key"],
+      "additionalProperties": false,
+      "properties": {
+        "sessionId": { "type": "string" },
+        "workspaceId": { "type": "string" },
+        "cwd": { "type": "string" },
+        "key": { "type": "string" }
+      }
+    },
+    "generatedAt": { "type": "string", "minLength": 1, "format": "date-time" }
+  },
+  "$defs": {
+    "containerId": { "type": "string", "pattern": "^cnt_[a-f0-9]{8,32}$" },
+    "denialError": {
+      "description": "Error envelope for HTTP 400/403/404/409/500/503 responses of the containers route.",
+      "type": "object",
+      "required": ["ok", "error"],
+      "additionalProperties": false,
+      "properties": {
+        "ok": { "const": false },
+        "error": { "type": "string", "minLength": 1 }
+      }
+    },
+    "forkDenialError": {
+      "description": "HTTP 403 fork-gate denial envelope: the error message begins with the rule id and ends with the Unlock hint (fail(status, ruleId + ': ' + reason + ' Unlock: ' + unlock)).",
+      "type": "object",
+      "required": ["ok", "error"],
+      "additionalProperties": false,
+      "properties": {
+        "ok": { "const": false },
+        "error": {
+          "type": "string",
+          "pattern": "^CONTAINER-(?:REPO-FORK-[A-Z-]+|ACCESS-DENIED|PRINCIPAL-UNRESOLVED|PAUSED|CLOSED|GITHUB-PINS-[A-Z-]+|SUPER-CONTAINER-[A-Z-]+): .*Unlock: .+$"
+        }
+      }
+    }
+  }
+}

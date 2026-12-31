@@ -21,6 +21,10 @@
  *      `governance-artifact` and must be owner-approved or covered by the latest
  *      completed-work pass. A changed code/test/plan file cannot be acknowledged
  *      as evidence; it must be declared.
+ *      Pinned external reference snapshots declared in the manifest (see
+ *      design.referenceSnapshots or openSourceRepos entries with localPath) are
+ *      excluded from the changed-file audit only when every declaration is
+ *      valid, pinned and rooted in a real directory under references/.
  *   4. Head-moving history rewrites (reset/rebase/amend/filter-branch visible in
  *      the HEAD reflog) require a recorded reason and content check in
  *      .review/history-operations.jsonl. Path-limited index resets are recorded
@@ -56,6 +60,14 @@ const EVIDENCE_ONLY_ROOTS = ['.review/', 'docs/audits/']
 // record must be covered by a fresh review, or be an owner-approved decision,
 // before it can sit under an earlier completed-work pass.
 const GOVERNANCE_ROOTS = ['docs/updates/', 'docs/decisions/']
+
+// Pinned external reference snapshots. The manifest schema closes design, so
+// the live manifest carries the declarations on openSourceRepos entries that
+// have a localPath; review-ledger also understands design.referenceSnapshots
+// for manifests whose schema admits it. A declaration may excuse changed paths
+// only under a real directory strictly inside references/.
+const REFERENCE_SNAPSHOT_PREFIX = 'references/'
+const REFERENCE_REPOSITORY_PATTERN = /^[A-Za-z0-9](?:[A-Za-z0-9_.-]*[A-Za-z0-9])?\/[A-Za-z0-9](?:[A-Za-z0-9_.-]*[A-Za-z0-9])?$/
 
 // Historical ledger entries recorded before this classification was introduced
 // are validated against the roots that were in force when they were recorded;
@@ -103,6 +115,7 @@ function git(root, args, { allowFail = false } = {}) {
     {
       cwd: root,
       encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
       windowsHide: true,
       env: {
         ...process.env,
@@ -128,12 +141,20 @@ function gitBuffer(root, args) {
     {
       cwd: root,
       encoding: null,
+      maxBuffer: 64 * 1024 * 1024,
       windowsHide: true,
       env: { ...process.env, GIT_OPTIONAL_LOCKS: '0', GIT_TERMINAL_PROMPT: '0' },
     },
   )
   if (result.error || result.status !== 0) return null
   return Buffer.isBuffer(result.stdout) ? result.stdout : Buffer.from(result.stdout || '')
+}
+
+// -z disables git's core.quotePath escaping, so non-ASCII reference snapshot
+// paths arrive as real repository-relative paths and can be matched to roots.
+function gitDiffNames(root, from, to) {
+  const result = git(root, ['diff', '--name-only', '-z', from, to])
+  return result.stdout.split('\0').filter(Boolean)
 }
 
 function revParse(root, revision) {
@@ -177,6 +198,128 @@ function isReviewEvidence(relativePath) {
 
 function isGovernanceArtifact(relativePath) {
   return isUnderRoot(relativePath, GOVERNANCE_ROOTS)
+}
+
+function referenceSnapshotRootsOverlap(left, right) {
+  const a = left.toLowerCase()
+  const b = right.toLowerCase()
+  return a === b || a.startsWith(`${b}/`) || b.startsWith(`${a}/`)
+}
+
+// Resolve declared pinned reference snapshot roots fail-closed. Any malformed
+// declaration (including overlap, escape or a missing directory) voids the
+// whole declaration set and adds a problem, so the file-change audit cannot
+// silently exclude paths on a bad declaration.
+function resolveReferenceSnapshots(root, manifest, problems) {
+  const declarations = []
+  let present = false
+  let malformed = false
+
+  const design = manifest && manifest.design !== null && typeof manifest.design === 'object' && !Array.isArray(manifest.design)
+    ? manifest.design
+    : null
+  if (design && Object.prototype.hasOwnProperty.call(design, 'referenceSnapshots')) {
+    present = true
+    const list = design.referenceSnapshots
+    if (!Array.isArray(list)) {
+      problems.push('reference snapshots: design.referenceSnapshots must be an array when present')
+      malformed = true
+    } else {
+      list.forEach((entry, index) => {
+        const label = `reference snapshots: design.referenceSnapshots[${index}]`
+        if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) {
+          problems.push(`${label} must be an object`)
+          malformed = true
+          return
+        }
+        declarations.push({ label, root: entry.root, repository: entry.repository, commit: entry.commit })
+      })
+    }
+  }
+
+  if (manifest && Object.prototype.hasOwnProperty.call(manifest, 'openSourceRepos')) {
+    const list = manifest.openSourceRepos
+    if (!Array.isArray(list)) {
+      problems.push('reference snapshots: openSourceRepos must be an array when present')
+      malformed = true
+    } else {
+      list.forEach((entry, index) => {
+        if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) return
+        if (!Object.prototype.hasOwnProperty.call(entry, 'localPath')) return
+        present = true
+        declarations.push({
+          label: `reference snapshots: openSourceRepos[${index}]`,
+          root: entry.localPath,
+          repository: entry.name,
+          commit: entry.commit,
+        })
+      })
+    }
+  }
+
+  if (!present) return { declared: false, roots: [], declarations: [] }
+
+  let valid = !malformed
+  const seenRoots = []
+  for (const declaration of declarations) {
+    const { label, root: declaredRoot, repository, commit } = declaration
+    let ok = true
+    const rootIsSafe = safeRelative(declaredRoot)
+    const rootInReferences = rootIsSafe && declaredRoot.startsWith(REFERENCE_SNAPSHOT_PREFIX) && declaredRoot.length > REFERENCE_SNAPSHOT_PREFIX.length
+    if (!rootIsSafe || !rootInReferences) {
+      if (!rootIsSafe) problems.push(`${label}: root must be a safe repository-relative path under references/`)
+      else problems.push(`${label}: root ${JSON.stringify(declaredRoot)} must be under references/`)
+      ok = false
+    } else {
+      const absolute = path.join(root, declaredRoot)
+      let stat = null
+      try {
+        stat = fs.lstatSync(absolute)
+      } catch {
+        stat = null
+      }
+      if (stat === null) {
+        problems.push(`${label}: root ${declaredRoot} does not exist on disk`)
+        ok = false
+      } else if (!stat.isDirectory()) {
+        problems.push(`${label}: root ${declaredRoot} must be a directory`)
+        ok = false
+      } else {
+        try {
+          const referencesReal = fs.realpathSync(path.join(root, 'references'))
+          const rootReal = fs.realpathSync(absolute)
+          const relative = path.relative(referencesReal, rootReal)
+          if (relative === '' || relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
+            problems.push(`${label}: root ${declaredRoot} resolves outside references/`)
+            ok = false
+          }
+        } catch (error) {
+          problems.push(`${label}: root ${declaredRoot} cannot be resolved under references/: ${error.message}`)
+          ok = false
+        }
+      }
+    }
+    if (typeof repository !== 'string' || !REFERENCE_REPOSITORY_PATTERN.test(repository)) {
+      problems.push(`${label}: repository must be a non-empty owner/name`)
+      ok = false
+    }
+    if (typeof commit !== 'string' || !/^[0-9a-f]{40}$/.test(commit)) {
+      problems.push(`${label}: commit must be a 40-character lowercase hex SHA`)
+      ok = false
+    }
+    if (rootIsSafe) {
+      const overlap = seenRoots.find((previous) => referenceSnapshotRootsOverlap(previous.root, declaredRoot))
+      if (overlap) {
+        problems.push(`${label}: root ${declaredRoot} overlaps or duplicates declared snapshot root ${overlap.root}`)
+        ok = false
+      }
+      seenRoots.push({ root: declaredRoot })
+    }
+    if (!ok) valid = false
+  }
+
+  if (!valid) return { declared: true, roots: [], declarations }
+  return { declared: true, roots: declarations.map((declaration) => declaration.root), declarations }
 }
 
 // Kept as the exported name used by callers/tests: only review/audit evidence
@@ -510,7 +653,7 @@ function checkCompletedWorkTarget(root, entries, planId, problems, notes) {
     return
   }
   const changed = new Set()
-  for (const file of git(root, ['diff', '--name-only', target, head]).stdout.split(/\r?\n/).filter(Boolean)) changed.add(file)
+  for (const file of gitDiffNames(root, target, head)) changed.add(file)
   for (const file of worktreeChangedPaths(root)) changed.add(file)
   const stale = []
   const unapprovedGovernance = []
@@ -665,9 +808,18 @@ function checkFileChangeAudit(root, manifestPath, problems, notes, ledgerEntries
     problems.push('file-change audit: HEAD does not resolve to a commit')
     return
   }
+  const snapshots = resolveReferenceSnapshots(root, manifest, problems)
   const changed = new Set()
-  for (const file of git(root, ['diff', '--name-only', baseSha, head]).stdout.split(/\r?\n/).filter(Boolean)) changed.add(file)
+  for (const file of gitDiffNames(root, baseSha, head)) changed.add(file)
   for (const file of worktreeChangedPaths(root)) changed.add(file)
+  const referenceChanged = snapshots.roots.length > 0
+    ? [...changed].filter((file) => snapshots.roots.some((snapshotRoot) => file.startsWith(`${snapshotRoot}/`))).sort()
+    : []
+  const excluded = new Set(referenceChanged)
+  const audited = new Set([...changed].filter((file) => !excluded.has(file)))
+  if (snapshots.roots.length > 0) {
+    notes.push(`reference snapshots: ${snapshots.roots.length} pinned root${snapshots.roots.length === 1 ? '' : 's'}, ${referenceChanged.length} changed path${referenceChanged.length === 1 ? '' : 's'} excluded`)
+  }
 
   const declared = new Set()
   for (const entry of Array.isArray(manifest.design?.fileStructure) ? manifest.design.fileStructure : []) {
@@ -725,13 +877,13 @@ function checkFileChangeAudit(root, manifestPath, problems, notes, ledgerEntries
     }
   }
 
-  const orphans = [...changed].filter((file) => !declared.has(file) && !ack.has(file)).sort()
+  const orphans = [...audited].filter((file) => !declared.has(file) && !ack.has(file)).sort()
   if (orphans.length > 0) {
     problems.push(`ORPHAN: changed file(s) not in design.fileStructure and not acknowledged as evidence: ${orphans.join(', ')}`)
   } else {
-    const declaredChanged = [...changed].filter((file) => declared.has(file)).length
-    const ackChanged = [...changed].filter((file) => !declared.has(file) && ack.has(file)).length
-    notes.push(`file-change audit: ${changed.size} changed path(s) = ${declaredChanged} declared + ${ackChanged} acknowledged evidence + 0 orphan`)
+    const declaredChanged = [...audited].filter((file) => declared.has(file)).length
+    const ackChanged = [...audited].filter((file) => !declared.has(file) && ack.has(file)).length
+    notes.push(`file-change audit: ${audited.size} changed path(s) = ${declaredChanged} declared + ${ackChanged} acknowledged evidence + 0 orphan`)
   }
 }
 

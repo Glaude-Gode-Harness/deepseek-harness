@@ -1887,3 +1887,89 @@ r5 remains the formal plan-review pass for revision 1.2 and is not rewritten; st
 - [x] Citation appendix has 21 rows: 21 VERIFIED, 0 UNVERIFIED, 0 planned; no planned command is claimed as passed. Container/OAuth schema parameters are grounded to pinned DSH 0.4.0-rc.1 commit `a27af8b2726eccfcbdbffc1c79b5100248bb81bc` (119/119 paths: 18 `dsh-contract` + 101 `aios-extension`); `node scripts/harness-grounding-gate.mjs` passes portable mode (C-21).
 - [x] Plan gate is PASS (C-01); formal plan-review pass at r5; documentationGate and schemaGate independently passed on 2026-12-30; r5 is not rewritten.
 - [x] Plan review occurred before any code was written; implementation followed in T-837 (commit `8351040` plus the review-repair commit on top of `4944dbf`), as recorded in §17 and §18.
+
+
+---
+
+## Appendix — 2026-12-31 extension inventory (T-922 / T-923)
+
+The FlowGate onboarding, container deployment and local-board/Watchdog documentation work added or updated the following paths. They are declared in `design.fileStructure` of `plans/aios-plugin-distribution.manifest.json` so the review-ledger file-change audit can account for every changed path since the declared base. This appendix is an inventory, not a new requirement set; the T-922 container deployment has its own plan package at `plans/dsh-bundle-container-deployment.plan.md`.
+
+| Path | Action | Responsibility |
+| --- | --- | --- |
+| `.dsh/skills/flow-analysis/SKILL.md` | create | FlowGate built-in skill copy for DSH local project discovery (flow-analysis) |
+| `.dsh/skills/flow-analysis/learn.md` | create | FlowGate built-in skill copy for DSH local project discovery (flow-analysis) |
+| `.dsh/skills/flow-clarify/SKILL.md` | create | FlowGate built-in skill copy for DSH local project discovery (flow-clarify) |
+| `.dsh/skills/flow-clarify/learn.md` | create | FlowGate built-in skill copy for DSH local project discovery (flow-clarify) |
+| `.dsh/skills/flow-context/SKILL.md` | create | FlowGate built-in skill copy for DSH local project discovery (flow-context) |
+| `.dsh/skills/flow-context/learn.md` | create | FlowGate built-in skill copy for DSH local project discovery (flow-context) |
+| `.dsh/skills/flow-debug/SKILL.md` | create | FlowGate built-in skill copy for DSH local project discovery (flow-debug) |
+| `.dsh/skills/flow-debug/learn.md` | create | FlowGate built-in skill copy for DSH local project discovery (flow-debug) |
+| `.dsh/skills/flow-design/SKILL.md` | create | FlowGate built-in skill copy for DSH local project discovery (flow-design) |
+| `.dsh/skills/flow-design/learn.md` | create | FlowGate built-in skill copy for DSH local project discovery (flow-design) |
+| `.dsh/skills/flow-orchestrate/SKILL.md` | create | FlowGate built-in skill copy for DSH local project discovery (flow-orchestrate) |
+| `.dsh/skills/flow-orchestrate/learn.md` | create | FlowGate built-in skill copy for DSH local project discovery (flow-orchestrate) |
+| `.dsh/skills/flow-plan/SKILL.md` | create | FlowGate built-in skill copy for DSH local project discovery (flow-plan) |
+| `.dsh/skills/flow-plan/learn.md` | create | FlowGate built-in skill copy for DSH local project discovery (flow-plan) |
+| `.dsh/skills/flow-qa/SKILL.md` | create | FlowGate built-in skill copy for DSH local project discovery (flow-qa) |
+| `.dsh/skills/flow-qa/learn.md` | create | FlowGate built-in skill copy for DSH local project discovery (flow-qa) |
+| `.dsh/skills/flow-retro/SKILL.md` | create | FlowGate built-in skill copy for DSH local project discovery (flow-retro) |
+| `.dsh/skills/flow-retro/learn.md` | create | FlowGate built-in skill copy for DSH local project discovery (flow-retro) |
+| `.dsh/skills/flow-review/SKILL.md` | create | FlowGate built-in skill copy for DSH local project discovery (flow-review) |
+| `.dsh/skills/flow-review/learn.md` | create | FlowGate built-in skill copy for DSH local project discovery (flow-review) |
+| `.dsh/skills/flow-roadmap/SKILL.md` | create | FlowGate built-in skill copy for DSH local project discovery (flow-roadmap) |
+| `.dsh/skills/flow-roadmap/learn.md` | create | FlowGate built-in skill copy for DSH local project discovery (flow-roadmap) |
+| `.dsh/skills/flow-scope/SKILL.md` | create | FlowGate built-in skill copy for DSH local project discovery (flow-scope) |
+| `.dsh/skills/flow-scope/learn.md` | create | FlowGate built-in skill copy for DSH local project discovery (flow-scope) |
+| `.dsh/skills/flow-ship/SKILL.md` | create | FlowGate built-in skill copy for DSH local project discovery (flow-ship) |
+| `.dsh/skills/flow-ship/learn.md` | create | FlowGate built-in skill copy for DSH local project discovery (flow-ship) |
+| `.dsh/skills/flow-tdd/SKILL.md` | create | FlowGate built-in skill copy for DSH local project discovery (flow-tdd) |
+| `.dsh/skills/flow-tdd/learn.md` | create | FlowGate built-in skill copy for DSH local project discovery (flow-tdd) |
+| `.dsh/skills/flow-verify/SKILL.md` | create | FlowGate built-in skill copy for DSH local project discovery (flow-verify) |
+| `.dsh/skills/flow-verify/learn.md` | create | FlowGate built-in skill copy for DSH local project discovery (flow-verify) |
+| `.dsh/skills/flowgate-session/SKILL.md` | create | Workspace FlowGate session-start contract skill |
+| `.gitignore` | modify | Ignore local worktree pools and container evidence scratch paths |
+| `AGENTS.md` | modify | Mandatory FlowGate session-start acknowledgment and status/scope rules |
+| `docs/FLOWGATE_AGENT_ACK.md` | create | FlowGate agent acknowledgment artifact (FLOWGATE-AGENT-ACK-v1) |
+| `docs/PROJECT_BOARD_SOURCE_OF_TRUTH.md` | create | Local project board source-of-truth record, remote paid mirror boundary and one-way mirror design |
+| `docs/containers/DSH_BUNDLE_CONTAINER_PLAN.md` | create | T-922 container deployment plan with REQ trace, diagrams, error model and acceptance revision log |
+| `docs/containers/PROJECT_MANAGER_CONTAINER.md` | create | Project Manager role child Container: FlowGate pins, local board, policy, grants and limits |
+| `docs/containers/README.md` | create | Container deployment record, live state, verification evidence index and limits |
+| `docs/containers/dsh-bundle-aios-desktop.container-artifact.json` | create | Generated portable container deployment artifact (digest, live records, managerContainers) |
+| `docs/containers/dsh-bundle-aios-desktop.manifest.json` | create | Container deployment manifest (Super Container, repository children, Project Manager managerContainers[]) |
+| `docs/containers/evidence/artifact-ledger-verify.txt` | create | Container deployment evidence transcript (artifact-ledger-verify.txt) |
+| `docs/containers/evidence/clean-install.txt` | create | Container deployment evidence transcript (clean-install.txt) |
+| `docs/containers/evidence/compat-0.2.1.txt` | create | Container deployment evidence transcript (compat-0.2.1.txt) |
+| `docs/containers/evidence/container-tests.txt` | create | Container deployment evidence transcript (container-tests.txt) |
+| `docs/containers/evidence/fork-gate.txt` | create | Container deployment evidence transcript (fork-gate.txt) |
+| `docs/containers/evidence/grounding-gate.txt` | create | Container deployment evidence transcript (grounding-gate.txt) |
+| `docs/containers/evidence/live-status.json` | create | Container deployment evidence transcript (live-status.json) |
+| `docs/containers/evidence/npm-pack-dry-run.json` | create | Container deployment evidence transcript (npm-pack-dry-run.json) |
+| `docs/containers/evidence/plan-gate-pre-existing.txt` | create | Container deployment evidence transcript (plan-gate-pre-existing.txt) |
+| `docs/containers/evidence/pm-container-deploy.txt` | create | Container deployment evidence transcript (pm-container-deploy.txt) |
+| `docs/containers/evidence/pm-container-plan.txt` | create | Container deployment evidence transcript (pm-container-plan.txt) |
+| `docs/containers/evidence/pm-container-security-gate.txt` | create | Container deployment evidence transcript (pm-container-security-gate.txt) |
+| `docs/containers/evidence/pm-container-status.txt` | create | Container deployment evidence transcript (pm-container-status.txt) |
+| `docs/containers/evidence/pm-container-tests.txt` | create | Container deployment evidence transcript (pm-container-tests.txt) |
+| `docs/containers/evidence/structure-gate.txt` | create | Container deployment evidence transcript (structure-gate.txt) |
+| `docs/containers/evidence/update-artifact-check.txt` | create | Container deployment evidence transcript (update-artifact-check.txt) |
+| `docs/containers/evidence/verify-script.txt` | create | Container deployment evidence transcript (verify-script.txt) |
+| `lib/container-deployment.js` | create | Container deployment planning/apply/artifact module with managerContainers reconciliation |
+| `lib/github-pins.js` | create | Commit-pinned GitHub file pin normalization, digest and validation helpers |
+| `plans/dsh-bundle-container-deployment.manifest.json` | create | T-922 container deployment plan package (dsh-bundle-container-deployment.manifest.json) |
+| `plans/dsh-bundle-container-deployment.plan.md` | create | T-922 container deployment plan package (dsh-bundle-container-deployment.plan.md) |
+| `references/README.md` | create | Index and pin table for the read-only pinned external reference snapshots |
+| `scripts/container-deploy.mjs` | create | Container deployment and fork-gate CLI (plan/deploy/artifact/status/fork-check/fork-admit) |
+| `scripts/container-github-pins.mjs` | create | Container GitHub pin verification CLI |
+| `scripts/profile-structure-check.mjs` | create | Read-only profile file-tree structure check CLI |
+| `spec/schemas/aios-plugin-distribution/container-deployment-artifact.schema.json` | create | JSON Schema for the container deployment artifact (aios.container-deployment-artifact/1) |
+| `spec/schemas/aios-plugin-distribution/container-deployment-manifest.schema.json` | create | JSON Schema for the container deployment manifest (aios.container-deployment/1) |
+| `spec/schemas/aios-plugin-distribution/fork-repo-request.schema.json` | create | JSON Schema for the fork_repo request contract |
+| `spec/schemas/aios-plugin-distribution/fork-repo-response.schema.json` | create | JSON Schema for the fork_repo response/denial contract |
+| `spec/schemas/aios-plugin-distribution/migrations/0003_container_deployment.rollback.sql` | create | Rebuildable container deployment projection SQL migration rollback (never authoritative) |
+| `spec/schemas/aios-plugin-distribution/migrations/0003_container_deployment.sql` | create | Rebuildable container deployment projection SQL migration (never authoritative) |
+| `spec/schemas/budget-change/budget-change.schema.json` | create | Budget change control record schema (aios.budget-change/1) |
+| `test/container-deployment.test.mjs` | create | Container deployment/manager-container/fork-gate tests |
+| `test/container-github-pins.test.mjs` | create | Container GitHub pin gate tests |
+| `test/container-schemas.test.mjs` | create | Schema/contract tests for deployment manifest/artifact and fork_repo |
+| `test/helpers/container-pins.mjs` | create | Test helper fixtures for container GitHub pins |

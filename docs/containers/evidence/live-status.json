@@ -1,0 +1,49 @@
+﻿{
+  "storeFile": "$DSH_HOME\\storages\\aios_containers.json",
+  "revision": 11,
+  "plan": {
+    "ok": true,
+    "product": "DSH Bundle for AI OS Desktop",
+    "artifactPath": "docs/containers/dsh-bundle-aios-desktop.container-artifact.json",
+    "sharedConnections": [
+      "cloudflare",
+      "identity",
+      "microsoft_learn",
+      "watchdog",
+      "board"
+    ],
+    "actions": [
+      {
+        "target": "super-container",
+        "action": "noop",
+        "containerId": "cnt_d10984492467",
+        "changes": [],
+        "name": "DSH Bundle for AI OS Desktop"
+      },
+      {
+        "target": "repository-container",
+        "action": "noop",
+        "containerId": "cnt_ac9da952e2f2",
+        "name": "ai-os-desktop-2027 (repository)",
+        "changes": []
+      },
+      {
+        "target": "repository-container",
+        "action": "noop",
+        "containerId": "cnt_7ee2bb9ef079",
+        "name": "deepseek-harness (fork repository)",
+        "changes": []
+      }
+    ]
+  },
+  "artifact": {
+    "bundle": {
+      "ok": true,
+      "digest": "34397658fef35017b2582685c8c735ec348bd09df6b6b0824a5f5450986d7571"
+    },
+    "desktop": {
+      "ok": true,
+      "digest": "34397658fef35017b2582685c8c735ec348bd09df6b6b0824a5f5450986d7571"
+    }
+  }
+}

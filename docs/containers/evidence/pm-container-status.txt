@@ -1,0 +1,338 @@
+# Project Manager Container — post-deploy status evidence (read-only)
+# Date: 2026-12-31 (UTC)
+# Host paths redacted: $DSH_HOME, <workspace>, <home>, <host>.
+
+# Command: node scripts/container-deploy.mjs plan    [exit 0]
+Deployment plan: DSH Bundle for AI OS Desktop
+  [noop] super-container cnt_d10984492467 DSH Bundle for AI OS Desktop changes=
+  [noop] repository-container cnt_ac9da952e2f2 ai-os-desktop-2027 (repository) changes=
+  [noop] repository-container cnt_7ee2bb9ef079 deepseek-harness (fork repository) changes=
+  [noop] manager-container cnt_c1a0eae3bd58 Project Manager changes=
+
+
+# Command: node scripts/container-deploy.mjs status    [exit 0]
+{
+  "storeFile": "$DSH_HOME\\storages\\aios_containers.json",
+  "revision": 13,
+  "plan": {
+    "ok": true,
+    "product": "DSH Bundle for AI OS Desktop",
+    "artifactPath": "docs/containers/dsh-bundle-aios-desktop.container-artifact.json",
+    "sharedConnections": [
+      "cloudflare",
+      "identity",
+      "microsoft_learn",
+      "watchdog",
+      "board"
+    ],
+    "actions": [
+      {
+        "target": "super-container",
+        "action": "noop",
+        "containerId": "cnt_d10984492467",
+        "changes": [],
+        "name": "DSH Bundle for AI OS Desktop"
+      },
+      {
+        "target": "repository-container",
+        "action": "noop",
+        "containerId": "cnt_ac9da952e2f2",
+        "name": "ai-os-desktop-2027 (repository)",
+        "changes": []
+      },
+      {
+        "target": "repository-container",
+        "action": "noop",
+        "containerId": "cnt_7ee2bb9ef079",
+        "name": "deepseek-harness (fork repository)",
+        "changes": []
+      },
+      {
+        "target": "manager-container",
+        "action": "noop",
+        "containerId": "cnt_c1a0eae3bd58",
+        "name": "Project Manager",
+        "changes": []
+      }
+    ]
+  },
+  "artifact": {
+    "bundle": {
+      "ok": true,
+      "digest": "d91899c527f073d522811e5d3326ee7e7159839c33220f6a90a36143b3437544"
+    },
+    "desktop": {
+      "ok": true,
+      "digest": "d91899c527f073d522811e5d3326ee7e7159839c33220f6a90a36143b3437544"
+    }
+  }
+}
+
+
+# Command: node scripts/container-artifact.mjs verify    [exit 0]
+PASS container artifacts: 7 revision(s), 3 container(s)
+
+
+# Portable artifact SHA-256 (bundle copy == desktop copy, verified with Get-FileHash -Algorithm SHA256)
+1f3fb47da704931496b0758a9b60e2dd494c1ede8a41b0971041557da05629db  docs/containers/dsh-bundle-aios-desktop.container-artifact.json
+1f3fb47da704931496b0758a9b60e2dd494c1ede8a41b0971041557da05629db  $DSH_HOME/aios/containers/dsh-bundle-aios-desktop.container-artifact.json
+
+# Live record snapshot observed from $DSH_HOME/storages/aios_containers.json (read-only; no secrets)
+{
+  "storeRevision": 13,
+  "containerCount": 4,
+  "projectManager": {
+    "id": "cnt_c1a0eae3bd58",
+    "name": "Project Manager",
+    "revision": 2,
+    "owner": "usr_8f9d670ab08e088a",
+    "status": "active",
+    "kind": "container",
+    "parentId": "cnt_d10984492467",
+    "key": "role:project-manager",
+    "connections": [
+      "watchdog"
+    ],
+    "artifacts": [
+      {
+        "path": "docs/containers/dsh-bundle-aios-desktop.container-artifact.json",
+        "label": "DSH Bundle container artifact",
+        "addedAt": "2026-12-31T20:38:28.842Z"
+      },
+      {
+        "path": "docs/containers/PROJECT_MANAGER_CONTAINER.md",
+        "label": "Project Manager Container record",
+        "addedAt": "2026-12-31T20:38:28.842Z"
+      }
+    ],
+    "repo": null,
+    "docs": null,
+    "githubPins": 16,
+    "pinsDigest": "5e765d45806dc9a537f958f8d3e4e9ffc5bc4b3f54d4549cc1d97719d5ecba92",
+    "validation": {
+      "status": "valid",
+      "checkedAt": "2026-12-31T20:38:28.847Z",
+      "checkedBy": "usr_8f9d670ab08e088a",
+      "pinsDigest": "5e765d45806dc9a537f958f8d3e4e9ffc5bc4b3f54d4549cc1d97719d5ecba92",
+      "results": [
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/README.en.md",
+          "expected": "exists",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "checkedAt": "2026-12-31T20:38:28.847Z",
+          "error": null
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/README.md",
+          "expected": "exists",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "checkedAt": "2026-12-31T20:38:28.847Z",
+          "error": null
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/LICENSE",
+          "expected": "exists",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "checkedAt": "2026-12-31T20:38:28.847Z",
+          "error": null
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/package.json",
+          "expected": "exists",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "checkedAt": "2026-12-31T20:38:28.847Z",
+          "error": null
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/pnpm-lock.yaml",
+          "expected": "exists",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "checkedAt": "2026-12-31T20:38:28.847Z",
+          "error": null
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/cordis.patch.yml",
+          "expected": "exists",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "checkedAt": "2026-12-31T20:38:28.847Z",
+          "error": null
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/docs/impl/dev-loop.md",
+          "expected": "exists",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "checkedAt": "2026-12-31T20:38:28.847Z",
+          "error": null
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/docs/impl/host-recovery.md",
+          "expected": "exists",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "checkedAt": "2026-12-31T20:38:28.847Z",
+          "error": null
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/docs/compat/0.2.1-rc.5.md",
+          "expected": "exists",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "checkedAt": "2026-12-31T20:38:28.847Z",
+          "error": null
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/docs/impl/implementation-status.md",
+          "expected": "exists",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "checkedAt": "2026-12-31T20:38:28.847Z",
+          "error": null
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/docs/impl/repair-lane.md",
+          "expected": "exists",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "checkedAt": "2026-12-31T20:38:28.847Z",
+          "error": null
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/docs/release/v0.1.0.md",
+          "expected": "exists",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "checkedAt": "2026-12-31T20:38:28.847Z",
+          "error": null
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/scripts/smoke-host.mjs",
+          "expected": "exists",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "checkedAt": "2026-12-31T20:38:28.847Z",
+          "error": null
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/scripts/host-recover.mjs",
+          "expected": "exists",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "checkedAt": "2026-12-31T20:38:28.847Z",
+          "error": null
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/.github/workflows/ci.yml",
+          "expected": "exists",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "checkedAt": "2026-12-31T20:38:28.847Z",
+          "error": null
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/CHANGELOG.md",
+          "expected": "exists",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "checkedAt": "2026-12-31T20:38:28.847Z",
+          "error": null
+        }
+      ]
+    },
+    "policy": {
+      "allowedTools": [
+        "pm_*",
+        "flow_*",
+        "mcp__watchdog__*",
+        "read",
+        "glob",
+        "grep",
+        "todo_write"
+      ],
+      "deniedTools": [
+        "mcp__board__*"
+      ]
+    },
+    "grants": [
+      {
+        "role": "owner",
+        "level": "manage"
+      },
+      {
+        "role": "admin",
+        "level": "manage"
+      },
+      {
+        "role": "user",
+        "level": "use"
+      }
+    ],
+    "attachments": {
+      "sessions": [],
+      "apps": []
+    }
+  },
+  "unchangedContainers": [
+    {
+      "id": "cnt_ac9da952e2f2",
+      "name": "ai-os-desktop-2027 (repository)",
+      "revision": 6,
+      "status": "active",
+      "connections": [
+        "cloudflare",
+        "identity",
+        "microsoft_learn",
+        "watchdog",
+        "board"
+      ]
+    },
+    {
+      "id": "cnt_d10984492467",
+      "name": "DSH Bundle for AI OS Desktop",
+      "revision": 3,
+      "status": "active",
+      "connections": [
+        "cloudflare",
+        "identity",
+        "microsoft_learn",
+        "watchdog",
+        "board"
+      ]
+    },
+    {
+      "id": "cnt_7ee2bb9ef079",
+      "name": "deepseek-harness (fork repository)",
+      "revision": 2,
+      "status": "active",
+      "connections": [
+        "cloudflare",
+        "identity",
+        "microsoft_learn",
+        "watchdog",
+        "board"
+      ]
+    }
+  ]
+}

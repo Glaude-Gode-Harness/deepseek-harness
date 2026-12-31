@@ -213,7 +213,7 @@
       },
       "aios": {
         "source": "index.js",
-        "locator": "index.js:3122-3122",
+        "locator": "index.js:3134-3134",
         "symbol": "container-policy-guard",
         "quote": "const dispose = tools.guard((execution) => evaluateContainerGuard(execution, containerServiceRuntime, profileRuntime, connectionRuntime))"
       },
@@ -250,7 +250,7 @@
       ],
       "aios": {
         "source": "index.js",
-        "locator": "index.js:1551-1551",
+        "locator": "index.js:1563-1563",
         "symbol": "evaluateContainerGuard",
         "quote": "reason: 'Container policy ' + verdict.ruleId + ': ' + verdict.reason + ' Unlock: ' + verdict.unlock,"
       },
@@ -287,7 +287,7 @@
       ],
       "aios": {
         "source": "index.js",
-        "locator": "index.js:3607-3607",
+        "locator": "index.js:3619-3619",
         "symbol": "container-status-tool",
         "quote": "name: 'container_status',"
       },
@@ -333,7 +333,7 @@
       },
       "aios": {
         "source": "index.js",
-        "locator": "index.js:3252-3252",
+        "locator": "index.js:3264-3264",
         "symbol": "watchdog-connections-route",
         "quote": "scope.effect(() => connection.fetch.register({"
       },
@@ -389,7 +389,7 @@
         "source": "lib/containers.js",
         "locator": "lib/containers.js:281-327",
         "symbol": "normalizeContainerRecord",
-        "quote": "\nexport function normalizeContainerRecord(id, raw, now = new Date().toISOString()) {\n  if (!CONTAINER_ID_PATTERN.test(String(id || ''))) throw new Error('invalid container id')\n  if (!isPlainObject(raw)) throw new Error('container record must be an object')\n  if (raw.schema !== CONTAINER_SCHEMA) throw new Error('unsupported container record schema')\n  if (raw.id !== id) throw new Error('container record id mismatch')\n  if (!Number.isInteger(raw.revision) || raw.revision < 1) throw new Error('container revision must be a positive integer')\n  const status = CONTAINER_STATUSES.includes(raw.status) ? raw.status : null\n  if (!status) throw new Error('unsupported container status')\n  const mode = CONTAINER_MODES.includes(raw.mode) ? raw.mode : 'developer'\n  const kind = CONTAINER_KINDS.includes(raw.kind) ? raw.kind : 'container'\n  const parentId = normalizeParentId(raw.parentId, kind)\n  const github = normalizeGithubPins(raw.github)\n  const githubValidation = normalizeGithubValidation(raw.githubValidation, github)\n  const resources = isPlainObject(raw.resources) ? raw.resources : {}\n  const attachments = isPlainObject(raw.attachments) ? raw.attachments : {}\n  const access = isPlainObject(raw.access) ? raw.access : {}\n  const createdAt = typeof raw.createdAt === 'string' && raw.createdAt ? raw.createdAt : now\n  const updatedAt = typeof raw.updatedAt === 'string' && raw.updatedAt ? raw.updatedAt : createdAt\n  return {\n    schema: CONTAINER_SCHEMA,\n    id,\n    name: normalizeName(raw.name, 'Container'),\n    revision: raw.revision,\n    owner: normalizeOwner(raw.owner),\n    status,\n    mode,\n    kind,\n    parentId,\n    key: normalizeKey(raw.key),\n    createdAt,\n    updatedAt,\n    resources: {\n      repo: normalizeRepo(resources.repo),\n      docs: normalizeDocs(resources.docs),\n      artifacts: normalizeArtifacts(resources.artifacts),\n      connections: normalizeConnectionList(resources.connections),\n    },\n    github,\n    githubValidation,\n    policy: normalizePolicy(raw.policy),\n    access: { grants: normalizeGrants(access.grants) },\n    attachments: {\n      sessions: normalizeSessionList(attachments.sessions),\n      apps: normalizeApps(attachments.apps),\n    },\n  }"
+        "quote": "    if (out.some((item) => item.sessionId === attachment.sessionId)) throw new Error('a session can attach only once to a container')\n    out.push(attachment)\n    if (out.length > MAX_ITEMS) throw new Error('too many attached sessions')\n  }\n  return out\n}\n\nexport function normalizeContainerRecord(id, raw, now = new Date().toISOString()) {\n  if (!CONTAINER_ID_PATTERN.test(String(id || ''))) throw new Error('invalid container id')\n  if (!isPlainObject(raw)) throw new Error('container record must be an object')\n  if (raw.schema !== CONTAINER_SCHEMA) throw new Error('unsupported container record schema')\n  if (raw.id !== id) throw new Error('container record id mismatch')\n  if (!Number.isInteger(raw.revision) || raw.revision < 1) throw new Error('container revision must be a positive integer')\n  const status = CONTAINER_STATUSES.includes(raw.status) ? raw.status : null\n  if (!status) throw new Error('unsupported container status')\n  const mode = CONTAINER_MODES.includes(raw.mode) ? raw.mode : 'developer'\n  const kind = CONTAINER_KINDS.includes(raw.kind) ? raw.kind : 'container'\n  const parentId = normalizeParentId(raw.parentId, kind)\n  const github = normalizeGithubPins(raw.github)\n  const githubValidation = normalizeGithubValidation(raw.githubValidation, github)\n  const resources = isPlainObject(raw.resources) ? raw.resources : {}\n  const attachments = isPlainObject(raw.attachments) ? raw.attachments : {}\n  const access = isPlainObject(raw.access) ? raw.access : {}\n  const createdAt = typeof raw.createdAt === 'string' && raw.createdAt ? raw.createdAt : now\n  const updatedAt = typeof raw.updatedAt === 'string' && raw.updatedAt ? raw.updatedAt : createdAt\n  return {\n    schema: CONTAINER_SCHEMA,\n    id,\n    name: normalizeName(raw.name, 'Container'),\n    revision: raw.revision,\n    owner: normalizeOwner(raw.owner),\n    status,\n    mode,\n    kind,\n    parentId,\n    key: normalizeKey(raw.key),\n    createdAt,\n    updatedAt,\n    resources: {\n      repo: normalizeRepo(resources.repo),\n      docs: normalizeDocs(resources.docs),\n      artifacts: normalizeArtifacts(resources.artifacts),\n      connections: normalizeConnectionList(resources.connections),\n    },\n    github,\n    githubValidation,\n    policy: normalizePolicy(raw.policy),"
       },
       "rationale": "The record is an AIOS-defined product object. It is persisted as aios_containers.containers[<id>] inside the DSH storage-domain global document and validated at the DSH durable read boundary through the AIOS-supplied global schema (root schema.parse). The record shape is AIOS-owned; each DSH-bound child field carries its own dsh citation. The root shape now includes kind, parentId, github (commit-pinned GitHub file refs) and githubValidation (the pin-gate verification state), all AIOS-owned fields."
     },
@@ -417,7 +417,7 @@
       "component": "AIOS container identifier",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:113-115",
+        "locator": "lib/containers.js:119-121",
         "symbol": "generateContainerId",
         "quote": "export function generateContainerId() {\n  return 'cnt_' + randomBytes(6).toString('hex')\n}"
       },
@@ -432,7 +432,7 @@
       "component": "AIOS container display name",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:86-89",
+        "locator": "lib/containers.js:92-95",
         "symbol": "normalizeName",
         "quote": "function normalizeName(value, fallback = 'Container') {\n  const name = String(value == null ? '' : value).replace(/\\s+/g, ' ').trim().slice(0, 120)\n  return name || fallback\n}"
       },
@@ -461,7 +461,7 @@
       ],
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:402-406",
+        "locator": "lib/containers.js:408-412",
         "symbol": "touch",
         "quote": "function touch(record, now) {\n  record.revision += 1\n  record.updatedAt = now\n  return record\n}"
       },
@@ -476,7 +476,7 @@
       "component": "AIOS owning local-profile account",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:91-96",
+        "locator": "lib/containers.js:97-102",
         "symbol": "normalizeOwner",
         "quote": "function normalizeOwner(value) {\n  const owner = String(value == null ? '' : value).trim()\n  if (!owner) return 'local-owner'\n  if (!ID_PATTERN.test(owner)) throw new Error('container owner must be an account id')\n  return owner\n}"
       },
@@ -574,7 +574,7 @@
       "component": "AIOS timestamp",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:298-298",
+        "locator": "lib/containers.js:304-304",
         "symbol": "normalizeContainerRecord",
         "quote": "const createdAt = typeof raw.createdAt === 'string' && raw.createdAt ? raw.createdAt : now"
       },
@@ -589,7 +589,7 @@
       "component": "AIOS timestamp",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:404-404",
+        "locator": "lib/containers.js:410-410",
         "symbol": "touch",
         "quote": "record.updatedAt = now"
       },
@@ -604,7 +604,7 @@
       "component": "AIOS declared container resources",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:313-318",
+        "locator": "lib/containers.js:319-324",
         "symbol": "normalizeContainerRecord",
         "quote": "resources: {\n      repo: normalizeRepo(resources.repo),\n      docs: normalizeDocs(resources.docs),\n      artifacts: normalizeArtifacts(resources.artifacts),\n      connections: normalizeConnectionList(resources.connections),\n    },"
       },
@@ -619,7 +619,7 @@
       "component": "AIOS repository resource descriptor",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:153-164",
+        "locator": "lib/containers.js:159-170",
         "symbol": "normalizeRepo",
         "quote": "function normalizeRepo(value) {\n  if (!isPlainObject(value)) return null\n  const repo = {\n    cwd: text(value.cwd).trim().slice(0, 1000),\n    root: text(value.root).trim().slice(0, 1000),\n    remote: text(value.remote).trim().slice(0, 500),\n    branch: text(value.branch).trim().slice(0, 200),\n    provider: text(value.provider).trim().slice(0, 80),\n  }\n  if (!repo.cwd && !repo.root && !repo.remote) return null\n  return repo\n}"
       },
@@ -634,7 +634,7 @@
       "component": "AIOS repository working-directory field",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:156-156",
+        "locator": "lib/containers.js:162-162",
         "symbol": "normalizeRepo",
         "quote": "cwd: text(value.cwd).trim().slice(0, 1000),"
       },
@@ -709,7 +709,7 @@
       "component": "AIOS docs pin descriptor",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:166-177",
+        "locator": "lib/containers.js:172-183",
         "symbol": "normalizeDocs",
         "quote": "function normalizeDocs(value) {\n  if (value === null || value === undefined || value === '') return null\n  const source = typeof value === 'string' ? { repo: value } : value\n  if (!isPlainObject(source)) throw new Error('container docs must be a repo string or object')\n  const repo = text(source.repo).trim().slice(0, 500)\n  if (!repo) return null\n  return {\n    repo,\n    required: source.required === true,\n    pinnedAt: typeof source.pinnedAt === 'string' && source.pinnedAt ? source.pinnedAt : null,\n  }\n}"
       },
@@ -724,7 +724,7 @@
       "component": "AIOS docs repository reference",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:170-170",
+        "locator": "lib/containers.js:176-176",
         "symbol": "normalizeDocs",
         "quote": "const repo = text(source.repo).trim().slice(0, 500)"
       },
@@ -739,7 +739,7 @@
       "component": "AIOS docs pin requirement flag",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:174-174",
+        "locator": "lib/containers.js:180-180",
         "symbol": "normalizeDocs",
         "quote": "required: source.required === true,"
       },
@@ -754,7 +754,7 @@
       "component": "AIOS docs pin timestamp",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:175-175",
+        "locator": "lib/containers.js:181-181",
         "symbol": "normalizeDocs",
         "quote": "pinnedAt: typeof source.pinnedAt === 'string' && source.pinnedAt ? source.pinnedAt : null,"
       },
@@ -769,7 +769,7 @@
       "component": "AIOS artifact reference list",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:179-194",
+        "locator": "lib/containers.js:185-200",
         "symbol": "normalizeArtifacts",
         "quote": "function normalizeArtifacts(value) {\n  if (value === null || value === undefined) return []\n  if (!Array.isArray(value)) throw new Error('resources.artifacts must be an array')\n  const out = []\n  for (const entry of value) {\n    if (!isPlainObject(entry)) throw new Error('invalid container artifact')\n    const path = text(entry.path).trim().slice(0, 500)\n    if (!path) throw new Error('container artifact needs a path')\n    const item = { path }\n    if (entry.label !== undefined && entry.label !== null) item.label = text(entry.label).trim().slice(0, 120)\n    if (typeof entry.addedAt === 'string' && entry.addedAt) item.addedAt = entry.addedAt\n    out.push(item)\n    if (out.length > 50) throw new Error('too many container artifacts')\n  }\n  return out\n}"
       },
@@ -784,7 +784,7 @@
       "component": "AIOS artifact reference item",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:183-190",
+        "locator": "lib/containers.js:189-196",
         "symbol": "normalizeArtifacts",
         "quote": "for (const entry of value) {\n    if (!isPlainObject(entry)) throw new Error('invalid container artifact')\n    const path = text(entry.path).trim().slice(0, 500)\n    if (!path) throw new Error('container artifact needs a path')\n    const item = { path }\n    if (entry.label !== undefined && entry.label !== null) item.label = text(entry.label).trim().slice(0, 120)\n    if (typeof entry.addedAt === 'string' && entry.addedAt) item.addedAt = entry.addedAt\n    out.push(item)"
       },
@@ -799,7 +799,7 @@
       "component": "AIOS artifact path",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:185-186",
+        "locator": "lib/containers.js:191-192",
         "symbol": "normalizeArtifacts",
         "quote": "const path = text(entry.path).trim().slice(0, 500)\n    if (!path) throw new Error('container artifact needs a path')"
       },
@@ -814,7 +814,7 @@
       "component": "AIOS artifact label",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:188-188",
+        "locator": "lib/containers.js:194-194",
         "symbol": "normalizeArtifacts",
         "quote": "if (entry.label !== undefined && entry.label !== null) item.label = text(entry.label).trim().slice(0, 120)"
       },
@@ -829,7 +829,7 @@
       "component": "AIOS artifact timestamp",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:189-189",
+        "locator": "lib/containers.js:195-195",
         "symbol": "normalizeArtifacts",
         "quote": "if (typeof entry.addedAt === 'string' && entry.addedAt) item.addedAt = entry.addedAt"
       },
@@ -858,7 +858,7 @@
       ],
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:132-143",
+        "locator": "lib/containers.js:138-149",
         "symbol": "normalizeConnectionList",
         "quote": "function normalizeConnectionList(value, field = 'connections') {\n  if (value === null || value === undefined) return []\n  if (!Array.isArray(value)) throw new Error(field + ' must be an array')\n  const out = []\n  for (const entry of value) {\n    const name = String(entry == null ? '' : entry).trim()\n    if (!CONNECTION_NAME_PATTERN.test(name)) throw new Error(field + ' contains an invalid MCP server name')\n    if (!out.includes(name)) out.push(name)\n    if (out.length > MAX_ITEMS) throw new Error(field + ' has too many entries')\n  }\n  return out\n}"
       },
@@ -928,7 +928,7 @@
       ],
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:196-202",
+        "locator": "lib/containers.js:202-208",
         "symbol": "normalizePolicy",
         "quote": "function normalizePolicy(value) {\n  const source = isPlainObject(value) ? value : {}\n  return {\n    allowedTools: normalizeToolPatterns(source.allowedTools, 'policy.allowedTools', true),\n    deniedTools: normalizeToolPatterns(source.deniedTools, 'policy.deniedTools', false),\n  }\n}"
       },
@@ -957,7 +957,7 @@
       ],
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:900-904",
+        "locator": "lib/containers.js:1116-1120",
         "symbol": "evaluateContainerToolAccess",
         "quote": "if (policy.allowedTools !== null && !matchesAny(policy.allowedTools, toolName)) {\n    return decision(false, CONTAINER_RULE_IDS.TOOL_NOT_ALLOWED,\n      'Container \"' + container.name + '\" allows only: ' + policy.allowedTools.join(', ') + '.',\n      'Ask the container owner to add \"' + toolName + '\" to the container tool policy, or use an allowed tool.', Object.assign(base, { server }))\n  }"
       },
@@ -986,7 +986,7 @@
       ],
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:125-125",
+        "locator": "lib/containers.js:131-131",
         "symbol": "normalizeToolPatterns",
         "quote": "if (!policyPatternIsValid(entry)) throw new Error(field + ' contains an invalid tool pattern')"
       },
@@ -1015,7 +1015,7 @@
       ],
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:895-899",
+        "locator": "lib/containers.js:1111-1115",
         "symbol": "evaluateContainerToolAccess",
         "quote": "if (matchesAny(policy.deniedTools, toolName)) {\n    return decision(false, CONTAINER_RULE_IDS.TOOL_DENIED,\n      'Container \"' + container.name + '\" explicitly denies tool \"' + toolName + '\".',\n      'Ask the container owner to remove the deny rule for \"' + toolName + '\" in Containers.', Object.assign(base, { server }))\n  }"
       },
@@ -1044,7 +1044,7 @@
       ],
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:125-125",
+        "locator": "lib/containers.js:131-131",
         "symbol": "normalizeToolPatterns",
         "quote": "if (!policyPatternIsValid(entry)) throw new Error(field + ' contains an invalid tool pattern')"
       },
@@ -1059,7 +1059,7 @@
       "component": "AIOS container access block",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:322-322",
+        "locator": "lib/containers.js:328-328",
         "symbol": "normalizeContainerRecord",
         "quote": "access: { grants: normalizeGrants(access.grants) },"
       },
@@ -1074,7 +1074,7 @@
       "component": "AIOS container access grants",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:204-232",
+        "locator": "lib/containers.js:210-238",
         "symbol": "normalizeGrants",
         "quote": "function normalizeGrants(value) {\n  if (value === null || value === undefined) return []\n  if (!Array.isArray(value)) throw new Error('access.grants must be an array')\n  const out = []\n  for (const entry of value) {\n    if (!isPlainObject(entry)) throw new Error('invalid container access grant')\n    const grant = {}\n    if (entry.principalId !== undefined && entry.principalId !== null && entry.principalId !== '') {\n      const principalId = String(entry.principalId).trim()\n      if (!ID_PATTERN.test(principalId)) throw new Error('invalid principalId in access grant')\n      grant.principalId = principalId\n    }\n    if (entry.role !== undefined && entry.role !== null && entry.role !== '') {\n      const role = String(entry.role).trim().toLowerCase()\n      if (!ROLE_KEY_PATTERN.test(role)) throw new Error('invalid role in access grant')\n      grant.role = role\n    }\n    if (entry.groupId !== undefined && entry.groupId !== null && entry.groupId !== '') {\n      const groupId = String(entry.groupId).trim()\n      if (!/^grp_[a-z0-9]{8,64}$/.test(groupId)) throw new Error('invalid groupId in access grant')\n      grant.groupId = groupId\n    }\n    if (!grant.principalId && !grant.role && !grant.groupId) throw new Error('an access grant needs a principalId, role or groupId')\n    grant.level = entry.level === 'manage' ? 'manage' : 'use'\n    out.push(grant)\n    if (out.length > 100) throw new Error('too many container access grants')\n  }\n  return out\n}"
       },
@@ -1089,7 +1089,7 @@
       "component": "AIOS access grant item",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:226-226",
+        "locator": "lib/containers.js:232-232",
         "symbol": "normalizeGrants",
         "quote": "if (!grant.principalId && !grant.role && !grant.groupId) throw new Error('an access grant needs a principalId, role or groupId')"
       },
@@ -1104,7 +1104,7 @@
       "component": "AIOS principal account id",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:214-214",
+        "locator": "lib/containers.js:220-220",
         "symbol": "normalizeGrants",
         "quote": "grant.principalId = principalId"
       },
@@ -1119,7 +1119,7 @@
       "component": "AIOS role key",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:217-217",
+        "locator": "lib/containers.js:223-223",
         "symbol": "normalizeGrants",
         "quote": "const role = String(entry.role).trim().toLowerCase()"
       },
@@ -1134,7 +1134,7 @@
       "component": "AIOS group id",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:223-223",
+        "locator": "lib/containers.js:229-229",
         "symbol": "normalizeGrants",
         "quote": "if (!/^grp_[a-z0-9]{8,64}$/.test(groupId)) throw new Error('invalid groupId in access grant')"
       },
@@ -1149,7 +1149,7 @@
       "component": "AIOS grant level",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:227-227",
+        "locator": "lib/containers.js:233-233",
         "symbol": "normalizeGrants",
         "quote": "grant.level = entry.level === 'manage' ? 'manage' : 'use'"
       },
@@ -1164,7 +1164,7 @@
       "component": "AIOS attachment block",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:323-326",
+        "locator": "lib/containers.js:329-332",
         "symbol": "normalizeContainerRecord",
         "quote": "attachments: {\n      sessions: normalizeSessionList(attachments.sessions),\n      apps: normalizeApps(attachments.apps),\n    },"
       },
@@ -1179,7 +1179,7 @@
       "component": "AIOS attached-session list",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:269-280",
+        "locator": "lib/containers.js:275-286",
         "symbol": "normalizeSessionList",
         "quote": "function normalizeSessionList(value) {\n  if (value === null || value === undefined) return []\n  if (!Array.isArray(value)) throw new Error('attachments.sessions must be an array')\n  const out = []\n  for (const entry of value) {\n    const attachment = normalizeAttachment(entry)\n    if (out.some((item) => item.sessionId === attachment.sessionId)) throw new Error('a session can attach only once to a container')\n    out.push(attachment)\n    if (out.length > MAX_ITEMS) throw new Error('too many attached sessions')\n  }\n  return out\n}"
       },
@@ -1194,7 +1194,7 @@
       "component": "AIOS session attachment item",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:234-252",
+        "locator": "lib/containers.js:240-258",
         "symbol": "normalizeAttachment",
         "quote": "function normalizeAttachment(entry) {\n  if (!isPlainObject(entry)) throw new Error('invalid container session attachment')\n  const sessionId = text(entry.sessionId).trim()\n  if (!ID_PATTERN.test(sessionId)) throw new Error('invalid sessionId in container attachment')\n  const kind = entry.kind === 'worker' ? 'worker' : 'session'\n  const attachment = {\n    sessionId,\n    principalId: entry.principalId && ID_PATTERN.test(String(entry.principalId)) ? String(entry.principalId) : 'local-owner',\n    role: entry.role && ROLE_KEY_PATTERN.test(String(entry.role)) ? String(entry.role) : 'user',\n    kind,\n    attachedAt: typeof entry.attachedAt === 'string' && entry.attachedAt ? entry.attachedAt : new Date().toISOString(),\n  }\n  if (kind === 'worker') {\n    const parentSessionId = text(entry.parentSessionId).trim()\n    if (!ID_PATTERN.test(parentSessionId)) throw new Error('a worker attachment needs a parentSessionId')\n    attachment.parentSessionId = parentSessionId\n  }\n  return attachment\n}"
       },
@@ -1235,7 +1235,7 @@
       ],
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:246-250",
+        "locator": "lib/containers.js:252-256",
         "symbol": "normalizeAttachment",
         "quote": "if (kind === 'worker') {\n    const parentSessionId = text(entry.parentSessionId).trim()\n    if (!ID_PATTERN.test(parentSessionId)) throw new Error('a worker attachment needs a parentSessionId')\n    attachment.parentSessionId = parentSessionId\n  }"
       },
@@ -1288,7 +1288,7 @@
       ],
       "aios": {
         "source": "index.js",
-        "locator": "index.js:1529-1529",
+        "locator": "index.js:1541-1541",
         "symbol": "evaluateContainerGuard",
         "quote": "const sessionId = execution && execution.agent && typeof execution.agent.id === 'string' ? execution.agent.id : ''"
       },
@@ -1303,7 +1303,7 @@
       "component": "AIOS attached-session principal account",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:241-241",
+        "locator": "lib/containers.js:247-247",
         "symbol": "normalizeAttachment",
         "quote": "principalId: entry.principalId && ID_PATTERN.test(String(entry.principalId)) ? String(entry.principalId) : 'local-owner',"
       },
@@ -1318,7 +1318,7 @@
       "component": "AIOS attached-session role",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:242-242",
+        "locator": "lib/containers.js:248-248",
         "symbol": "normalizeAttachment",
         "quote": "role: entry.role && ROLE_KEY_PATTERN.test(String(entry.role)) ? String(entry.role) : 'user',"
       },
@@ -1347,7 +1347,7 @@
       ],
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:238-238",
+        "locator": "lib/containers.js:244-244",
         "symbol": "normalizeAttachment",
         "quote": "const kind = entry.kind === 'worker' ? 'worker' : 'session'"
       },
@@ -1362,7 +1362,7 @@
       "component": "AIOS attachment timestamp",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:244-244",
+        "locator": "lib/containers.js:250-250",
         "symbol": "normalizeAttachment",
         "quote": "attachedAt: typeof entry.attachedAt === 'string' && entry.attachedAt ? entry.attachedAt : new Date().toISOString(),"
       },
@@ -1415,7 +1415,7 @@
       ],
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:248-248",
+        "locator": "lib/containers.js:254-254",
         "symbol": "normalizeAttachment",
         "quote": "if (!ID_PATTERN.test(parentSessionId)) throw new Error('a worker attachment needs a parentSessionId')"
       },
@@ -1430,7 +1430,7 @@
       "component": "AIOS attached-app list",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:254-267",
+        "locator": "lib/containers.js:260-273",
         "symbol": "normalizeApps",
         "quote": "function normalizeApps(value) {\n  if (value === null || value === undefined) return []\n  if (!Array.isArray(value)) throw new Error('attachments.apps must be an array')\n  const out = []\n  for (const entry of value) {\n    if (!isPlainObject(entry)) throw new Error('invalid container app attachment')\n    const appId = text(entry.appId).trim()\n    if (!APP_ID_PATTERN.test(appId)) throw new Error('invalid appId in container attachment')\n    if (out.some((item) => item.appId === appId)) continue\n    out.push({ appId, attachedAt: typeof entry.attachedAt === 'string' && entry.attachedAt ? entry.attachedAt : new Date().toISOString() })\n    if (out.length > 50) throw new Error('too many container app attachments')\n  }\n  return out\n}"
       },
@@ -1445,7 +1445,7 @@
       "component": "AIOS attached-app item",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:258-263",
+        "locator": "lib/containers.js:264-269",
         "symbol": "normalizeApps",
         "quote": "for (const entry of value) {\n    if (!isPlainObject(entry)) throw new Error('invalid container app attachment')\n    const appId = text(entry.appId).trim()\n    if (!APP_ID_PATTERN.test(appId)) throw new Error('invalid appId in container attachment')\n    if (out.some((item) => item.appId === appId)) continue\n    out.push({ appId, attachedAt: typeof entry.attachedAt === 'string' && entry.attachedAt ? entry.attachedAt : new Date().toISOString() })"
       },
@@ -1460,7 +1460,7 @@
       "component": "AIOS app id",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:261-261",
+        "locator": "lib/containers.js:267-267",
         "symbol": "normalizeApps",
         "quote": "if (!APP_ID_PATTERN.test(appId)) throw new Error('invalid appId in container attachment')"
       },
@@ -1475,7 +1475,7 @@
       "component": "AIOS app attachment timestamp",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:263-263",
+        "locator": "lib/containers.js:269-269",
         "symbol": "normalizeApps",
         "quote": "out.push({ appId, attachedAt: typeof entry.attachedAt === 'string' && entry.attachedAt ? entry.attachedAt : new Date().toISOString() })"
       },
@@ -1598,7 +1598,7 @@
       ],
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:360-360",
+        "locator": "lib/containers.js:366-366",
         "symbol": "validateContainersDocument",
         "quote": "if (raw.version !== CONTAINERS_DOCUMENT_VERSION) throw new Error('unsupported containers document version')"
       },
@@ -1642,7 +1642,7 @@
       "component": "AIOS containers map",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:364-364",
+        "locator": "lib/containers.js:370-370",
         "symbol": "validateContainersDocument",
         "quote": "if (!isPlainObject(raw.containers)) throw new Error('containers must be an object')"
       },
@@ -1657,7 +1657,7 @@
       "component": "AIOS container record map value",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:366-366",
+        "locator": "lib/containers.js:372-372",
         "symbol": "validateContainersDocument",
         "quote": "containers[id] = normalizeContainerRecord(id, record)"
       },
@@ -1672,7 +1672,7 @@
       "component": "AIOS default container selector",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:380-380",
+        "locator": "lib/containers.js:386-386",
         "symbol": "validateContainersDocument",
         "quote": "if (defaultContainerId && !containers[defaultContainerId]) throw new Error('defaultContainerId must reference a stored container')"
       },
@@ -1687,7 +1687,7 @@
       "component": "AIOS role-grant map",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:330-346",
+        "locator": "lib/containers.js:336-352",
         "symbol": "normalizeRoleGrants",
         "quote": "function normalizeRoleGrants(value) {\n  const out = {}\n  const source = isPlainObject(value) ? value : {}\n  const keys = Object.keys(source)\n  for (const key of keys) {\n    if (!ROLE_KEY_PATTERN.test(key)) throw new Error('invalid role grant key')\n    const grant = isPlainObject(source[key]) ? source[key] : {}\n    out[key] = {\n      tools: normalizeToolPatterns(grant.tools, 'roleGrants.' + key + '.tools', true),\n      connections: normalizeServerPatterns(grant.connections, 'roleGrants.' + key + '.connections', true),\n    }\n  }\n  for (const [role, grant] of Object.entries(DEFAULT_ROLE_GRANTS)) {\n    if (!out[role]) out[role] = clone(grant)\n  }\n  return out\n}"
       },
@@ -1702,7 +1702,7 @@
       "component": "AIOS role-grant value",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:337-340",
+        "locator": "lib/containers.js:343-346",
         "symbol": "normalizeRoleGrants",
         "quote": "out[key] = {\n      tools: normalizeToolPatterns(grant.tools, 'roleGrants.' + key + '.tools', true),\n      connections: normalizeServerPatterns(grant.connections, 'roleGrants.' + key + '.connections', true),\n    }"
       },
@@ -1746,7 +1746,7 @@
       "component": "AIOS role grant shape",
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:337-340",
+        "locator": "lib/containers.js:343-346",
         "symbol": "normalizeRoleGrants",
         "quote": "out[key] = {\n      tools: normalizeToolPatterns(grant.tools, 'roleGrants.' + key + '.tools', true),\n      connections: normalizeServerPatterns(grant.connections, 'roleGrants.' + key + '.connections', true),\n    }"
       },
@@ -1775,7 +1775,7 @@
       ],
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:338-338",
+        "locator": "lib/containers.js:344-344",
         "symbol": "normalizeRoleGrants",
         "quote": "tools: normalizeToolPatterns(grant.tools, 'roleGrants.' + key + '.tools', true),"
       },
@@ -1804,7 +1804,7 @@
       ],
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:125-125",
+        "locator": "lib/containers.js:131-131",
         "symbol": "normalizeToolPatterns",
         "quote": "if (!policyPatternIsValid(entry)) throw new Error(field + ' contains an invalid tool pattern')"
       },
@@ -1833,7 +1833,7 @@
       ],
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:339-339",
+        "locator": "lib/containers.js:345-345",
         "symbol": "normalizeRoleGrants",
         "quote": "connections: normalizeServerPatterns(grant.connections, 'roleGrants.' + key + '.connections', true),"
       },
@@ -1862,7 +1862,7 @@
       ],
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:150-150",
+        "locator": "lib/containers.js:156-156",
         "symbol": "normalizeServerPatterns",
         "quote": "return normalizeToolPatterns(value, field, false)"
       },
@@ -2441,7 +2441,7 @@
       ],
       "aios": {
         "source": "lib/containers.js",
-        "locator": "lib/containers.js:887-887",
+        "locator": "lib/containers.js:1103-1103",
         "symbol": "evaluateContainerToolAccess",
         "quote": "if (record && Array.isArray(record.allowedTools) && record.allowedTools.length > 0 && !matchesAny(record.allowedTools, toolName)) {"
       },
@@ -2711,7 +2711,7 @@
         "source": "lib/containers.js",
         "symbol": "normalizeContainerRecord",
         "quote": "const parentId = normalizeParentId(raw.parentId, kind)",
-        "locator": "lib/containers.js:292-292"
+        "locator": "lib/containers.js:298-298"
       },
       "rationale": "AIOS-owned containment relation: a Container may reference an existing Super Container as parentId; a Super Container must have a null parentId. The relation is validated on store read and on create/update. No DSH component or type defines this field."
     },
@@ -2726,7 +2726,7 @@
         "source": "lib/containers.js",
         "symbol": "normalizeContainerRecord",
         "quote": "const github = normalizeGithubPins(raw.github)",
-        "locator": "lib/containers.js:293-293"
+        "locator": "lib/containers.js:299-299"
       },
       "rationale": "AIOS-owned Container/Super Container field for the commit-pinned GitHub file pin gate. Pin URLs must be github.com blob permalinks at an exact 40-hex commit SHA; branch and tag refs are rejected so a pin cannot drift. No DSH component or type defines this field; verification calls raw.githubusercontent.com over HEAD and records the result on the record. An empty array is allowed on the record but fails the work gate (no pinned files = not validated)."
     },
@@ -2876,7 +2876,7 @@
         "source": "lib/containers.js",
         "symbol": "normalizeContainerRecord",
         "quote": "const githubValidation = normalizeGithubValidation(raw.githubValidation, github)",
-        "locator": "lib/containers.js:294-294"
+        "locator": "lib/containers.js:300-300"
       },
       "rationale": "AIOS-owned validation state for the Container/Super Container GitHub pin gate. It records the verifier, timestamp, digest of the pin inputs and per-pin exists/missing/error results; the Host Container guard blocks work in an attached Container until the Container and its Super Container parent both carry a fresh valid state. No DSH component or type defines this field."
     },

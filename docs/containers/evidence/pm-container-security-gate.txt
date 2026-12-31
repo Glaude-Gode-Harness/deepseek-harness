@@ -1,0 +1,96 @@
+# Project Manager Container — security/structure gate evidence
+# Date: 2026-12-31 (UTC)
+# Command: node scripts/security-structure-check.mjs --gate    [exit 0]
+# Result: PASS — 0 workspace-blocking findings; 15 pre-existing owner/host-blocked OUT-OF-TREE-LINK findings (profile links, not workspace-controllable, not introduced by this slice).
+# Host paths redacted: $DSH_HOME, <workspace>, <home>, <host>.
+Security & structure check (read-only; no secret values read)
+Mode: gate - exit code counts ONLY workspace-controllable findings; owner/host-blocked items are reported under OWNER/HOST ACTION REQUIRED and do not fail --gate.
+Workspace: <workspace>
+Scanned: 245 artifact text files, 20000 workspace entries
+Excluded from scan: docs/audits/, scripts/security-structure-check.mjs, .dsh/skills/critical-security-audit/SKILL.md, .agents/worktrees/flowgate-web-aios/.review/, .agents/worktrees/flowgate-web-aios/artifacts/, .agents/worktrees/flowgate-web-aios/backups/, .agents/worktrees/flowgate-web-aios/docs/audits/aios-component-claims-2026-12-31/verification/artifacts/, .agents/worktrees/flowgate-web-aios/docs/audits/aios-container-github-pins-2026-12-31/backups/
+
+WORKSPACE-BLOCKING FINDINGS (workspace-controllable; fixable in-repo; counted by --gate and strict): 0
+  None.
+
+OWNER/HOST ACTION REQUIRED (owner/host-blocked; cannot be fixed in-repo; counted only by strict, not by --gate): 15
+
+[HIGH] OUT-OF-TREE-LINK  ~/.dsh/profiles/desktop/package.json:7
+  category: owner-host
+  profile dependency @local/dsh-aios-desktop uses link:<host> (symlink/file dependency outside the approved workspace)
+  fix: Relocate the package into the approved structure and replace the link with a real path; no symlink/junction substitute (REP-017).
+
+[HIGH] OUT-OF-TREE-LINK  ~/.dsh/profiles/desktop/package.json:8
+  category: owner-host
+  profile dependency @local/dsh-aios-desktop-native uses link:<workspace> (symlink/file dependency outside the approved workspace)
+  fix: Relocate the package into the approved structure and replace the link with a real path; no symlink/junction substitute (REP-017).
+
+[HIGH] OUT-OF-TREE-LINK  ~/.dsh/profiles/desktop/package.json:9
+  category: owner-host
+  profile dependency @local/dsh-aios-shell-studio uses link:<host> (symlink/file dependency outside the approved workspace)
+  fix: Relocate the package into the approved structure and replace the link with a real path; no symlink/junction substitute (REP-017).
+
+[HIGH] OUT-OF-TREE-LINK  ~/.dsh/profiles/desktop/package.json:10
+  category: owner-host
+  profile dependency @local/dsh-dependency-hygiene uses link:<host> (symlink/file dependency outside the approved workspace)
+  fix: Relocate the package into the approved structure and replace the link with a real path; no symlink/junction substitute (REP-017).
+
+[HIGH] OUT-OF-TREE-LINK  ~/.dsh/profiles/desktop/package.json:11
+  category: owner-host
+  profile dependency @local/dsh-interactive-learning uses link:<host> (symlink/file dependency outside the approved workspace)
+  fix: Relocate the package into the approved structure and replace the link with a real path; no symlink/junction substitute (REP-017).
+
+[HIGH] OUT-OF-TREE-LINK  ~/.dsh/profiles/desktop/package.json:12
+  category: owner-host
+  profile dependency @local/dsh-microsoft-learn-mcp uses link://wsl.localhost/Ubuntu-24.04/home/jason/src/AI-OS-Harness/packages/microsoft-learn-mcp (symlink/file dependency outside the approved workspace)
+  fix: Relocate the package into the approved structure and replace the link with a real path; no symlink/junction substitute (REP-017).
+
+[HIGH] OUT-OF-TREE-LINK  ~/.dsh/profiles/desktop/package.json:13
+  category: owner-host
+  profile dependency @local/dsh-project-office uses link:<host> (symlink/file dependency outside the approved workspace)
+  fix: Relocate the package into the approved structure and replace the link with a real path; no symlink/junction substitute (REP-017).
+
+[HIGH] OUT-OF-TREE-LINK  ~/.dsh/profiles/desktop/package.json:14
+  category: owner-host
+  profile dependency @local/dsh-review-gate uses link:<home>/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate (symlink/file dependency outside the approved workspace)
+  fix: Relocate the package into the approved structure and replace the link with a real path; no symlink/junction substitute (REP-017).
+
+[HIGH] OUT-OF-TREE-LINK  ~/.dsh/profiles/desktop/package.json:15
+  category: owner-host
+  profile dependency @local/dsh-supabase uses file:<home>/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-supabase (symlink/file dependency outside the approved workspace)
+  fix: Relocate the package into the approved structure and replace the link with a real path; no symlink/junction substitute (REP-017).
+
+[HIGH] OUT-OF-TREE-LINK  ~/.dsh/profiles/desktop/package.json:16
+  category: owner-host
+  profile dependency @local/dsh-token-monitor uses link:<host> (symlink/file dependency outside the approved workspace)
+  fix: Relocate the package into the approved structure and replace the link with a real path; no symlink/junction substitute (REP-017).
+
+[HIGH] OUT-OF-TREE-LINK  ~/.dsh/profiles/desktop/package.json:17
+  category: owner-host
+  profile dependency @local/dsh-watchdog-admin uses link:<host> (symlink/file dependency outside the approved workspace)
+  fix: Relocate the package into the approved structure and replace the link with a real path; no symlink/junction substitute (REP-017).
+
+[HIGH] OUT-OF-TREE-LINK  ~/.dsh/profiles/desktop/package.json:18
+  category: owner-host
+  profile dependency @local/dsh-will-run uses link:<workspace>/examples/will-run (symlink/file dependency outside the approved workspace)
+  fix: Relocate the package into the approved structure and replace the link with a real path; no symlink/junction substitute (REP-017).
+
+[HIGH] OUT-OF-TREE-LINK  ~/.dsh/profiles/desktop/package.json:19
+  category: owner-host
+  profile dependency @local/mcp-supabase uses link:<host> (symlink/file dependency outside the approved workspace)
+  fix: Relocate the package into the approved structure and replace the link with a real path; no symlink/junction substitute (REP-017).
+
+[HIGH] OUT-OF-TREE-LINK  ~/.dsh/profiles/desktop/package.json:20
+  category: owner-host
+  profile dependency @local/race-team-memory uses link:<host> (symlink/file dependency outside the approved workspace)
+  fix: Relocate the package into the approved structure and replace the link with a real path; no symlink/junction substitute (REP-017).
+
+[HIGH] OUT-OF-TREE-LINK  ~/.dsh/profiles/desktop/package.json:23
+  category: owner-host
+  profile dependency dsh-web-preview-panel uses link:./vendor/dsh-web-preview-panel (symlink/file dependency outside the approved workspace)
+  fix: Relocate the package into the approved structure and replace the link with a real path; no symlink/junction substitute (REP-017).
+
+Summary: 15 findings - critical 0, high 15, medium 0
+  workspace-blocking: 0 (critical 0, high 0, medium 0)
+  owner/host-blocked: 15 (critical 0, high 15, medium 0)
+RESULT: PASS - no workspace-blocking critical/high findings.
+OWNER/HOST ACTION REQUIRED: 15 owner/host-blocked finding(s) still need owner/host action (see section above; vault setup and profile-link relocation cannot be fixed in-repo). They do not fail --gate.
