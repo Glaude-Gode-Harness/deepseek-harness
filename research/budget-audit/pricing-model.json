@@ -1564,7 +1564,7 @@
   },
   "connectedHourModel": {
     "schema": "budget-audit/connected-hour-model@1",
-    "generatedAt": "2026-12-31T05:58:07.349Z",
+    "generatedAt": "2026-12-31T06:07:59.095Z",
     "status": "PROPOSED model — inference rates measured; streaming/infrastructure/platform are explicit assumptions; connected-hour occupancy and media/upload costs not yet metered; owner decisions D-BUDGET-13..15 required; not applied",
     "pricePerConnectedHourUsd": 25,
     "formula": "Margin = (Revenue_connected_hours - Inference_all_workers - Streaming - Infrastructure - Other) / Revenue_connected_hours; Revenue = connectedHours x $25; Inference = actual model usage across every session/worker; non-inference assumption = $5/connected hour",
@@ -2020,6 +2020,246 @@
         "reductionPct": 99.6
       }
     },
+    "localWorkerOption": {
+      "status": "PROPOSED D-BUDGET-16; cost-shift scenarios only; local compute rate is a placeholder (not measured); paid-upgrade price not set; no application/config change",
+      "governance": {
+        "status": "AIOS Governing Documents adopted as governance source of truth (D-GOV-01); AIOS-OPS-001 OLLAMA_RUNTIME_STANDARD v0.1.0 ratified 2026-04-08; AIOS-SPEC-009 §16-17; AMD-2026-008",
+        "runtime": "Ollama is the approved local inference runtime for sovereign interpretation; default endpoint 127.0.0.1:11434 via backend/desktop helper; no unauthenticated public exposure; mail/calendar text stays in trust zone",
+        "approvedCapabilities": [
+          "local.llm.summarize",
+          "local.llm.classify",
+          "local.llm.extract_actions",
+          "local.llm.propose_reply"
+        ],
+        "scope": "Interpretation of retrieved Workspace content (mail/calendar): summarization, classification, action extraction, proposed reply bullets; normative where product claims sovereign or local-first interpretation",
+        "mustNot": [
+          "direct policy decisions or allow/deny execution plans",
+          "uncontrolled execution planning",
+          "sending email or irreversible writes",
+          "silent remote substitution for local-first/sovereign tasks",
+          "treating missing/not-running local runtime as available"
+        ],
+        "readiness": [
+          "not_installed",
+          "installed_not_running",
+          "running_no_models",
+          "running_ready",
+          "degraded"
+        ],
+        "fallback": "never silent; only by explicit policy allowance or explicit user/operator opt-in; remote inference auditable (POL-MODEL-003 / POL-LANE-VOICE-001); remote cost counted",
+        "paidUpgrade": "standard is silent on price/entitlement; product decision; if local-first/sovereign is claimed, Ollama is the required default in declared environments; a paid tier may bundle management/capacity/support but cannot contradict the local-first claim",
+        "deterministicWork": "local LLM MUST NOT replace deterministic governance/policy/plan evaluation; deterministic indexing/parsing/schema validation/retrieval/allocation/mechanical gates remain deterministic compute; initial local.llm.* capabilities cover bounded Workspace mail/calendar interpretation; other domains/workers need capability registration/amendment",
+        "cloudflareParallel": "docs/ONBOARDING.md documents Cloudflare AI Gateway + Workers AI resale/BYOK and a proposed Qwen low-reasoning worker tier (not wired); no Cloudflare local Ollama is documented there"
+      },
+      "costShift": {
+        "remoteRateAvoidedUsdPerActiveAgentHour": {
+          "weighted": 1.0884,
+          "medianSession": 1.4685,
+          "p90": 2.0265,
+          "p95": 2.202,
+          "p99": 2.7414,
+          "maxObserved": 8.4047
+        },
+        "localComputePlaceholderUsdPerActiveLocalHour": 0.3,
+        "breakEvenRule": "Local worker is cheaper than remote only when local compute (hardware amortization + electricity + maintenance) + rework/retry + fallback + management/support < remote inference rate avoided; a paid upgrade fee is additional revenue. Measure cost per accepted outcome, not tokens.",
+        "customerHosted": "Customer machine runs Ollama: provider API inference cost for offloaded work is $0; customer bears hardware/electricity; provider bears orchestration/control/streaming/support/validation and counts those in total cost per connected hour.",
+        "operatorHosted": "Provider/operator runs Ollama in the same trust zone/private endpoint: local compute appears in infrastructure and must be included in total cost per connected hour."
+      },
+      "observedAverageDayOver8ConnectedHours": {
+        "baseline": {
+          "remoteInferencePerConnectedHourUsd": 2.09,
+          "nonInferenceAssumedUsd": 5,
+          "marginPct": 71.6,
+          "note": "Flash average active day $16.72 inference / 15.36 active agent-hours; 8 connected hours"
+        },
+        "scenarios": [
+          {
+            "shareOfActiveAgentHoursMovedToLocal": 0,
+            "remoteInferencePerConnectedHourUsd": 2.09,
+            "localActiveAgentHoursPerDay": 0,
+            "localComputePlaceholderUsdPerActiveLocalHour": 0.3,
+            "customerHosted": {
+              "localComputeCostToProviderUsdPerConnectedHour": 0,
+              "totalCostPerConnectedHourUsd": 7.09,
+              "marginPct": 71.6,
+              "note": "Customer hardware/electricity bears local inference; provider bears orchestration/control/support/validation; paid upgrade fee is additional revenue"
+            },
+            "operatorHosted": {
+              "localComputeUsdPerConnectedHour": 0,
+              "totalCostPerConnectedHourUsd": 7.09,
+              "marginPct": 71.6,
+              "note": "Local compute is infrastructure (hardware amortization + electricity + maintenance) counted in total cost per connected hour; placeholder rate, not measured"
+            }
+          },
+          {
+            "shareOfActiveAgentHoursMovedToLocal": 0.25,
+            "remoteInferencePerConnectedHourUsd": 1.57,
+            "localActiveAgentHoursPerDay": 3.84,
+            "localComputePlaceholderUsdPerActiveLocalHour": 0.3,
+            "customerHosted": {
+              "localComputeCostToProviderUsdPerConnectedHour": 0,
+              "totalCostPerConnectedHourUsd": 6.57,
+              "marginPct": 73.7,
+              "note": "Customer hardware/electricity bears local inference; provider bears orchestration/control/support/validation; paid upgrade fee is additional revenue"
+            },
+            "operatorHosted": {
+              "localComputeUsdPerConnectedHour": 0.14,
+              "totalCostPerConnectedHourUsd": 6.71,
+              "marginPct": 73.2,
+              "note": "Local compute is infrastructure (hardware amortization + electricity + maintenance) counted in total cost per connected hour; placeholder rate, not measured"
+            }
+          },
+          {
+            "shareOfActiveAgentHoursMovedToLocal": 0.5,
+            "remoteInferencePerConnectedHourUsd": 1.04,
+            "localActiveAgentHoursPerDay": 7.68,
+            "localComputePlaceholderUsdPerActiveLocalHour": 0.3,
+            "customerHosted": {
+              "localComputeCostToProviderUsdPerConnectedHour": 0,
+              "totalCostPerConnectedHourUsd": 6.04,
+              "marginPct": 75.8,
+              "note": "Customer hardware/electricity bears local inference; provider bears orchestration/control/support/validation; paid upgrade fee is additional revenue"
+            },
+            "operatorHosted": {
+              "localComputeUsdPerConnectedHour": 0.29,
+              "totalCostPerConnectedHourUsd": 6.33,
+              "marginPct": 74.7,
+              "note": "Local compute is infrastructure (hardware amortization + electricity + maintenance) counted in total cost per connected hour; placeholder rate, not measured"
+            }
+          },
+          {
+            "shareOfActiveAgentHoursMovedToLocal": 0.75,
+            "remoteInferencePerConnectedHourUsd": 0.52,
+            "localActiveAgentHoursPerDay": 11.52,
+            "localComputePlaceholderUsdPerActiveLocalHour": 0.3,
+            "customerHosted": {
+              "localComputeCostToProviderUsdPerConnectedHour": 0,
+              "totalCostPerConnectedHourUsd": 5.52,
+              "marginPct": 77.9,
+              "note": "Customer hardware/electricity bears local inference; provider bears orchestration/control/support/validation; paid upgrade fee is additional revenue"
+            },
+            "operatorHosted": {
+              "localComputeUsdPerConnectedHour": 0.43,
+              "totalCostPerConnectedHourUsd": 5.95,
+              "marginPct": 76.2,
+              "note": "Local compute is infrastructure (hardware amortization + electricity + maintenance) counted in total cost per connected hour; placeholder rate, not measured"
+            }
+          },
+          {
+            "shareOfActiveAgentHoursMovedToLocal": 1,
+            "remoteInferencePerConnectedHourUsd": 0,
+            "localActiveAgentHoursPerDay": 15.36,
+            "localComputePlaceholderUsdPerActiveLocalHour": 0.3,
+            "customerHosted": {
+              "localComputeCostToProviderUsdPerConnectedHour": 0,
+              "totalCostPerConnectedHourUsd": 5,
+              "marginPct": 80,
+              "note": "Customer hardware/electricity bears local inference; provider bears orchestration/control/support/validation; paid upgrade fee is additional revenue"
+            },
+            "operatorHosted": {
+              "localComputeUsdPerConnectedHour": 0.58,
+              "totalCostPerConnectedHourUsd": 5.58,
+              "marginPct": 77.7,
+              "note": "Local compute is infrastructure (hardware amortization + electricity + maintenance) counted in total cost per connected hour; placeholder rate, not measured"
+            }
+          }
+        ]
+      },
+      "eightFullyActiveWorkers": {
+        "note": "Weighted rate $1.0884/active agent-hour × 8 fully active for the connected hour; non-inference assumed $5.00; local compute placeholder $0.3/local active hour",
+        "scenarios": [
+          {
+            "shareOfActiveAgentHoursMovedToLocal": 0,
+            "remoteInferencePerConnectedHourUsd": 8.71,
+            "localComputePlaceholderUsdPerConnectedHour": 0,
+            "customerHostedMarginPct": 45.2,
+            "operatorHostedMarginPct": 45.2
+          },
+          {
+            "shareOfActiveAgentHoursMovedToLocal": 0.25,
+            "remoteInferencePerConnectedHourUsd": 6.53,
+            "localComputePlaceholderUsdPerConnectedHour": 0.6,
+            "customerHostedMarginPct": 53.9,
+            "operatorHostedMarginPct": 51.5
+          },
+          {
+            "shareOfActiveAgentHoursMovedToLocal": 0.5,
+            "remoteInferencePerConnectedHourUsd": 4.35,
+            "localComputePlaceholderUsdPerConnectedHour": 1.2,
+            "customerHostedMarginPct": 62.6,
+            "operatorHostedMarginPct": 57.8
+          },
+          {
+            "shareOfActiveAgentHoursMovedToLocal": 0.75,
+            "remoteInferencePerConnectedHourUsd": 2.18,
+            "localComputePlaceholderUsdPerConnectedHour": 1.8,
+            "customerHostedMarginPct": 71.3,
+            "operatorHostedMarginPct": 64.1
+          },
+          {
+            "shareOfActiveAgentHoursMovedToLocal": 1,
+            "remoteInferencePerConnectedHourUsd": 0,
+            "localComputePlaceholderUsdPerConnectedHour": 2.4,
+            "customerHostedMarginPct": 80,
+            "operatorHostedMarginPct": 70.4
+          }
+        ]
+      },
+      "monthlyIllustration": {
+        "assumptions": "8 connected hours per active day; 24.06 active days per 30.44-day month; 192.48 connected hours/month; observed average active day; not a customer forecast",
+        "connectedHoursPerMonth": 192.46,
+        "baselineMonthlyInferenceUsd": {
+          "flashOnly": 402.13,
+          "allModels": 451.86
+        },
+        "revenueAt25UsdPerConnectedHour": 4811.48,
+        "upgradeFeeIllustration": "Every $1.00 per connected hour of upgrade fee = $192.46/month at this profile; price is an owner decision and not set here.",
+        "scenarios": [
+          {
+            "shareOfActiveAgentHoursMovedToLocal": 0,
+            "remoteInferenceSavedPerMonthFlashUsd": 0,
+            "remoteInferenceSavedPerMonthAllModelsUsd": 0,
+            "customerHostedLocalComputeUsdPerMonth": 0,
+            "operatorHostedLocalComputePlaceholderUsdPerMonth": 0
+          },
+          {
+            "shareOfActiveAgentHoursMovedToLocal": 0.25,
+            "remoteInferenceSavedPerMonthFlashUsd": 100.53,
+            "remoteInferenceSavedPerMonthAllModelsUsd": 112.96,
+            "customerHostedLocalComputeUsdPerMonth": 0,
+            "operatorHostedLocalComputePlaceholderUsdPerMonth": 27.71
+          },
+          {
+            "shareOfActiveAgentHoursMovedToLocal": 0.5,
+            "remoteInferenceSavedPerMonthFlashUsd": 201.06,
+            "remoteInferenceSavedPerMonthAllModelsUsd": 225.93,
+            "customerHostedLocalComputeUsdPerMonth": 0,
+            "operatorHostedLocalComputePlaceholderUsdPerMonth": 55.42
+          },
+          {
+            "shareOfActiveAgentHoursMovedToLocal": 0.75,
+            "remoteInferenceSavedPerMonthFlashUsd": 301.6,
+            "remoteInferenceSavedPerMonthAllModelsUsd": 338.89,
+            "customerHostedLocalComputeUsdPerMonth": 0,
+            "operatorHostedLocalComputePlaceholderUsdPerMonth": 83.13
+          },
+          {
+            "shareOfActiveAgentHoursMovedToLocal": 1,
+            "remoteInferenceSavedPerMonthFlashUsd": 402.13,
+            "remoteInferenceSavedPerMonthAllModelsUsd": 451.86,
+            "customerHostedLocalComputeUsdPerMonth": 0,
+            "operatorHostedLocalComputePlaceholderUsdPerMonth": 110.84
+          }
+        ]
+      },
+      "unknowns": [
+        "local compute cost per active hour (hardware amortization, electricity, maintenance) for customer and operator hosts",
+        "which work kinds are eligible for local.llm.* capabilities; current standard initial scope is Workspace mail/calendar interpretation",
+        "local-model quality vs DeepSeek Flash; retry/rework and fallback rates; cost per accepted outcome",
+        "paid upgrade price/entitlement and whether the product claims local-first/sovereign (which makes Ollama default)",
+        "readiness/failure rates and disclosure UX; security review for any non-localhost exposure"
+      ]
+    },
     "unknowns": [
       "connected hours per day, idle fraction and mic-on duration",
       "streaming minutes/bytes: mic audio, TTS seconds, video frames sent/processed, egress",
@@ -2027,6 +2267,275 @@
       "storage GB-month for kept/quarantined uploads; per-upload ingestion, slicing and worker cost",
       "concurrency and active-agent overlap within a connected hour",
       "actual payment processing, support and platform costs; invoice reconciliation"
+    ]
+  },
+  "localModelWorker": {
+    "status": "PROPOSED D-BUDGET-16; cost-offload scenarios and governance reconciliation; not applied; local compute placeholder not measured; paid-upgrade price not set",
+    "sourceReport": "research/budget-audit/local-model-worker-option.md",
+    "scenarioFile": "connected-hour-model.json → localWorkerOption",
+    "governance": {
+      "status": "AIOS Governing Documents adopted as governance source of truth (D-GOV-01); AIOS-OPS-001 OLLAMA_RUNTIME_STANDARD v0.1.0 ratified 2026-04-08; AIOS-SPEC-009 §16-17; AMD-2026-008",
+      "runtime": "Ollama is the approved local inference runtime for sovereign interpretation; default endpoint 127.0.0.1:11434 via backend/desktop helper; no unauthenticated public exposure; mail/calendar text stays in trust zone",
+      "approvedCapabilities": [
+        "local.llm.summarize",
+        "local.llm.classify",
+        "local.llm.extract_actions",
+        "local.llm.propose_reply"
+      ],
+      "scope": "Interpretation of retrieved Workspace content (mail/calendar): summarization, classification, action extraction, proposed reply bullets; normative where product claims sovereign or local-first interpretation",
+      "mustNot": [
+        "direct policy decisions or allow/deny execution plans",
+        "uncontrolled execution planning",
+        "sending email or irreversible writes",
+        "silent remote substitution for local-first/sovereign tasks",
+        "treating missing/not-running local runtime as available"
+      ],
+      "readiness": [
+        "not_installed",
+        "installed_not_running",
+        "running_no_models",
+        "running_ready",
+        "degraded"
+      ],
+      "fallback": "never silent; only by explicit policy allowance or explicit user/operator opt-in; remote inference auditable (POL-MODEL-003 / POL-LANE-VOICE-001); remote cost counted",
+      "paidUpgrade": "standard is silent on price/entitlement; product decision; if local-first/sovereign is claimed, Ollama is the required default in declared environments; a paid tier may bundle management/capacity/support but cannot contradict the local-first claim",
+      "deterministicWork": "local LLM MUST NOT replace deterministic governance/policy/plan evaluation; deterministic indexing/parsing/schema validation/retrieval/allocation/mechanical gates remain deterministic compute; initial local.llm.* capabilities cover bounded Workspace mail/calendar interpretation; other domains/workers need capability registration/amendment",
+      "cloudflareParallel": "docs/ONBOARDING.md documents Cloudflare AI Gateway + Workers AI resale/BYOK and a proposed Qwen low-reasoning worker tier (not wired); no Cloudflare local Ollama is documented there"
+    },
+    "costShift": {
+      "remoteRateAvoidedUsdPerActiveAgentHour": {
+        "weighted": 1.0884,
+        "medianSession": 1.4685,
+        "p90": 2.0265,
+        "p95": 2.202,
+        "p99": 2.7414,
+        "maxObserved": 8.4047
+      },
+      "localComputePlaceholderUsdPerActiveLocalHour": 0.3,
+      "breakEvenRule": "Local worker is cheaper than remote only when local compute (hardware amortization + electricity + maintenance) + rework/retry + fallback + management/support < remote inference rate avoided; a paid upgrade fee is additional revenue. Measure cost per accepted outcome, not tokens.",
+      "customerHosted": "Customer machine runs Ollama: provider API inference cost for offloaded work is $0; customer bears hardware/electricity; provider bears orchestration/control/streaming/support/validation and counts those in total cost per connected hour.",
+      "operatorHosted": "Provider/operator runs Ollama in the same trust zone/private endpoint: local compute appears in infrastructure and must be included in total cost per connected hour."
+    },
+    "observedAverageDayOver8ConnectedHours": {
+      "baseline": {
+        "remoteInferencePerConnectedHourUsd": 2.09,
+        "nonInferenceAssumedUsd": 5,
+        "marginPct": 71.6,
+        "note": "Flash average active day $16.72 inference / 15.36 active agent-hours; 8 connected hours"
+      },
+      "scenarios": [
+        {
+          "shareOfActiveAgentHoursMovedToLocal": 0,
+          "remoteInferencePerConnectedHourUsd": 2.09,
+          "localActiveAgentHoursPerDay": 0,
+          "localComputePlaceholderUsdPerActiveLocalHour": 0.3,
+          "customerHosted": {
+            "localComputeCostToProviderUsdPerConnectedHour": 0,
+            "totalCostPerConnectedHourUsd": 7.09,
+            "marginPct": 71.6,
+            "note": "Customer hardware/electricity bears local inference; provider bears orchestration/control/support/validation; paid upgrade fee is additional revenue"
+          },
+          "operatorHosted": {
+            "localComputeUsdPerConnectedHour": 0,
+            "totalCostPerConnectedHourUsd": 7.09,
+            "marginPct": 71.6,
+            "note": "Local compute is infrastructure (hardware amortization + electricity + maintenance) counted in total cost per connected hour; placeholder rate, not measured"
+          }
+        },
+        {
+          "shareOfActiveAgentHoursMovedToLocal": 0.25,
+          "remoteInferencePerConnectedHourUsd": 1.57,
+          "localActiveAgentHoursPerDay": 3.84,
+          "localComputePlaceholderUsdPerActiveLocalHour": 0.3,
+          "customerHosted": {
+            "localComputeCostToProviderUsdPerConnectedHour": 0,
+            "totalCostPerConnectedHourUsd": 6.57,
+            "marginPct": 73.7,
+            "note": "Customer hardware/electricity bears local inference; provider bears orchestration/control/support/validation; paid upgrade fee is additional revenue"
+          },
+          "operatorHosted": {
+            "localComputeUsdPerConnectedHour": 0.14,
+            "totalCostPerConnectedHourUsd": 6.71,
+            "marginPct": 73.2,
+            "note": "Local compute is infrastructure (hardware amortization + electricity + maintenance) counted in total cost per connected hour; placeholder rate, not measured"
+          }
+        },
+        {
+          "shareOfActiveAgentHoursMovedToLocal": 0.5,
+          "remoteInferencePerConnectedHourUsd": 1.04,
+          "localActiveAgentHoursPerDay": 7.68,
+          "localComputePlaceholderUsdPerActiveLocalHour": 0.3,
+          "customerHosted": {
+            "localComputeCostToProviderUsdPerConnectedHour": 0,
+            "totalCostPerConnectedHourUsd": 6.04,
+            "marginPct": 75.8,
+            "note": "Customer hardware/electricity bears local inference; provider bears orchestration/control/support/validation; paid upgrade fee is additional revenue"
+          },
+          "operatorHosted": {
+            "localComputeUsdPerConnectedHour": 0.29,
+            "totalCostPerConnectedHourUsd": 6.33,
+            "marginPct": 74.7,
+            "note": "Local compute is infrastructure (hardware amortization + electricity + maintenance) counted in total cost per connected hour; placeholder rate, not measured"
+          }
+        },
+        {
+          "shareOfActiveAgentHoursMovedToLocal": 0.75,
+          "remoteInferencePerConnectedHourUsd": 0.52,
+          "localActiveAgentHoursPerDay": 11.52,
+          "localComputePlaceholderUsdPerActiveLocalHour": 0.3,
+          "customerHosted": {
+            "localComputeCostToProviderUsdPerConnectedHour": 0,
+            "totalCostPerConnectedHourUsd": 5.52,
+            "marginPct": 77.9,
+            "note": "Customer hardware/electricity bears local inference; provider bears orchestration/control/support/validation; paid upgrade fee is additional revenue"
+          },
+          "operatorHosted": {
+            "localComputeUsdPerConnectedHour": 0.43,
+            "totalCostPerConnectedHourUsd": 5.95,
+            "marginPct": 76.2,
+            "note": "Local compute is infrastructure (hardware amortization + electricity + maintenance) counted in total cost per connected hour; placeholder rate, not measured"
+          }
+        },
+        {
+          "shareOfActiveAgentHoursMovedToLocal": 1,
+          "remoteInferencePerConnectedHourUsd": 0,
+          "localActiveAgentHoursPerDay": 15.36,
+          "localComputePlaceholderUsdPerActiveLocalHour": 0.3,
+          "customerHosted": {
+            "localComputeCostToProviderUsdPerConnectedHour": 0,
+            "totalCostPerConnectedHourUsd": 5,
+            "marginPct": 80,
+            "note": "Customer hardware/electricity bears local inference; provider bears orchestration/control/support/validation; paid upgrade fee is additional revenue"
+          },
+          "operatorHosted": {
+            "localComputeUsdPerConnectedHour": 0.58,
+            "totalCostPerConnectedHourUsd": 5.58,
+            "marginPct": 77.7,
+            "note": "Local compute is infrastructure (hardware amortization + electricity + maintenance) counted in total cost per connected hour; placeholder rate, not measured"
+          }
+        }
+      ]
+    },
+    "eightFullyActiveWorkers": {
+      "note": "Weighted rate $1.0884/active agent-hour × 8 fully active for the connected hour; non-inference assumed $5.00; local compute placeholder $0.3/local active hour",
+      "scenarios": [
+        {
+          "shareOfActiveAgentHoursMovedToLocal": 0,
+          "remoteInferencePerConnectedHourUsd": 8.71,
+          "localComputePlaceholderUsdPerConnectedHour": 0,
+          "customerHostedMarginPct": 45.2,
+          "operatorHostedMarginPct": 45.2
+        },
+        {
+          "shareOfActiveAgentHoursMovedToLocal": 0.25,
+          "remoteInferencePerConnectedHourUsd": 6.53,
+          "localComputePlaceholderUsdPerConnectedHour": 0.6,
+          "customerHostedMarginPct": 53.9,
+          "operatorHostedMarginPct": 51.5
+        },
+        {
+          "shareOfActiveAgentHoursMovedToLocal": 0.5,
+          "remoteInferencePerConnectedHourUsd": 4.35,
+          "localComputePlaceholderUsdPerConnectedHour": 1.2,
+          "customerHostedMarginPct": 62.6,
+          "operatorHostedMarginPct": 57.8
+        },
+        {
+          "shareOfActiveAgentHoursMovedToLocal": 0.75,
+          "remoteInferencePerConnectedHourUsd": 2.18,
+          "localComputePlaceholderUsdPerConnectedHour": 1.8,
+          "customerHostedMarginPct": 71.3,
+          "operatorHostedMarginPct": 64.1
+        },
+        {
+          "shareOfActiveAgentHoursMovedToLocal": 1,
+          "remoteInferencePerConnectedHourUsd": 0,
+          "localComputePlaceholderUsdPerConnectedHour": 2.4,
+          "customerHostedMarginPct": 80,
+          "operatorHostedMarginPct": 70.4
+        }
+      ]
+    },
+    "monthlyIllustration": {
+      "assumptions": "8 connected hours per active day; 24.06 active days per 30.44-day month; 192.48 connected hours/month; observed average active day; not a customer forecast",
+      "connectedHoursPerMonth": 192.46,
+      "baselineMonthlyInferenceUsd": {
+        "flashOnly": 402.13,
+        "allModels": 451.86
+      },
+      "revenueAt25UsdPerConnectedHour": 4811.48,
+      "upgradeFeeIllustration": "Every $1.00 per connected hour of upgrade fee = $192.46/month at this profile; price is an owner decision and not set here.",
+      "scenarios": [
+        {
+          "shareOfActiveAgentHoursMovedToLocal": 0,
+          "remoteInferenceSavedPerMonthFlashUsd": 0,
+          "remoteInferenceSavedPerMonthAllModelsUsd": 0,
+          "customerHostedLocalComputeUsdPerMonth": 0,
+          "operatorHostedLocalComputePlaceholderUsdPerMonth": 0
+        },
+        {
+          "shareOfActiveAgentHoursMovedToLocal": 0.25,
+          "remoteInferenceSavedPerMonthFlashUsd": 100.53,
+          "remoteInferenceSavedPerMonthAllModelsUsd": 112.96,
+          "customerHostedLocalComputeUsdPerMonth": 0,
+          "operatorHostedLocalComputePlaceholderUsdPerMonth": 27.71
+        },
+        {
+          "shareOfActiveAgentHoursMovedToLocal": 0.5,
+          "remoteInferenceSavedPerMonthFlashUsd": 201.06,
+          "remoteInferenceSavedPerMonthAllModelsUsd": 225.93,
+          "customerHostedLocalComputeUsdPerMonth": 0,
+          "operatorHostedLocalComputePlaceholderUsdPerMonth": 55.42
+        },
+        {
+          "shareOfActiveAgentHoursMovedToLocal": 0.75,
+          "remoteInferenceSavedPerMonthFlashUsd": 301.6,
+          "remoteInferenceSavedPerMonthAllModelsUsd": 338.89,
+          "customerHostedLocalComputeUsdPerMonth": 0,
+          "operatorHostedLocalComputePlaceholderUsdPerMonth": 83.13
+        },
+        {
+          "shareOfActiveAgentHoursMovedToLocal": 1,
+          "remoteInferenceSavedPerMonthFlashUsd": 402.13,
+          "remoteInferenceSavedPerMonthAllModelsUsd": 451.86,
+          "customerHostedLocalComputeUsdPerMonth": 0,
+          "operatorHostedLocalComputePlaceholderUsdPerMonth": 110.84
+        }
+      ]
+    },
+    "documentedInPlans": false,
+    "documentedInGovernance": [
+      "AIOS-OPS-001 OLLAMA_RUNTIME_STANDARD.md v0.1.0 ratified 2026-04-08",
+      "AIOS-SPEC-009 §16 local interpretation lane and §17 sovereign voice/local runtime lanes",
+      "AMD-2026-008 Sovereign Voice and Local Runtime Lanes (ratified 2026-04-08)",
+      "AIOS-OPS-002 WHISPER_RUNTIME_STANDARD.md",
+      "AIOS-OPS-003 LOCAL_TTS_RUNTIME_STANDARD.md"
+    ],
+    "registryGap": "docs/audits/governance-graph/01-governing-docs.md:43 — AIOS-OPS-001..003 aliases declared by AMD-2026-008 but registry_generator.py drops registry_id; registry/API has no alias resolver",
+    "cloudflareParallel": "docs/ONBOARDING.md:174–218 — Cloudflare AI Gateway + Workers AI resale/Unified Billing/BYOK/custom costs; proposed Qwen low-reasoning worker tier not wired; no local Ollama documented",
+    "paidUpgradePostures": {
+      "A": "optional paid add-on / paid-tier feature with no local-first/sovereign claim (free tier remote; paid bundles local management/readiness/disclosure/support)",
+      "B": "local-first/sovereign claim — Ollama required default in declared environments; paid tier bundles management/capacity/support, not the claimed-default local path"
+    },
+    "deterministicWorkRule": "Deterministic policy/execution-plan evaluation, indexing, parsing, schema validation, retrieval, allocation and mechanical gates stay deterministic compute; local LLM approved initially only for local.llm.summarize/classify/extract_actions/propose_reply over retrieved Workspace mail/calendar; other domains need capability registration/amendment",
+    "telemetryFields": [
+      "worker_runtime",
+      "host_owner",
+      "capability_id",
+      "model",
+      "local_compute_ms",
+      "local_cost_basis",
+      "readiness_state",
+      "fallback_flag",
+      "fallback_remote_cost_usd",
+      "fallback_audit_id"
+    ],
+    "unknowns": [
+      "local compute cost per active hour (hardware amortization, electricity, maintenance) for customer and operator hosts",
+      "which work kinds are eligible for local.llm.* capabilities; current standard initial scope is Workspace mail/calendar interpretation",
+      "local-model quality vs DeepSeek Flash; retry/rework and fallback rates; cost per accepted outcome",
+      "paid upgrade price/entitlement and whether the product claims local-first/sovereign (which makes Ollama default)",
+      "readiness/failure rates and disclosure UX; security review for any non-localhost exposure"
     ]
   }
 }

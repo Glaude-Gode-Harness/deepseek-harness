@@ -1586,6 +1586,15 @@
           "REQ-012",
           "REQ-013"
         ]
+      },
+      {
+        "path": "research/budget-audit/local-model-worker-option.md",
+        "action": "create",
+        "responsibility": "Local-model worker option (Ollama) budgeting and governance reconciliation: not in plans, documented in adopted AIOS Governing Documents (AIOS-OPS-001 OLLAMA_RUNTIME_STANDARD, AIOS-SPEC-009 §16–17, AMD-2026-008); allowed local.llm.* capabilities; deterministic policy/gates stay deterministic; readiness/fallback/audit; customer-hosted vs operator-hosted cost offload scenarios; paid-upgrade postures; D-BUDGET-16 proposal; Cloudflare gateway analogue",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
       }
     ],
     "moduleMap": [

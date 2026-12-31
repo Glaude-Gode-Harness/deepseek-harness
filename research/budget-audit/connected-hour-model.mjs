@@ -14,6 +14,7 @@ const args = process.argv.slice(2);
 function argValue(name) { const i = args.indexOf(name); return i >= 0 && i + 1 < args.length ? args[i + 1] : null; }
 const OUT = argValue('--out');
 const NON_INF = argValue('--non-inference') !== null ? Number(argValue('--non-inference')) : 5.0;
+const LOCAL_COMPUTE = argValue('--local-compute') !== null ? Number(argValue('--local-compute')) : 0.3;
 
 const physics = JSON.parse(fs.readFileSync(path.join(__dirname, 'hourly-physics.json'), 'utf8'));
 const audit = JSON.parse(fs.readFileSync(path.join(__dirname, 'analysis-output.json'), 'utf8'));
@@ -132,6 +133,101 @@ const processEfficiencyReference = {
   eventOnlyVideo: eventOnly,
 };
 
+// --- Local-model worker option (Ollama) cost offload scenarios (D-BUDGET-16 proposal) ---
+const baseConnectedHours = 8;
+const baseRemoteInferencePerHour = flash.inferencePerActiveDayUsd / baseConnectedHours;
+const localShares = [0, 0.25, 0.5, 0.75, 1.0];
+const localWorkerObservedDay = localShares.map((share) => {
+  const remoteInference = baseRemoteInferencePerHour * (1 - share);
+  const localActiveHoursPerDay = flash.activeAgentHoursPerActiveDay * share;
+  const localComputePerConnectedHour = (localActiveHoursPerDay * LOCAL_COMPUTE) / baseConnectedHours;
+  return {
+    shareOfActiveAgentHoursMovedToLocal: share,
+    remoteInferencePerConnectedHourUsd: round(remoteInference, 2),
+    localActiveAgentHoursPerDay: round(localActiveHoursPerDay, 2),
+    localComputePlaceholderUsdPerActiveLocalHour: round(LOCAL_COMPUTE, 2),
+    customerHosted: {
+      localComputeCostToProviderUsdPerConnectedHour: 0,
+      totalCostPerConnectedHourUsd: round(remoteInference + NON_INF, 2),
+      marginPct: pct(margin(PRICE, remoteInference, NON_INF)),
+      note: 'Customer hardware/electricity bears local inference; provider bears orchestration/control/support/validation; paid upgrade fee is additional revenue',
+    },
+    operatorHosted: {
+      localComputeUsdPerConnectedHour: round(localComputePerConnectedHour, 2),
+      totalCostPerConnectedHourUsd: round(remoteInference + localComputePerConnectedHour + NON_INF, 2),
+      marginPct: pct(margin(PRICE, remoteInference + localComputePerConnectedHour, NON_INF)),
+      note: 'Local compute is infrastructure (hardware amortization + electricity + maintenance) counted in total cost per connected hour; placeholder rate, not measured',
+    },
+  };
+});
+const localWorkerEightFullyActive = localShares.map((share) => {
+  const remoteInference = 8 * rates.weighted * (1 - share);
+  const localCompute = 8 * LOCAL_COMPUTE * share;
+  return {
+    shareOfActiveAgentHoursMovedToLocal: share,
+    remoteInferencePerConnectedHourUsd: round(remoteInference, 2),
+    localComputePlaceholderUsdPerConnectedHour: round(localCompute, 2),
+    customerHostedMarginPct: pct(margin(PRICE, remoteInference, NON_INF)),
+    operatorHostedMarginPct: pct(margin(PRICE, remoteInference + localCompute, NON_INF)),
+  };
+});
+const monthsActiveDays = (49 / 62) * 30.44;
+const connectedHoursPerMonthAt8 = monthsActiveDays * baseConnectedHours;
+const baselineMonthlyFlashInference = flash.inferencePerActiveDayUsd * monthsActiveDays;
+const baselineMonthlyAllModelInference = all.inferencePerActiveDayUsd * monthsActiveDays;
+const localWorkerMonthly = localShares.map((share) => ({
+  shareOfActiveAgentHoursMovedToLocal: share,
+  remoteInferenceSavedPerMonthFlashUsd: round(baselineMonthlyFlashInference * share, 2),
+  remoteInferenceSavedPerMonthAllModelsUsd: round(baselineMonthlyAllModelInference * share, 2),
+  customerHostedLocalComputeUsdPerMonth: 0,
+  operatorHostedLocalComputePlaceholderUsdPerMonth: round(flash.activeAgentHoursPerActiveDay * monthsActiveDays * share * LOCAL_COMPUTE, 2),
+}));
+const localWorkerOption = {
+  status: 'PROPOSED D-BUDGET-16; cost-shift scenarios only; local compute rate is a placeholder (not measured); paid-upgrade price not set; no application/config change',
+  governance: {
+    status: 'AIOS Governing Documents adopted as governance source of truth (D-GOV-01); AIOS-OPS-001 OLLAMA_RUNTIME_STANDARD v0.1.0 ratified 2026-04-08; AIOS-SPEC-009 §16-17; AMD-2026-008',
+    runtime: 'Ollama is the approved local inference runtime for sovereign interpretation; default endpoint 127.0.0.1:11434 via backend/desktop helper; no unauthenticated public exposure; mail/calendar text stays in trust zone',
+    approvedCapabilities: ['local.llm.summarize', 'local.llm.classify', 'local.llm.extract_actions', 'local.llm.propose_reply'],
+    scope: 'Interpretation of retrieved Workspace content (mail/calendar): summarization, classification, action extraction, proposed reply bullets; normative where product claims sovereign or local-first interpretation',
+    mustNot: ['direct policy decisions or allow/deny execution plans', 'uncontrolled execution planning', 'sending email or irreversible writes', 'silent remote substitution for local-first/sovereign tasks', 'treating missing/not-running local runtime as available'],
+    readiness: ['not_installed', 'installed_not_running', 'running_no_models', 'running_ready', 'degraded'],
+    fallback: 'never silent; only by explicit policy allowance or explicit user/operator opt-in; remote inference auditable (POL-MODEL-003 / POL-LANE-VOICE-001); remote cost counted',
+    paidUpgrade: 'standard is silent on price/entitlement; product decision; if local-first/sovereign is claimed, Ollama is the required default in declared environments; a paid tier may bundle management/capacity/support but cannot contradict the local-first claim',
+    deterministicWork: 'local LLM MUST NOT replace deterministic governance/policy/plan evaluation; deterministic indexing/parsing/schema validation/retrieval/allocation/mechanical gates remain deterministic compute; initial local.llm.* capabilities cover bounded Workspace mail/calendar interpretation; other domains/workers need capability registration/amendment',
+    cloudflareParallel: 'docs/ONBOARDING.md documents Cloudflare AI Gateway + Workers AI resale/BYOK and a proposed Qwen low-reasoning worker tier (not wired); no Cloudflare local Ollama is documented there',
+  },
+  costShift: {
+    remoteRateAvoidedUsdPerActiveAgentHour: rates,
+    localComputePlaceholderUsdPerActiveLocalHour: round(LOCAL_COMPUTE, 2),
+    breakEvenRule: 'Local worker is cheaper than remote only when local compute (hardware amortization + electricity + maintenance) + rework/retry + fallback + management/support < remote inference rate avoided; a paid upgrade fee is additional revenue. Measure cost per accepted outcome, not tokens.',
+    customerHosted: 'Customer machine runs Ollama: provider API inference cost for offloaded work is $0; customer bears hardware/electricity; provider bears orchestration/control/streaming/support/validation and counts those in total cost per connected hour.',
+    operatorHosted: 'Provider/operator runs Ollama in the same trust zone/private endpoint: local compute appears in infrastructure and must be included in total cost per connected hour.',
+  },
+  observedAverageDayOver8ConnectedHours: {
+    baseline: { remoteInferencePerConnectedHourUsd: round(baseRemoteInferencePerHour, 2), nonInferenceAssumedUsd: round(NON_INF, 2), marginPct: pct(margin(PRICE, baseRemoteInferencePerHour, NON_INF)), note: 'Flash average active day $16.72 inference / 15.36 active agent-hours; 8 connected hours' },
+    scenarios: localWorkerObservedDay,
+  },
+  eightFullyActiveWorkers: {
+    note: 'Weighted rate $1.0884/active agent-hour × 8 fully active for the connected hour; non-inference assumed $5.00; local compute placeholder $' + LOCAL_COMPUTE + '/local active hour',
+    scenarios: localWorkerEightFullyActive,
+  },
+  monthlyIllustration: {
+    assumptions: '8 connected hours per active day; 24.06 active days per 30.44-day month; 192.48 connected hours/month; observed average active day; not a customer forecast',
+    connectedHoursPerMonth: round(connectedHoursPerMonthAt8, 2),
+    baselineMonthlyInferenceUsd: { flashOnly: round(baselineMonthlyFlashInference, 2), allModels: round(baselineMonthlyAllModelInference, 2) },
+    revenueAt25UsdPerConnectedHour: round(connectedHoursPerMonthAt8 * PRICE, 2),
+    upgradeFeeIllustration: 'Every $1.00 per connected hour of upgrade fee = $' + round(connectedHoursPerMonthAt8, 2) + '/month at this profile; price is an owner decision and not set here.',
+    scenarios: localWorkerMonthly,
+  },
+  unknowns: [
+    'local compute cost per active hour (hardware amortization, electricity, maintenance) for customer and operator hosts',
+    'which work kinds are eligible for local.llm.* capabilities; current standard initial scope is Workspace mail/calendar interpretation',
+    'local-model quality vs DeepSeek Flash; retry/rework and fallback rates; cost per accepted outcome',
+    'paid upgrade price/entitlement and whether the product claims local-first/sovereign (which makes Ollama default)',
+    'readiness/failure rates and disclosure UX; security review for any non-localhost exposure',
+  ],
+};
+
 const out = {
   schema: 'budget-audit/connected-hour-model@1',
   generatedAt: new Date().toISOString(),
@@ -170,6 +266,7 @@ const out = {
   workerCeilings,
   breakEvenConnectedHoursPerDay: breakEvenHours,
   processEfficiencyReference,
+  localWorkerOption,
   unknowns: [
     'connected hours per day, idle fraction and mic-on duration',
     'streaming minutes/bytes: mic audio, TTS seconds, video frames sent/processed, egress',

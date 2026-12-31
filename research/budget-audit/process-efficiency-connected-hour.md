@@ -207,6 +207,16 @@ Owner's design: uploads are handled by a worker; informative files with text are
 
 ---
 
+### 4.4 Local-model worker (Ollama) — final component
+
+Owner follow-up: add a **local model option where Ollama runs as a worker to offload costs**, proposed as a paid-version upgrade for deterministic/bounded work. Full analysis and governance reconciliation: [`local-model-worker-option.md`](local-model-worker-option.md); scenarios: `connected-hour-model.json → localWorkerOption`; proposed **D-BUDGET-16**.
+
+- **Governance:** it is **not in our plans**; it is in the adopted **AIOS Governing Documents** — `OLLAMA_RUNTIME_STANDARD.md` (AIOS-OPS-001, v0.1.0 ratified 2026-04-08), AIOS-SPEC-009 §16–§17, AMD-2026-008. Ollama is the approved local inference runtime for sovereign **interpretation** (summarize, classify, extract actions, propose reply bullets) over retrieved **Workspace mail/calendar** content; deterministic policy/execution-plan evaluation and mechanical gates **must remain deterministic** and must not move to a local LLM. Readiness (`running_ready`), disclosure, no silent remote fallback, audit trail and trust-zone confinement are required. The standards are silent on price/entitlement; "paid upgrade" is a product decision, and if the product claims local-first/sovereign, Ollama is the required default path.
+- **Budget:** customer-hosted Ollama makes provider API inference **$0** for offloaded work (customer bears hardware/electricity); operator-hosted Ollama is **infrastructure** (local compute) and stays inside the D-BUDGET-13 total-cost envelope. At the observed average day over 8 connected hours (non-inference assumed $5.00): moving 0% → 50% → 100% of active agent-hours to local raises margin **71.6% → 75.8% → 80.0%** (customer-hosted) or **71.6% → 74.7% → 77.7%** (operator-hosted at a placeholder $0.30/active local hour). At 8 fully active workers, 100% local offload gives **80.0%** customer-hosted / **70.4%** operator-hosted vs 45.2% remote. Monthly at 8h/day: baseline Flash inference $402.13/month; local offload saves up to that (minus local compute/rework/support); every $1/connected-hour upgrade fee = $192.46/month at this profile (illustrative, not a price recommendation).
+- **Caveat:** local-model quality/retry/fallback and local compute actuals are unmeasured; an upgrade only pays if local compute + rework + support < remote rate avoided ($1.0884 weighted / $1.4685 median / $2.7414 p99 per active agent-hour). Cost per **accepted outcome** is the test.
+
+---
+
 ## 5. Efficiency measurement and KPI set
 
 Budget and report these per connected hour and per accepted outcome (not just tokens):
