@@ -1,0 +1,12 @@
+utc_started=2026-12-31T05:10:44.6106275Z
+utc_ready=2026-12-31T05:10:49.2402441Z
+ready_line=dsh web: http://127.0.0.1:59085/?token=<redacted>
+bare_root_status=401
+token_url_followed=status=200 content_type=text/html; charset=utf-8 bytes=37907 redirects=1 final_url=http://127.0.0.1:59085/
+page_title=DeepSeek Harness
+page_bytes=37907
+page_markers=<title, <div id="root", <script, type="module"
+server_pid=133872
+port=59085
+port_closed_after_stop=True
+flowgate_56880_listener=pid=111448

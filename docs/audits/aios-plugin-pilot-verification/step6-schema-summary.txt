@@ -1,0 +1,42 @@
+command: node <pinned bin> --profile aios-pilot --dump-config-schema
+exit: EXIT=1  (NOTE: non-zero; see attribution below)
+stdout bytes: 869728; stderr bytes: 912
+JSON title: "Cordis configuration for profile aios-pilot"
+x-cordis.profile: "aios-pilot" x-cordis.complete: false entries: 192 (paths /186../191)
+entries /185../191:
+  {"path":"/185","id":"ui-trajectory","name":"@deepseek-ai/dsh-client-ui-trajectory","status":"absent","configRef":"#/$defs/unknownConfig"}
+  {"path":"/186","id":"agent-preset-registry","name":"@deepseek-ai/dsh-agent-preset-registry","status":"schema","configRef":"#/$defs/config98"}
+  {"path":"/187","id":"preset-standard","name":"@deepseek-ai/dsh-agent-preset","status":"schema","configRef":"#/$defs/config99"}
+  {"path":"/188","id":"preset-ptc","name":"@deepseek-ai/dsh-agent-preset","status":"schema","configRef":"#/$defs/config99"}
+  {"path":"/189","id":"preset-minimal","name":"@deepseek-ai/dsh-agent-preset","status":"schema","configRef":"#/$defs/config99"}
+  {"path":"/190","id":"preset-cordis","name":"@deepseek-ai/dsh-agent-preset","status":"schema","configRef":"#/$defs/config99"}
+  {"path":"/191","id":"aios-artifact-inspector","name":"dsh-aios-artifact-inspector","status":"absent","configRef":"#/$defs/unknownConfig"}
+plugin entry (id contains aios):
+  {"n":191,"e":{"path":"/191","id":"aios-artifact-inspector","name":"dsh-aios-artifact-inspector","status":"absent","configRef":"#/$defs/unknownConfig"}}
+diagnostics:
+  [warning] /115 config/contactFormUrl: regular-expression syntax or Unicode semantics require native validation
+  [warning] /122 config/host: transform callback validation and normalization are not executed or projected
+  [warning] /123 config/publicUrl: transform callback validation and normalization are not executed or projected
+  [warning] /153 config/transcriptView: loose validation can replace invalid values with defaults
+  [error] /187 unrecognized Loader tree carrier; use cordis:group or cordis:include for native child collection
+  [error] /188 unrecognized Loader tree carrier; use cordis:group or cordis:include for native child collection
+  [error] /189 unrecognized Loader tree carrier; use cordis:group or cordis:include for native child collection
+  [error] /190 unrecognized Loader tree carrier; use cordis:group or cordis:include for native child collection
+diagnostics with path /191: 0
+
+ATTRIBUTION BASELINE (same pinned bin, throwaway DSH_HOME under TEMP, profile baseline from web template, NO plugin):
+  baseline exit: 1; entries: 191 (paths /185../190)
+  baseline diagnostics identical to plugin run: true
+  [warning] /115 config/contactFormUrl: regular-expression syntax or Unicode semantics require native validation
+  [warning] /122 config/host: transform callback validation and normalization are not executed or projected
+  [warning] /123 config/publicUrl: transform callback validation and normalization are not executed or projected
+  [warning] /153 config/transcriptView: loose validation can replace invalid values with defaults
+  [error] /187 unrecognized Loader tree carrier; use cordis:group or cordis:include for native child collection
+  [error] /188 unrecognized Loader tree carrier; use cordis:group or cordis:include for native child collection
+  [error] /189 unrecognized Loader tree carrier; use cordis:group or cordis:include for native child collection
+  [error] /190 unrecognized Loader tree carrier; use cordis:group or cordis:include for native child collection
+  baseline entries /187../190:
+    {"path":"/187","id":"preset-standard","name":"@deepseek-ai/dsh-agent-preset","status":"schema","configRef":"#/$defs/config99"}
+    {"path":"/188","id":"preset-ptc","name":"@deepseek-ai/dsh-agent-preset","status":"schema","configRef":"#/$defs/config99"}
+    {"path":"/189","id":"preset-minimal","name":"@deepseek-ai/dsh-agent-preset","status":"schema","configRef":"#/$defs/config99"}
+    {"path":"/190","id":"preset-cordis","name":"@deepseek-ai/dsh-agent-preset","status":"schema","configRef":"#/$defs/config99"}

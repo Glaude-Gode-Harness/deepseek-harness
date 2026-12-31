@@ -1,0 +1,25 @@
+✔ manifest declares the pinned DSH 0.2.1-rc.5 host-plugin contract (1.7263ms)
+✔ engines.dsh range includes 0.2.1-rc.5 and excludes older prereleases and 0.3.0 (0.5596ms)
+✔ cordis.patch.yml is a top-level insert row following the pinned shape (0.4263ms)
+✔ lib/index.js is plain ESM using Node builtins only (0.335ms)
+✔ host entry exports name, inject and apply as a Cordis host plugin (0.137ms)
+✔ apply registers /aios-artifacts through optional inject and cleanup removes it (4.2431ms)
+✔ apply falls back to the inject callback disposer when ctx.effect is unavailable (0.2001ms)
+✔ apply stays healthy when commands is unavailable or registration fails (0.2203ms)
+✔ handler summarizes latest revision per container from a temp fixture ledger (4.998ms)
+✔ latest revision per container picks the highest revision and sorts by container (7.5844ms)
+✔ handler reports a missing ledger as success text and never creates it (1.2434ms)
+✔ handler reports malformed lines without throwing and still summarizes valid ones (2.415ms)
+✔ handler returns success text for an empty ledger, an all-malformed ledger, and an unreadable path (5.6954ms)
+✔ ledger path resolution order: config.artifactFile, AIOS_CONTAINER_ARTIFACTS, DSH_HOME, homedir (0.3035ms)
+✔ handler reads the DSH_HOME default and the environment override without config (4.941ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 111.2551
+
+EXIT=0

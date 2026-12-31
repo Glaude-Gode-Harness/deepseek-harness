@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -12,6 +13,11 @@ import { appendArtifactRevision, buildArtifactRevision } from '../lib/container-
 function write(file, text) {
   fs.mkdirSync(path.dirname(file), { recursive: true })
   fs.writeFileSync(file, text)
+}
+
+function stableJson(value) {
+  const sort = (v) => Array.isArray(v) ? v.map(sort) : (v && typeof v === 'object') ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sort(v[k])])) : v
+  return JSON.stringify(sort(value))
 }
 
 function makeFixture() {
@@ -250,11 +256,14 @@ test('projects live FlowGate state read-only and keyless as observed, unverified
       '# FlowGate project: fixture', '', '## 技术栈', '', '- Node.js project', '',
       '## 命令', '', '| 名称 | 命令 |', '|---|---|', '| test | node --test |',
     ].join('\n'))
-    write(path.join(fx.repoRoot, '.flowgate', 'state', 'ledger.jsonl'), JSON.stringify({ seq: 1, at: '2026-12-30T20:35:15-08:00', type: 'flow.init', data: { root: '/fixture/repo', stack: 'node', commands: { test: 'node --test' } }, prev: 'genesis', mac: 'a'.repeat(64) }) + '\n')
+    const e1 = { seq: 1, at: '2026-12-30T20:35:15-08:00', type: 'flow.init', data: { root: '/fixture/repo', stack: 'node', commands: { test: 'node --test' } }, prev: 'genesis', mac: 'a'.repeat(64) }
+    const prev2 = `sha256:${createHash('sha256').update(stableJson(e1)).digest('hex')}`
+    const e2 = { seq: 2, at: '2026-12-30T20:36:00-08:00', type: 'change.created', data: { changeId: 'A-001', kind: 'analysis' }, prev: prev2, mac: 'b'.repeat(64) }
+    write(path.join(fx.repoRoot, '.flowgate', 'state', 'ledger.jsonl'), JSON.stringify(e1) + '\n' + JSON.stringify(e2) + '\n')
     const result = build(fx)
     assert.equal(result.ok, true, JSON.stringify(result.errors))
     assert.equal(result.counts.flowgateLive.initialized, true)
-    assert.equal(result.counts.flowgateLive.ledgerEntries, 1)
+    assert.equal(result.counts.flowgateLive.ledgerEntries, 2)
     assert.equal(result.counts.flowgateLive.changes, 0)
     assert.ok(result.gaps.some((g) => g.id === 'flowgate.hmac-unverified'))
     assert.ok(!result.gaps.some((g) => g.id === 'flowgate.live-state'))
@@ -269,14 +278,15 @@ test('projects live FlowGate state read-only and keyless as observed, unverified
     assert.equal(ledger.node.status, 'UNVERIFIED')
     assert.equal(ledger.node.attrs.hmacVerified, false)
     assert.equal(ledger.node.attrs.chainPrevOk, true)
+    assert.ok(!result.gaps.some((g) => g.id === 'flowgate.live-ledger-chain-break'))
     const entry = graphGet(fx.dbPath, 'flowgate:live:ledger:1')
     assert.ok(entry)
     assert.ok(entry.outgoing.some((e) => e.kind === 'USES_EVENT_TYPE' && e.dst_id === 'flowgate:eventtype:flow.init'))
     assert.equal(entry.node.attrs.rootProject, 'repo')
     const status = graphStatus(fx.dbPath)
     assert.equal(status.build.hmac_verified, 0)
-    assert.equal(status.build.flowgate_head, 'seq:1:unverified')
-    assert.ok(graphFind(fx.dbPath, { kind: 'FlowGateLedgerEntry' }).length === 1)
+    assert.equal(status.build.flowgate_head, 'seq:2:unverified')
+    assert.ok(graphFind(fx.dbPath, { kind: 'FlowGateLedgerEntry' }).length === 2)
   } finally { fs.rmSync(fx.root, { recursive: true, force: true }) }
 })
 

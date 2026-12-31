@@ -1,0 +1,25 @@
+DSH plugin contract check — target DSH 0.2.1-rc.5
+plugin dir: C:\Apps\ai-os-desktop-2027\pilot\dsh-aios-artifact-inspector
+
+PASS  package.json — valid JSON object (C:\Apps\ai-os-desktop-2027\pilot\dsh-aios-artifact-inspector\package.json)
+PASS  package.name — "dsh-aios-artifact-inspector"
+PASS  package.version — "0.1.0"
+PASS  package.type — type: "module" (ESM host entry)
+PASS  engines.dsh — range ">=0.2.1-rc.5 <0.3.0" includes 0.2.1-rc.5 (includePrerelease: true)
+PASS  engines.node — declared "^22.19.0 || >=24.0.0"
+PASS  dsh.manifestVersion — === 1
+PASS  dsh.client — absent — OK: dsh.client is not required for a host-only plugin
+PASS  dsh.bundle.patch — 1 bundle patch file(s) exist relative to package root: "./cordis.patch.yml"
+PASS  main — "./lib/index.js" → C:\Apps\ai-os-desktop-2027\pilot\dsh-aios-artifact-inspector\lib\index.js
+PASS  exports["."] — "./lib/index.js" → C:\Apps\ai-os-desktop-2027\pilot\dsh-aios-artifact-inspector\lib\index.js
+PASS  bundle.patch.array — top-level YAML array(s) parsed: ./cordis.patch.yml: 1 insert row(s)
+PASS  bundle.patch.insert — insert row(s) with id/name: { id: "aios-artifact-inspector", name: "dsh-aios-artifact-inspector" }
+PASS  bundle.patch.self — an insert row names this package or resolves to its host entry
+PASS  host.import — dynamically imported C:\Apps\ai-os-desktop-2027\pilot\dsh-aios-artifact-inspector\lib\index.js
+PASS  host.exports.name — name = "dsh-aios-artifact-inspector" (named export)
+PASS  host.exports.apply — apply is a function (named export)
+PASS  host.exports.inject — inject = []
+
+RESULT: PASS — 18 passed, 0 failed, 0 warning(s)
+
+EXIT=0

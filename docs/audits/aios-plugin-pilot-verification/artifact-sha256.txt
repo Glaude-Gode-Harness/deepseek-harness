@@ -1,0 +1,8 @@
+b03f248fecba2b7adb5dc4f13912c1af8eddce14c4b69402aa74db9bbe6046ea  research/aios-plugin-pilot/check-spec.mjs
+9e10fba3ed5e72f74cd34541372aaa12f158a46fa76093e665b28df206449a65  research/aios-plugin-pilot/spec-brief.md
+7539b78c79173b48544eba398003482f7e2341557648ec7e005ef1bba97b2ef7  pilot/dsh-aios-artifact-inspector/package.json
+1ab60783b2a2f4ab07001e15aa20cce5f04a8ff3d7d5e82e820e1a77f0291cba  pilot/dsh-aios-artifact-inspector/cordis.patch.yml
+359379f0d6755ac98094d304cdef88f9211e360f475c304bf67493a6ad40897a  pilot/dsh-aios-artifact-inspector/lib/index.js
+81943c6ac3ddae70ca43926e58521672b70b5b8005a9e4bf7258c3481e97c578  pilot/dsh-aios-artifact-inspector/test/plugin.test.mjs
+4b3ac7e9e244d0b8604a4a39b6a005821eca8430da3c8d4fbe1da2c3ecd2f447  pilot/dsh-aios-artifact-inspector/scripts/probe-cordis.mjs
+d02456df30d34707ca49d64289c40cff29cc4c80a8598eea2a80f28221f963ce  research/aios-plugin-pilot/verification/evidence/step1-check-spec.txt

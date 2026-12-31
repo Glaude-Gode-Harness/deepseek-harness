@@ -1,0 +1,6 @@
+Already up to date
+
+dependencies:
++ dsh-aios-artifact-inspector 0.1.0 <- ..\..\..\..\..\..\Apps\ai-os-desktop-2027\pilot\dsh-aios-artifact-inspector
+
+Done in 401ms using pnpm v9.15.9

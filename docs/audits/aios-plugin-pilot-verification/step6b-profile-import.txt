@@ -1,0 +1,3 @@
+﻿command: (cwd = pinned home profiles/aios-pilot) node --input-type=module -e "const p='dsh-aios-artifact-inspector'; const m=await import(p); console.log(...)"
+name: dsh-aios-artifact-inspector | apply: function | inject: []
+EXIT=0

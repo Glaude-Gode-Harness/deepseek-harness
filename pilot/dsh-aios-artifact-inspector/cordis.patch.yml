@@ -1,0 +1,13 @@
+# dsh-aios-artifact-inspector - bundle patch (DSH 0.2.1-rc.5 plugin contract).
+#
+# Top-level YAML array. This `insert` adds one Loader row for the host-only plugin.
+# Shape follows the pinned cheatsheet section 3.2 and FlowGate's cordis.patch.yml.
+# The row's `config` is passed to apply(ctx, config) as its second argument.
+- insert:
+    - id: aios-artifact-inspector
+      name: 'dsh-aios-artifact-inspector'
+      config: {}
+      # Optional ledger override (non-empty config.artifactFile wins over
+      # AIOS_CONTAINER_ARTIFACTS and the $DSH_HOME default):
+      # config:
+      #   artifactFile: 'C:/path/to/container-artifacts.jsonl'

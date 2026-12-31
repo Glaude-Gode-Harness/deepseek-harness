@@ -1388,6 +1388,96 @@
           "REQ-012",
           "REQ-013"
         ]
+      },
+      {
+        "path": "docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md",
+        "action": "create",
+        "responsibility": "Owner direction D-PILOT-01..08: superadmin/worker plugin pilot; Agent Teams workers; pinned dependency set; honest boundary; verified worker outcomes",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "pilot/dsh-aios-artifact-inspector/package.json",
+        "action": "create",
+        "responsibility": "Pilot plugin manifest v1 for pinned DSH 0.2.1-rc.5 (host entry, engines, bundle patch, read-only /aios-artifacts command)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "pilot/dsh-aios-artifact-inspector/cordis.patch.yml",
+        "action": "create",
+        "responsibility": "Plugin bundle patch insert row (aios-artifact-inspector / dsh-aios-artifact-inspector)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "pilot/dsh-aios-artifact-inspector/lib/index.js",
+        "action": "create",
+        "responsibility": "Plain ESM host entry (name, inject, apply); optional read-only /aios-artifacts command summarizing the container artifact ledger; no dependencies",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "pilot/dsh-aios-artifact-inspector/test/plugin.test.mjs",
+        "action": "create",
+        "responsibility": "15 node:test tests: manifest/patch/entry contract, fake-ctx registration/cleanup, ledger summary/missing/malformed/unreadable, path resolution",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "pilot/dsh-aios-artifact-inspector/README.md",
+        "action": "create",
+        "responsibility": "Pilot plugin documentation, contract mapping, isolated-profile install/link/verify steps, corrected -w and schema notes, limitations",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "pilot/dsh-aios-artifact-inspector/scripts/probe-cordis.mjs",
+        "action": "create",
+        "responsibility": "Dev-only in-process pinned Cordis probe used as supporting evidence; not shipped in plugin file list",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "research/aios-plugin-pilot/spec-brief.md",
+        "action": "create",
+        "responsibility": "Cited pinned DSH 0.2.1-rc.5 host-only plugin contract brief with verifier corrections (-w, dump-config-schema baseline)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "research/aios-plugin-pilot/check-spec.mjs",
+        "action": "create",
+        "responsibility": "Zero-dependency 18-check plugin contract validator; pinned FlowGate reference 18/18; pilot plugin 18/18",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "research/aios-plugin-pilot/verification/verification.md",
+        "action": "create",
+        "responsibility": "Worker 3 independent verification report (PASS on plugin-attributable requirements, deviations, isolation, limitations); raw outputs under docs/audits evidence root",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
       }
     ],
     "moduleMap": [

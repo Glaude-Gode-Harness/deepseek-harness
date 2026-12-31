@@ -1,7 +1,7 @@
 {
   "schema": "aios.evidence-acknowledgements/1",
   "planId": "aios-plugin-distribution",
-  "recordedAt": "2026-12-31T04:13:06.547Z",
+  "recordedAt": "2026-12-31T05:14:22.191Z",
   "policy": "Changed files since design.baseCommit that are not declared in design.fileStructure must be acknowledged here. Only review/audit evidence under the review-evidence roots may be acknowledged as evidence. Owner-facing governance artifacts under docs/updates/ and docs/decisions/ are NOT evidence-only: they must be acknowledged with kind \"governance-artifact\", and each must be an owner-approved decision or be covered by the latest completed-work review pass. Code, tests, specs, plans, scripts, package/config and docs outside those roots must be declared in design.fileStructure instead of being acknowledged here.",
   "allowedEvidenceRoots": [
     ".review/",
@@ -462,6 +462,216 @@
       "action": "create",
       "reason": "Rendered Markdown of the owner-approved decision artifact UPD-2026-12-30-P22-03 (all D1-D11 decided by owner); governance artifact, not review evidence.",
       "acknowledgedIn": "docs/updates/2026-12-30-P-22-03.json; plans/aios-plugin-distribution.plan.md §23"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-plugin-pilot-verification/after-profiles.txt",
+      "action": "create",
+      "reason": "Worker 3 (verifier) raw output for the pinned DSH 0.2.1-rc.5 plugin pilot: check-spec, unit tests, Cordis probe, isolated aios-pilot profile create/link, dump-config, schema attribution, redacted boot/HTTP evidence, profile/artifact hashes. Raw outputs moved from research/aios-plugin-pilot/verification/evidence to docs/audits evidence root; no secrets (launch token redacted).",
+      "acknowledgedIn": "research/aios-plugin-pilot/verification/verification.md; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md; T-875"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-plugin-pilot-verification/artifact-sha256.txt",
+      "action": "create",
+      "reason": "Worker 3 (verifier) raw output for the pinned DSH 0.2.1-rc.5 plugin pilot: check-spec, unit tests, Cordis probe, isolated aios-pilot profile create/link, dump-config, schema attribution, redacted boot/HTTP evidence, profile/artifact hashes. Raw outputs moved from research/aios-plugin-pilot/verification/evidence to docs/audits evidence root; no secrets (launch token redacted).",
+      "acknowledgedIn": "research/aios-plugin-pilot/verification/verification.md; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md; T-875"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-plugin-pilot-verification/baseline-create.err",
+      "action": "create",
+      "reason": "Worker 3 (verifier) raw output for the pinned DSH 0.2.1-rc.5 plugin pilot: check-spec, unit tests, Cordis probe, isolated aios-pilot profile create/link, dump-config, schema attribution, redacted boot/HTTP evidence, profile/artifact hashes. Raw outputs moved from research/aios-plugin-pilot/verification/evidence to docs/audits evidence root; no secrets (launch token redacted).",
+      "acknowledgedIn": "research/aios-plugin-pilot/verification/verification.md; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md; T-875"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-plugin-pilot-verification/baseline-dump-config-schema.err",
+      "action": "create",
+      "reason": "Worker 3 (verifier) raw output for the pinned DSH 0.2.1-rc.5 plugin pilot: check-spec, unit tests, Cordis probe, isolated aios-pilot profile create/link, dump-config, schema attribution, redacted boot/HTTP evidence, profile/artifact hashes. Raw outputs moved from research/aios-plugin-pilot/verification/evidence to docs/audits evidence root; no secrets (launch token redacted).",
+      "acknowledgedIn": "research/aios-plugin-pilot/verification/verification.md; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md; T-875"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-plugin-pilot-verification/baseline-profiles.txt",
+      "action": "create",
+      "reason": "Worker 3 (verifier) raw output for the pinned DSH 0.2.1-rc.5 plugin pilot: check-spec, unit tests, Cordis probe, isolated aios-pilot profile create/link, dump-config, schema attribution, redacted boot/HTTP evidence, profile/artifact hashes. Raw outputs moved from research/aios-plugin-pilot/verification/evidence to docs/audits evidence root; no secrets (launch token redacted).",
+      "acknowledgedIn": "research/aios-plugin-pilot/verification/verification.md; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md; T-875"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-plugin-pilot-verification/step1-check-spec.txt",
+      "action": "create",
+      "reason": "Worker 3 (verifier) raw output for the pinned DSH 0.2.1-rc.5 plugin pilot: check-spec, unit tests, Cordis probe, isolated aios-pilot profile create/link, dump-config, schema attribution, redacted boot/HTTP evidence, profile/artifact hashes. Raw outputs moved from research/aios-plugin-pilot/verification/evidence to docs/audits evidence root; no secrets (launch token redacted).",
+      "acknowledgedIn": "research/aios-plugin-pilot/verification/verification.md; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md; T-875"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-plugin-pilot-verification/step2-unit-tests.txt",
+      "action": "create",
+      "reason": "Worker 3 (verifier) raw output for the pinned DSH 0.2.1-rc.5 plugin pilot: check-spec, unit tests, Cordis probe, isolated aios-pilot profile create/link, dump-config, schema attribution, redacted boot/HTTP evidence, profile/artifact hashes. Raw outputs moved from research/aios-plugin-pilot/verification/evidence to docs/audits evidence root; no secrets (launch token redacted).",
+      "acknowledgedIn": "research/aios-plugin-pilot/verification/verification.md; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md; T-875"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-plugin-pilot-verification/step2b-probe-cordis.txt",
+      "action": "create",
+      "reason": "Worker 3 (verifier) raw output for the pinned DSH 0.2.1-rc.5 plugin pilot: check-spec, unit tests, Cordis probe, isolated aios-pilot profile create/link, dump-config, schema attribution, redacted boot/HTTP evidence, profile/artifact hashes. Raw outputs moved from research/aios-plugin-pilot/verification/evidence to docs/audits evidence root; no secrets (launch token redacted).",
+      "acknowledgedIn": "research/aios-plugin-pilot/verification/verification.md; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md; T-875"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-plugin-pilot-verification/step3-node-check.txt",
+      "action": "create",
+      "reason": "Worker 3 (verifier) raw output for the pinned DSH 0.2.1-rc.5 plugin pilot: check-spec, unit tests, Cordis probe, isolated aios-pilot profile create/link, dump-config, schema attribution, redacted boot/HTTP evidence, profile/artifact hashes. Raw outputs moved from research/aios-plugin-pilot/verification/evidence to docs/audits evidence root; no secrets (launch token redacted).",
+      "acknowledgedIn": "research/aios-plugin-pilot/verification/verification.md; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md; T-875"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-plugin-pilot-verification/step4-create-profile.err",
+      "action": "create",
+      "reason": "Worker 3 (verifier) raw output for the pinned DSH 0.2.1-rc.5 plugin pilot: check-spec, unit tests, Cordis probe, isolated aios-pilot profile create/link, dump-config, schema attribution, redacted boot/HTTP evidence, profile/artifact hashes. Raw outputs moved from research/aios-plugin-pilot/verification/evidence to docs/audits evidence root; no secrets (launch token redacted).",
+      "acknowledgedIn": "research/aios-plugin-pilot/verification/verification.md; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md; T-875"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-plugin-pilot-verification/step4-create-profile.exit",
+      "action": "create",
+      "reason": "Worker 3 (verifier) raw output for the pinned DSH 0.2.1-rc.5 plugin pilot: check-spec, unit tests, Cordis probe, isolated aios-pilot profile create/link, dump-config, schema attribution, redacted boot/HTTP evidence, profile/artifact hashes. Raw outputs moved from research/aios-plugin-pilot/verification/evidence to docs/audits evidence root; no secrets (launch token redacted).",
+      "acknowledgedIn": "research/aios-plugin-pilot/verification/verification.md; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md; T-875"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-plugin-pilot-verification/step4-create-profile.out",
+      "action": "create",
+      "reason": "Worker 3 (verifier) raw output for the pinned DSH 0.2.1-rc.5 plugin pilot: check-spec, unit tests, Cordis probe, isolated aios-pilot profile create/link, dump-config, schema attribution, redacted boot/HTTP evidence, profile/artifact hashes. Raw outputs moved from research/aios-plugin-pilot/verification/evidence to docs/audits evidence root; no secrets (launch token redacted).",
+      "acknowledgedIn": "research/aios-plugin-pilot/verification/verification.md; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md; T-875"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-plugin-pilot-verification/step5-aios-pilot-package.json",
+      "action": "create",
+      "reason": "Worker 3 (verifier) raw output for the pinned DSH 0.2.1-rc.5 plugin pilot: check-spec, unit tests, Cordis probe, isolated aios-pilot profile create/link, dump-config, schema attribution, redacted boot/HTTP evidence, profile/artifact hashes. Raw outputs moved from research/aios-plugin-pilot/verification/evidence to docs/audits evidence root; no secrets (launch token redacted).",
+      "acknowledgedIn": "research/aios-plugin-pilot/verification/verification.md; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md; T-875"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-plugin-pilot-verification/step5-plugin-add-w.err",
+      "action": "create",
+      "reason": "Worker 3 (verifier) raw output for the pinned DSH 0.2.1-rc.5 plugin pilot: check-spec, unit tests, Cordis probe, isolated aios-pilot profile create/link, dump-config, schema attribution, redacted boot/HTTP evidence, profile/artifact hashes. Raw outputs moved from research/aios-plugin-pilot/verification/evidence to docs/audits evidence root; no secrets (launch token redacted).",
+      "acknowledgedIn": "research/aios-plugin-pilot/verification/verification.md; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md; T-875"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-plugin-pilot-verification/step5-plugin-add-w.exit",
+      "action": "create",
+      "reason": "Worker 3 (verifier) raw output for the pinned DSH 0.2.1-rc.5 plugin pilot: check-spec, unit tests, Cordis probe, isolated aios-pilot profile create/link, dump-config, schema attribution, redacted boot/HTTP evidence, profile/artifact hashes. Raw outputs moved from research/aios-plugin-pilot/verification/evidence to docs/audits evidence root; no secrets (launch token redacted).",
+      "acknowledgedIn": "research/aios-plugin-pilot/verification/verification.md; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md; T-875"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-plugin-pilot-verification/step5-plugin-add-w.out",
+      "action": "create",
+      "reason": "Worker 3 (verifier) raw output for the pinned DSH 0.2.1-rc.5 plugin pilot: check-spec, unit tests, Cordis probe, isolated aios-pilot profile create/link, dump-config, schema attribution, redacted boot/HTTP evidence, profile/artifact hashes. Raw outputs moved from research/aios-plugin-pilot/verification/evidence to docs/audits evidence root; no secrets (launch token redacted).",
+      "acknowledgedIn": "research/aios-plugin-pilot/verification/verification.md; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md; T-875"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-plugin-pilot-verification/step5-plugin-add.err",
+      "action": "create",
+      "reason": "Worker 3 (verifier) raw output for the pinned DSH 0.2.1-rc.5 plugin pilot: check-spec, unit tests, Cordis probe, isolated aios-pilot profile create/link, dump-config, schema attribution, redacted boot/HTTP evidence, profile/artifact hashes. Raw outputs moved from research/aios-plugin-pilot/verification/evidence to docs/audits evidence root; no secrets (launch token redacted).",
+      "acknowledgedIn": "research/aios-plugin-pilot/verification/verification.md; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md; T-875"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-plugin-pilot-verification/step5-plugin-add.exit",
+      "action": "create",
+      "reason": "Worker 3 (verifier) raw output for the pinned DSH 0.2.1-rc.5 plugin pilot: check-spec, unit tests, Cordis probe, isolated aios-pilot profile create/link, dump-config, schema attribution, redacted boot/HTTP evidence, profile/artifact hashes. Raw outputs moved from research/aios-plugin-pilot/verification/evidence to docs/audits evidence root; no secrets (launch token redacted).",
+      "acknowledgedIn": "research/aios-plugin-pilot/verification/verification.md; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md; T-875"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-plugin-pilot-verification/step5-plugin-add.out",
+      "action": "create",
+      "reason": "Worker 3 (verifier) raw output for the pinned DSH 0.2.1-rc.5 plugin pilot: check-spec, unit tests, Cordis probe, isolated aios-pilot profile create/link, dump-config, schema attribution, redacted boot/HTTP evidence, profile/artifact hashes. Raw outputs moved from research/aios-plugin-pilot/verification/evidence to docs/audits evidence root; no secrets (launch token redacted).",
+      "acknowledgedIn": "research/aios-plugin-pilot/verification/verification.md; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md; T-875"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-plugin-pilot-verification/step6-dump-config-schema.err",
+      "action": "create",
+      "reason": "Worker 3 (verifier) raw output for the pinned DSH 0.2.1-rc.5 plugin pilot: check-spec, unit tests, Cordis probe, isolated aios-pilot profile create/link, dump-config, schema attribution, redacted boot/HTTP evidence, profile/artifact hashes. Raw outputs moved from research/aios-plugin-pilot/verification/evidence to docs/audits evidence root; no secrets (launch token redacted).",
+      "acknowledgedIn": "research/aios-plugin-pilot/verification/verification.md; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md; T-875"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-plugin-pilot-verification/step6-dump-config-schema.exit",
+      "action": "create",
+      "reason": "Worker 3 (verifier) raw output for the pinned DSH 0.2.1-rc.5 plugin pilot: check-spec, unit tests, Cordis probe, isolated aios-pilot profile create/link, dump-config, schema attribution, redacted boot/HTTP evidence, profile/artifact hashes. Raw outputs moved from research/aios-plugin-pilot/verification/evidence to docs/audits evidence root; no secrets (launch token redacted).",
+      "acknowledgedIn": "research/aios-plugin-pilot/verification/verification.md; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md; T-875"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-plugin-pilot-verification/step6-dump-config-summary.txt",
+      "action": "create",
+      "reason": "Worker 3 (verifier) raw output for the pinned DSH 0.2.1-rc.5 plugin pilot: check-spec, unit tests, Cordis probe, isolated aios-pilot profile create/link, dump-config, schema attribution, redacted boot/HTTP evidence, profile/artifact hashes. Raw outputs moved from research/aios-plugin-pilot/verification/evidence to docs/audits evidence root; no secrets (launch token redacted).",
+      "acknowledgedIn": "research/aios-plugin-pilot/verification/verification.md; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md; T-875"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-plugin-pilot-verification/step6-dump-config.err",
+      "action": "create",
+      "reason": "Worker 3 (verifier) raw output for the pinned DSH 0.2.1-rc.5 plugin pilot: check-spec, unit tests, Cordis probe, isolated aios-pilot profile create/link, dump-config, schema attribution, redacted boot/HTTP evidence, profile/artifact hashes. Raw outputs moved from research/aios-plugin-pilot/verification/evidence to docs/audits evidence root; no secrets (launch token redacted).",
+      "acknowledgedIn": "research/aios-plugin-pilot/verification/verification.md; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md; T-875"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-plugin-pilot-verification/step6-dump-config.exit",
+      "action": "create",
+      "reason": "Worker 3 (verifier) raw output for the pinned DSH 0.2.1-rc.5 plugin pilot: check-spec, unit tests, Cordis probe, isolated aios-pilot profile create/link, dump-config, schema attribution, redacted boot/HTTP evidence, profile/artifact hashes. Raw outputs moved from research/aios-plugin-pilot/verification/evidence to docs/audits evidence root; no secrets (launch token redacted).",
+      "acknowledgedIn": "research/aios-plugin-pilot/verification/verification.md; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md; T-875"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-plugin-pilot-verification/step6-dump-config.out",
+      "action": "create",
+      "reason": "Worker 3 (verifier) raw output for the pinned DSH 0.2.1-rc.5 plugin pilot: check-spec, unit tests, Cordis probe, isolated aios-pilot profile create/link, dump-config, schema attribution, redacted boot/HTTP evidence, profile/artifact hashes. Raw outputs moved from research/aios-plugin-pilot/verification/evidence to docs/audits evidence root; no secrets (launch token redacted).",
+      "acknowledgedIn": "research/aios-plugin-pilot/verification/verification.md; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md; T-875"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-plugin-pilot-verification/step6-schema-summary.txt",
+      "action": "create",
+      "reason": "Worker 3 (verifier) raw output for the pinned DSH 0.2.1-rc.5 plugin pilot: check-spec, unit tests, Cordis probe, isolated aios-pilot profile create/link, dump-config, schema attribution, redacted boot/HTTP evidence, profile/artifact hashes. Raw outputs moved from research/aios-plugin-pilot/verification/evidence to docs/audits evidence root; no secrets (launch token redacted).",
+      "acknowledgedIn": "research/aios-plugin-pilot/verification/verification.md; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md; T-875"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-plugin-pilot-verification/step6b-profile-import.txt",
+      "action": "create",
+      "reason": "Worker 3 (verifier) raw output for the pinned DSH 0.2.1-rc.5 plugin pilot: check-spec, unit tests, Cordis probe, isolated aios-pilot profile create/link, dump-config, schema attribution, redacted boot/HTTP evidence, profile/artifact hashes. Raw outputs moved from research/aios-plugin-pilot/verification/evidence to docs/audits evidence root; no secrets (launch token redacted).",
+      "acknowledgedIn": "research/aios-plugin-pilot/verification/verification.md; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md; T-875"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-plugin-pilot-verification/step7-boot-stderr-redacted.txt",
+      "action": "create",
+      "reason": "Worker 3 (verifier) raw output for the pinned DSH 0.2.1-rc.5 plugin pilot: check-spec, unit tests, Cordis probe, isolated aios-pilot profile create/link, dump-config, schema attribution, redacted boot/HTTP evidence, profile/artifact hashes. Raw outputs moved from research/aios-plugin-pilot/verification/evidence to docs/audits evidence root; no secrets (launch token redacted).",
+      "acknowledgedIn": "research/aios-plugin-pilot/verification/verification.md; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md; T-875"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-plugin-pilot-verification/step7-boot-stdout-redacted.txt",
+      "action": "create",
+      "reason": "Worker 3 (verifier) raw output for the pinned DSH 0.2.1-rc.5 plugin pilot: check-spec, unit tests, Cordis probe, isolated aios-pilot profile create/link, dump-config, schema attribution, redacted boot/HTTP evidence, profile/artifact hashes. Raw outputs moved from research/aios-plugin-pilot/verification/evidence to docs/audits evidence root; no secrets (launch token redacted).",
+      "acknowledgedIn": "research/aios-plugin-pilot/verification/verification.md; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md; T-875"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-plugin-pilot-verification/step7-http-evidence.txt",
+      "action": "create",
+      "reason": "Worker 3 (verifier) raw output for the pinned DSH 0.2.1-rc.5 plugin pilot: check-spec, unit tests, Cordis probe, isolated aios-pilot profile create/link, dump-config, schema attribution, redacted boot/HTTP evidence, profile/artifact hashes. Raw outputs moved from research/aios-plugin-pilot/verification/evidence to docs/audits evidence root; no secrets (launch token redacted).",
+      "acknowledgedIn": "research/aios-plugin-pilot/verification/verification.md; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md; T-875"
     }
   ],
   "governanceArtifactRoots": [

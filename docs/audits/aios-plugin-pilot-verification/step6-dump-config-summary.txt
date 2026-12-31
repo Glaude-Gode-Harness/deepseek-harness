@@ -1,0 +1,13 @@
+command: node <pinned bin> --profile aios-pilot --dump-config
+exit: EXIT=0
+stderr bytes: 0
+stdout lines: 1236
+plugin layer index: 1231
+--- plugin layer block (first 10 lines from layer header) ---
+# == dsh-aios-artifact-inspector
+- id: aios-artifact-inspector
+  name: dsh-aios-artifact-inspector
+  config: {}
+
+--- scan stdout for skip/incompatib/warning/failed ---
+(none)

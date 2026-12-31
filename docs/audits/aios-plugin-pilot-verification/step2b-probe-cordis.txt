@@ -1,0 +1,6 @@
+﻿A registered + handler ok: 1 revision(s), 1 container(s); latest revision per container: | - cnt_probe r1 | stage S0:pending | gate G0:pending | role repo-container (candidate) | digest abcdef01
+A cleanup ok: disposed duplicate keeps first; first dispose unregisters
+B optional inject ok: registered when commands appeared; removed on dispose
+C no-service ok: plugin loaded and disposed without commands
+PASS: pinned Cordis in-process probe (cordis entry: C:\Users\jason\.dsh-pin-0.2.1\runtime\node_modules\@deepseek-ai\cordis\lib\index.js)
+EXIT=0

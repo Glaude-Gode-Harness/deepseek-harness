@@ -1,0 +1,8 @@
+node : dsh: plugin command failed; diagnostics: 
+C:\Users\jason\.dsh-pin-0.2.1\home\profiles\aios-pilot\.plugin-manager\logs\operation-TNJRgK\pnpm.log
+At line:1 char:351
++ ... ib\bin.js'; node $bin plugin --profile aios-pilot add 'link:C:/Apps/a ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (dsh: plugin com...TNJRgK\pnpm.log:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
