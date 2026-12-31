@@ -1,0 +1,192 @@
+{
+  "schema": "aios.slice-plan/1",
+  "slices": [
+    {
+      "id": "SLICE-00",
+      "claims": [
+        "AP-15",
+        "OC-01"
+      ],
+      "checks": [
+        "AC-AP-15",
+        "AC-OC-01"
+      ]
+    },
+    {
+      "id": "SLICE-01",
+      "claims": [
+        "OC-02",
+        "OC-03",
+        "OC-04",
+        "OC-05",
+        "OC-06",
+        "OC-08",
+        "OC-09",
+        "OC-10",
+        "OC-11",
+        "OC-12",
+        "OC-13",
+        "OC-14",
+        "OC-15"
+      ],
+      "checks": [
+        "AC-OC-02",
+        "AC-OC-03",
+        "AC-OC-04",
+        "AC-OC-05",
+        "AC-OC-06",
+        "AC-OC-08",
+        "AC-OC-09",
+        "AC-OC-10",
+        "AC-OC-11",
+        "AC-OC-12",
+        "AC-OC-13",
+        "AC-OC-14",
+        "AC-OC-15"
+      ]
+    },
+    {
+      "id": "SLICE-02",
+      "claims": [
+        "OC-07",
+        "OC-16",
+        "AP-08",
+        "WD-02",
+        "WD-03",
+        "WD-04",
+        "WD-06"
+      ],
+      "checks": [
+        "AC-OC-07",
+        "AC-OC-16",
+        "AC-AP-08",
+        "AC-WD-02",
+        "AC-WD-03",
+        "AC-WD-04",
+        "AC-WD-06"
+      ]
+    },
+    {
+      "id": "SLICE-03",
+      "claims": [
+        "SH-09",
+        "SH-10",
+        "SH-11",
+        "AP-04",
+        "AP-17"
+      ],
+      "checks": [
+        "AC-SH-09",
+        "AC-SH-10",
+        "AC-SH-11",
+        "AC-AP-04",
+        "AC-AP-17"
+      ]
+    },
+    {
+      "id": "SLICE-04",
+      "claims": [
+        "SH-04",
+        "SH-05",
+        "SH-07",
+        "SH-08",
+        "SH-21",
+        "SH-22",
+        "AP-01",
+        "AP-02",
+        "AP-03",
+        "AP-05"
+      ],
+      "checks": [
+        "AC-SH-04",
+        "AC-SH-05",
+        "AC-SH-07",
+        "AC-SH-08",
+        "AC-SH-21",
+        "AC-SH-22",
+        "AC-AP-01",
+        "AC-AP-02",
+        "AC-AP-03",
+        "AC-AP-05"
+      ]
+    },
+    {
+      "id": "SLICE-05",
+      "claims": [
+        "SH-01",
+        "SH-02",
+        "SH-03",
+        "SH-06",
+        "SH-12",
+        "SH-13",
+        "SH-14",
+        "SH-15",
+        "SH-16",
+        "SH-17",
+        "SH-18",
+        "SH-19",
+        "SH-20",
+        "SH-23",
+        "SH-24",
+        "SH-25",
+        "SH-26",
+        "SH-27",
+        "SH-28",
+        "SH-29"
+      ],
+      "checks": [
+        "AC-SH-01",
+        "AC-SH-02",
+        "AC-SH-03",
+        "AC-SH-06",
+        "AC-SH-12",
+        "AC-SH-13",
+        "AC-SH-14",
+        "AC-SH-15",
+        "AC-SH-16",
+        "AC-SH-17",
+        "AC-SH-18",
+        "AC-SH-19",
+        "AC-SH-20",
+        "AC-SH-23",
+        "AC-SH-24",
+        "AC-SH-25",
+        "AC-SH-26",
+        "AC-SH-27",
+        "AC-SH-28",
+        "AC-SH-29"
+      ]
+    },
+    {
+      "id": "SLICE-06",
+      "claims": [
+        "AP-06",
+        "AP-07",
+        "AP-09",
+        "AP-10",
+        "AP-11",
+        "AP-12",
+        "AP-13",
+        "AP-14",
+        "AP-16",
+        "AP-18",
+        "WD-01",
+        "WD-05"
+      ],
+      "checks": [
+        "AC-AP-06",
+        "AC-AP-07",
+        "AC-AP-09",
+        "AC-AP-10",
+        "AC-AP-11",
+        "AC-AP-12",
+        "AC-AP-13",
+        "AC-AP-14",
+        "AC-AP-16",
+        "AC-AP-18",
+        "AC-WD-01",
+        "AC-WD-05"
+      ]
+    }
+  ]
+}

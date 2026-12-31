@@ -6,10 +6,13 @@
 
 > **FlowGate note (session contract):** this daily desktop session has no FlowGate `flow_*` tools registered (FlowGate is installed on the separate pinned `aios-base` host); this repair does not edit `.flowgate/**` or any budget surface. It is research/evidence repair only under `docs/audits/aios-component-claims-2026-12-31/**`.
 
+> **Plan-stage addendum (T-902, 2026-12-31; post-dates the T-904/T-912 review pass at commit `3b7162f`):** `slices.json` (`aios.slice-plan/1`) is now present — 7 slices covering all 69 claims, validated by `verify-register.mjs --slices` and auto-validated by the default run (slice gate PASS). Statements in this README saying the research stage had "no slices.json" describe commit `3b7162f`; at plan stage the slice gate is present and `--completion` now reports 105 missing items (69 claims + 6 flows + 20 intents + 10 owner decisions; slices 0). The plan is `docs/audits/aios-ui-shell-claim-plan-2026-12-31.md` (Gate 0R claim-ID plan; owner review pending; no coding authorised).
+
 ## What is in this folder
 
 | File | What it is |
 |---|---|
+| [`slices.json`](slices.json) | **Plan-stage claim-ID slices** (`aios.slice-plan/1`, T-902): 7 slices mapping all 69 claims and their `AC-<claim>` checks; required by `--completion`; validated by `--slices`. |
 | [`register.json`](register.json) | **Source of truth.** 69 component claims, 20 intents, 6 flows, each with anchored evidence, DSH match, decision, action and acceptance check; verification state merged from the separate ledger. Deterministic (no wall-clock), generated from the data files and validated. |
 | [`COMPONENT-REGISTER.md`](COMPONENT-REGISTER.md) | Readable view generated from `register.json`: claim tables by area, owner decisions, absence checks, structural gaps, intent map, flow steps. |
 | [`dsh-component-index.json`](dsh-component-index.json) | Pinned DSH 0.4.0-rc.1 source-level uppercase exports for **all 84 inventory client packages + all 19 pinned experimental packages with client sources** (103 packages, 1,854 uppercase exports), with the pin baseline and coverage counts. Host-path-free; logical pin reference only. |
