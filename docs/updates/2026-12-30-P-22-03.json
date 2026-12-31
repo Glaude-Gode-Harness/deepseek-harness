@@ -817,6 +817,69 @@
           "result": "list returned 2 artifacts (available true, revision 1); get ra-myb7vpyr-b656e643 returned 3 options with remediate recommended; record created ra-myb8lwul-51b4c3a5 (verification, pass, recordedBy desktop-agent, decisionRequested false); update amended it to note the owner decision (revision 5, updatedAt 2026-12-31T07:23:34.401Z). Owner accepted recommended remediate on ra-myb7vpyr-b656e643 via the Reviews UI at 2026-12-31T07:22:59.534Z: decision.status accepted, choice remediate, decidedBy owner, comment null; agent calls to accept remain refused 403 by test. Ledger revision 5, 3 artifacts."
         }
       ]
+    },
+    {
+      "id": "U-REVIEW-02",
+      "title": "Watchdog opens content-first: no embedded chat by default, chat from the footer Chat launcher, full-width layout; app-aware chat into the container recorded as target",
+      "state": "in-progress",
+      "gate": {
+        "id": "GATE-GRAPH-PHASE1",
+        "status": "pass"
+      },
+      "logic": "Owner direction 2026-12-30: \"you should not load the watchdog chat by default. There is a chat option in the footer. I have no way to view a full screen.\" Follow-up: \"the chat should be able to read the app its in and load into the container as the agent for the container. Not sure if thats too much for now, but thats how it should work eventually on the new build.\" IMPLEMENTED (T-883, commit 6e3869f): the Watchdog window is content-first. client.js windowUsesContentChatSplit excludes watchdog, so Watchdog opens with no embedded ChatSurface pane and no chat split; renderWindowBody renders its content inside a scrolling pane (.aiosn-split-app.is-content-only > .aiosn-companion-pane > .aiosn-content-scroll) in the full-bleed window body; the split seam is removed. Every other window app keeps its chat + content split. Chat opens on demand from the slim shell footer Chat launcher (Open Chat side overlay); a maximized Watchdog window fills the desktop stage (full screen) when the overlay is closed. spec/desktop-shell-api.json homeShell.contentWindowChatSplit and docs/WATCHDOG.md updated; scripts/verify.mjs updated (Watchdog removed from the split-app list, windowUsesContentChatSplit(\"watchdog\") false, content-only renderer asserted, spec phrases asserted). Decision record docs/decisions/2026-12-30-watchdog-content-first.md records D-WATCHDOG-01..05. TARGET DIRECTION (T-884, NOT implemented): app-aware chat that reads the app it is in and loads into that app's container as the container's agent; recorded in G-209/T-884 with design questions (app->container resolution, chat-session/container-agent binding, read-app scope, permissions/guard, indicator, audit, new build). LIVE VERIFICATION: host restarted to 6e3869f at 2026-12-31T07:27:55Z-07:28:04Z (pre host 49668/app 141464 port 55988 -> post host 141552/app 31816 ports 59775,59774,59767,9230); machine profile revision 9 (07:05:09.975Z; the 5 s settle refresh had advanced revision 8 -> 9 after the prior restart) -> revision 10 (07:28:02.261Z) before any CLI action; review-artifacts ledger unchanged (revision 6 at restart; now revision 7 after recording verification artifact ra-myb8v0mw-97a41adc). Live screenshot at 07:29Z shows the Watchdog window spanning the full desktop shell width with no embedded chat pane, the T-866 artifact showing Accepted (owner accepted remediate), and the footer Chat launcher pill at bottom center. No pricing, budget, template, reward or FlowGate configuration changed.",
+      "next": "T-866 remediation is the owner-accepted next action (fix seq 6 target-hash mismatch through review-ledger tooling; close the plan/schema/spec/journey/task-gate gaps behind the failing e37507a review; resolve owner approval or passing coverage for the P-22-01 acknowledgements; run a fresh independent completed-work review at the new commit and record it in Watchdog Reviews). T-884 (app-aware chat / container-agent binding) is backlog design work for the new build. T-882/T-883/T-884 owner acceptance remains pending.",
+      "deliverables": [
+        {
+          "path": "client.js",
+          "kind": "implementation"
+        },
+        {
+          "path": "scripts/verify.mjs",
+          "kind": "implementation"
+        },
+        {
+          "path": "spec/desktop-shell-api.json",
+          "kind": "design"
+        },
+        {
+          "path": "docs/WATCHDOG.md",
+          "kind": "design"
+        },
+        {
+          "path": "docs/decisions/2026-12-30-watchdog-content-first.md",
+          "kind": "design"
+        },
+        {
+          "path": "plans/aios-plugin-distribution.plan.md",
+          "kind": "design"
+        },
+        {
+          "path": "plans/aios-plugin-distribution.manifest.json",
+          "kind": "design"
+        }
+      ],
+      "evidence": [
+        {
+          "gate": "GATE-GRAPH-PHASE1",
+          "command": "node --check client.js && node scripts/verify.mjs",
+          "result": "Syntax pass; verify PASS (Watchdog removed from content-split apps; windowUsesContentChatSplit(\"watchdog\") false; content-only renderer present; spec contentWindowChatSplit includes Watchdog content-first and footer Chat launcher)."
+        },
+        {
+          "gate": "GATE-GRAPH-PHASE1",
+          "command": "node --disable-warning=ExperimentalWarning --test; node scripts/plan-gate.mjs; node scripts/security-structure-check.mjs --gate; node scripts/update-artifact.mjs check",
+          "result": "344 tests pass / 0 fail; plan-gate PASS (5 plans); security workspace-blocking 0; update-artifact PASS. Review-ledger retains its 4 pre-existing T-866 findings."
+        },
+        {
+          "gate": "GATE-GRAPH-PHASE1",
+          "command": "Detached PowerShell host-restart helper (temp) + desktop Watchdog live verification (screenshot)",
+          "result": "Restart at 2026-12-31T07:27:55Z-07:28:04Z: host 49668/app 141464 (55988) -> host 141552/app 31816 (59775,59774,59767,9230); profile revision 9 (07:05:09.975Z) -> 10 (07:28:02.261Z) before CLI action; ledger unchanged at restart (revision 6, 3 artifacts). Live UI: Watchdog window spans the full desktop shell width with no embedded chat pane; T-866 artifact shows Accepted (remediate); footer Chat launcher pill present. Evidence docs/audits/aios-watchdog-content-first-restart-2026-12-30.json and docs/audits/aios-watchdog-content-first-2026-12-30/watchdog-content-first-full-width.webp."
+        },
+        {
+          "gate": "GATE-GRAPH-PHASE1",
+          "command": "review_artifact action=record (live)",
+          "result": "Recorded ra-myb8v0mw-97a41adc (kind verification, verdict pass, recordedBy desktop-agent, no blocker, decisionRequested false, targetRevision 6e3869f, baseRevision a9b7d1b); ledger revision 7 with 4 artifacts. Not the independent completed-work review."
+        }
+      ]
     }
   ],
   "decisions": [
@@ -1461,5 +1524,5 @@
     ],
     "acceptedBy": "human:Jason Trindade (owner)"
   },
-  "updatedAt": "2026-12-31T07:23:53.905Z"
+  "updatedAt": "2026-12-31T07:30:35.235Z"
 }

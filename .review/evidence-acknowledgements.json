@@ -1,7 +1,7 @@
 {
   "schema": "aios.evidence-acknowledgements/1",
   "planId": "aios-plugin-distribution",
-  "recordedAt": "2026-12-31T07:23:09.906Z",
+  "recordedAt": "2026-12-31T07:28:46.602Z",
   "policy": "Changed files since design.baseCommit that are not declared in design.fileStructure must be acknowledged here. Only review/audit evidence under the review-evidence roots may be acknowledged as evidence. Owner-facing governance artifacts under docs/updates/ and docs/decisions/ are NOT evidence-only: they must be acknowledged with kind \"governance-artifact\", and each must be an owner-approved decision or be covered by the latest completed-work review pass. Code, tests, specs, plans, scripts, package/config and docs outside those roots must be declared in design.fileStructure instead of being acknowledged here.",
   "allowedEvidenceRoots": [
     ".review/",
@@ -721,6 +721,20 @@
       "action": "create",
       "reason": "Live Watchdog -> Reviews screenshot: owner decision panel (Awaiting owner decision, comment box, Decline, Defer, Comment) and the plain verification artifact rendered below with no owner prompt.",
       "acknowledgedIn": "docs/audits/aios-watchdog-review-artifacts-restart-2026-12-30.json uiEvidence; docs/decisions/2026-12-30-watchdog-review-artifacts.md"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-watchdog-content-first-restart-2026-12-30.json",
+      "action": "create",
+      "reason": "Watchdog content-first restart and live UI verification: host restart to 6e3869f (pre host 49668 -> post host 141552 on 59767), machine profile revision 9 -> 10 before CLI action, review ledger unchanged, live screenshot shows Watchdog full-width with no embedded chat pane and the footer Chat launcher present.",
+      "acknowledgedIn": "docs/decisions/2026-12-30-watchdog-content-first.md D-WATCHDOG-05; board G-209/T-883; knowledge K-802"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-watchdog-content-first-2026-12-30/watchdog-content-first-full-width.webp",
+      "action": "create",
+      "reason": "Live screenshot after the 6e3869f restart: Watchdog window fills the desktop shell width with no embedded chat pane or chat split; T-866 artifact shows Accepted (remediate); footer Chat launcher present.",
+      "acknowledgedIn": "docs/audits/aios-watchdog-content-first-restart-2026-12-30.json uiEvidence; docs/decisions/2026-12-30-watchdog-content-first.md"
     }
   ],
   "governanceArtifactRoots": [

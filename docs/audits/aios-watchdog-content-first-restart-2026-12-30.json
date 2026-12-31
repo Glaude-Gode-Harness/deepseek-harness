@@ -1,0 +1,95 @@
+{
+  "schema": "aios.watchdog-review-artifacts-restart/1",
+  "recordedAt": "2026-12-31T07:28:04.0201055Z",
+  "repositoryCommit": "6e3869f",
+  "reason": "Owner-directed Watchdog content-first fix (T-883/G-209): reload the DSH host so the Watchdog window opens with no embedded chat pane by default (chat from the footer Chat launcher; full-screen when Open Chat is closed).",
+  "preRestart": {
+    "hostPid": 49668,
+    "appPid": 141464,
+    "ports": [
+      55996,
+      55995,
+      55988,
+      9230
+    ],
+    "profileRevision": 9,
+    "profileObservedAt": "2026-12-31T07:05:09.975Z",
+    "machineId": "mach_6e8a3f4b31577d16",
+    "ledgerRevision": 6,
+    "artifactIds": [
+      "ra-myb7vpyr-24a1879c",
+      "ra-myb7vpyr-b656e643",
+      "ra-myb8lwul-51b4c3a5"
+    ],
+    "artifactKinds": [
+      "verification",
+      "completed_work",
+      "verification"
+    ],
+    "decisionRequested": [
+      false,
+      true,
+      false
+    ],
+    "decisions": [
+      "pending",
+      "accepted",
+      "pending"
+    ]
+  },
+  "afterRestart": {
+    "hostPid": 141552,
+    "appPid": 31816,
+    "ports": [
+      59775,
+      59774,
+      59767,
+      9230
+    ],
+    "profileRevision": 10,
+    "profileObservedAt": "2026-12-31T07:28:02.261Z",
+    "machineId": "mach_6e8a3f4b31577d16",
+    "loadTimeRecordAdvanced": true,
+    "ledgerRevision": 6,
+    "artifactIds": [
+      "ra-myb7vpyr-24a1879c",
+      "ra-myb7vpyr-b656e643",
+      "ra-myb8lwul-51b4c3a5"
+    ],
+    "artifactKinds": [
+      "verification",
+      "completed_work",
+      "verification"
+    ],
+    "decisionRequested": [
+      false,
+      true,
+      false
+    ],
+    "decisions": [
+      "pending",
+      "accepted",
+      "pending"
+    ]
+  },
+  "checks": {
+    "hostRestarted": true,
+    "newHostListeningPorts": true,
+    "loadTimeResourceGateRecorded": true,
+    "reviewArtifactsLedgerPresent": true,
+    "reviewArtifactsUnchangedByRestart": true
+  },
+  "uiVerification": "Verified live in the DeepSeek Harness desktop window on the restarted host (2026-12-31T07:29Z): Watchdog opens content-first — the Watchdog window spans the full width of the AI OS Desktop shell with no embedded chat pane and no chat split; the T-866 review artifact shows Accepted (owner accepted remediate at 2026-12-31T07:22:59.534Z), with blocker, reasoning, findings, counts and evidence in a single wide column. The slim shell footer shows the Chat launcher pill at bottom center; the Open Chat overlay is closed after the restart. The review-artifacts ledger was unchanged by the restart.",
+  "rawNetworkValuesIncluded": false,
+  "note": "Owner-directed DSH host/desktop restart to load the Watchdog content-first change at 6e3869f (T-883/G-209). Profile revision 9 (07:05:09.975Z) -> 10 (07:28:02.261Z) before any CLI action, proving the load-time resource gate ran; the 07:05 settle refresh had advanced revision 8 -> 9 after the prior restart. Review-artifacts ledger unchanged at revision 6. Raw network values are not included.",
+  "uiEvidence": [
+    "docs/audits/aios-watchdog-content-first-2026-12-30/watchdog-content-first-full-width.webp"
+  ],
+  "uiChecks": {
+    "watchdogContentFirstFullWidth": true,
+    "noEmbeddedChatPaneInWatchdog": true,
+    "footerChatLauncherPresent": true,
+    "ownerAcceptedDecisionVisible": true,
+    "reviewLedgerUnchangedByRestart": true
+  }
+}

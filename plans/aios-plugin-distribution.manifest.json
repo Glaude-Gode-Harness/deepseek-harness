@@ -1658,6 +1658,15 @@
         ]
       },
       {
+        "path": "docs/decisions/2026-12-30-watchdog-content-first.md",
+        "action": "create",
+        "responsibility": "Owner-directed Watchdog content-first window: D-WATCHDOG-01..05 (no embedded chat pane/chat split by default; chat opens on demand from the shell footer Chat launcher; maximized full-stage layout when Open Chat is closed; target app-aware chat/container-agent binding recorded as G-209/T-884 and not implemented; verification and limits)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
         "path": "lib/profiles.js",
         "action": "modify",
         "responsibility": "Machine profile record for the load-time resource gate: machine field in initial/validated profiles document, buildMachineProfile, machine validation/bounds, preserved across profile writes",
