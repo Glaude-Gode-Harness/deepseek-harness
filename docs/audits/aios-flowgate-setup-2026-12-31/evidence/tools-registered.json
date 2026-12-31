@@ -1,0 +1,31 @@
+{
+  "schema": "aios.flowgate-tools-evidence/1",
+  "evidence": "flowgate-doctor-after.txt",
+  "coreCount": 20,
+  "dispatchCount": 1,
+  "total": 21,
+  "tools": [
+    "flow_status",
+    "flow_new_change",
+    "flow_submit",
+    "flow_task_start",
+    "flow_task_done",
+    "flow_request_scope_change",
+    "flow_report_risk",
+    "flow_attach_evidence",
+    "flow_verify",
+    "flow_request_plan_change",
+    "flow_propose_rule",
+    "flow_investigate",
+    "flow_submit_analysis",
+    "flow_declare_rework",
+    "flow_fix_start",
+    "flow_fix_done",
+    "flow_fix_abort",
+    "flow_self_pause",
+    "flow_incident_close",
+    "flow_diff",
+    "flow_dispatch_next"
+  ],
+  "source": "功能状态：\n  - [context] 注入方式：systemPrompt.section（追加式）\n  - [tools] 已注册 20/20 个工具：flow_status、flow_new_change、flow_submit、flow_task_start、flow_task_done、flow_request_scope_change、flow_report_risk、flow_attach_evidence、flow_verify、flow_request_plan_change、flow_propose_rule、flow_investigate、flow_submit_analysis、flow_declare_rework、flow_fix_start、flow_fix_done、flow_fix_abort、flow_self_pause、flow_incident_close、flow_diff\n  - [dispatch] 已注册 flow_dispatch_next\n  - [projection] 已注册会话投影 flowgate（stateVersion=2，自检通过 1083B）\n  - [commands] 已注册 /flow 命令族\n  - [session]"
+}

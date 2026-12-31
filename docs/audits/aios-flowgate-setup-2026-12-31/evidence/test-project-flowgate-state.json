@@ -1,0 +1,42 @@
+{
+  "schema": "aios.flowgate-init-evidence/1",
+  "root": "C:/Apps/ai-os-desktop-2027-flowgate-test/.flowgate",
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 2,
+      "sha256": "cdbcae15105d6b781e620813c79c7e868740d4e9cc53ce6f5fcbbc12387adf4b"
+    },
+    {
+      "path": "config.yaml",
+      "bytes": 1201,
+      "sha256": "f874aa8194ac39a1052a4ddae6155abe6da666aa94baddcc80fa32d35a74a569"
+    },
+    {
+      "path": "project.md",
+      "bytes": 1333,
+      "sha256": "9506470f16916ab4a36a823c6b81d76e1d19e5183e7a5367ca41d036a74279f0"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2536,
+      "sha256": "f4d290caa8713975c4ee8a8f814c60a62a441192b4bc2e764f4845e161408885"
+    },
+    {
+      "path": "state/ledger.jsonl",
+      "bytes": 257,
+      "sha256": "04d1cc088de0b3e5bf4299464f1f8fb692d55035da0416511c8c990004c54567"
+    }
+  ],
+  "ledgerLines": 1,
+  "ledger": [
+    {
+      "seq": 1,
+      "at": "2026-12-31T05:31:44-08:00",
+      "type": "flow.init",
+      "root": "C:/Apps/ai-os-desktop-2027-flowgate-test",
+      "stack": "node"
+    }
+  ],
+  "note": "Plugin-owned state created by /flow init through the host command; ledger MAC omitted from this evidence file."
+}

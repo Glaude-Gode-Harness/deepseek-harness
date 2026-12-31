@@ -1,0 +1,38 @@
+{
+  "aios-base-dump-config.txt": {
+    "bytes": 1061,
+    "sha256": "d6e3f03261d73c9e8004a60f405bc3db256364667434973e2b933dc599516d34"
+  },
+  "flowgate-doctor-after.txt": {
+    "bytes": 3170,
+    "sha256": "fafab52fdc13d20144cb5d568e04d829b20e3913100624c18edcda973b4f4baf"
+  },
+  "flowgate-doctor-before.txt": {
+    "bytes": 3281,
+    "sha256": "490efc2a6b646b9e4816a5acc452d7306ca58ddabb47be2150a3ee4c0d430e07"
+  },
+  "flowgate-init.txt": {
+    "bytes": 747,
+    "sha256": "549c40b75206275b170a876b98688fcf0ccce7bcd13c1b45c905f27b1b5c708d"
+  },
+  "flowgate-status.txt": {
+    "bytes": 139,
+    "sha256": "7399dc75d95192493790540a246eefc1f8a0f7c7991558e1edfefe39cf185868"
+  },
+  "host-startup.txt": {
+    "bytes": 167,
+    "sha256": "36730df04d5e99956904893a193ec19bd7453d1f7488d343e9387649bb071bd4"
+  },
+  "session.json": {
+    "bytes": 476,
+    "sha256": "1dbcab9913fdbe8fbcde7bb6683b34f48c6d36b70f13f9e6616fa1b3c6b2a51b"
+  },
+  "test-project-flowgate-state.json": {
+    "bytes": 1197,
+    "sha256": "af8a884d9099d3cf21cb27f7104afc29549796f7c2547102248179aae86b8370"
+  },
+  "tools-registered.json": {
+    "bytes": 1375,
+    "sha256": "cf8bd7865eb6147b8fb7a604312722ae9c7662a35f9edb11d5c950c70f8cc9bf"
+  }
+}

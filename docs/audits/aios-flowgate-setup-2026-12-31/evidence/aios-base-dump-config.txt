@@ -1,0 +1,23 @@
+﻿# == dsh-flowgate, patched by C:\Users\jason\.dsh-pin-0.2.1\home\profiles\aios-base\cordis.patch.yml
+- id: dsh-flowgate
+name: dsh-flowgate
+ledgerKeyPath: C:/Users/jason/.dsh-pin-0.2.1/home/flowgate/ledger.key
+takeover: enforce
+# == dsh-flowgate
+- id: preset-flowgate
+id: flowgate
+name: FlowGate 工程模式
+description: 硬约束开发流程：先澄清与设计，再按执行图 TDD，证据驱动验收；写操作由 FlowGate 守卫把关。
+- id: flowgate-persona
+你在 FlowGate
+- id: flowgate-tool-fs
+- id: flowgate-tool-fs-search
+- id: flowgate-tool-skill
+- id: preset-flowgate-executor
+id: flowgate-executor
+name: FlowGate 执行者
+你是 FlowGate 执行者子 agent，只完成分配给你的单个任务卡；只改任务范围，先用一句话说清要改什么，再执行；用
+- id: preset-flowgate-reviewer
+id: flowgate-reviewer
+name: FlowGate 只读取证
+prefix: 你是 FlowGate 的独立审查者：只用只读工具取证，结论必须带 文件:行号，输出结构化 findings；不要修改任何文件。

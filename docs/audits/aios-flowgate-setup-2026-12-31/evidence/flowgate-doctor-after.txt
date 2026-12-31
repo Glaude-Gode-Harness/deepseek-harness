@@ -1,0 +1,71 @@
+FlowGate 自检
+
+插件版本：0.1.0
+项目根：C:\Apps\ai-os-desktop-2027-flowgate-test
+初始化：是
+账本：完整
+配置：正常
+引擎状态：FlowGate 运行正常。
+阶段：（无活动变更）
+活动任务：无
+待处理项：0 个
+守卫心跳：工具调用 0 次 / 判定 0 次
+
+运行模式：
+  接管模式：enforce（插件配置 takeover=enforce）
+  safe-mode：未触发
+  safe-mode 读取路径：C:\Users\jason\.dsh-pin-0.2.1\home\flowgate\safe-mode、C:\Apps\ai-os-desktop-2027-flowgate-test\.flowgate\safe-mode
+  自举检测：否
+  宿主 epoch：myblrnlj-wol4dvcb
+  插件启用：是
+
+模块开关：
+  ✓ 会话生命周期（session）
+  ✓ 守卫（guard）
+  ✓ 原生委派关闭（delegation）
+  ✓ 覆盖自检（coverage）
+  ✓ 事后检测（postcheck）
+  ✓ 输出压缩（compression）
+  ✓ 上下文注入（context）
+  ✓ 会话投影（projection）
+  ✓ 人工门（gates）
+  ✓ 命令族（commands）
+  ✓ 模型工具（tools）
+  ✓ 任务派发（dispatch）
+
+工具覆盖自检：
+  已覆盖可写工具 7 个，未覆盖 0 个（检查于 2026-12-31T05:31:42-08:00）
+
+宿主能力：
+  ✓ 工具注册表
+  ✓ 单调守卫 ctx.tools.guard
+  ✗ 工具限制 restrict
+  ✗ 原生工具模式 presentAs
+  ✓ tools/execute 包装层
+  ✓ tools/post-execute
+  ✓ 命令注册 ctx.commands
+  ✓ 系统提示注入
+  ✓ 会话投影
+  ✓ 会话服务
+  ✓ agent 生命周期事件
+  ✗ 子 agent startActivation（该宿主组合未提供；派发降级为 inline 执行）
+  ✗ 会话查询 sessionQuery（该宿主组合未提供；审查读取覆盖降级为启发式核对）
+  ✓ 自定义会话事件
+  ✓ appendPluginRecord
+  ✗ 结构化提问（该宿主组合未提供；澄清访谈仍以 clarify.md 检查为准）
+  ✗ 面板 Remote 调用（未启用时面板按钮回退为填命令）
+
+功能状态：
+  - [context] 注入方式：systemPrompt.section（追加式）
+  - [tools] 已注册 20/20 个工具：flow_status、flow_new_change、flow_submit、flow_task_start、flow_task_done、flow_request_scope_change、flow_report_risk、flow_attach_evidence、flow_verify、flow_request_plan_change、flow_propose_rule、flow_investigate、flow_submit_analysis、flow_declare_rework、flow_fix_start、flow_fix_done、flow_fix_abort、flow_self_pause、flow_incident_close、flow_diff
+  - [dispatch] 已注册 flow_dispatch_next
+  - [projection] 已注册会话投影 flowgate（stateVersion=2，自检通过 1083B）
+  - [commands] 已注册 /flow 命令族
+  - [session] 项目未初始化：等待负责人在授权卡片上启用（未初始化前不拦截任何操作）
+
+事后检测：git 可用（前后快照归因）
+会话投影：key=flowgate stateVersion=2 record=plugin:dsh-flowgate/state
+投影自检：通过（1083B；检查于 2026-12-31T05:31:39-08:00）
+预设：flowgate / flowgate-executor / flowgate-reviewer（cordis.patch.yml 声明；若宿主未加载 preset 只影响工程模式推荐）
+
+如需重建状态：/flow repair；如状态文件损坏仍无法恢复：把 .flowgate/state 与账本一起备份后运行 /flow doctor 反馈。

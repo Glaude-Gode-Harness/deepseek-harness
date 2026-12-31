@@ -1,0 +1,13 @@
+{
+  "origin": "http://127.0.0.1:56880",
+  "sessionId": "session-7b8dec58-f7d1-4053-b935-1e80ae91bbf3",
+  "testProject": "C:\\Apps\\ai-os-desktop-2027-flowgate-test",
+  "commands": [
+    "/flow doctor (before)",
+    "/flow init",
+    "/flow status",
+    "/flow doctor (after)"
+  ],
+  "transport": "POST /api/commands/execute (registered human command remote; same endpoint FlowGate UI bridge uses)",
+  "auth": "GET /connect exchanged for dsh-auth cookie; token not recorded"
+}

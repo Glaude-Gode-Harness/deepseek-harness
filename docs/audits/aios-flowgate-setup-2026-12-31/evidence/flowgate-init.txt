@@ -1,0 +1,11 @@
+FlowGate 已初始化。探测到 node 项目，生成 .flowgate/project.md 草稿（读了 2 个文件），请负责人核对命令与约定。
+探测到的命令（请核对 project.md）：
+  - test: npm test
+风险提示：
+  - 未发现依赖锁文件：依赖版本不可复现
+  - 未发现 CI 配置：建议在工程骨架变更中补齐
+生成 project.md 时读取了 2 个文件。
+下一步：
+1. 打开 .flowgate/project.md 核对技术栈、命令与可复用模块清单（agent 可以用 read 读）；
+2. 新项目：用一句话描述目标，agent 会进入项目级澄清与路线图（flow_new_change({ project: true })）；
+3. 已有项目：用一句话描述你想做的变更，agent 会调用 flow_new_change 立项。
