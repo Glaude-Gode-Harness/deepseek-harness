@@ -5,7 +5,7 @@
   "generatedAt": "2026-12-31T03:53:17.634Z",
   "author": "lead",
   "status": "in-progress",
-  "summary": "Governance knowledge-graph research is complete (six auditor reports and peer review). Owner approved the decision slate: all eleven decisions D1-D11 are recorded (option A, recommended defaults), including D10 (FlowGate source-only; Container model completes the loop end-to-end; no FlowGate 0.4 port required) and D11 (ratified governing-docs registry-hygiene amendment first). Phase-1 build is authorized under the peer-review-corrected contract: derived, rebuildable, read-mostly SQLite property-graph projection (node:sqlite), enforcement-evidence-inclusive v1 scope, single-writer builder, read-only CLI/MCP, source-only FlowGate labels and DESIGN labels for unimplemented container-loop entities. No conformance claim.",
+  "summary": "Governance knowledge-graph research is complete (six auditor reports and peer review). Owner approved the decision slate: all eleven decisions D1-D11 are recorded (option A), including D10 (FlowGate source-only; Container model completes the loop end-to-end; no FlowGate 0.4 port required) and D11 (ratified governing-docs registry-hygiene amendment first). Phase 1 is BUILT and committed (d0ce736, T-872 in review): derived, rebuildable, read-mostly SQLite property graph (node:sqlite), enforcement-evidence-inclusive v1 scope, single-writer builder, read-only CLI, source-only FlowGate labels, DESIGN labels for unimplemented container-loop entities. Build b_9fc404d5b44105ed: 621 nodes, 1,422 edges, parity pass (6/6 integrity), 16 recorded gaps. No conformance claim; fresh completed-work review still required.",
   "gates": [
     {
       "id": "GATE-GRAPH-PHASE1",
@@ -16,6 +16,11 @@
           "id": "owner-approval",
           "status": "pass",
           "evidence": "Owner approved all decisions 2026-12-30 (\"approved decisions\"): D1-D9=A recorded via this card; D10=A and D11=A previously recorded. Phase-1 build T-872 authorized under the peer-review-corrected contract."
+        },
+        {
+          "id": "phase1-build",
+          "status": "pass",
+          "evidence": "Commit d0ce736: build b_9fc404d5b44105ed from pinned sources — 621 nodes, 1,422 edges, parity pass (6/6 integrity, 16 recorded gaps); tests 304/304; verify, plan-gate, security gate and update-artifact check pass. Evidence: docs/audits/aios-governance-graph-mvp-2026-12-30.md. Fresh completed-work review remains required."
         }
       ]
     },
@@ -182,26 +187,64 @@
   "updates": [
     {
       "id": "U-GRAPH-01",
-      "title": "Owner approved D1-D11; Phase-1 governance graph build authorized and in progress",
-      "state": "in-progress",
+      "title": "Owner approved D1-D11; Phase-1 governance graph built and committed (d0ce736) — T-872 in review",
+      "state": "delivered",
       "gate": {
         "id": "GATE-GRAPH-PHASE1",
         "status": "pass"
       },
-      "logic": "Six governance auditors mapped the approved standards, AIOS Governing Documents, DSH structure/agent loop, FlowGate gates/artifacts/validation and AIOS Kernel/Shell/containers/apps/agents/workers. Verdict: no FlowGate or approved-governance-org source ships a governance database or knowledge graph; a derived, rebuildable, read-mostly SQLite projection over the pinned systems of record is recommended. Peer review accepted the boundary and required six corrections: include AIOS enforcement evidence (containers, guard denials, review ledger/gate results, baseline/reference manifests) in v1; label FlowGate edges source-only or port/test on 0.4; settle HMAC key custody; ratified crosswalks + primary-source-per-concept standards ranking; fix governing-docs hygiene via amendment path; separate governance graph from RuleGraph. All 11 decisions are open in this artifact. No product code is committed. Owner direction 2026-12-30: FlowGate is source-only; the Container model completes the loop end-to-end; D10 is recorded as A (no FlowGate 0.4 port required for this path). Recorded: D10=A (FlowGate source-only; containers complete the loop; no FlowGate 0.4 port required for this path) and D11=A (ratified registry-hygiene amendment first). Owner approved the decisions 2026-12-30 (\"approved decisions\"): D1-D11 recorded as A; D10 (FlowGate source-only; containers complete loop) and D11 (registry-hygiene amendment first) recorded. Build T-872 authorized.",
-      "next": "Build schema v0 -> deterministic builder with enforcement-evidence family and DESIGN container-loop nodes -> parity run -> read-only CLI/MCP -> commit + fresh completed-work review; D11 registry-hygiene amendment tracked in T-873.",
+      "logic": "Six governance auditors mapped the approved standards, AIOS Governing Documents, DSH structure/agent loop, FlowGate gates/artifacts/validation and AIOS Kernel/Shell/containers/apps/agents/workers. Verdict: no FlowGate or approved-governance-org source ships a governance database or knowledge graph; a derived, rebuildable, read-mostly SQLite projection over the pinned systems of record is recommended. Peer review accepted the boundary and required six corrections: include AIOS enforcement evidence (containers, guard denials, review ledger/gate results, baseline/reference manifests) in v1; label FlowGate edges source-only or port/test on 0.4; settle HMAC key custody; ratified crosswalks + primary-source-per-concept standards ranking; fix governing-docs hygiene via amendment path; separate governance graph from RuleGraph. All 11 decisions are recorded as option A by the owner. Owner direction 2026-12-30: FlowGate is source-only; the Container model completes the loop end-to-end; D10 is recorded as A (no FlowGate 0.4 port required for this path). Recorded: D10=A (FlowGate source-only; containers complete the loop; no FlowGate 0.4 port required for this path) and D11=A (ratified registry-hygiene amendment first). Owner approved the decisions 2026-12-30 (\"approved decisions\"): D1-D11 recorded as A; D10 (FlowGate source-only; containers complete loop) and D11 (registry-hygiene amendment first) recorded. Build T-872 authorized and completed: commit d0ce736 adds settings/governance-graph.json, lib/governance-graph.js, scripts/governance-graph.mjs, research/governance-graph/engine-proof.mjs, test/governance-graph.test.mjs and docs/audits/aios-governance-graph-mvp-2026-12-30.md. Real build b_9fc404d5b44105ed from the pinned sources: 621 nodes, 1,422 edges, 10 sources, 1,429 evidence refs, 0 crosswalks; parity pass with 6/6 integrity checks and 16 recorded gaps; statuses VERIFIED 130 (pinned or observed, not conformance), UNVERIFIED 295, source-only 188, DESIGN 8. Tests 4/4 governance-graph and 304/304 repository suite; verify, plan-gate, security gate and update-artifact check pass. No key read, hmac_verified=0, no FlowGate live state, no board mirror, no external dependency. T-872 is in review for owner acceptance; fresh completed-work review is still required and the review-ledger still fails on 4 pre-existing T-866 items.",
+      "next": "Owner accepts T-872. Then: T-873 (D11 governing-docs registry-hygiene amendment) and rebuild with clean-source parity; evidence persistence (guard denials, ExecutionEvent, identities/delegation); Container service on the runtime; owner-gated HMAC live-state adapter; v1.5 DSH extractor and read-only MCP exposure. Fresh completed-work review at d0ce736 remains required; T-866 is not closed here.",
       "deliverables": [
         {
-          "path": "docs/audits/aios-governance-knowledge-graph-research-2026-12-30.md",
-          "kind": "design"
+          "path": "docs/audits/aios-governance-graph-mvp-2026-12-30.md",
+          "kind": "evidence"
         },
         {
-          "path": "docs/decisions/2026-12-30-governance-graph-phase1-proposal.md",
-          "kind": "design"
+          "path": "settings/governance-graph.json",
+          "kind": "implementation"
         },
         {
-          "path": "docs/audits/governance-graph/06-graph-database-support.md",
-          "kind": "design"
+          "path": "lib/governance-graph.js",
+          "kind": "implementation"
+        },
+        {
+          "path": "scripts/governance-graph.mjs",
+          "kind": "implementation"
+        },
+        {
+          "path": "research/governance-graph/engine-proof.mjs",
+          "kind": "evidence"
+        },
+        {
+          "path": "test/governance-graph.test.mjs",
+          "kind": "test"
+        },
+        {
+          "path": "docs/updates/2026-12-30-P-22-03.json",
+          "kind": "governance"
+        }
+      ],
+      "evidence": [
+        {
+          "gate": "GATE-GRAPH-PHASE1",
+          "command": "node --disable-warning=ExperimentalWarning scripts/governance-graph.mjs build --sources <pinned refs> --flowgate <pinned source> --storages <dsh storages> --db <dsh home>/aios/governance-graph.sqlite ; parity",
+          "result": "Build b_9fc404d5b44105ed: 621 nodes, 1422 edges, content_digest f9c55852bff79ccf1e49519915ec3511c06955edc97f9728f43a2d1f63d2fb73; parity result=pass, 6/6 integrity checks, 16 recorded gaps; deterministic across repeated builds."
+        },
+        {
+          "gate": "GATE-GRAPH-PHASE1",
+          "command": "node --disable-warning=ExperimentalWarning --test",
+          "result": "304 pass, 0 fail; includes test/governance-graph.test.mjs 4/4 and engine proof 5/5."
+        },
+        {
+          "gate": "GATE-GRAPH-PHASE1",
+          "source": "docs/audits/aios-governance-graph-mvp-2026-12-30.md",
+          "result": "Evidence record committed in d0ce736: approved decisions, build metadata, node/edge counts, parity checks, 16 gaps, engine proof, sample queries, limitations."
+        },
+        {
+          "gate": "GATE-GRAPH-PHASE1",
+          "command": "node scripts/verify.mjs ; node scripts/plan-gate.mjs ; node scripts/security-structure-check.mjs --gate",
+          "result": "verify PASS; plan-gate PASS (5 plans, 83 declared files); security gate 0 workspace-blocking (15 owner/host-blocked). update-artifact check PASS."
         }
       ]
     },
