@@ -2,7 +2,7 @@
   "name": "dsh-profile-aios-pilot",
   "private": true,
   "dependencies": {
-    "dsh-aios-artifact-inspector": "link:C:/Apps/ai-os-desktop-2027/pilot/dsh-aios-artifact-inspector"
+    "dsh-aios-artifact-inspector": "link:<workspace>/pilot/dsh-aios-artifact-inspector"
   },
   "dsh": {
     "profile": {

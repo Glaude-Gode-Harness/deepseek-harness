@@ -20,7 +20,7 @@
     "noSessionContent": "only numeric aggregates and model/preset labels are emitted; titles, prompts, messages, ids and raw cwd are never printed"
   },
   "dataQuality": {
-    "cacheDir": "C:\\Users\\jason\\.dsh\\storages\\session_projcache\\sessions",
+    "cacheDir": "<user-home>/.dsh/storages/session_projcache/sessions",
     "scannedAt": "2026-12-31T05:18:07.641Z",
     "cacheFilesTotal": 2435,
     "jsonFiles": 2433,

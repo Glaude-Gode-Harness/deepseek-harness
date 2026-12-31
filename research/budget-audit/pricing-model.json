@@ -1301,7 +1301,7 @@
   "citations": [
     {
       "claim": "FlowGate default token budgets 200k/600k/1.2M/2M",
-      "ref": "src/core/store/config.ts:55; .flowgate/config.yaml:14-18 (pinned C:/Users/jason/.dsh-pin-0.2.1/src/dsh-flowgate)"
+      "ref": "src/core/store/config.ts:55; .flowgate/config.yaml:14-18 (pinned <user-home>/.dsh-pin-0.2.1/src/dsh-flowgate)"
     },
     {
       "claim": "FlowGate counts all four buckets unweighted",

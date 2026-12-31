@@ -1,7 +1,7 @@
 {
   "schema": "aios.evidence-acknowledgements/1",
   "planId": "aios-plugin-distribution",
-  "recordedAt": "2026-12-31T07:28:46.602Z",
+  "recordedAt": "2026-12-31T07:45:17.630Z",
   "policy": "Changed files since design.baseCommit that are not declared in design.fileStructure must be acknowledged here. Only review/audit evidence under the review-evidence roots may be acknowledged as evidence. Owner-facing governance artifacts under docs/updates/ and docs/decisions/ are NOT evidence-only: they must be acknowledged with kind \"governance-artifact\", and each must be an owner-approved decision or be covered by the latest completed-work review pass. Code, tests, specs, plans, scripts, package/config and docs outside those roots must be declared in design.fileStructure instead of being acknowledged here.",
   "allowedEvidenceRoots": [
     ".review/",
@@ -735,6 +735,20 @@
       "action": "create",
       "reason": "Live screenshot after the 6e3869f restart: Watchdog window fills the desktop shell width with no embedded chat pane or chat split; T-866 artifact shows Accepted (remediate); footer Chat launcher present.",
       "acknowledgedIn": "docs/audits/aios-watchdog-content-first-restart-2026-12-30.json uiEvidence; docs/decisions/2026-12-30-watchdog-content-first.md"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-container-schema-engine-proof-2026-12-30.md",
+      "action": "create",
+      "reason": "REP-020 remediation evidence: authoritative JSON Schemas for aios.container/1, aios_containers document and connection OAuth/allowedTools, migration 0002 + rollback, node:sqlite engine proof output (32 schema cases, 13 runtime alignment checks, 9 SQL guard rejections, rollback to 0 tables), provenance and manifest integration.",
+      "acknowledgedIn": "docs/decisions/2026-12-30-container-first-class.md; plans/aios-plugin-distribution.plan.md §6/§21/§23; T-866; K-803"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-container-schema-gate-candidate-2026-12-30.json",
+      "action": "create",
+      "reason": "Candidate check list SCH-T866-01..08 and manifest handoff for the independent T-866 schemaGate review (author candidate; not the gate decision).",
+      "acknowledgedIn": "docs/audits/aios-container-schema-engine-proof-2026-12-30.md; T-866"
     }
   ],
   "governanceArtifactRoots": [

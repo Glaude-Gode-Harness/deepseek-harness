@@ -1,0 +1,580 @@
+{
+  "schema": 1,
+  "candidate": true,
+  "candidateId": "AIOS-SCHEMAGATE-T866-CANDIDATE-001",
+  "gate": "schemaGate",
+  "planId": "aios-plugin-distribution",
+  "taskId": "T-866",
+  "goalId": "G-199",
+  "finding": "REP-020",
+  "title": "T-866 / REP-020: Container, containers-document and OAuth connection schemas, migration 0002 and engine proof",
+  "preparedBy": "schema-author (author of the schema package; NOT the independent reviewer)",
+  "preparedAt": "2026-12-30",
+  "proposedRecordPath": ".review/gate-result-aios-plugin-distribution-schema-t866.json",
+  "independence": "This file is a candidate checklist and evidence package only. It is not a schemaGate pass. Only an independent reviewer (not schema-author, not the lead, not the author of the T-866 runtime change) may create the .review record with their own reviewer identity, checkedAt and decision. schema-author did not create or modify any file under .review/.",
+  "decision": "pending_independent_review",
+  "summary": "Adds authoritative JSON Schemas for the aios.container/1 record, the aios_containers single global document and the staged MCP connection OAuth/allowedTools slice; a real node:sqlite migration/rollback (0002_container_store) creating the derived projection tables container_records, container_documents and connection_records; a node:sqlite engine proof that builds fixtures with the runtime validators, validates 32 schema cases, round-trips the SQL rows and rolls back to zero tables; and 13 resolving provenance entries. The prior .review/gate-result-aios-plugin-distribution-schema.json is unchanged and predates T-866; the manifest schemaGate must point to a new independent record covering T-866.",
+  "schemaGateIndependenceRules": [
+    "The reviewer must not be schema-author or the lead.",
+    "The candidate decision stays pending until the independent reviewer independently re-runs the commands and audits the files; do not copy this candidate to .review/ as a pass.",
+    "The new record must carry reviewer, checkedAt (YYYY-MM-DD) and decision pass|fail; plan-gate validateGateRecord requires an existing resultPath whose recorded decision is passing.",
+    "The prior .review/gate-result-aios-plugin-distribution-schema.json remains immutable Phase 1 evidence; it is not rewritten or superseded."
+  ],
+  "artifacts": [
+    {
+      "path": "spec/schemas/aios-plugin-distribution/container-record.schema.json",
+      "action": "create",
+      "sha256": "52af7427d85e16de5c42e129a82a741fc7f1dafe082b5972b5f7872a0e0d8011"
+    },
+    {
+      "path": "spec/schemas/aios-plugin-distribution/containers-document.schema.json",
+      "action": "create",
+      "sha256": "90ec88ffd016b256d642e697f762d87c926ce0a039e867000cb9aadbbd848423"
+    },
+    {
+      "path": "spec/schemas/aios-plugin-distribution/connection-oauth.schema.json",
+      "action": "create",
+      "sha256": "414090c7bdedcebe8ab4910454bf1799a7a8f007e4471ea6be845adfda06c133"
+    },
+    {
+      "path": "spec/schemas/aios-plugin-distribution/migrations/0002_container_store.sql",
+      "action": "create",
+      "sha256": "b26cc6b56afb66c4e1889bbcb5155a10b49c6c0d61999df6b613e180509531c8"
+    },
+    {
+      "path": "spec/schemas/aios-plugin-distribution/migrations/0002_container_store.rollback.sql",
+      "action": "create",
+      "sha256": "7078e456e784df1868276c33019e2e08f5915ff48b5256d5c5676a2d4b679788"
+    },
+    {
+      "path": "research/aios-plugin-distribution/engine-proof-containers.mjs",
+      "action": "create",
+      "sha256": "520fb1cec98ac1e4564a50377e53fe5332081053f155c2a4ea77c4d4f7ad85de"
+    },
+    {
+      "path": "research/aios-plugin-distribution/provenance.json",
+      "action": "modify",
+      "sha256": "53e6e6627264e1dd3933772f8c0220d7fab4c8b7353a4156411138d910e8fa00"
+    },
+    {
+      "path": "research/aios-plugin-distribution/research.md",
+      "action": "modify",
+      "sha256": "fb2f80f3febf593e9d8d099a08d1de2a3c13475a581cbdd1eaf047695f5d9c1d"
+    },
+    {
+      "path": "research/aios-plugin-distribution/03-specs/schemas/README.md",
+      "action": "modify",
+      "sha256": "4e177520d3ff2a7bbe997750ba2de17cd5981fc54f39e6af789e2f2d36221c65"
+    },
+    {
+      "path": "docs/audits/aios-container-schema-engine-proof-2026-12-30.md",
+      "action": "create"
+    }
+  ],
+  "suggestedChecks": [
+    {
+      "id": "SCH-T866-01",
+      "status": "evidence_ready_for_reviewer",
+      "title": "Three new JSON Schema 2020-12 documents are valid, compile and validate runtime-built shapes",
+      "summary": "container-record.schema.json, containers-document.schema.json and connection-oauth.schema.json each declare $schema 2020-12, a unique $id, a title, closed objects and PROV $comment ids. containers-document.schema.json references container-record.schema.json by relative URI; the reviewer should load the record schema first (Ajv addSchema or preload by $id). The author's dependency-free subset validator fails closed on unknown keywords and passes 32 cases (7 positive, 25 negative).",
+      "evidence": [
+        "spec/schemas/aios-plugin-distribution/container-record.schema.json; containers-document.schema.json; connection-oauth.schema.json",
+        "node research/aios-plugin-distribution/engine-proof-containers.mjs -> schemaValidation.cases 32, positive 7/7, negative 25/25 (true negatives after the mutate helper returns a mutated copy)",
+        "PROV $comment ids in all three schemas resolve in research/aios-plugin-distribution/provenance.json (45 entries)",
+        "engine-proof-containers.mjs validator throws on any keyword outside its implemented subset; cross-file $ref resolves by basename or $id"
+      ],
+      "reviewerShould": "Independently compile the three schemas with Ajv 2020-12 (loading container-record.schema.json first), re-run the proof, and confirm no unknown keyword is silently ignored."
+    },
+    {
+      "id": "SCH-T866-02",
+      "status": "evidence_ready_for_reviewer",
+      "title": "ContainerRecord schema matches lib/containers.js normalizeContainerRecord field-for-field",
+      "summary": "14 required top-level properties equal the normalizer's returned keys; closed objects; id ^cnt_[a-f0-9]{8,32}$, revision >= 1, owner/sessionId/principalId/role patterns, status active|paused|closed, mode developer|player, name 1-120, key 0-500, Watchdog tool-pattern grammar, connection-name grammar, appId grammar, groupId grp_ pattern; worker attachments require parentSessionId, session attachments forbid it; access grants require principalId|role|groupId plus level use|manage; resources.repo requires at least one of cwd/root/remote.",
+      "evidence": [
+        "lib/containers.js:23-35,48-53,77-303,323-356 (normalizeContainerRecord and helpers)",
+        "container-record.schema.json required/properties/$defs.toolPattern/if-then-else on attachments.sessions",
+        "Proof runtimeAlignment 13/13: runtime round-trip, invalid status/worker-parent/defaultContainerId/version rejected; schema negative cases cover status, schema const, revision 0, id, unknown property, missing worker parent, session carrying parent, bad tool pattern, bad server name, grant without principal, docs:null positive"
+      ],
+      "reviewerShould": "Spot-check the schema against normalizeContainerRecord and add any missing validators; independently verify that all bounds/patterns are present and not weaker than the normalizer."
+    },
+    {
+      "id": "SCH-T866-03",
+      "status": "evidence_ready_for_reviewer",
+      "title": "ContainersDocument schema matches validateContainersDocument and the delivered storage contract",
+      "summary": "version const 1, revision >= 0, containers is an id-keyed map whose additionalProperties is the record schema (not an array; matches lib/containers.js:337-344 and spec/desktop-shell-api.json shellExperience.containers.storage), defaultContainerId is null or cnt_ id, roleGrants requires the admin and user defaults and each roleGrant is closed {tools: null|pattern[], connections: null|pattern[]}. Cross-key rules (defaultContainerId resolves to a stored container; one container per session; closed container accepts no sessions) are runtime-enforced and the proof asserts the defaultContainerId rejection.",
+      "evidence": [
+        "lib/containers.js:323-356; index.js:1163-1181 (storage schema parse/safeParse)",
+        "containers-document.schema.json properties/required/$defs.roleGrant",
+        "engine-proof-containers.mjs runtime check 'container document defaultContainerId must reference a stored container' passes; schema cases: document version 2, invalid container value, missing roleGrants.user, bad defaultContainerId rejected"
+      ],
+      "reviewerShould": "Confirm the map-vs-array shape is intentional and documented (it matches the validator and contract prose); confirm the schema's required admin/user roleGrants matches the normalizer's DEFAULT_ROLE_GRANTS fill-in."
+    },
+    {
+      "id": "SCH-T866-04",
+      "status": "evidence_ready_for_reviewer",
+      "title": "ConnectionOAuth schema matches index.js normalizeStoredConnection / validateConnectionDocument",
+      "summary": "12 normalized keys required and closed; transport streamable-http|stdio; stdio forces auth none, empty url, non-empty command, null tokenRef, null oauth; streamable-http forces empty command/args/cwd and http(s) url; auth none|token|oauth with tokenRef required only for auth=token and oauth required only for auth=oauth; oauth {credentialKey ^mcp-client/[A-Za-z0-9._/-]{1,160}$, clientId null|1-200, scope null|1-500}; allowedTools null|array(max 200, unique) of Watchdog tool patterns. The schema is structural; normalizeStoredConnection additionally rejects malformed URLs, userinfo, query strings and fragments, which the proof exercises as runtime rejections.",
+      "evidence": [
+        "index.js:502-622,636-658 (normalizeConnectionToolScope, normalizeStoredConnection, validateConnectionDocument, connectionToMcpEntry)",
+        "connection-oauth.schema.json properties/$defs.oauth/allOf conditionals",
+        "engine-proof-containers.mjs: 3 runtime-built positive connections (OAuth, token, stdio), 25 negative schema cases including OAuth on stdio, non-mcp-client credentialKey, token without tokenRef, OAuth without oauth, non-oauth tokenRef, bad allowedTools pattern, headers property, streamable-http command, stdio url, empty clientId; 8 runtime rejection checks"
+      ],
+      "reviewerShould": "Confirm no credential value field is accepted (headers/Authorization/token value are rejected; only tokenRef and oauth.credentialKey references), and that the README/evidence states the runtime policy layer is stricter for URLs."
+    },
+    {
+      "id": "SCH-T866-05",
+      "status": "evidence_ready_for_reviewer",
+      "title": "Migration 0002 creates the schemaRefs entities' tables with field-consistent columns, CHECKs, FK and rollback",
+      "summary": "container_records (14 columns, PK container_id, schema/revision/status/mode CHECKs, 2 indexes), container_documents (5 columns, singleton domain CHECK, version/revision CHECKs, FK default_container_id -> container_records(container_id) ON DELETE SET NULL), connection_records (14 columns, PK connection_name, transport/auth/enabled CHECKs, auth-oauth-tokenRef consistency CHECKs, 2 indexes). Column mapping covers every schema field (nested objects/arrays as canonical JSON text). Rollback drops connection_records, container_documents, container_records in dependency order.",
+      "evidence": [
+        "spec/schemas/aios-plugin-distribution/migrations/0002_container_store.sql; 0002_container_store.rollback.sql",
+        "engine-proof-containers.mjs counts: container_records 1, container_documents 1, connection_records 3; sqlGuardChecks attempted 9 rejected 9; foreignKeyViolations 0; tablesAfterRollback0002 2; tablesAfterRollback 0",
+        "Ad-hoc node:sqlite inspection: tables after 0001+0002 = inventory_items, gate_runs, container_records, container_documents, connection_records; explicit indexes include idx_container_records_status, idx_container_records_owner, idx_connection_records_auth, idx_connection_records_transport plus one implicit PK autoindex per TEXT PK table"
+      ],
+      "reviewerShould": "Independently inspect sqlite_master on the real engine, confirm every schema field maps to a column/JSON column and every CHECK matches the schema enum/constraint, and verify rollback order."
+    },
+    {
+      "id": "SCH-T866-06",
+      "status": "evidence_ready_for_reviewer",
+      "title": "engine-proof-containers.mjs runs on the real node:sqlite engine and exits 0 with deterministic evidence",
+      "summary": "Applies 0001 and 0002 with PRAGMA foreign_keys=ON in memory; inserts 1 inventory, 1 gate run, 1 runtime-built container, 1 document and 3 runtime-built connections; reads back and rebuilds the document/records; re-validates them against the schemas; rejects 9 bad SQL rows; confirms 0 FK violations; rolls back 0002 then 0001 to 0 tables. Single-line deterministic JSON output; no writes, network or dependencies; no host paths. Node v24.6.0.",
+      "evidence": [
+        "research/aios-plugin-distribution/engine-proof-containers.mjs",
+        "node research/aios-plugin-distribution/engine-proof-containers.mjs -> {\"forward\":true,\"engine\":\"node:sqlite\",\"migrations\":[\"0001_plugin_gate_ledger.sql\",\"0002_container_store.sql\"],\"counts\":{\"inventory_items\":1,\"gate_runs\":1,\"container_records\":1,\"container_documents\":1,\"connection_records\":3},\"schemaValidation\":{\"cases\":32,\"positive\":7,\"positivePassed\":7,\"negative\":25,\"negativeRejected\":25},\"runtimeAlignment\":{\"checks\":13,\"passed\":13},\"roundTrip\":{\"containerRecord\":true,\"containersDocument\":true,\"connectionRecords\":3},\"sqlGuardChecks\":{\"attempted\":9,\"rejected\":9},\"foreignKeyViolations\":0,\"tablesAfterRollback0002\":2,\"tablesAfterRollback\":0,\"exitCode\":0} (exit 0)",
+        "node research/aios-plugin-distribution/engine-proof.mjs -> existing C-03 output unchanged, exit 0",
+        "node --check research/aios-plugin-distribution/engine-proof-containers.mjs -> exit 0"
+      ],
+      "reviewerShould": "Re-run both proofs independently; confirm the output matches the manifest engineEvidence string that plan-remediator records."
+    },
+    {
+      "id": "SCH-T866-07",
+      "status": "evidence_ready_for_reviewer",
+      "title": "Provenance entries resolve from schemas, SQL and schemaRefs; research index/derivation map updated; no host paths",
+      "summary": "provenance.json grows from 32 to 45 entries and 6 to 9 sources. Three new sources (SRC-CONTAINER-MODEL lib/containers.js, SRC-CONNECTION-VALIDATOR index.js, SRC-CONTAINER-CONTRACT spec/desktop-shell-api.json) and 13 VERIFIED entries (ENT-CONTAINER, ENT-CONTAINERS-DOC, ENT-CONNECTION-OAUTH; FLD-CONTAINER-ID/-STATUS/-POLICY/-BINDINGS/-ATTACHMENTS/-GRANTS, FLD-CONTAINERS-REVISION, FLD-CONTAINER-ROLE-GRANTS, FLD-CONNECTION-OAUTH, FLD-CONNECTION-ALLOWED-TOOLS) each carry sourceRef, locator and evidenceRef. All schema $comment PROV ids and SQL @prov tokens resolve; no new/modified file contains an absolute host path.",
+      "evidence": [
+        "research/aios-plugin-distribution/provenance.json entries 45, sources 9; all 13 new ids present; 0 unresolved PROV/@prov tokens; 0 entity problems",
+        "research/aios-plugin-distribution/research.md and 03-specs/schemas/README.md list the new contracts, table(s), entries and proof",
+        "host-path scan of the six new spec/research files, provenance.json, research.md, README.md, this candidate and the evidence report: 0 hits",
+        "node scripts/plan-gate.mjs (pre-integration) -> PASS, aios line reports 45 provenance entries and 0 unverified entries"
+      ],
+      "reviewerShould": "Re-run the token resolution and host-path scan; confirm each new entry's locator/evidenceRef actually supports its claim (especially the line references in lib/containers.js and index.js)."
+    },
+    {
+      "id": "SCH-T866-08",
+      "status": "pending_integration_then_review",
+      "title": "Manifest and plan integration: schemaRefs, fileStructure, moduleMap, apiDocs and plan references",
+      "summary": "After plan-remediator applies manifestHandoff below and the plan references every new path, plan-gate must pass with 5 entity schemas and 2 migrations, 0002's tables covered, engineEvidence quoting the proof output, and schemaGate pointing at the independent T-866 record (or honest MISSING until that record exists). This check is pending because plans/ is owned by plan-remediator and schema-author did not edit it.",
+      "evidence": [
+        "manifestHandoff.schemaRefs: 3 new entities, 0002 migration entry, schemaGate guidance",
+        "manifestHandoff.fileStructure: 6 create rows + 1 new modify row (README) + 2 existing modify responsibility updates + optional .review record create row",
+        "manifestHandoff.planReferenceRequirements: every path plan-gate requires the plan to mention",
+        "Expected post-integration plan-gate line: 5 entity schema(s), 2 migration(s) represented in schemaRefs, updated fileStructure count, citation incl. the new proof, schemaGate pass only after the independent record exists"
+      ],
+      "reviewerShould": "Verify the integrated worktree: node scripts/plan-gate.mjs exit 0; schemaRefs entities/migrations resolve; each entity's tables are CREATE TABLE in a referenced migration; plan references each schema/migration/fileStructure path; schemaGate points to the new passing record when it exists."
+    }
+  ],
+  "verifiedCommands": [
+    {
+      "command": "node --check research/aios-plugin-distribution/engine-proof-containers.mjs",
+      "exitCode": 0,
+      "output": "(no output)"
+    },
+    {
+      "command": "node research/aios-plugin-distribution/engine-proof-containers.mjs",
+      "exitCode": 0,
+      "output": "{\"forward\":true,\"engine\":\"node:sqlite\",\"migrations\":[\"0001_plugin_gate_ledger.sql\",\"0002_container_store.sql\"],\"counts\":{\"inventory_items\":1,\"gate_runs\":1,\"container_records\":1,\"container_documents\":1,\"connection_records\":3},\"schemaValidation\":{\"cases\":32,\"positive\":7,\"positivePassed\":7,\"negative\":25,\"negativeRejected\":25},\"runtimeAlignment\":{\"checks\":13,\"passed\":13},\"roundTrip\":{\"containerRecord\":true,\"containersDocument\":true,\"connectionRecords\":3},\"sqlGuardChecks\":{\"attempted\":9,\"rejected\":9},\"foreignKeyViolations\":0,\"tablesAfterRollback0002\":2,\"tablesAfterRollback\":0,\"exitCode\":0}"
+    },
+    {
+      "command": "node research/aios-plugin-distribution/engine-proof.mjs",
+      "exitCode": 0,
+      "output": "{\"forward\":true,\"counts\":{\"inventory_items\":1,\"gate_runs\":1},\"tablesAfterRollback\":0,\"exitCode\":0}"
+    },
+    {
+      "command": "node -e JSON.parse(fs.readFileSync(<file>)) for the three new schemas, provenance.json and the current manifest",
+      "exitCode": 0,
+      "output": "all valid JSON"
+    },
+    {
+      "command": "node scripts/plan-gate.mjs (pre-integration tree)",
+      "exitCode": 0,
+      "output": "PASS: plan manifest gate — 5 plans validated; aios-plugin-distribution PASS with 45 provenance entries, 2 entity schemas, 122 files in structure, 0 unverified provenance entries"
+    }
+  ],
+  "manifestHandoff": {
+    "note": "schemaRefs below is the full replacement object (existing entries copied verbatim from the base manifest, then the three new entities and the 0002 migration appended). Until the independent T-866 record exists, the manifest must not claim T-866 schemaGate pass: either set schemaGate.decision MISSING or retain the Phase 1 record with an explicit note that T-866 coverage is open pending .review/gate-result-aios-plugin-distribution-schema-t866.json (the in-progress plan-remediator integration uses the latter; either is honest). Once the independent reviewer records pass, replace schemaGate with schemaGateTemplate (reviewer and checkedAt copied from the new record). fileStructure.addRows/moduleMap.addRow/apiDocs.addEntries are additive; updateRows amend existing fileStructure entries. As observed during concurrent integration, plan-remediator added the three entities, the 0002 migration, the fileStructure rows for the six new spec/research files plus the README modify row, moduleMap rows and five apiDocs contract entries; the two docs/audits files and the .review/gate-result-aios-plugin-distribution-schema-t866.json row were not yet declared and plan Markdown references were still being authored.",
+    "schemaRefs": {
+      "entities": [
+        {
+          "name": "InventoryRecord",
+          "jsonSchema": "spec/schemas/aios-plugin-distribution/inventory-record.schema.json",
+          "tables": [
+            "inventory_items"
+          ],
+          "researchEntries": [
+            "ENT-INVENTORY",
+            "FLD-INVENTORY-ID",
+            "FLD-INVENTORY-KIND",
+            "FLD-INVENTORY-TARGET"
+          ]
+        },
+        {
+          "name": "GateRun",
+          "jsonSchema": "spec/schemas/aios-plugin-distribution/gate-run.schema.json",
+          "tables": [
+            "gate_runs"
+          ],
+          "researchEntries": [
+            "ENT-GATE",
+            "FLD-GATE-RESULT",
+            "FLD-GATE-DIGEST"
+          ]
+        },
+        {
+          "name": "ContainerRecord",
+          "jsonSchema": "spec/schemas/aios-plugin-distribution/container-record.schema.json",
+          "tables": [
+            "container_records"
+          ],
+          "researchEntries": [
+            "ENT-CONTAINER",
+            "FLD-CONTAINER-ID",
+            "FLD-CONTAINER-STATUS",
+            "FLD-CONTAINER-POLICY",
+            "FLD-CONTAINER-BINDINGS",
+            "FLD-CONTAINER-ATTACHMENTS",
+            "FLD-CONTAINER-GRANTS"
+          ]
+        },
+        {
+          "name": "ContainersDocument",
+          "jsonSchema": "spec/schemas/aios-plugin-distribution/containers-document.schema.json",
+          "tables": [
+            "container_documents"
+          ],
+          "researchEntries": [
+            "ENT-CONTAINERS-DOC",
+            "FLD-CONTAINERS-REVISION",
+            "FLD-CONTAINER-ROLE-GRANTS"
+          ]
+        },
+        {
+          "name": "ConnectionOAuth",
+          "jsonSchema": "spec/schemas/aios-plugin-distribution/connection-oauth.schema.json",
+          "tables": [
+            "connection_records"
+          ],
+          "researchEntries": [
+            "ENT-CONNECTION-OAUTH",
+            "FLD-CONNECTION-OAUTH",
+            "FLD-CONNECTION-ALLOWED-TOOLS"
+          ]
+        }
+      ],
+      "migrations": [
+        {
+          "path": "spec/schemas/aios-plugin-distribution/migrations/0001_plugin_gate_ledger.sql",
+          "rollbackPath": "spec/schemas/aios-plugin-distribution/migrations/0001_plugin_gate_ledger.rollback.sql",
+          "engine": "node:sqlite (Node v24.6.0; local derived gate ledger)",
+          "engineEvidence": "node research/aios-plugin-distribution/engine-proof.mjs -> {\"forward\":true,\"counts\":{\"inventory_items\":1,\"gate_runs\":1},\"tablesAfterRollback\":0,\"exitCode\":0} (citation C-03; real node:sqlite engine on Node v24.6.0)",
+          "researchEntries": [
+            "ENT-INVENTORY",
+            "ENT-GATE",
+            "FLD-INVENTORY-ID",
+            "FLD-INVENTORY-KIND",
+            "FLD-INVENTORY-TARGET",
+            "FLD-GATE-RESULT",
+            "FLD-GATE-DIGEST"
+          ]
+        },
+        {
+          "path": "spec/schemas/aios-plugin-distribution/migrations/0002_container_store.sql",
+          "rollbackPath": "spec/schemas/aios-plugin-distribution/migrations/0002_container_store.rollback.sql",
+          "engine": "node:sqlite (Node v24.6.0; local derived container and staged-connection projection)",
+          "engineEvidence": "node research/aios-plugin-distribution/engine-proof-containers.mjs -> {\"forward\":true,\"engine\":\"node:sqlite\",\"migrations\":[\"0001_plugin_gate_ledger.sql\",\"0002_container_store.sql\"],\"counts\":{\"inventory_items\":1,\"gate_runs\":1,\"container_records\":1,\"container_documents\":1,\"connection_records\":3},\"schemaValidation\":{\"cases\":32,\"positive\":7,\"positivePassed\":7,\"negative\":25,\"negativeRejected\":25},\"runtimeAlignment\":{\"checks\":13,\"passed\":13},\"roundTrip\":{\"containerRecord\":true,\"containersDocument\":true,\"connectionRecords\":3},\"sqlGuardChecks\":{\"attempted\":9,\"rejected\":9},\"foreignKeyViolations\":0,\"tablesAfterRollback0002\":2,\"tablesAfterRollback\":0,\"exitCode\":0} (real node:sqlite engine on Node v24.6.0; rollback 0002 then 0001 leaves 0 application tables)",
+          "researchEntries": [
+            "ENT-CONTAINER",
+            "ENT-CONTAINERS-DOC",
+            "ENT-CONNECTION-OAUTH",
+            "FLD-CONTAINER-ID",
+            "FLD-CONTAINER-STATUS",
+            "FLD-CONTAINER-POLICY",
+            "FLD-CONTAINER-BINDINGS",
+            "FLD-CONTAINER-ATTACHMENTS",
+            "FLD-CONTAINER-GRANTS",
+            "FLD-CONTAINERS-REVISION",
+            "FLD-CONTAINER-ROLE-GRANTS",
+            "FLD-CONNECTION-OAUTH",
+            "FLD-CONNECTION-ALLOWED-TOOLS"
+          ]
+        }
+      ],
+      "schemaGate": {
+        "decision": "MISSING",
+        "note": "T-866 schemaGate is open until an independent schema-gate reviewer creates .review/gate-result-aios-plugin-distribution-schema-t866.json with a passing decision. The Phase 1 record .review/gate-result-aios-plugin-distribution-schema.json predates T-866 and is not T-866 coverage; do not cite it as T-866 schemaGate pass. Acceptable honest states until the new record exists: decision MISSING, or keeping the Phase 1 record with an explicit note that T-866 coverage is open (the in-progress manifest uses the latter). After the independent review completes, replace this object with schemaGateTemplate (reviewer and checkedAt copied from the new record)."
+      }
+    },
+    "schemaGateTemplate": {
+      "decision": "pass",
+      "reviewer": "<independent schema-gate reviewer identity from .review/gate-result-aios-plugin-distribution-schema-t866.json; not schema-author or lead>",
+      "checkedAt": "<YYYY-MM-DD from the independent record>",
+      "resultPath": ".review/gate-result-aios-plugin-distribution-schema-t866.json",
+      "note": "Independent T-866 schemaGate review recorded pass for the aios.container/1, aios_containers and connection OAuth/allowedTools schemas, migration 0002 and engine proof; supplements and does not replace the Phase 1 schemaGate record .review/gate-result-aios-plugin-distribution-schema.json. r5 does not close this gate."
+    },
+    "apiDocs": {
+      "addEntries": [
+        {
+          "title": "Container record schema (aios.container/1)",
+          "kind": "contract",
+          "path": "spec/schemas/aios-plugin-distribution/container-record.schema.json",
+          "version": "1",
+          "versionPin": "JSON Schema 2020-12; aios.container/1 normalized record",
+          "status": "VERIFIED",
+          "retrievedAt": "2026-12-30",
+          "capabilityIds": [
+            "ENT-CONTAINER",
+            "FLD-CONTAINER-ID",
+            "FLD-CONTAINER-STATUS",
+            "FLD-CONTAINER-POLICY",
+            "FLD-CONTAINER-BINDINGS",
+            "FLD-CONTAINER-ATTACHMENTS",
+            "FLD-CONTAINER-GRANTS"
+          ],
+          "section": "identity, lifecycle status/mode, resources, policy, access grants, attachments"
+        },
+        {
+          "title": "Containers document schema (aios_containers)",
+          "kind": "contract",
+          "path": "spec/schemas/aios-plugin-distribution/containers-document.schema.json",
+          "version": "1",
+          "versionPin": "JSON Schema 2020-12; aios_containers single global document",
+          "status": "VERIFIED",
+          "retrievedAt": "2026-12-30",
+          "capabilityIds": [
+            "ENT-CONTAINERS-DOC",
+            "FLD-CONTAINERS-REVISION",
+            "FLD-CONTAINER-ROLE-GRANTS"
+          ],
+          "section": "version, revision, containers map (record $ref), defaultContainerId, roleGrants"
+        },
+        {
+          "title": "Connection OAuth and allowedTools schema",
+          "kind": "contract",
+          "path": "spec/schemas/aios-plugin-distribution/connection-oauth.schema.json",
+          "version": "1",
+          "versionPin": "JSON Schema 2020-12; staged MCP connection OAuth/allowedTools slice",
+          "status": "VERIFIED",
+          "retrievedAt": "2026-12-30",
+          "capabilityIds": [
+            "ENT-CONNECTION-OAUTH",
+            "FLD-CONNECTION-OAUTH",
+            "FLD-CONNECTION-ALLOWED-TOOLS"
+          ],
+          "section": "transport, auth, tokenRef, oauth {credentialKey, clientId, scope}, allowedTools"
+        },
+        {
+          "title": "Container store migration",
+          "kind": "contract",
+          "path": "spec/schemas/aios-plugin-distribution/migrations/0002_container_store.sql",
+          "version": "0002",
+          "versionPin": "SQLite forward migration",
+          "status": "VERIFIED",
+          "retrievedAt": "2026-12-30",
+          "capabilityIds": [
+            "ENT-CONTAINER",
+            "ENT-CONTAINERS-DOC",
+            "ENT-CONNECTION-OAUTH"
+          ],
+          "section": "container_records, container_documents and connection_records derived projection tables"
+        },
+        {
+          "title": "Container store rollback",
+          "kind": "contract",
+          "path": "spec/schemas/aios-plugin-distribution/migrations/0002_container_store.rollback.sql",
+          "version": "0002",
+          "versionPin": "SQLite rollback migration",
+          "status": "VERIFIED",
+          "retrievedAt": "2026-12-30",
+          "capabilityIds": [
+            "ENT-CONTAINER",
+            "ENT-CONTAINERS-DOC",
+            "ENT-CONNECTION-OAUTH"
+          ],
+          "section": "drop connection_records, container_documents and container_records"
+        }
+      ],
+      "planReferenceNote": "If these apiDocs contract entries are added, plan-gate validateApiDocs requires the plan to reference each contract path or title."
+    },
+    "validationCommands": {
+      "recommendedAdd": [
+        "node research/aios-plugin-distribution/engine-proof-containers.mjs"
+      ],
+      "note": "Add to validationMethod.commands and completionValidation.commands (and update any plan counts/citation rows) so the T-866 schema engine proof is part of the declared verification set. Not strictly required by validateSchemaRefs."
+    },
+    "fileStructure": {
+      "addRows": [
+        {
+          "path": "spec/schemas/aios-plugin-distribution/container-record.schema.json",
+          "action": "create",
+          "responsibility": "T-866/REP-020 authoritative aios.container/1 record JSON Schema: identity, lifecycle status/mode, resources, policy, access grants, session/worker/app attachments",
+          "requirements": [
+            "REQ-011",
+            "REQ-012",
+            "REQ-013"
+          ]
+        },
+        {
+          "path": "spec/schemas/aios-plugin-distribution/containers-document.schema.json",
+          "action": "create",
+          "responsibility": "T-866/REP-020 aios_containers single-document JSON Schema: version/revision, containers map referencing the record schema, defaultContainerId, roleGrants",
+          "requirements": [
+            "REQ-011",
+            "REQ-012",
+            "REQ-013"
+          ]
+        },
+        {
+          "path": "spec/schemas/aios-plugin-distribution/connection-oauth.schema.json",
+          "action": "create",
+          "responsibility": "T-866/REP-020 staged MCP connection OAuth credential-reference and allowedTools JSON Schema derived from index.js normalizeStoredConnection",
+          "requirements": [
+            "REQ-011",
+            "REQ-012",
+            "REQ-013"
+          ]
+        },
+        {
+          "path": "spec/schemas/aios-plugin-distribution/migrations/0002_container_store.sql",
+          "action": "create",
+          "responsibility": "T-866/REP-020 derived local SQLite projection tables container_records, container_documents and connection_records with CHECK/FK guards (rebuildable cache, not authority)",
+          "requirements": [
+            "REQ-011",
+            "REQ-012",
+            "REQ-013"
+          ]
+        },
+        {
+          "path": "spec/schemas/aios-plugin-distribution/migrations/0002_container_store.rollback.sql",
+          "action": "create",
+          "responsibility": "T-866/REP-020 rollback dropping connection_records, container_documents and container_records in dependency order",
+          "requirements": [
+            "REQ-011",
+            "REQ-012",
+            "REQ-013"
+          ]
+        },
+        {
+          "path": "research/aios-plugin-distribution/engine-proof-containers.mjs",
+          "action": "create",
+          "responsibility": "T-866/REP-020 node:sqlite engine proof: runtime-built Container/OAuth fixtures, JSON Schema validation, 0002 forward/insert/read-back, SQL guard rejection and clean rollback",
+          "requirements": [
+            "REQ-011",
+            "REQ-012",
+            "REQ-013"
+          ]
+        },
+        {
+          "path": "research/aios-plugin-distribution/03-specs/schemas/README.md",
+          "action": "modify",
+          "responsibility": "Schema derivation map updated with the three T-866 schemas, migration 0002 and Container/OAuth provenance entries",
+          "requirements": [
+            "REQ-011",
+            "REQ-012",
+            "REQ-013"
+          ]
+        },
+        {
+          "path": "docs/audits/aios-container-schema-engine-proof-2026-12-30.md",
+          "action": "create",
+          "responsibility": "T-866/REP-020 evidence report: schemas, runtime alignment, 0002 migration/rollback, engine proof command/output, provenance and manifest handoff",
+          "requirements": [
+            "REQ-012",
+            "REQ-013"
+          ]
+        },
+        {
+          "path": "docs/audits/aios-container-schema-gate-candidate-2026-12-30.json",
+          "action": "create",
+          "responsibility": "Candidate T-866 schemaGate checklist/evidence and manifest handoff for the independent schema-gate reviewer (not a gate record)",
+          "requirements": [
+            "EVIDENCE"
+          ]
+        },
+        {
+          "path": ".review/gate-result-aios-plugin-distribution-schema-t866.json",
+          "action": "create",
+          "responsibility": "Independent T-866 schemaGate review result (created by the independent schema-gate reviewer after review; not by schema-author or lead)",
+          "requirements": [
+            "EVIDENCE"
+          ]
+        }
+      ],
+      "updateRows": [
+        {
+          "path": "research/aios-plugin-distribution/provenance.json",
+          "action": "modify",
+          "responsibility": "Research provenance register for the aios-plugin-distribution slice, updated with governance source pins and the T-866 Container/OAuth schema sources and entries (ENT-CONTAINER, ENT-CONTAINERS-DOC, ENT-CONNECTION-OAUTH, FLD-CONTAINER-*, FLD-CONNECTION-*); plan research artifact",
+          "requirements": [
+            "REQ-001",
+            "REQ-002",
+            "REQ-011"
+          ]
+        },
+        {
+          "path": "research/aios-plugin-distribution/research.md",
+          "action": "modify",
+          "responsibility": "Research bundle status and artefact/evidence index updated with the T-866 Container/OAuth schema package and proof",
+          "requirements": [
+            "REQ-001",
+            "REQ-002",
+            "REQ-012"
+          ]
+        }
+      ],
+      "note": "All create paths are absent at base 4944dbf and all modify paths exist at base 4944dbf (checked with git cat-file). The .review record row must only be added once the independent reviewer creates it; plan-gate base-relative create validation passes because it is absent at base. If the review ledger acknowledges the two docs/audits files as evidence instead, declare them in .review/evidence-acknowledgements.json rather than fileStructure; the lead/plan-remediator decides."
+    },
+    "moduleMap": {
+      "addRow": {
+        "module": "research/aios-plugin-distribution/engine-proof-containers.mjs",
+        "responsibility": "T-866/REP-020 node:sqlite engine proof: runtime-built Container/OAuth fixtures, JSON Schema validation, 0002 forward/insert/read-back, SQL guard rejection and rollback",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ],
+        "dependsOn": [
+          "spec/schemas/aios-plugin-distribution/container-record.schema.json",
+          "spec/schemas/aios-plugin-distribution/containers-document.schema.json",
+          "spec/schemas/aios-plugin-distribution/connection-oauth.schema.json",
+          "spec/schemas/aios-plugin-distribution/migrations/0002_container_store.sql",
+          "spec/schemas/aios-plugin-distribution/migrations/0002_container_store.rollback.sql",
+          "lib/containers.js",
+          "index.js",
+          "research/aios-plugin-distribution/provenance.json"
+        ]
+      },
+      "note": "Optional: existing engine-proof.mjs and the schema files are not moduleMap entries today. If added, the plan must reference the module path and the row's requirements must appear in the plan (they do: REQ-011/REQ-012/REQ-013)."
+    },
+    "planReferenceRequirements": [
+      "spec/schemas/aios-plugin-distribution/container-record.schema.json",
+      "spec/schemas/aios-plugin-distribution/containers-document.schema.json",
+      "spec/schemas/aios-plugin-distribution/connection-oauth.schema.json",
+      "spec/schemas/aios-plugin-distribution/migrations/0002_container_store.sql",
+      "spec/schemas/aios-plugin-distribution/migrations/0002_container_store.rollback.sql",
+      "research/aios-plugin-distribution/engine-proof-containers.mjs",
+      "research/aios-plugin-distribution/03-specs/schemas/README.md",
+      "docs/audits/aios-container-schema-engine-proof-2026-12-30.md",
+      "docs/audits/aios-container-schema-gate-candidate-2026-12-30.json",
+      ".review/gate-result-aios-plugin-distribution-schema-t866.json",
+      "research/aios-plugin-distribution/provenance.json",
+      "research/aios-plugin-distribution/research.md"
+    ],
+    "citationNote": "If the plan adds a citation row for the new proof (recommended: C-13 or the next free id), update citationAppendix counts and validationMethod/completionValidation evidence to keep the appendix reconciled; plan-gate reconciles the 5-column table counts exactly. At present citationAppendix is 12/12/0/0; adding a row makes it 13 total."
+  },
+  "openItems": [
+    "Independent schema-gate reviewer must create .review/gate-result-aios-plugin-distribution-schema-t866.json with reviewer, checkedAt and a passing decision; schema-author did not create or edit anything under .review/.",
+    "plan-remediator/lead must integrate manifestHandoff into plans/aios-plugin-distribution.manifest.json and reference every new path in plans/aios-plugin-distribution.plan.md; plan-gate should then pass with 5 entity schemas and 2 migrations.",
+    "Completed-work review of the repair commit (and owner acceptance) remains; this candidate does not close T-866.",
+    "The SQLite tables are a rebuildable local projection; aios_containers and aios_watchdog_connections documents remain authoritative.",
+    "The schemas are the structural contract; URL userinfo/query/fragment rejection, cross-key uniqueness/defaultContainerId rules are enforced by the runtime validators and asserted by the proof's runtime checks, not by JSON Schema alone."
+  ]
+}

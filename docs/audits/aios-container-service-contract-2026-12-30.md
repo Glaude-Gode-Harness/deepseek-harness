@@ -83,7 +83,7 @@ The following is the proposed record shape for review. Field names and value set
     ]
   },
   "resources": {
-    "workspace": { "workspaceId": "ws_...", "cwd": "C:/Apps/ai-os-desktop-2027" },
+    "workspace": { "workspaceId": "ws_...", "cwd": "<workspace>" },
     "repo": { "url": "https://github.com/deepseek-ai/deepseek-harness", "branch": "master", "commit": null, "provider": "GitHub" },
     "docs": [
       { "repo": "https://github.com/deepseek-ai/deepseek-harness", "commit": null, "required": true }

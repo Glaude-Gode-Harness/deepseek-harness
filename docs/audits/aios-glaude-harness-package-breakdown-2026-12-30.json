@@ -3370,7 +3370,7 @@
       "version": "0.1.0",
       "bundle_role": "controlled_shell",
       "new_repo_group": "bundles/core",
-      "source_path": "C:/Apps/ai-os-desktop-2027",
+      "source_path": "<workspace>",
       "git_remote": null,
       "contribution": "AI OS Desktop shell, 12 inline apps, Host routes, Watchdog and identity loopback MCP servers",
       "notes": "Profile link to this workspace; no git remote configured."
@@ -3380,7 +3380,7 @@
       "version": "0.29.0",
       "bundle_role": "platform_service",
       "new_repo_group": "bundles/core",
-      "source_path": "C:/Apps/Harness/plugin",
+      "source_path": "<source-root>/Harness/plugin",
       "git_remote": "https://github.com/Platform-Economics/Glaude-Gode-Harness.git",
       "contribution": "Coding Lab PM, board, knowledge, runbooks, repo registry, Plugin Marketplace page and watchdog",
       "notes": "One of five enabled bundle packages inside the current umbrella repo."
@@ -3390,7 +3390,7 @@
       "version": "0.1.0",
       "bundle_role": "platform_service",
       "new_repo_group": "bundles/core",
-      "source_path": "C:/Apps/WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin",
+      "source_path": "<source-root>/WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin",
       "git_remote": null,
       "contribution": "Host-owned admin request/receipt boundary, credential entry, approvals and provider runner boundary",
       "notes": "Source directory is not a git repository. License is UNLICENSED."
@@ -3400,7 +3400,7 @@
       "version": "1.3.0",
       "bundle_role": "platform_service",
       "new_repo_group": "bundles/core",
-      "source_path": "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate",
+      "source_path": "<user-home>/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate",
       "git_remote": null,
       "contribution": "Plan and completed-work review tools, four-bucket checklist, local review team and skills",
       "notes": "Source directory is not a git repository."
@@ -3410,7 +3410,7 @@
       "version": "0.1.0",
       "bundle_role": "platform_service",
       "new_repo_group": "bundles/core",
-      "source_path": "C:/Apps/Harness/dep-hygiene",
+      "source_path": "<source-root>/Harness/dep-hygiene",
       "git_remote": "https://github.com/Platform-Economics/Glaude-Gode-Harness.git",
       "contribution": "Dependency and secret hygiene scans plus role-scoped vault token issuance",
       "notes": "Enabled bundle in current umbrella repo."
@@ -3420,7 +3420,7 @@
       "version": "0.1.0",
       "bundle_role": "platform_service",
       "new_repo_group": "bundles/core",
-      "source_path": "C:/Apps/Harness/token-monitor",
+      "source_path": "<source-root>/Harness/token-monitor",
       "git_remote": "https://github.com/Platform-Economics/Glaude-Gode-Harness.git",
       "contribution": "Token and cost telemetry, model comparison and usage route used by Project Manager",
       "notes": "Enabled bundle in current umbrella repo."
@@ -3430,7 +3430,7 @@
       "version": "1.0.0",
       "bundle_role": "integration",
       "new_repo_group": "bundles/integrations",
-      "source_path": "C:/Apps/Harness/mcp-supabase",
+      "source_path": "<source-root>/Harness/mcp-supabase",
       "git_remote": "https://github.com/Platform-Economics/Glaude-Gode-Harness.git",
       "contribution": "MCP client row for Supabase; enabled but mcp__supabase__* tools are not visible in this session",
       "notes": "Enabled bundle in current umbrella repo. License field blank."
@@ -3440,7 +3440,7 @@
       "version": "0.2.1",
       "bundle_role": "integration",
       "new_repo_group": "bundles/integrations",
-      "source_path": "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-supabase",
+      "source_path": "<user-home>/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-supabase",
       "git_remote": null,
       "contribution": "Direct Supabase tools: PostgREST CRUD, SQL/DDL, RPC and Storage; repackaged from xiaolinlin360/dsh-supabase",
       "notes": "Source directory is not a git repository. Installed from a profile file package."
@@ -3450,7 +3450,7 @@
       "version": "1.0.0",
       "bundle_role": "integration",
       "new_repo_group": "bundles/integrations",
-      "source_path": "//wsl.localhost/Ubuntu-24.04/home/jason/src/AI-OS-Harness/packages/microsoft-learn-mcp",
+      "source_path": "<wsl-share>/Ubuntu-24.04/<wsl-home>/src/AI-OS-Harness/packages/microsoft-learn-mcp",
       "git_remote": null,
       "contribution": "Microsoft Learn MCP client; mcp__microsoft_learn__* tools visible in this session",
       "notes": "Profile dependency points to a WSL path. Local manifest resolution from Windows returned EPERM in this check."
@@ -3460,7 +3460,7 @@
       "version": "0.1.0",
       "bundle_role": "integration",
       "new_repo_group": "bundles/integrations",
-      "source_path": "C:/Apps/Harness/race-team-memory",
+      "source_path": "<source-root>/Harness/race-team-memory",
       "git_remote": "https://github.com/Platform-Economics/Glaude-Gode-Harness.git",
       "contribution": "Race Team constitution, current focus and Project Time plus a Memory and Health Settings pane",
       "notes": "Enabled bundle in current umbrella repo. License is UNLICENSED."
@@ -3470,7 +3470,7 @@
       "version": "0.2.0",
       "bundle_role": "integration",
       "new_repo_group": "bundles/integrations",
-      "source_path": "C:/Apps/learning-games-plugin",
+      "source_path": "<source-root>/learning-games-plugin",
       "git_remote": null,
       "contribution": "Interactive learning games tool plugin; learning_game direct tool",
       "notes": "Source directory is not a git repository."
@@ -3480,7 +3480,7 @@
       "version": "1.2.0",
       "bundle_role": "third_party_adapter",
       "new_repo_group": "bundles/integrations",
-      "source_path": "C:/Users/jason/.dsh/profiles/desktop/node_modules/.pnpm/dsh-rea@1.2.0_@deepseek-ai+schemastery@3.18.5/node_modules/dsh-rea",
+      "source_path": "<user-home>/.dsh/profiles/desktop/node_modules/.pnpm/dsh-rea@1.2.0_@deepseek-ai+schemastery@3.18.5/node_modules/dsh-rea",
       "git_remote": "https://github.com/dushudou/dsh-rea.git",
       "contribution": "Third-party REA MCP adapter; enabled but mcp__rea__* tools are not visible in this session",
       "notes": "Third-party package from the pnpm profile store."
@@ -3490,7 +3490,7 @@
       "version": "0.1.0",
       "bundle_role": "third_party_model_provider",
       "new_repo_group": "bundles/integrations",
-      "source_path": "C:/Users/jason/.dsh/profiles/desktop/node_modules/.pnpm/dsh-github-copilot-models@0.1.0_@deepseek-ai+schemastery@3.18.5/node_modules/dsh-github-copilot-models",
+      "source_path": "<user-home>/.dsh/profiles/desktop/node_modules/.pnpm/dsh-github-copilot-models@0.1.0_@deepseek-ai+schemastery@3.18.5/node_modules/dsh-github-copilot-models",
       "git_remote": "https://github.com/NangWeiLun/dsh-github-copilot-models.git",
       "contribution": "Third-party GitHub Copilot model provider and sign-in settings",
       "notes": "Third-party package from the pnpm profile store."
@@ -3500,7 +3500,7 @@
       "version": "0.2.4",
       "bundle_role": "vendored_fork",
       "new_repo_group": "bundles/integrations",
-      "source_path": "C:/Users/jason/.dsh/profiles/desktop/vendor/dsh-web-preview-panel",
+      "source_path": "<user-home>/.dsh/profiles/desktop/vendor/dsh-web-preview-panel",
       "git_remote": null,
       "contribution": "Vendored side preview panel with local DSH 0.2.x compatibility patches",
       "notes": "Vendored fork; source directory is not a git repository."
@@ -3510,7 +3510,7 @@
       "version": "0.1.0",
       "bundle_role": "legacy_shell",
       "new_repo_group": "bundles/legacy",
-      "source_path": "C:/Apps/glaude-gode-v2/plugins/aios-desktop",
+      "source_path": "<source-root>/glaude-gode-v2/plugins/aios-desktop",
       "git_remote": "https://github.com/Platform-Economics/glaude-gode-v2.git",
       "contribution": "Older virtual desktop sidebar and main panel; enabled but not called by the native shell",
       "notes": "Candidate for retirement or explicit legacy status."
@@ -3520,7 +3520,7 @@
       "version": "0.1.0",
       "bundle_role": "legacy_shell",
       "new_repo_group": "bundles/legacy",
-      "source_path": "C:/Apps/AI-OS-SHELL",
+      "source_path": "<source-root>/AI-OS-SHELL",
       "git_remote": "https://github.com/Glaude-Gode-Harness/AI-OS-SHELL.git",
       "contribution": "Older voice-first shell; its /aios-shell/api/tts Host route is called by the native shell for voice replies",
       "notes": "Enabled older shell; license is UNLICENSED. Remote is in the local git config and was not listed in the public org repository API response at check time."
@@ -3530,7 +3530,7 @@
       "version": "1.0.0",
       "bundle_role": "app_plugin",
       "new_repo_group": "examples",
-      "source_path": "C:/Apps/ai-os-desktop-2027/examples/will-run",
+      "source_path": "<workspace>/examples/will-run",
       "git_remote": null,
       "contribution": "Enabled separate app plugin; registers a desktop window through aiosDesktopApps; Host serves /aios-will-run/shop",
       "notes": "Packed inside the controlled shell root workspace under examples/."
@@ -3541,7 +3541,7 @@
       "name": "@local/dsh-will-run",
       "version": "1.0.0",
       "enabled": true,
-      "source_path": "C:/Apps/ai-os-desktop-2027/examples/will-run",
+      "source_path": "<workspace>/examples/will-run",
       "git_remote": null,
       "contribution": "Enabled separate app plugin; registers a desktop window through aiosDesktopApps; Host serves /aios-will-run/shop",
       "notes": "Packed inside the controlled shell root workspace under examples/."
@@ -3550,7 +3550,7 @@
       "name": "@local/dsh-hello-desktop-app",
       "version": "1.0.0",
       "enabled": false,
-      "source_path": "C:/Apps/ai-os-desktop-2027/examples/hello-desktop-app",
+      "source_path": "<workspace>/examples/hello-desktop-app",
       "git_remote": null,
       "contribution": "Reference DSH Client plugin that registers a native panel via aiosDesktopApps",
       "notes": "Not enabled in current profile; starter example."
@@ -3559,7 +3559,7 @@
       "name": "@local/dsh-pulsegrid",
       "version": "0.1.0",
       "enabled": false,
-      "source_path": "C:/Apps/ai-os-desktop-2027/examples/pulsegrid",
+      "source_path": "<workspace>/examples/pulsegrid",
       "git_remote": null,
       "contribution": "Reference game app plugin with optional Cloudflare Worker leaderboard",
       "notes": "Not enabled in current profile."
@@ -3697,25 +3697,25 @@
     {
       "name": "glaude-gode-plugin-library-worker",
       "version": "1.0.0",
-      "source_path": "C:/Apps/Harness/services/plugin-library-worker",
+      "source_path": "<source-root>/Harness/services/plugin-library-worker",
       "role": "Cloudflare Worker and D1 API for the Plugin Marketplace: accounts, catalog, reviews and project bindings"
     },
     {
       "name": "pulsegrid-service",
       "version": "0.1.0",
-      "source_path": "C:/Apps/ai-os-desktop-2027/services/pulsegrid-service",
+      "source_path": "<workspace>/services/pulsegrid-service",
       "role": "Reference Cloudflare Worker and D1 leaderboard for the Pulsegrid example app"
     },
     {
       "name": "account-service",
       "version": "0.1.0",
-      "source_path": "C:/Apps/ai-os-desktop-2027/services/account-service",
+      "source_path": "<workspace>/services/account-service",
       "role": "Cloudflare Worker and D1 phone-verified identity, Agency groups, memberships and invitations; no package.json in the service directory"
     },
     {
       "name": "glaude-harness-signup",
       "version": null,
-      "source_path": "C:/Apps/Harness/services/harness-signup",
+      "source_path": "<source-root>/Harness/services/harness-signup",
       "role": "Cloudflare Worker used for SMS verification and invitations; worker name from wrangler.jsonc; no package.json"
     }
   ],
@@ -3794,19 +3794,19 @@
       "repo": "deepseek-ai/deepseek-harness",
       "url": "https://github.com/deepseek-ai/deepseek-harness",
       "role": "Canonical upstream base",
-      "local_path": "C:/Apps/GGharness (older 0.2.3-alpha.4 checkout, not the fork master)"
+      "local_path": "<source-root>/GGharness (older 0.2.3-alpha.4 checkout, not the fork master)"
     },
     {
       "repo": "Platform-Economics/Glaude-Gode-Harness",
       "url": "https://github.com/Platform-Economics/Glaude-Gode-Harness",
       "role": "Current private umbrella repository; five enabled bundle package directories plus services and marketplace code",
-      "local_path": "C:/Apps/Harness"
+      "local_path": "<source-root>/Harness"
     },
     {
       "repo": "Platform-Economics/glaude-gode-v2",
       "url": "https://github.com/Platform-Economics/glaude-gode-v2",
       "role": "Older platform repository; contains plugins/aios-desktop and the duplicate plugins/coding-lab project-office bundle",
-      "local_path": "C:/Apps/glaude-gode-v2"
+      "local_path": "<source-root>/glaude-gode-v2"
     },
     {
       "repo": "Platform-Economics/dsh-bundles",
@@ -3824,7 +3824,7 @@
       "repo": "Glaude-Gode-Harness/AI-OS-SHELL",
       "url": "https://github.com/Glaude-Gode-Harness/AI-OS-SHELL",
       "role": "Older voice-first shell bundle still enabled; local checkout is a 2026-12-24 snapshot",
-      "local_path": "C:/Apps/AI-OS-SHELL"
+      "local_path": "<source-root>/AI-OS-SHELL"
     }
   ],
   "gaps_and_cautions": [
@@ -3845,10 +3845,10 @@
     "https://api.github.com/repos/deepseek-ai/deepseek-harness/compare/master...Glaude-Gode-Harness:master",
     "https://api.github.com/repos/Glaude-Gode-Harness/deepseek-harness/git/trees/c66d0951286d8351e85186dc50d660ae2703ba4c",
     "https://raw.githubusercontent.com/Glaude-Gode-Harness/deepseek-harness/c66d0951286d8351e85186dc50d660ae2703ba4c/package.json",
-    "C:/Users/jason/.dsh/profiles/desktop/package.json",
+    "<user-home>/.dsh/profiles/desktop/package.json",
     "docs/audits/aios-base-plugin-inventory-2026-12-30.md",
     "docs/audits/aios-controlled-bundle-and-plugin-inventory-2026-12-30.md",
     "docs/audits/aios-plugin-inventory-63-classification-2026-12-30.csv",
-    "C:/Apps/Harness/README.md"
+    "<source-root>/Harness/README.md"
   ]
 }

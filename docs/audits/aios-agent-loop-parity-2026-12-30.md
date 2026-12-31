@@ -84,7 +84,7 @@ FlowGate project commands must be directly executable, without `&&`, `||`, `;`, 
 Recommended FlowGate target config (to apply at initialization, not yet written):
 - `levels: { complexity: auto, risk: auto }`; human gates **GR/G1/G3/G6**; `git.commit_flowgate: true` so the durable plan/spec/artifact set is tracked and parity can be verified against git (FlowGate's default `false` ignores the whole `.flowgate/` directory; `state/`, `worktrees/`, `dashboard.html` stay ignored and need external backup).
 - `takeover: enforce` for governed work; `observe` only while bootstrapping the project, never as the end state.
-- FlowGate initialization is human-gated: run the **Enable FlowGate** authorization card or `/flow init` in the pinned base with project root `C:/Apps/ai-os-desktop-2027`, review the generated `project.md`/`config.yaml` draft, fill the command table with the verified commands above, then run a pilot change. **Not done in this turn; no fake `.flowgate/` state was created.**
+- FlowGate initialization is human-gated: run the **Enable FlowGate** authorization card or `/flow init` in the pinned base with project root `<workspace>`, review the generated `project.md`/`config.yaml` draft, fill the command table with the verified commands above, then run a pilot change. **Not done in this turn; no fake `.flowgate/` state was created.**
 
 ## 6. Governance Container status
 

@@ -124,7 +124,7 @@ Edge candidates (INFERRED; anchors in §2): `GRANTS`/`ISSUED_BY`/`DERIVED_FROM`/
 - **Q6 (AGAF implementation status):** no implementation/schema exists in the pin; DEK Phase 2/3 proofs and Theorem 5 are unclaimed; "Astra" appears only as the containment environment name (`astra_mirror`), not a shipped product description.
 - **Q7 (approval authority):** this audit treats only the four sources named in task-2 as the approved baseline; KAG/KGIF and OAgents are excluded pending owner decision. Whether any adjacent work should be adopted is an owner/lead call, not an auditor one.
 
-Evidence index (all read-only; paths relative to workspace or `C:\Users\jason\.dsh-pin-0.2.1\refs\governance\`):
+Evidence index (all read-only; paths relative to workspace or `<user-home>\.dsh-pin-0.2.1\refs\governance\`):
 
 - **AGAF v2.2 spec** `agaf/AGAF_v2_2_Spec_Consolidated_Final.pdf`, 17 pp.: p.1 title/version; p.2–3 §1–4; p.4–5 §5 registry + YAML example; p.5–6 §6 ticket payload, redemption, §6.3 decay; p.6–8 §7–8 FSM; p.8–9 §9 sandbox; p.9 §10; p.10 §11 event list; p.10–12 §12 limitations; p.12 §13; p.12–13 §14 profiles; p.13–14 §15 WorkOrders/poisoning; p.14 §16 correlation graph; p.14 §17; p.15–16 §18 fail-closed; p.16–17 §19 references.
 - **DEK appendix v1.13** `agaf/DEK_Appendix_v1_13_Final.pdf`, 17 pp.: p.1 §1 non-claims; p.2 §2 entities/tickets/modes; p.3–5 §3 assumptions A1–A8, D0–D4, C0–C4, threshold; p.5 §4.1 LTS state; p.6–7 R1–R5; p.7–9 §5–6 invariants/proofs; p.9–10 §7.1–7.4 evidence maturity; p.10–11 §7.5 join-bound/authority; p.11–13 §7.6 control trace G1–G3/ELK; p.13–14 §7.7 deployment models/checklist; p.14–16 §7.8 STE/institutional fit; p.16–17 references. Zenodo: https://zenodo.org/api/records/19200231 (fetched 2026-12-30).

@@ -5,7 +5,7 @@ Pilot **host-only**, **read-only** DeepSeek Harness (DSH) plugin for the pinned
 summary of the local AIOS container artifact ledger:
 
 ```
-AIOS container artifacts (read-only): C:\Users\<user>\.dsh\aios\container-artifacts.jsonl
+AIOS container artifacts (read-only): <user-home>\.dsh\aios\container-artifacts.jsonl
 2 revision(s), 1 container(s); latest revision per container:
 - cnt_ac9da952e2f2 r2 | stage S1:active | gate G1:in-progress | role repo-container (candidate) | digest a1b2c3d4
 ```
@@ -107,9 +107,9 @@ Registration shape in `lib/index.js`:
 > Use an **isolated `DSH_HOME`** and never point these at the daily `~/.dsh` profile.
 
 ```powershell
-$DSH_RUNTIME = 'C:\Users\jason\.dsh-pin-0.2.1\runtime'
+$DSH_RUNTIME = '<user-home>\.dsh-pin-0.2.1\runtime'
 $DSH        = Join-Path $DSH_RUNTIME 'node_modules\@deepseek-ai\dsh\lib\bin.js'
-$PLUGIN     = 'C:\Apps\ai-os-desktop-2027\pilot\dsh-aios-artifact-inspector'
+$PLUGIN     = '<workspace>\pilot\dsh-aios-artifact-inspector'
 $env:DSH_HOME = Join-Path $env:TEMP 'dsh-aios-inspector-home'   # isolated; never the daily home
 
 # Optional: point the command at a fixture ledger; otherwise it reads
@@ -205,7 +205,7 @@ shipped `files`; it creates only a temp fixture under `os.tmpdir()` and removes 
 ```powershell
 node scripts\probe-cordis.mjs
 # Override the pinned runtime location if needed:
-#   $env:DSH_PIN_ROOT = 'C:\Users\jason\.dsh-pin-0.2.1'
+#   $env:DSH_PIN_ROOT = '<user-home>\.dsh-pin-0.2.1'
 #   $env:DSH_CORDIS_ENTRY = 'C:\...\@deepseek-ai\cordis\lib\index.js'
 ```
 

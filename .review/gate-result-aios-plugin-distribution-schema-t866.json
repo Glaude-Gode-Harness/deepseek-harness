@@ -1,0 +1,235 @@
+{
+  "schema": 1,
+  "gate": "GATE-AIOS-CONTAINER-SCHEMA-T866",
+  "gateType": "schemaGate",
+  "planId": "aios-plugin-distribution",
+  "taskId": "T-866",
+  "goalId": "G-199",
+  "finding": "REP-020",
+  "checkedAt": "2026-12-30",
+  "reviewer": "schema-gate-reviewer",
+  "independence": "Independent schemaGate review returned by schema-gate-reviewer, a fresh delegated review session that is not schema-author, not the lead, not the author of the T-866 runtime change and not the completed-work reviewer. The author candidate docs/audits/aios-container-schema-gate-candidate-2026-12-30.json was treated as evidence to verify, not as a verdict; every check below was re-run or independently recomputed. No repository file was created or modified except this new record; no existing .review/ file was edited and nothing was committed. Independent validation scripts ran outside the repository under %TEMP%/aios-schema-t866-review/ and only read repository files. The prior .review/gate-result-aios-plugin-distribution-schema.json remains the immutable Phase 1 record and is not rewritten or superseded; this record supplements it for T-866.",
+  "decision": "pass",
+  "target": "T-866/REP-020 ContainerRecord (aios.container/1), ContainersDocument (aios_containers) and ConnectionOAuth (staged MCP connection OAuth/allowedTools) JSON Schemas, migration 0002 (+rollback), node:sqlite engine proof and provenance in the current working tree: HEAD 98d2cf9303b446488700345de50193717fe68c39 with the uncommitted T-866 schema package and plan/manifest integration changes, over base 4944dbf829faf2113fd9570e3894f1c0c7c29d97. All schema/migration/engine-proof files and both docs/audits evidence files are new/untracked; plan, manifest, provenance, research index and derivation README updates are uncommitted.",
+  "baseRevision": "4944dbf829faf2113fd9570e3894f1c0c7c29d97",
+  "worktreeHead": "98d2cf9303b446488700345de50193717fe68c39",
+  "worktreeState": "uncommitted T-866 schema package and plan/manifest integration over HEAD 98d2cf9",
+  "checks": [
+    {
+      "id": "SCH-T866-01",
+      "status": "pass",
+      "summary": "The three new JSON Schema 2020-12 documents are valid, compile with Ajv 8.20.0 and validate runtime-built shapes. Each declares $schema https://json-schema.org/draft/2020-12/schema, a unique $id and a title; all 10 schemas in the directory pass the 2020-12 meta-schema; the three compile locally with no network or install and with no unknown keywords. Objects are closed (maps are explicit additionalProperties $ref maps). All $refs resolve, including the document schema's relative URI reference to the record schema. Independent Ajv validation ran 9 positive and 52 negative cases with 0 failures, superseding the author proof's 32-case dependency-free subset run for this check.",
+      "evidence": [
+        "spec/schemas/aios-plugin-distribution/container-record.schema.json (SHA-256 52af7427d85e16de5c42e129a82a741fc7f1dafe082b5972b5f7872a0e0d8011); containers-document.schema.json (90ec88ffd016b256d642e697f762d87c926ce0a039e867000cb9aadbbd848423); connection-oauth.schema.json (414090c7bdedcebe8ab4910454bf1799a7a8f007e4471ea6be845adfda06c133)",
+        "Independent temp validator %TEMP%/aios-schema-t866-review/check-t866.mjs (Ajv 8.20.0 loaded from the locally installed DSH bundle under the global npm root; no network, no install, no repo writes) -> 10/10 schema files validate against the 2020-12 meta-schema; 3/3 new schemas compile with Ajv {allErrors:true, strict:true, strictTypes:false, strictRequired:false, allowUnionTypes:true} and a date-time format regex; 9/9 runtime-built positive fixtures validate; 52/52 negative mutations rejected",
+        "Ajv strictTypes note: strictTypes:true emits 4 lint notes only (minLength in the three repo anyOf branches and maxItems in the connection-oauth args conditional), all valid 2020-12 subschemas inheriting type from the enclosing property; with strictTypes:false (or Ajv default non-strict) all three compile cleanly. No unknown-keyword error and no $ref failure occurred",
+        "Closure walk: container-record 16/16 object schemas closed (additionalProperties:false or closed via the enclosing object schema's additionalProperties:false); connection-oauth 11/11 closed (root additionalProperties:false; allOf conditionals only mention keys already declared in root properties); containers-document root closed with exactly two explicit maps: containers (additionalProperties $ref container-record.schema.json) and roleGrants (additionalProperties $ref #/$defs/roleGrant)",
+        "Refs: 9 $refs resolve (8 local #/$defs pointers; 1 relative URI container-record.schema.json resolving against the document $id to the record $id). Schema $comment PROV ids and SQL @prov tokens: 32 tokens, 0 unresolved in research/aios-plugin-distribution/provenance.json",
+        "Author proof run independently: node research/aios-plugin-distribution/engine-proof-containers.mjs -> schemaValidation {cases:32, positive:7, positivePassed:7, negative:25, negativeRejected:25}; exit 0"
+      ]
+    },
+    {
+      "id": "SCH-T866-02",
+      "status": "pass",
+      "summary": "ContainerRecord matches lib/containers.js normalizeContainerRecord field-for-field. The 14 required top-level properties are exactly the normalizer's returned keys; every object is closed; enums and the schema const equal the exported runtime constants; patterns and bounds match the runtime source. Runtime-built full-branch and minimal records both validate; 26 targeted negative cases are rejected. The runtime is stricter than the schema for duplicate session attachments (runtime rejects; schema cannot express cross-item uniqueness), which the schema description, proof and plan disclose.",
+      "evidence": [
+        "lib/containers.js:23-35 (CONTAINER_SCHEMA, statuses, modes, DEFAULT_ROLE_GRANTS), 48-53 (ID/CONTAINER_ID/CONNECTION_NAME/APP_ID/ROLE_KEY patterns), 77-303 (normalizeContainerRecord and helpers), 323-356 (validateContainersDocument)",
+        "Schema vs runtime: Object.keys(normalizeContainerRecord output) sorted == schema required sorted (schema,id,name,revision,owner,status,mode,key,createdAt,updatedAt,resources,policy,access,attachments); schema const === CONTAINER_SCHEMA 'aios.container/1'; status enum === ['active','paused','closed']; mode enum === ['developer','player']; 16/16 object schemas closed",
+        "Patterns checked verbatim against runtime source: id ^cnt_[a-f0-9]{8,32}$, resources.connections ^[A-Za-z0-9_-]{1,32}$, attachments.apps appId ^[a-z0-9][a-z0-9._-]{1,63}$, toolPattern ^[A-Za-z0-9_.*:/-]{1,128}$ (lib/watchdog-policy.js:21,33-35)",
+        "Independent Ajv positives: full-branch record built with the real lib/containers.js validators (repo, docs with pinnedAt, artifacts with label+addedAt, bound connections, allowed+denied policy, principal/role/group grants, session+worker+app attachments) and minimal default record -> 2/2 pass",
+        "Independent Ajv negatives (26/26 rejected): status deleted, mode ops, wrong schema const, unknown top-level/nested/artifact properties, bad id/owner/name/key bounds, missing attachments, repo with no cwd/root/remote, empty docs repo, duplicate/bad connection names, bad allowedTools pattern, deniedTools null, grant without principal/role/groupId, grant level admin, worker without parentSessionId, session carrying parentSessionId, bad appId",
+        "Runtime edge probes: validateContainersDocument accepts a non-ISO caller-supplied updatedAt/attachedAt string (schema declares format date-time, an annotation by default in 2020-12; Ajv with format assertion rejects it, with validateFormats:false it passes); duplicate session attachments are rejected by the runtime while the schema accepts them (runtime stricter; non-blocking observations OBS-01/OBS-02/OBS-04)"
+      ]
+    },
+    {
+      "id": "SCH-T866-03",
+      "status": "pass",
+      "summary": "ContainersDocument matches validateContainersDocument and the delivered storage contract. version is const 1, revision is a non-negative integer, containers is an id-keyed object map whose additionalProperties is the record schema (not an array), defaultContainerId is null or a cnt_ id, and roleGrants requires the admin and user defaults with each roleGrant closed as {tools: null|pattern[], connections: null|pattern[]}. The map-vs-array shape is intentional and consistent with the runtime validator, the proof and the desktop-shell-api contract prose. Cross-key rules remain runtime-enforced (defaultContainerId must resolve; a session attaches to at most one container; invalid role-grant keys and map-key/id mismatches are rejected), which is documented and consistent with the gate.",
+      "evidence": [
+        "lib/containers.js:24,30-35,305-321,323-356; spec/desktop-shell-api.json shellExperience.containers.storage ('single document {version:1, revision, defaultContainerId, containers:{id: record}, roleGrants:{role:{tools,connections}}}') and .roleScopeDefault",
+        "Schema: version const 1 === CONTAINERS_DOCUMENT_VERSION; revision integer minimum 0; containers type object additionalProperties {$ref: container-record.schema.json}; defaultContainerId anyOf null | ^cnt_[a-f0-9]{8,32}$; roleGrants required ['admin','user'] === Object.keys(DEFAULT_ROLE_GRANTS); roleGrant closed {tools,connections} each null | array maxItems 200 uniqueItems items toolPattern",
+        "Independent Ajv positives: full document with 2 containers and set_role_grants output; initial empty document -> 2/2 pass",
+        "Independent Ajv negatives (8/8 rejected): version 2, revision -1, containers array, invalid record status inside map, roleGrants missing user, roleGrant unknown property, defaultContainerId 'default', plus the runtime-built document mutations",
+        "Runtime cross-checks: engine proof rejects defaultContainerId 'cnt_ffffffffffff' ('must reference a stored container') and version 2; independent probes confirm the runtime also rejects an invalid roleGrants key ('Bad Key'), a containers map key whose value id differs, and duplicate attached session ids while the schema accepts those three shapes (runtime stricter; OBS-03/OBS-04)",
+        "Map-vs-array intent documented in containers-document.schema.json description, docs/audits/aios-container-schema-engine-proof-2026-12-30.md section 3 and research/aios-plugin-distribution/03-specs/schemas/README.md",
+        "Non-blocking completeness note (OBS-03): the schema does not set maxProperties:200 on the containers map or propertyNames for roleGrants keys, both enforced only by lib/containers.js"
+      ]
+    },
+    {
+      "id": "SCH-T866-04",
+      "status": "pass",
+      "summary": "ConnectionOAuth matches index.js normalizeStoredConnection / validateConnectionDocument for the OAuth and allowedTools slice. The 12 normalized keys are required and closed; transport and auth enums, stdio/http conditionals, tokenRef and oauth conditionals, the closed oauth {credentialKey, clientId, scope} object with mcp-client/ credential-reference pattern, and allowedTools null|max-200-unique tool patterns all match runtime behavior. No credential-value field is accepted: headers/Authorization/token values are rejected by additionalProperties:false and only tokenRef or oauth.credentialKey references can be stored. The runtime is the stricter policy layer for URL userinfo/query/fragment and name/pattern checks, each asserted as runtime rejections; the schema's URL pattern is slightly stricter than the WHATWG parser for non-canonical URL strings (OBS-01, non-blocking).",
+      "evidence": [
+        "index.js:502-595 (normalizeConnectionToolScope, normalizeStoredConnection, validateConnectionDocument), 597-622 (buildStoredConnection), 636-658 (connectionToMcpEntry); spec/desktop-shell-api.json shellExperience.dataWindows.watchdog.connections.oauth",
+        "Schema: Object.keys(normalized connection) sorted == required sorted (name,transport,url,command,args,cwd,auth,tokenRef,oauth,allowedTools,enabled,updatedAt); transport streamable-http|stdio; auth none|token|oauth; tokenRef null or ^[A-Za-z_][A-Za-z0-9_]*$; oauth null or closed {credentialKey ^mcp-client/[A-Za-z0-9._/-]{1,160}$, clientId null|1-200, scope null|1-500}; allowedTools null or maxItems 200 uniqueItems toolPattern; 11/11 object schemas closed",
+        "Conditionals: stdio forces url '', non-empty command, auth none, tokenRef null, oauth null; streamable-http forces command '', args [], cwd '' and an http(s) URL; auth=token requires tokenRef, other modes null; auth=oauth requires oauth, other modes null",
+        "Independent Ajv positives (5/5): OAuth with clientId+scope and allowedTools; OAuth with null clientId/scope and custom mcp-client key; token with tokenRef and empty allowedTools; plain http none; stdio with args/cwd and null allowedTools",
+        "Independent Ajv negatives (25/25 rejected): transport sse, auth basic, unknown headers property, oauth missing/extra/empty clientId, credentialKey not mcp-client/, OAuth on stdio, token without tokenRef, non-token tokenRef, bad tokenRef pattern, bad/duplicate allowedTools, http with command/args/empty/non-http URL, stdio with URL or empty command, non-boolean enabled; the engine proof separately asserts 8 runtime rejections (OAuth on stdio, URL userinfo/query/fragment, bad tool pattern, non-mcp-client key, bad connection name, etc.)",
+        "No credential value field: root and oauth are closed; a headers/Authorization mutation is rejected; SQL stores only token_ref and oauth_credential_key/client_id/scope references; docs/audits evidence and schema description state no token value, grant, client secret or Authorization header is stored",
+        "OBS-01 edge probe: normalizeStoredConnection accepts 'http:/example.test/mcp', 'http:example.test/mcp' and 'http://example.test/a b' via new URL(), stores the raw trimmed string, while the schema pattern ^[Hh][Tt][Tt][Pp][Ss]?://[^\\s]+$ rejects those non-canonical forms; canonical https:// and upper-case-scheme HTTPS:// URLs validate. Runtime remains authoritative; schema is stricter only for these degenerate inputs"
+      ]
+    },
+    {
+      "id": "SCH-T866-05",
+      "status": "pass",
+      "summary": "Migration 0002 creates the schemaRefs entities' tables with field-consistent columns, CHECK guards, a foreign key, indexes and a dependency-ordered rollback. On the real node:sqlite engine, 0001+0002 produce the five expected tables; every schema field maps to a column or documented JSON/expanded column; status/mode/schema/auth/transport/enabled/domain/version/revision checks and the default_container_id FK reject invalid rows; the rollback drops connection_records, container_documents, container_records leaving the two 0001 tables, then 0001 leaves zero application tables. SQL CHECKs enforce enums/nullability/FK, not every regex pattern; the derived tables are a rebuildable projection and are never authority.",
+      "evidence": [
+        "spec/schemas/aios-plugin-distribution/migrations/0002_container_store.sql:12-29 (container_records 14 columns, PK container_id, schema/revision/status/mode CHECKs, indexes on status and owner), 35-42 (container_documents 5 columns, PK domain CHECK aios_containers, version=1, revision>=0, FK default_container_id -> container_records(container_id) ON DELETE SET NULL), 49-69 (connection_records 14 columns, PK connection_name, transport/auth/enabled CHECKs, auth-oauth-tokenRef consistency CHECKs, indexes on auth and transport)",
+        "Column mapping: ContainerRecord 14 schema properties -> 14 columns (id->container_id, createdAt->created_at, updatedAt->updated_at, resources/policy/access/attachments->*_json; 14/14 mapped); ContainersDocument 5 properties -> 5 container_documents columns (containers map projected as container_records rows, documented in schema description, SQL comments, README and plan); ConnectionOAuth 12 properties -> 14 connection_records columns (name->connection_name; oauth expands to oauth_credential_key, oauth_client_id, oauth_scope; 12/12 mapped)",
+        "Independent node:sqlite run (check-t866.mjs): tables = [connection_records, container_documents, container_records, gate_runs, inventory_items]; explicit indexes include idx_container_records_status, idx_container_records_owner, idx_connection_records_auth, idx_connection_records_transport; PRAGMA foreign_key_list(container_documents) = default_container_id -> container_records(container_id) ON DELETE SET NULL",
+        "Independent SQL guard probes (16/16 rejected with 'constraint failed', overlapping the proof's 9 and adding): container mode ops, status deleted, schema aios.container/2, revision 0, duplicate PK; documents domain other_domain, version 2, revision -1, unknown default FK; connections transport sse, auth=none with oauth_client_id, auth=oauth without credential key, auth=none with token_ref, auth=token without token_ref, stdio with auth=token/oauth, enabled 2, duplicate connection_name",
+        "Rollback: 0002_container_store.rollback.sql drops connection_records, then container_documents, then container_records; independent run confirms tables after 0002 rollback = [gate_runs, inventory_items] and after 0001 rollback = []; PRAGMA foreign_key_check = 0 violations; engine proof independently reports sqlGuardChecks 9/9 rejected, foreignKeyViolations 0, tablesAfterRollback0002 2, tablesAfterRollback 0",
+        "Non-blocking note (OBS-05): SQL CHECKs do not repeat regex patterns (container_id cnt_ format, mcp-client/ credential prefix, tool pattern grammar) or http(s) URL policy; those remain runtime/JSON-Schema rules and the tables are explicitly a derived local projection, never authority"
+      ]
+    },
+    {
+      "id": "SCH-T866-06",
+      "status": "pass",
+      "summary": "engine-proof-containers.mjs runs on the real node:sqlite engine and exits 0 with a single deterministic JSON line that matches the candidate's recorded output and the manifest engineEvidence character-for-character. The unchanged Phase 1 engine-proof.mjs still produces the exact C-03 output and exits 0. The proof builds fixtures through the real runtime validators, validates 32 schema cases (7 positive, 25 negative), passes 13/13 runtime-alignment checks, round-trips SQL rows, rejects 9 bad SQL rows, sees 0 FK violations and rolls back 0002 then 0001 to zero application tables.",
+      "evidence": [
+        "node research/aios-plugin-distribution/engine-proof-containers.mjs -> exit 0; output: {\"forward\":true,\"engine\":\"node:sqlite\",\"migrations\":[\"0001_plugin_gate_ledger.sql\",\"0002_container_store.sql\"],\"counts\":{\"inventory_items\":1,\"gate_runs\":1,\"container_records\":1,\"container_documents\":1,\"connection_records\":3},\"schemaValidation\":{\"cases\":32,\"positive\":7,\"positivePassed\":7,\"negative\":25,\"negativeRejected\":25},\"runtimeAlignment\":{\"checks\":13,\"passed\":13},\"roundTrip\":{\"containerRecord\":true,\"containersDocument\":true,\"connectionRecords\":3},\"sqlGuardChecks\":{\"attempted\":9,\"rejected\":9},\"foreignKeyViolations\":0,\"tablesAfterRollback0002\":2,\"tablesAfterRollback\":0,\"exitCode\":0}",
+        "Independent comparison: live stdout === docs/audits/aios-container-schema-gate-candidate-2026-12-30.json verifiedCommands[engine-proof-containers].output; live stdout is contained verbatim in plans/aios-plugin-distribution.manifest.json schemaRefs.migrations[0002].engineEvidence; plan citation C-14 contains the same JSON",
+        "node research/aios-plugin-distribution/engine-proof.mjs -> exit 0; output: {\"forward\":true,\"counts\":{\"inventory_items\":1,\"gate_runs\":1},\"tablesAfterRollback\":0,\"exitCode\":0} (unchanged Phase 1 C-03 output; engineEvidence for migration 0001 matches)",
+        "node --check research/aios-plugin-distribution/engine-proof-containers.mjs -> exit 0 (no output); Node v24.6.0; only the node:sqlite ExperimentalWarning appears on stderr; the script uses Node builtins only, no Ajv, no network and no repository writes",
+        "Proof internals inspected: dependency-free draft 2020-12 subset validator throws on unknown keywords; expectSchema mutates a cloned copy; fixtures come from lib/containers.js applyContainerChange/validateContainersDocument and index.js buildStoredConnection/normalizeStoredConnection/validateConnectionDocument; rollback is applied with the actual 0002 and 0001 rollback SQL files",
+        "Honest limit: the proof's 32-case schema validation uses a subset validator, not Ajv; the reviewer's independent Ajv run (9 positive / 52 negative, 0 failures) covers the full 2020-12 keywords used and is the compile evidence for SCH-T866-01"
+      ]
+    },
+    {
+      "id": "SCH-T866-07",
+      "status": "pass",
+      "summary": "Provenance entries resolve from the schemas, SQL and schemaRefs; the research index and derivation map are updated; candidate artifact digests match disk; no host absolute path appears in the new or modified schema-package files. provenance.json has 45 entries and 9 sources (was 32 and 6); the 13 new VERIFIED entries (3 entities, 10 fields) each have a resolving sourceRef, an existing evidenceRef and locators whose file/line ranges exist and support their claims; all 32 schema PROV ids and SQL @prov tokens resolve.",
+      "evidence": [
+        "research/aios-plugin-distribution/provenance.json -> 45 entries / 9 sources; diff is additive only (+141 lines, 0 removals): sources SRC-CONTAINER-MODEL (lib/containers.js), SRC-CONNECTION-VALIDATOR (index.js), SRC-CONTAINER-CONTRACT (spec/desktop-shell-api.json) and entries ENT-CONTAINER, ENT-CONTAINERS-DOC, ENT-CONNECTION-OAUTH, FLD-CONTAINER-ID, FLD-CONTAINER-STATUS, FLD-CONTAINER-POLICY, FLD-CONTAINER-BINDINGS, FLD-CONTAINER-ATTACHMENTS, FLD-CONTAINER-GRANTS, FLD-CONTAINERS-REVISION, FLD-CONTAINER-ROLE-GRANTS, FLD-CONNECTION-OAUTH, FLD-CONNECTION-ALLOWED-TOOLS",
+        "Independent provenance check (check-t866.mjs): all 13 new entries status VERIFIED, sourceRef resolves and source path exists, evidenceRef path exists, every file:line range in each locator is within the file's line count, bare locator files exist; 0 problems",
+        "Token resolution: 32 PROV/@prov tokens across the three schema $comment fields and the 0002 forward/rollback SQL (@prov) all resolve in provenance.json; 0 unresolved",
+        "Candidate artifact digests: 9/9 recorded SHA-256 hashes match the files on disk (three schemas, both migrations, engine-proof-containers.mjs, provenance.json, research.md, derivation README); no artifact drift since the candidate was prepared",
+        "Host-path scan of the 11 new/modified schema-package files (three schemas, two migrations, engine proof, provenance.json, research.md, derivation README, evidence report, candidate JSON) for Windows drive-letter paths, UNC paths, WSL network paths, POSIX home/mount prefixes, the Windows roaming-profile folder name, the user-profile env placeholder and the account name -> 0 hits; no %TEMP% literal either",
+        "research/aios-plugin-distribution/research.md diff adds engine-proof-containers.mjs and the T-866 entity/field ids + evidence paths; research/aios-plugin-distribution/03-specs/schemas/README.md adds the three schemas, their table mapping and migration 0002 (0002 rolls back before 0001; authoritative stores remain aios_containers and aios_watchdog_connections)"
+      ]
+    },
+    {
+      "id": "SCH-T866-08",
+      "status": "pass",
+      "summary": "Manifest and plan integration is real and machine-checked. schemaRefs.entities has 5 entities including ContainerRecord, ContainersDocument and ConnectionOAuth with the exact jsonSchema, tables and resolving researchEntries; schemaRefs.migrations has 2 entries including 0002 with rollbackPath, node:sqlite engine, engineEvidence quoting the exact live proof output and all 13 researchEntries; apiDocs has 16 entries (13 contracts) including the three schemas and the 0002 migration/rollback with resolving capabilityIds; the plan references every new schema, migration, proof, evidence and README/provenance/research path; non-evidence files are declared in design.fileStructure and the two docs/audits evidence files are acknowledged in .review/evidence-acknowledgements.json; the new .review/...-t866.json record is declared as a create row in design.fileStructure. node scripts/plan-gate.mjs exits 0, node scripts/verify.mjs exits 0, and review-ledger's file-change audit reports 0 orphan. The only remaining lead/plan-remediator step is switching schemaRefs.schemaGate.resultPath from the Phase 1 record (currently kept with an explicit open-T-866 note) to this new record and updating the plan's open-gate wording; that is an integration step, not a schema failure.",
+      "evidence": [
+        "plans/aios-plugin-distribution.manifest.json schemaRefs.entities: InventoryRecord, GateRun, ContainerRecord {jsonSchema: spec/schemas/aios-plugin-distribution/container-record.schema.json, tables: [container_records], researchEntries: 7}, ContainersDocument {containers-document.schema.json, [container_documents], 3 entries}, ConnectionOAuth {connection-oauth.schema.json, [connection_records], 3 entries}; 5/5 entity jsonSchemas exist and are referenced in the plan; all entity researchEntries resolve; each table is CREATE TABLE in a schemaRefs migration",
+        "plans/aios-plugin-distribution.manifest.json schemaRefs.migrations: 0001_plugin_gate_ledger.sql and 0002_container_store.sql; 0002 has rollbackPath spec/schemas/aios-plugin-distribution/migrations/0002_container_store.rollback.sql (exists; drops connection_records, container_documents, container_records in order), engine 'node:sqlite (Node v24.6.0; local derived container and staged-connection projection)', engineEvidence containing the exact live proof output, and 13 researchEntries (the three entities + ten fields) all resolving in provenance.json",
+        "plans/aios-plugin-distribution.manifest.json apiDocs: 16 entries = 3 external docs + 13 contracts; the five new contracts (container-record, containers-document, connection-oauth, 0002 migration, 0002 rollback) exist at their declared paths with resolving capabilityIds; all 13 contract paths exist; the plan references each new contract path or title",
+        "Plan references verified: all three schema paths, both migration paths, research/aios-plugin-distribution/engine-proof-containers.mjs, research/aios-plugin-distribution/03-specs/schemas/README.md, provenance.json, research.md, docs/audits/aios-container-schema-engine-proof-2026-12-30.md, docs/audits/aios-container-schema-gate-candidate-2026-12-30.json and .review/gate-result-aios-plugin-distribution-schema-t866.json; plan section 6 now names the real connection_records columns (connection_name PK; oauth_credential_key/oauth_client_id/oauth_scope) after an in-review correction",
+        "design.fileStructure: 130 entries; new non-evidence files declared (three schemas, two migrations, engine proof, derivation README modify, provenance modify, research modify); .review/gate-result-aios-plugin-distribution-schema-t866.json declared with action create and requirements [EVIDENCE]; docs/audits/aios-container-schema-engine-proof-2026-12-30.md and docs/audits/aios-container-schema-gate-candidate-2026-12-30.json are acknowledged as verification-evidence in .review/evidence-acknowledgements.json (not fileStructure); create files absent at base 4944dbf and modify files present at base",
+        "node scripts/plan-gate.mjs -> exit 0, 'PASS: plan manifest gate - 5 plans validated'; aios-plugin-distribution PASS: API docs 16 (external 3, contracts 13), research 45 provenance entries / 7 open questions, 5 entity schema(s), 7 workflows / 11 diagrams, 130 files in structure, 19 behaviour specs / 10 journey steps, 9 skills, 2 task gates, citation appendix 14 rows (14 verified, 0 unverified, 0 planned) [open: 7 open question(s) only]",
+        "node scripts/verify.mjs -> exit 0, 'PASS: manifest, runtime factory, slots, registry lifecycle, in-desktop apps, home shell, data windows, design contract, deliverables contract, watchdog security assessment, browser capture contract, preserved developer spec, watchdog MCP server, watchdog agent permissions'",
+        "node scripts/review-ledger.mjs check --json -> exit 1 with only the expected pre-existing items (latest completed_work review at e37507a is fail; two governance-artifact notes for docs/updates/2026-12-30-P-22-01.json/.md); file-change audit: 236 changed path(s) = 130 declared + 106 acknowledged evidence + 0 orphan. No ORPHAN or T-866 file-change problem",
+        "Remaining integration step (lead/plan-remediator, not a schema failure): schemaRefs.schemaGate currently {decision:'pass', reviewer:'schema-gate-reviewer', checkedAt:'2026-12-30', resultPath:'.review/gate-result-aios-plugin-distribution-schema.json', note:'Phase 1 ... predates T-866 ... open pending .review/gate-result-aios-plugin-distribution-schema-t866.json'}; switch resultPath to this new record and update plan section 6/22 wording from 'T-866 schemaGate remains open pending' to the recorded pass"
+      ]
+    }
+  ],
+  "findings": [],
+  "nonBlockingObservations": [
+    {
+      "id": "OBS-01",
+      "severity": "advisory",
+      "path": "spec/schemas/aios-plugin-distribution/connection-oauth.schema.json:79-86; index.js:557-562",
+      "note": "The streamable-http URL pattern ^[Hh][Tt][Tt][Pp][Ss]?://[^\\s]+$ treats the URL as a coarse structural check, while normalizeStoredConnection uses new URL() and stores the raw trimmed input. Non-canonical inputs accepted by new URL() such as 'http:/example.test/mcp', 'http:example.test/mcp' and a path containing a space are normalized and stored by the runtime but rejected by the schema pattern; canonical http(s) URLs (including an upper-case scheme) validate. The runtime is the authoritative policy layer and is stricter for userinfo/query/fragment, so the schema never admits unsafe values; this is a schema-stricter edge for degenerate inputs.",
+      "recommendedFix": "Optional hardening: canonicalize the stored URL with parsed.href in normalizeStoredConnection (which would also make the schema pattern match all runtime output), or state in the schema description/plan that the URL pattern accepts canonical http(s) URLs only and non-canonical forms are out of contract."
+    },
+    {
+      "id": "OBS-02",
+      "severity": "advisory",
+      "path": "container-record.schema.json:19-20,148,165; connection-oauth.schema.json:37; lib/containers.js:277-278,227; index.js:578",
+      "note": "The schemas declare format: date-time on container createdAt/updatedAt, session/app attachedAt and connection updatedAt, while the runtime normalizers preserve any non-empty caller-supplied timestamp string. Under JSON Schema 2020-12 format is an annotation by default (the engine proof and the default Ajv non-format-assertion run accept non-ISO strings); an Ajv run with format assertion enabled rejects a runtime-normalized record with e.g. updatedAt 'not-a-date'. All system-generated timestamps are ISO strings.",
+      "recommendedFix": "Optional: enforce ISO date-time in the normalizers (or validate format in the proof) or document that date-time is an annotation and caller-supplied timestamps are expected to be ISO."
+    },
+    {
+      "id": "OBS-03",
+      "severity": "advisory",
+      "path": "spec/schemas/aios-plugin-distribution/containers-document.schema.json:13-27; lib/containers.js:30,305-321,337-344",
+      "note": "The schema is structurally weaker than the runtime for three rules it cannot express cleanly: it has no maxProperties:200 on the containers map, no propertyNames pattern on roleGrants keys (runtime enforces ROLE_KEY_PATTERN), and no uniqueness on attachments.sessions sessionId. Runtime probes confirm validateContainersDocument rejects >200 containers, invalid role-grant keys and map-key/id mismatches, and rejects duplicate attached session ids; the record schema's description and the evidence report disclose that normalizeContainerRecord/validateContainersDocument are stricter for cross-record/key rules.",
+      "recommendedFix": "Optional: add maxProperties:200 to containers and propertyNames {pattern:'^[A-Za-z][A-Za-z0-9_-]{0,31}$'} to roleGrants for closer schema/runtime parity; keep cross-record rules in the runtime as documented."
+    },
+    {
+      "id": "OBS-04",
+      "severity": "advisory",
+      "path": "spec/schemas/aios-plugin-distribution/container-record.schema.json:131-170; lib/containers.js:217-263,510-552",
+      "note": "Schema validation is one-way for normalized output: a session attachment carrying parentSessionId is correctly rejected and a worker requires it, and the runtime enforces additional cross-record rules (closed container accepts no sessions; a session attaches to at most one container; parent worker must be attached first). These rules are exercised by runtime checks in the proof and by the Plan's B-14..B-19 tests, not by JSON Schema alone; the schema description says so.",
+      "recommendedFix": "None required; keep the documented division between the JSON Schema structural contract and the runtime validators."
+    },
+    {
+      "id": "OBS-05",
+      "severity": "advisory",
+      "path": "spec/schemas/aios-plugin-distribution/migrations/0002_container_store.sql:12-67",
+      "note": "SQLite CHECK constraints enforce enums, version/revision bounds, auth/oauth/tokenRef consistency, the stdio-auth rule and the default_container_id FK, but not regex patterns (container_id cnt_ shape, mcp-client/ credential prefix, tool pattern grammar, http(s) URL policy). The tables are explicitly a rebuildable local projection; aios_containers and aios_watchdog_connections remain authoritative and the runtime plus JSON Schema are authoritative for patterns.",
+      "recommendedFix": "None required for this gate; optionally state the CHECK subset explicitly in the migration header or README so future readers do not over-trust the projection."
+    },
+    {
+      "id": "OBS-06",
+      "severity": "advisory",
+      "path": "spec/schemas/aios-plugin-distribution/container-record.schema.json:40-44; connection-oauth.schema.json:72,83",
+      "note": "Ajv strict mode with strictTypes:true reports four lint notes because minLength/maxItems appear in conditional/anyOf subschemas that do not repeat type (three repo cwd/root/remote minLength branches; one streamable-http args maxItems branch). These are valid JSON Schema 2020-12 subschemas inheriting the type constraint from the enclosing property; all three schemas compile and validate with strictTypes:false or Ajv's default non-strict mode, and no unknown keyword is involved.",
+      "recommendedFix": "Optional: repeat type:'string' / type:'array' in those subschemas if strict-mode lint cleanliness is desired; no functional change."
+    },
+    {
+      "id": "OBS-07",
+      "severity": "advisory",
+      "path": "plans/aios-plugin-distribution.manifest.json schemaRefs.schemaGate; plans/aios-plugin-distribution.plan.md section 6 (schema gate evidence) and section 22 (schemaRefs row)",
+      "note": "As of this review the manifest schemaGate still points at the immutable Phase 1 record .review/gate-result-aios-plugin-distribution-schema.json with an explicit note that T-866 coverage is open pending this new record, and the plan still says the T-866 schemaGate is pending. That was honest before this record existed; it is now stale. It is an integration step for the lead/plan-remediator after this record lands, not a schema failure. The new .review/...-t866.json file is already declared as a create row in design.fileStructure, so the file-change audit stays at 0 orphan.",
+      "recommendedFix": "Lead/plan-remediator: set schemaRefs.schemaGate to {decision:'pass', reviewer:'schema-gate-reviewer', checkedAt:'2026-12-30', resultPath:'.review/gate-result-aios-plugin-distribution-schema-t866.json', note:'Independent T-866 schemaGate pass supplementing the Phase 1 record'} and update plan section 6/22 open-gate wording to record the pass."
+    },
+    {
+      "id": "OBS-08",
+      "severity": "advisory",
+      "path": "docs/audits/aios-container-schema-engine-proof-2026-12-30.md; docs/audits/aios-container-schema-gate-candidate-2026-12-30.json",
+      "note": "The two T-866 docs/audits evidence files are acknowledged in .review/evidence-acknowledgements.json rather than declared in design.fileStructure; review-ledger accepts that disposition and reports 0 orphan. Both paths are referenced by the plan and exist on disk.",
+      "recommendedFix": "None required; keep the acknowledged-evidence disposition unless the lead prefers moving them into fileStructure."
+    }
+  ],
+  "verifiedCommands": [
+    {
+      "command": "node research/aios-plugin-distribution/engine-proof-containers.mjs",
+      "exitCode": 0,
+      "output": "{\"forward\":true,\"engine\":\"node:sqlite\",\"migrations\":[\"0001_plugin_gate_ledger.sql\",\"0002_container_store.sql\"],\"counts\":{\"inventory_items\":1,\"gate_runs\":1,\"container_records\":1,\"container_documents\":1,\"connection_records\":3},\"schemaValidation\":{\"cases\":32,\"positive\":7,\"positivePassed\":7,\"negative\":25,\"negativeRejected\":25},\"runtimeAlignment\":{\"checks\":13,\"passed\":13},\"roundTrip\":{\"containerRecord\":true,\"containersDocument\":true,\"connectionRecords\":3},\"sqlGuardChecks\":{\"attempted\":9,\"rejected\":9},\"foreignKeyViolations\":0,\"tablesAfterRollback0002\":2,\"tablesAfterRollback\":0,\"exitCode\":0}"
+    },
+    {
+      "command": "node research/aios-plugin-distribution/engine-proof.mjs",
+      "exitCode": 0,
+      "output": "{\"forward\":true,\"counts\":{\"inventory_items\":1,\"gate_runs\":1},\"tablesAfterRollback\":0,\"exitCode\":0}"
+    },
+    {
+      "command": "node --check research/aios-plugin-distribution/engine-proof-containers.mjs",
+      "exitCode": 0,
+      "output": "(no output)"
+    },
+    {
+      "command": "node scripts/plan-gate.mjs",
+      "exitCode": 0,
+      "output": "PASS: plan manifest gate - 5 plans validated; aios-plugin-distribution.manifest.json PASS: schema 2.0, API docs 16 (external 3, contracts 13), research 45 provenance entries / 7 open questions, 5 entity schema(s), 7 workflow(s)/11 diagram(s), 130 file(s) in structure, 19 behaviour spec(s)/10 journey step(s), 9 skill(s), 2 task gate(s), citation appendix 14 row(s) (14 verified, 0 unverified, 0 planned) [open: 7 open question(s)]"
+    },
+    {
+      "command": "node scripts/verify.mjs",
+      "exitCode": 0,
+      "output": "PASS: manifest, runtime factory, slots, registry lifecycle, in-desktop apps, home shell, data windows, design contract, deliverables contract, watchdog security assessment, browser capture contract, preserved developer spec, watchdog MCP server, watchdog agent permissions"
+    },
+    {
+      "command": "node scripts/review-ledger.mjs check --json",
+      "exitCode": 1,
+      "output": "ok=false; problems = [latest completed_work review at e37507a is fail; docs/updates/2026-12-30-P-22-01.json governance artifact not owner-approved/covered by latest pass; docs/updates/2026-12-30-P-22-01.md same]; notes = [file-change audit: 236 changed path(s) = 130 declared + 106 acknowledged evidence + 0 orphan; history operations: 3 recorded operation(s); 1 head-moving rewrite reflog entry checked]. Exit 1 is expected until a fresh completed-work review is recorded; no ORPHAN or T-866 file-change problem remains."
+    },
+    {
+      "command": "node %TEMP%/aios-schema-t866-review/check-t866.mjs <repo> (independent temp validator; Ajv 8.20.0 from the local DSH install, node:sqlite, provenance, hash and host-path checks; outside the repo, read-only on repo files)",
+      "exitCode": 0,
+      "output": "124/124 checks passed, 0 failed: 10/10 meta-schema valid; 3/3 Ajv compile; closure 16/16, 4 objects + 2 maps, 11/11; 9 $refs resolve; 32 PROV/@prov tokens resolve; Ajv 9 positive passed / 52 negative rejected; SQLite 5 tables, 4 new indexes, FK correct, 16 extra bad-row guards rejected, rollback 2 then 0 tables; candidate hashes 9/9 match; 13 provenance entries resolve (source/evidence/locator); 0 host-path hits across 11 files; 0 runtime-constant/enum/const mismatches"
+    },
+    {
+      "command": "node %TEMP%/aios-schema-t866-review/check-integration.mjs <repo> (independent integration checker; outside the repo, read-only on repo files)",
+      "exitCode": 0,
+      "output": "108/108 checks passed, 0 failed: schemaRefs 5 entities + 2 migrations + 0002 engineEvidence/rollback/researchEntries; plan references all 12 paths; fileStructure/acknowledgements disposition; apiDocs 16 entries / 13 contracts; relatedBoard G-199 [T-837,T-866]; base-relative create/modify truthfulness; plan-gate exit 0; verify exit 0; review-ledger 0 orphan (before this record existed; after creation the record is already declared as a fileStructure create row)"
+    },
+    {
+      "command": "Independent SHA-256 re-check of candidate artifacts against files on disk",
+      "exitCode": 0,
+      "output": "9/9 recorded digests match: container-record 52af7427..., containers-document 90ec88ff..., connection-oauth 414090c7..., 0002 forward b26cc6b5..., 0002 rollback 7078e456..., engine-proof-containers 520fb1ce..., provenance 53e6e662..., research.md fb2f80f3..., README 4e177520..."
+    }
+  ],
+  "notes": "schemaGate decision: PASS for T-866/REP-020 at the current working tree. All eight candidate checks SCH-T866-01..08 genuinely pass under independent verification: three authoritative closed JSON Schemas (aios.container/1 record, aios_containers document, staged connection OAuth/allowedTools slice) compile with Ajv 8.20.0 and validate runtime-built fixtures; all 13 new provenance entries and 32 schema/SQL PROV tokens resolve; 0002 creates the schemaRefs entity tables with CHECK/FK/index guards and a clean dependency-ordered rollback on real node:sqlite; both engine proofs exit 0 and the new proof output matches the candidate and manifest engineEvidence exactly; manifest schemaRefs/apiDocs/fileStructure and plan references are integrated with plan-gate exit 0, verify.mjs exit 0 and review-ledger 0 orphan (236 changed = 130 declared + 106 acknowledged evidence). No blocking finding remains for REP-020; findings is empty. checkedAt uses the local date 2026-12-30 (America/Los_Angeles; UTC was 2026-12-31) to match the candidate/plan review date. Eight non-blocking observations (OBS-01..OBS-08) record honest limits: SQLite tables are a derived projection with a CHECK subset; the runtime is stricter than the schema for cross-key/duplicate/URL-policy rules; the schema URL pattern is slightly stricter for non-canonical URLs accepted by new URL(); format date-time is an annotation by default in 2020-12; Ajv strictTypes emits four lint notes; and the manifest schemaGate pointer/plan open-gate wording must be switched to this record by the lead/plan-remediator as the one remaining integration step. No existing .review/ file was modified; only this new file was written, and no commit was made."
+}

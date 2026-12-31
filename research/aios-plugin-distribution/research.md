@@ -23,6 +23,7 @@
 - [provenance.json](provenance.json) — machine-readable claims and sources.
 - [open-questions.json](open-questions.json) — owner and inventory gaps.
 - [engine-proof.mjs](engine-proof.mjs) — `node:sqlite` forward/insert/query/rollback proof for the local gate ledger.
+- [engine-proof-containers.mjs](engine-proof-containers.mjs) — `node:sqlite` forward/insert/read-back/guard/rollback proof for the T-866 Container and connection OAuth/allowedTools projection, including JSON Schema validation of runtime-built shapes.
 
 ## Findings that shape the plan
 
@@ -48,3 +49,4 @@
 - `CAP-BUNDLE-PATCH`, `CAP-ENGINES`, `CAP-META-DETAIL`, `CAP-MARKET-INDEX`, `CAP-PACKAGING-POLICY`, `CAP-REGISTRY-PATTERN`, `CAP-CURRENT-BUNDLE-GAPS`, `CAP-INVENTORY-BASELINE`, `CAP-OWNER-DIRECTION`
 - `ENT-BUNDLE-MANIFEST`, `ENT-BUNDLE-LOCALE`, `ENT-MARKET-INDEX`, `ENT-INVENTORY`, `ENT-GATE`
 - `DEC-MANIFEST-OWNER`, `DEC-PHASE2-GATE`, `REJ-DIST-TAGS`, `REJ-VENDOR-HARNESS`, `REJ-IMPORT-CLOUDFLARE`
+- T-866 / REP-020 Container schema package: `ENT-CONTAINER`, `ENT-CONTAINERS-DOC`, `ENT-CONNECTION-OAUTH`; `FLD-CONTAINER-ID`, `FLD-CONTAINER-STATUS`, `FLD-CONTAINER-POLICY`, `FLD-CONTAINER-BINDINGS`, `FLD-CONTAINER-ATTACHMENTS`, `FLD-CONTAINER-GRANTS`, `FLD-CONTAINERS-REVISION`, `FLD-CONTAINER-ROLE-GRANTS`, `FLD-CONNECTION-OAUTH`, `FLD-CONNECTION-ALLOWED-TOOLS`; schemas `spec/schemas/aios-plugin-distribution/container-record.schema.json`, `containers-document.schema.json`, `connection-oauth.schema.json`; migration `spec/schemas/aios-plugin-distribution/migrations/0002_container_store.sql` (+ rollback); proof `engine-proof-containers.mjs`; evidence `docs/audits/aios-container-schema-engine-proof-2026-12-30.md` and independent-review candidate `docs/audits/aios-container-schema-gate-candidate-2026-12-30.json`. The T-866 schemaGate record `.review/gate-result-aios-plugin-distribution-schema-t866.json` is created only by an independent reviewer.

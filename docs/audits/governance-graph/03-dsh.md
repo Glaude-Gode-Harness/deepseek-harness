@@ -3,7 +3,7 @@
 - **Task:** task-3 (owner `audit-dsh`), governance-graph audit team, 2026-12-30 (working date).
 - **Status note only — not scope authority.** Evidence record for the owner goal; authority is the owner-approved decisions, not this file.
 - **Labels:** `[V]` VERIFIED (read at the pin or directly in the cited file), `[I]` INFERRED (reasoning over cited facts), `[U]` UNKNOWN / not verified.
-- **Citation prefixes:** `DSH:` = `C:\Users\jason\.dsh-pin-0.2.1\refs\deepseek-harness\` at commit `b830ec950faba0a46dda564be3e2d854afed94f1` (tag `dsh-v0.2.1-rc.5`). `FG:` = `C:\Users\jason\.dsh-pin-0.2.1\src\dsh-flowgate\` at `0ac2d48` — **cross-check only; FlowGate source is owned by task-4**. `WS:` = `C:\Apps\ai-os-desktop-2027\` at `fdb0fc645884` — **cross-check only; AIOS surfaces are owned by task-5**.
+- **Citation prefixes:** `DSH:` = `<user-home>\.dsh-pin-0.2.1\refs\deepseek-harness\` at commit `b830ec950faba0a46dda564be3e2d854afed94f1` (tag `dsh-v0.2.1-rc.5`). `FG:` = `<user-home>\.dsh-pin-0.2.1\src\dsh-flowgate\` at `0ac2d48` — **cross-check only; FlowGate source is owned by task-4**. `WS:` = `<workspace>\` at `fdb0fc645884` — **cross-check only; AIOS surfaces are owned by task-5**.
 
 ## 1. Scope + pin
 

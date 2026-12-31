@@ -236,7 +236,7 @@
         "installed": true,
         "binary": {
           "present": true,
-          "path": "C:\\Users\\jason\\AppData\\Local\\Programs\\Ollama\\ollama.exe",
+          "path": "<user-home>/AppData/Local/Programs/Ollama/ollama.exe",
           "source": "known_path"
         },
         "reachable": true,

@@ -149,6 +149,24 @@ function isAncestor(root, ancestor, descendant) {
   return result.status === 0
 }
 
+// Two revision labels agree when they are identical, or when both are commit
+// hashes (short or full) that resolve to the same commit. A review record that
+// names the reviewed commit by an unambiguous short hash and a ledger entry
+// that stores the full hash describe the same review; comparing only the raw
+// strings produced a false mismatch (T-866 seq 6) that could not be repaired
+// by rewriting immutable review evidence. Non-hash labels (plan names) still
+// require exact equality.
+function revisionsAgree(root, left, right) {
+  if (left === right) return true
+  const a = String(left === undefined || left === null ? '' : left).trim()
+  const b = String(right === undefined || right === null ? '' : right).trim()
+  if (a === '' || b === '') return false
+  if (!/^[0-9a-f]{7,40}$/i.test(a) || !/^[0-9a-f]{7,40}$/i.test(b)) return false
+  const ra = revParse(root, a)
+  const rb = revParse(root, b)
+  return Boolean(ra && rb && ra === rb)
+}
+
 function isUnderRoot(relativePath, roots) {
   return roots.some((prefix) => relativePath === prefix.slice(0, -1) || relativePath.startsWith(prefix))
 }
@@ -581,8 +599,8 @@ function checkReviewLedger(root, planId, problems, notes) {
       if (record !== null) {
         const summary = summarizeRecord(record)
         if (summary.reviewType !== entry.reviewType) problems.push(`${label}: record review_type (${summary.reviewType}) differs from ledger reviewType (${entry.reviewType})`)
-        if (summary.targetRevision !== entry.targetRevision) problems.push(`${label}: record target revision (${summary.targetRevision}) differs from ledger targetRevision (${entry.targetRevision})`)
-        if (summary.baseRevision !== entry.baseRevision) problems.push(`${label}: record target base (${summary.baseRevision}) differs from ledger baseRevision (${entry.baseRevision})`)
+        if (!revisionsAgree(root, summary.targetRevision, entry.targetRevision)) problems.push(`${label}: record target revision (${summary.targetRevision}) differs from ledger targetRevision (${entry.targetRevision})`)
+        if (!revisionsAgree(root, summary.baseRevision, entry.baseRevision)) problems.push(`${label}: record target base (${summary.baseRevision}) differs from ledger baseRevision (${entry.baseRevision})`)
         if (summary.decision !== entry.decision) problems.push(`${label}: record decision (${summary.decision}) differs from ledger decision (${entry.decision})`)
         for (const field of ['checks', 'pass', 'fail', 'needsPolicyLegalVerification', 'blocking']) {
           if (summary[field] !== entry.counts[field]) problems.push(`${label}: counts.${field} (${entry.counts[field]}) differs from record (${summary[field]})`)

@@ -7,7 +7,7 @@
  * Invocation:
  *   node research/budget-audit/analyze.mjs
  *   node research/budget-audit/analyze.mjs --out research/budget-audit/analysis-output.json
- *   node research/budget-audit/analyze.mjs --cache-dir "C:/Users/<you>/.dsh/storages/session_projcache/sessions"
+ *   node research/budget-audit/analyze.mjs --cache-dir "<user-home>/.dsh/storages/session_projcache/sessions"
  *
  * Exit codes: 0 ok; 2 cache dir missing/unreadable.
  *

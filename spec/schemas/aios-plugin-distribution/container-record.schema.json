@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.aios/schemas/aios-plugin-distribution/container-record.schema.json",
+  "title": "AI OS Container record (aios.container/1)",
+  "description": "Normalized persisted record of one first-class AI OS Container as produced and validated by normalizeContainerRecord/validateContainersDocument in lib/containers.js and stored as aios_containers.containers[<id>]. The interactive runtime state is the DSH storage domain aios_containers document; the SQLite container_records table is a rebuildable local projection and never authoritative. The schema is the structural contract; normalizeContainerRecord additionally enforces uniqueness of attached session ids and container-wide cross-record rules.",
+  "$comment": "PROV: ENT-CONTAINER, FLD-CONTAINER-ID, FLD-CONTAINER-STATUS, FLD-CONTAINER-POLICY, FLD-CONTAINER-BINDINGS, FLD-CONTAINER-ATTACHMENTS, FLD-CONTAINER-GRANTS",
+  "type": "object",
+  "required": ["schema", "id", "name", "revision", "owner", "status", "mode", "key", "createdAt", "updatedAt", "resources", "policy", "access", "attachments"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "aios.container/1" },
+    "id": { "type": "string", "pattern": "^cnt_[a-f0-9]{8,32}$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "revision": { "type": "integer", "minimum": 1 },
+    "owner": { "type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$" },
+    "status": { "enum": ["active", "paused", "closed"] },
+    "mode": { "enum": ["developer", "player"] },
+    "key": { "type": "string", "maxLength": 500 },
+    "createdAt": { "type": "string", "minLength": 1, "format": "date-time" },
+    "updatedAt": { "type": "string", "minLength": 1, "format": "date-time" },
+    "resources": {
+      "type": "object",
+      "required": ["repo", "docs", "artifacts", "connections"],
+      "additionalProperties": false,
+      "properties": {
+        "repo": {
+          "anyOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["cwd", "root", "remote", "branch", "provider"],
+              "additionalProperties": false,
+              "properties": {
+                "cwd": { "type": "string", "maxLength": 1000 },
+                "root": { "type": "string", "maxLength": 1000 },
+                "remote": { "type": "string", "maxLength": 500 },
+                "branch": { "type": "string", "maxLength": 200 },
+                "provider": { "type": "string", "maxLength": 80 }
+              },
+              "anyOf": [
+                { "required": ["cwd"], "properties": { "cwd": { "minLength": 1 } } },
+                { "required": ["root"], "properties": { "root": { "minLength": 1 } } },
+                { "required": ["remote"], "properties": { "remote": { "minLength": 1 } } }
+              ]
+            }
+          ]
+        },
+        "docs": {
+          "anyOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["repo", "required", "pinnedAt"],
+              "additionalProperties": false,
+              "properties": {
+                "repo": { "type": "string", "minLength": 1, "maxLength": 500 },
+                "required": { "type": "boolean" },
+                "pinnedAt": { "type": ["string", "null"], "minLength": 1 }
+              }
+            }
+          ]
+        },
+        "artifacts": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "required": ["path"],
+            "additionalProperties": false,
+            "properties": {
+              "path": { "type": "string", "minLength": 1, "maxLength": 500 },
+              "label": { "type": "string", "maxLength": 120 },
+              "addedAt": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "connections": {
+          "type": "array",
+          "maxItems": 200,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,32}$" }
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "required": ["allowedTools", "deniedTools"],
+      "additionalProperties": false,
+      "properties": {
+        "allowedTools": {
+          "anyOf": [
+            { "type": "null" },
+            { "type": "array", "maxItems": 200, "uniqueItems": true, "items": { "$ref": "#/$defs/toolPattern" } }
+          ]
+        },
+        "deniedTools": {
+          "type": "array",
+          "maxItems": 200,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/toolPattern" }
+        }
+      }
+    },
+    "access": {
+      "type": "object",
+      "required": ["grants"],
+      "additionalProperties": false,
+      "properties": {
+        "grants": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "required": ["level"],
+            "additionalProperties": false,
+            "properties": {
+              "principalId": { "type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$" },
+              "role": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{0,31}$" },
+              "groupId": { "type": "string", "pattern": "^grp_[a-z0-9]{8,64}$" },
+              "level": { "enum": ["use", "manage"] }
+            },
+            "anyOf": [
+              { "required": ["principalId"] },
+              { "required": ["role"] },
+              { "required": ["groupId"] }
+            ]
+          }
+        }
+      }
+    },
+    "attachments": {
+      "type": "object",
+      "required": ["sessions", "apps"],
+      "additionalProperties": false,
+      "properties": {
+        "sessions": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "required": ["sessionId", "principalId", "role", "kind", "attachedAt"],
+            "additionalProperties": false,
+            "properties": {
+              "sessionId": { "type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$" },
+              "principalId": { "type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$" },
+              "role": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$" },
+              "kind": { "enum": ["session", "worker"] },
+              "attachedAt": { "type": "string", "minLength": 1, "format": "date-time" },
+              "parentSessionId": { "type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$" }
+            },
+            "if": { "properties": { "kind": { "const": "worker" } }, "required": ["kind"] },
+            "then": { "required": ["parentSessionId"] },
+            "else": { "properties": { "parentSessionId": false } }
+          }
+        },
+        "apps": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "required": ["appId", "attachedAt"],
+            "additionalProperties": false,
+            "properties": {
+              "appId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$" },
+              "attachedAt": { "type": "string", "minLength": 1, "format": "date-time" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "toolPattern": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.*:/-]{1,128}$"
+    }
+  }
+}

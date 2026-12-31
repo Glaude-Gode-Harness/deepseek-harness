@@ -2,17 +2,17 @@
 
 - **Recorded:** 2026-12-30 (working date); operations 20:28–20:37 local (2026-12-31T04:28–04:37Z).
 - **Authority:** owner direction [2026-12-30-flowgate-in-place-owner-direction.md](../decisions/2026-12-30-flowgate-in-place-owner-direction.md) (D-FLOWGATE-01..06): use FlowGate's working part now; test with FlowGate in place; fix what fails.
-- **Environment:** pinned DSH `0.2.1-rc.5` runtime at `~/.dsh-pin-0.2.1/runtime`, pinned home `~/.dsh-pin-0.2.1/home`, profile `aios-base` with FlowGate `0.1.0` (source `0ac2d48f3dedbc655e29f9f9ffadc449fcea5384`), workspace `C:\Apps\ai-os-desktop-2027`. Daily `~/.dsh` profiles and the running 0.4 desktop were not modified.
+- **Environment:** pinned DSH `0.2.1-rc.5` runtime at `~/.dsh-pin-0.2.1/runtime`, pinned home `<pin-home>`, profile `aios-base` with FlowGate `0.1.0` (source `0ac2d48f3dedbc655e29f9f9ffadc449fcea5384`), workspace `<workspace>`. Daily `~/.dsh` profiles and the running 0.4 desktop were not modified.
 - **Browser:** a fresh Edge window opened for this test only (`http://127.0.0.1:56880`); the existing user Edge window was not navigated.
 
 ## 1. What was done
 
-1. Launched the pinned `aios-base` host (`--no-open --port 56880`, `DSH_HOME=~/.dsh-pin-0.2.1/home`, cwd = repo).
-2. In the pinned web UI, added the workspace `ai-os-desktop-2027` (workspace registry entry confirmed at `C:\Apps\ai-os-desktop-2027`), selected its session, dismissed the "Get started" credential dialog and clicked **Enable FlowGate**.
-3. Found the first trial had bound FlowGate to the pre-existing `Default workspace` session (`C:\Users\jason\OneDrive\Documents\deepseek-harness\default-workspace`), created a `.flowgate/` there and a ledger key at `~/.dsh/flowgate/ledger.key`; then:
+1. Launched the pinned `aios-base` host (`--no-open --port 56880`, `DSH_HOME=<pin-home>`, cwd = repo).
+2. In the pinned web UI, added the workspace `ai-os-desktop-2027` (workspace registry entry confirmed at `<workspace>`), selected its session, dismissed the "Get started" credential dialog and clicked **Enable FlowGate**.
+3. Found the first trial had bound FlowGate to the pre-existing `Default workspace` session (`<user-home>\OneDrive\Documents\deepseek-harness\default-workspace`), created a `.flowgate/` there and a ledger key at `~/.dsh/flowgate/ledger.key`; then:
    - recorded the FlowGate 0.1.0 single-main-session limitation and the home-relative ledger-key path (findings F-FLOWGATE-01/02 below);
    - removed the stray `Default workspace/.flowgate` and the created `~/.dsh/flowgate` key directory (verified paths/timestamps; daily home restored);
-   - patched `~/.dsh-pin-0.2.1/home/profiles/aios-base/cordis.patch.yml` to pass `ledgerKeyPath: C:/Users/jason/.dsh-pin-0.2.1/home/flowgate/ledger.key` and `takeover: enforce`;
+   - patched `<pin-home>/profiles/aios-base/cordis.patch.yml` to pass `ledgerKeyPath: <pin-home>/flowgate/ledger.key` and `takeover: enforce`;
    - removed the repo `.flowgate/` from the first trial, restarted the pinned host, reloaded the browser (workspace `ai-os-desktop-2027` session restored), and clicked **Enable FlowGate** again.
 4. Verified `.flowgate/`, the signed ledger entry, the isolated key location, and the live FlowGate panel. Corrected the detected test command in `.flowgate/config.yaml` and `.flowgate/project.md`.
 5. Extended the governance graph builder to project `.flowgate/` read-only/keyless, added the live-state test, rebuilt the graph and re-ran the repository gates.
@@ -36,12 +36,12 @@ commands:
 `.flowgate/state/ledger.jsonl`:
 
 ```json
-{"seq":1,"at":"2026-12-30T20:35:15-08:00","type":"flow.init","data":{"root":"C:/Apps/ai-os-desktop-2027","stack":"node","commands":{"test":"npm test"}},"prev":"genesis","mac":"f31b62e19a4fb718dc9979fb1bc92369043ff4c56e1a25b92561bae5697904bb"}
+{"seq":1,"at":"2026-12-30T20:35:15-08:00","type":"flow.init","data":{"root":"<workspace>","stack":"node","commands":{"test":"npm test"}},"prev":"genesis","mac":"f31b62e19a4fb718dc9979fb1bc92369043ff4c56e1a25b92561bae5697904bb"}
 ```
 
 (The entry records the command detected at init time; the config/project command was corrected afterwards as stated above.)
 
-- Pinned ledger key: `~/.dsh-pin-0.2.1/home/flowgate/ledger.key`, created `2026-12-30T20:34:49-08:00` (the host launch); **content never read or printed**.
+- Pinned ledger key: `<pin-home>/flowgate/ledger.key`, created `2026-12-30T20:34:49-08:00` (the host launch); **content never read or printed**.
 - Daily `~/.dsh/flowgate`: **absent** after cleanup.
 - Pinned web UI (FlowGate panel): `FlowGate` sidebar open; banner/hint changed from "FlowGate is not enabled — one-click enable below / No pipeline data yet" to live pipeline; header `Updated 2026-12-30T20:35:15-08:00`; `Scoping`, `0/7 done`; seven-stage pipeline `0 Scoping … 6 Ship`; Ledger tab reports "No changes yet". This is host-level live evidence bound to the repo session.
 

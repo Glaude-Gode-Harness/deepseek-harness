@@ -30,12 +30,12 @@ The earlier governance reading only saw Ollama in the standard and in the local 
 
 | Item | Observed |
 |---|---|
-| Binary / PATH | `C:\Users\jason\AppData\Local\Programs\Ollama\ollama.exe` exists and is on PATH |
+| Binary / PATH | `<user-home>\AppData\Local\Programs\Ollama\ollama.exe` exists and is on PATH |
 | Running | `ollama` server and `ollama app` processes running (since 2026-12-18); port `127.0.0.1:11434` listening |
 | API | `GET /api/version` → **0.40.24**; `/api/ps` → **no model currently loaded** |
 | Hardware | NVIDIA GeForce RTX 4060, **8,188 MiB** VRAM total (3,141 MiB already used at check, ~5 GiB free); Intel i7-14700F (20 cores / 28 threads); **31.8 GB RAM** |
 | Installed models (all Q4_K_M) | `qwen3.8:27b` (16.52 GB, qwen35 27.3B); `qwen3:8b` (4.87 GB, qwen3 8.2B); `jt_authoring_agent:latest` (4.87 GB, qwen3 8.2B); `gurubot/self-after-dark:latest` (4.58 GB, llama 8B); `fluffy/l3-8b-stheno-v3.2:latest` (4.58 GB, llama 8B); `llama3.2:latest` (1.88 GB, llama 3.2B) |
-| Operator workspace | `C:\Apps\github_repos\Ollama` exists and contains only `README_LOCAL.md`; per the boundary rule it is local operator-side content, not governed repo content, and was not added to manifests or peer-review exports |
+| Operator workspace | `<source-root>\github_repos\Ollama` exists and contains only `README_LOCAL.md`; per the boundary rule it is local operator-side content, not governed repo content, and was not added to manifests or peer-review exports |
 
 **What this means for the local-worker option:**
 - The runtime prerequisite is already met on this host: Ollama is installed, running, and listening on the standard loopback endpoint. No model is loaded at rest.

@@ -3,7 +3,7 @@
 - **Task:** shared team task `task-9`, Worker 3 (`verifier-worker`). Write scope: `research/aios-plugin-pilot/verification/` only.
 - **Authority / scope:** [pilot decision record](../../../docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md) D-PILOT-01, D-PILOT-04, D-PILOT-05, D-PILOT-06, D-PILOT-08.
 - **Verification window (UTC):** 2026-12-31T05:08Z – 2026-12-31T05:13Z (2026-12-30 evening, America/Los_Angeles). Report written 2026-12-31T05:12Z.
-- **Target runtime:** pinned DSH `0.2.1-rc.5`; pinned home `C:\Users\jason\.dsh-pin-0.2.1\home` (`DSH_HOME`); runtime bin `C:\Users\jason\.dsh-pin-0.2.1\runtime\node_modules\@deepseek-ai\dsh\lib\bin.js`.
+- **Target runtime:** pinned DSH `0.2.1-rc.5`; pinned home `<pin-home>` (`DSH_HOME`); runtime bin `<user-home>\.dsh-pin-0.2.1\runtime\node_modules\@deepseek-ai\dsh\lib\bin.js`.
 - **Artifacts under test:** `pilot/dsh-aios-artifact-inspector` (package `dsh-aios-artifact-inspector` @ `0.1.0`); checker `research/aios-plugin-pilot/check-spec.mjs`.
 - **Evidence:** every quoted output is persisted under [evidence/](../../../docs/audits/aios-plugin-pilot-verification/); SHA-256 of the reviewed plugin/spec artifacts is in [evidence/artifact-sha256.txt](../../../docs/audits/aios-plugin-pilot-verification/artifact-sha256.txt). No repository file outside this `verification/` directory was edited by Worker 3; the only out-of-repo writes were the new isolated `aios-pilot` profile on the pinned home and temp files that were removed. The launch token and cookies appear **only** as `<redacted>`; raw logs/cookie jar/HTML lived in `%TEMP%` and were deleted.
 
@@ -18,7 +18,7 @@
 | 2b | Pinned Cordis in-process probe (re-run of Worker 2 claim) | PASS, exit 0 | A/B/C + duplicate-load checks pass, exit 0 | **PASS** |
 | 3 | `node --check lib/index.js` | exit 0 | exit 0, no output | **PASS** |
 | 4 | Create isolated `aios-pilot` profile from `web` template | exit 0; bundles `[dsh-base, dsh-web-app]` | exit 0, no stderr; exactly that manifest created | **PASS** |
-| 5 | `plugin --profile aios-pilot add link:<abs plugin>` | exit 0; `link:` dep + bundle entry | **without `-w`: exit 1** (`ERR_PNPM_ADDING_TO_ROOT`); **with `-w`: exit 0**, dep `link:C:/Apps/...` + bundle appended | **PASS with command caveat** (see §5) |
+| 5 | `plugin --profile aios-pilot add link:<abs plugin>` | exit 0; `link:` dep + bundle entry | **without `-w`: exit 1** (`ERR_PNPM_ADDING_TO_ROOT`); **with `-w`: exit 0**, dep `link:<source-root>/...` + bundle appended | **PASS with command caveat** (see §5) |
 | 6a | `--dump-config` | exit 0; row present; no skip/compat warning | exit 0, stderr empty; layer `# == dsh-aios-artifact-inspector`, row `id: aios-artifact-inspector` / `name: dsh-aios-artifact-inspector`; no warning/skip lines | **PASS** |
 | 6b | `--dump-config-schema` | brief expected exit 0 | **exit 1**: 4 warnings + 4 errors at `/187`–`/190` from shipped `@deepseek-ai/dsh-agent-preset` rows; baseline without plugin is **identical**; plugin entry `/191` imported with 0 diagnostics | **Expectation NOT MET as written; pre-existing, not plugin-attributable. Plugin-attributable part PASS** |
 | 7 | Boot `--no-open --port 0` + HTTP check | ready line; authenticated GET 200; shell served; stop server | ready in ~4.6 s on `127.0.0.1:59085`; bare `/` → 401; token URL with cookie jar → **200** `text/html; charset=utf-8`, 37,907 bytes, 1 redirect, title `DeepSeek Harness`; boot stdout = ready line only, stderr empty; PID tree stopped, port closed | **PASS** |
@@ -28,7 +28,7 @@
 
 ## 1. Static contract check (pass)
 
-Run from repo root `C:\Apps\ai-os-desktop-2027`:
+Run from repo root `<workspace>`:
 
 ```
 node research/aios-plugin-pilot/check-spec.mjs pilot/dsh-aios-artifact-inspector
@@ -38,7 +38,7 @@ Observed stdout (exit **0**; full text in [evidence/step1-check-spec.txt](../../
 
 ```
 DSH plugin contract check — target DSH 0.2.1-rc.5
-plugin dir: C:\Apps\ai-os-desktop-2027\pilot\dsh-aios-artifact-inspector
+plugin dir: <workspace>\pilot\dsh-aios-artifact-inspector
 
 PASS  package.json — valid JSON object (…\pilot\dsh-aios-artifact-inspector\package.json)
 PASS  package.name — "dsh-aios-artifact-inspector"
@@ -113,7 +113,7 @@ A registered + handler ok: 1 revision(s), 1 container(s); latest revision per co
 A cleanup ok: disposed duplicate keeps first; first dispose unregisters
 B optional inject ok: registered when commands appeared; removed on dispose
 C no-service ok: plugin loaded and disposed without commands
-PASS: pinned Cordis in-process probe (cordis entry: C:\Users\jason\.dsh-pin-0.2.1\runtime\node_modules\@deepseek-ai\cordis\lib\index.js)
+PASS: pinned Cordis in-process probe (cordis entry: <user-home>\.dsh-pin-0.2.1\runtime\node_modules\@deepseek-ai\cordis\lib\index.js)
 ```
 
 The probe imports the pinned `@deepseek-ai/cordis` from `…\.dsh-pin-0.2.1\runtime\node_modules`, injects a `commands` service double, and exercises: registration when `commands` exists first, duplicate-load health, cleanup on fiber dispose, late `commands` arrival via optional inject, and no-service load/dispose.
@@ -130,7 +130,7 @@ Exit **0**, no stdout/stderr ([evidence/step3-node-check.txt](../../../docs/audi
 
 ## 4. Create the isolated `aios-pilot` profile (pass)
 
-Environment for all pinned-CLI steps: `DSH_HOME=C:\Users\jason\.dsh-pin-0.2.1\home`; `node C:\Users\jason\.dsh-pin-0.2.1\runtime\node_modules\@deepseek-ai\dsh\lib\bin.js`.
+Environment for all pinned-CLI steps: `DSH_HOME=<pin-home>`; `node <user-home>\.dsh-pin-0.2.1\runtime\node_modules\@deepseek-ai\dsh\lib\bin.js`.
 
 ```
 node <bin> --version
@@ -142,7 +142,7 @@ node <bin> --profile aios-pilot --from-default-profile web --dump-config
 
 - Before: pinned home profiles were exactly `aios-base, flowgate-dev, flowgate-dogfood` ([evidence/baseline-profiles.txt](../../../docs/audits/aios-plugin-pilot-verification/baseline-profiles.txt)).
 - After: `aios-base, aios-pilot, flowgate-dev, flowgate-dogfood`.
-- Created profile dir `C:\Users\jason\.dsh-pin-0.2.1\home\profiles\aios-pilot` contained `package.json`, `cordis.patch.yml`, `cordis.yml`, `pnpm-workspace.yaml`.
+- Created profile dir `<pin-home>\profiles\aios-pilot` contained `package.json`, `cordis.patch.yml`, `cordis.yml`, `pnpm-workspace.yaml`.
 - Initial manifest observed **before** `plugin add` (exact content):
 
 ```json
@@ -168,14 +168,14 @@ This confirms the profile was created from the `web` template **before** the plu
 **Attempt 1 — exactly as written in the brief §6.3 (no `-w`):**
 
 ```
-node <bin> plugin --profile aios-pilot add "link:C:/Apps/ai-os-desktop-2027/pilot/dsh-aios-artifact-inspector"
+node <bin> plugin --profile aios-pilot add "link:<workspace>/pilot/dsh-aios-artifact-inspector"
 ```
 
 Observed **exit 1** ([evidence/step5-plugin-add.out](../../../docs/audits/aios-plugin-pilot-verification/step5-plugin-add.out), [.err](../../../docs/audits/aios-plugin-pilot-verification/step5-plugin-add.err), [.exit](../../../docs/audits/aios-plugin-pilot-verification/step5-plugin-add.exit)):
 
 ```
 ERR_PNPM_ADDING_TO_ROOT  Running this command will add the dependency to the workspace root, which might not be what you want - if you really meant it, make it explicit by running this command again with the -w flag (or --workspace-root). …
-dsh: plugin command failed; diagnostics: C:\Users\jason\.dsh-pin-0.2.1\home\profiles\aios-pilot\.plugin-manager\logs\operation-TNJRgK\pnpm.log
+dsh: plugin command failed; diagnostics: <pin-home>\profiles\aios-pilot\.plugin-manager\logs\operation-TNJRgK\pnpm.log
 ```
 
 The profile manifest was unchanged after this failure (dependencies `{}`, bundles still `[dsh-base, dsh-web-app]`). The generated `pnpm-workspace.yaml` (`packages: ['.']`) triggers pnpm 9's workspace-root guard.
@@ -183,7 +183,7 @@ The profile manifest was unchanged after this failure (dependencies `{}`, bundle
 **Attempt 2 — with `-w` (passed through to pnpm):**
 
 ```
-node <bin> plugin --profile aios-pilot add -w "link:C:/Apps/ai-os-desktop-2027/pilot/dsh-aios-artifact-inspector"
+node <bin> plugin --profile aios-pilot add -w "link:<workspace>/pilot/dsh-aios-artifact-inspector"
 ```
 
 Observed **exit 0**, stderr empty ([evidence/step5-plugin-add-w.out](../../../docs/audits/aios-plugin-pilot-verification/step5-plugin-add-w.out)):
@@ -206,7 +206,7 @@ Profile manifest after install ([evidence/step5-aios-pilot-package.json](../../.
   "name": "dsh-profile-aios-pilot",
   "private": true,
   "dependencies": {
-    "dsh-aios-artifact-inspector": "link:C:/Apps/ai-os-desktop-2027/pilot/dsh-aios-artifact-inspector"
+    "dsh-aios-artifact-inspector": "link:<workspace>/pilot/dsh-aios-artifact-inspector"
   },
   "dsh": {
     "profile": {
@@ -220,7 +220,7 @@ Profile manifest after install ([evidence/step5-aios-pilot-package.json](../../.
 }
 ```
 
-`profiles\aios-pilot\node_modules\dsh-aios-artifact-inspector` is a junction whose target is `C:\Apps\ai-os-desktop-2027\pilot\dsh-aios-artifact-inspector`. The plugin manager auto-appended `dsh-aios-artifact-inspector` to `dsh.profile.bundles` because the package declares `dsh.bundle.patch` — matching brief §2.5.
+`profiles\aios-pilot\node_modules\dsh-aios-artifact-inspector` is a junction whose target is `<workspace>\pilot\dsh-aios-artifact-inspector`. The plugin manager auto-appended `dsh-aios-artifact-inspector` to `dsh.profile.bundles` because the package declares `dsh.bundle.patch` — matching brief §2.5.
 
 ## 6. Composed configuration and profile-resolved import
 
@@ -281,9 +281,9 @@ So all 4 errors belong to shipped `@deepseek-ai/dsh-agent-preset` rows, not to t
 
 Conclusion: the exit-1 `--dump-config-schema` result is a **pre-existing condition of the pinned 0.2.1-rc.5 web template** (`@deepseek-ai/dsh-agent-preset` config schema projection), independent of the pilot plugin. The plugin adds exactly one entry (`/191`) and zero diagnostics. The brief's §6.6/§7 expectation "`--dump-config-schema` exit 0" is therefore **not met as written**; the underlying verifier goal — prove the host entry imports under real profile resolution — **is met**, as shown next.
 
-**Why `/191 status: absent` is positive evidence, not a failure.** In pinned `dsh-app-boot` `collectConfigSchemas` ([lib/index.js L3391-3413](C:/Users/jason/.dsh-pin-0.2.1/runtime/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js)), an entry starts as `status: "absent"`, then `await loader.import(row.name, baseUrl, {})` is executed; an import failure sets `status: "error"` and pushes an `error` diagnostic at that path. Only a successful import with no exported `Config` schema leaves `status: "absent"` and no diagnostic. Our entry is `absent` with no `/191` diagnostic ⇒ the module imported cleanly through the profile's resolution and exported no `Config` schema (consistent with the plugin design; the brief calls an "unknown" config schema acceptable).
+**Why `/191 status: absent` is positive evidence, not a failure.** In pinned `dsh-app-boot` `collectConfigSchemas` ([lib/index.js L3391-3413](PIN/runtime/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js)), an entry starts as `status: "absent"`, then `await loader.import(row.name, baseUrl, {})` is executed; an import failure sets `status: "error"` and pushes an `error` diagnostic at that path. Only a successful import with no exported `Config` schema leaves `status: "absent"` and no diagnostic. Our entry is `absent` with no `/191` diagnostic ⇒ the module imported cleanly through the profile's resolution and exported no `Config` schema (consistent with the plugin design; the brief calls an "unknown" config schema acceptable).
 
-**Independent direct profile-resolution import** (cwd = `C:\Users\jason\.dsh-pin-0.2.1\home\profiles\aios-pilot`; resolves through the profile's `node_modules` junction):
+**Independent direct profile-resolution import** (cwd = `<pin-home>\profiles\aios-pilot`; resolves through the profile's `node_modules` junction):
 
 ```
 node --input-type=module -e "const p='dsh-aios-artifact-inspector'; const m=await import(p); console.log('name:', m.name, '| apply:', typeof m.apply, '| inject:', JSON.stringify(m.inject));"
@@ -300,7 +300,7 @@ name: dsh-aios-artifact-inspector | apply: function | inject: []
 Started only the test server, in the background, with stdout/stderr redirected to `%TEMP%`:
 
 ```
-# DSH_HOME=C:\Users\jason\.dsh-pin-0.2.1\home
+# DSH_HOME=<pin-home>
 node <bin> --profile aios-pilot --no-open --port 0
 ```
 
@@ -333,14 +333,14 @@ status=200 content_type=text/html; charset=utf-8 bytes=37907 redirects=1 final_u
 - `Get-CimInstance Win32_Process` for `node.exe` with `aios-pilot` in the command line → none.
 - Raw `%TEMP%` files (boot stdout/stderr, cookie jar, captured HTML) deleted; no `aios-pilot-*` temp artifacts remain. Only the redacted excerpts are kept.
 - FlowGate host on `127.0.0.1:56880`: listener with **pid 111448** existed before and still exists after; not used for verification and not killed. (One early PowerShell 5.1 probe to 56880 failed at parameter binding before sending any request; all HTTP requests that were sent went to our own port 59085.)
-- Pinned-home files modified outside `profiles\aios-pilot\` in the 20 minutes before the report: `.credentials.yaml` (04:59:36Z), a session `.zstd` (05:06:04Z), a projection cache (05:06:09Z) — all **before** our server start at 05:10:44Z; no changes in the boot window. Daily `C:\Users\jason\.dsh` was never used as `DSH_HOME` and not written.
+- Pinned-home files modified outside `profiles\aios-pilot\` in the 20 minutes before the report: `.credentials.yaml` (04:59:36Z), a session `.zstd` (05:06:04Z), a projection cache (05:06:09Z) — all **before** our server start at 05:10:44Z; no changes in the boot window. Daily `<user-home>\.dsh` was never used as `DSH_HOME` and not written.
 
 **What HTTP 200 proves and does not prove.** It proves the pinned Web host booted on the isolated profile, performed the token→cookie exchange, and served the Web shell. It does **not** by itself prove the plugin's `apply` ran or `/aios-artifacts` is registered. The conjunctive evidence for plugin load/apply is: (a) `--dump-config` shows the bundle layer and row with no skip warning; (b) `--dump-config-schema` imports the host entry under profile resolution with no `/191` diagnostic; (c) direct profile-resolved import exports `name`/`apply`/`inject`; (d) boot stderr is empty (would report an optional-entry `apply` failure); (e) the pinned Cordis probe exercises real registration/cleanup; (f) 15/15 unit tests pass. No live `/aios-artifacts` invocation was performed (see "Not verified").
 
 ## 8. Isolation and redaction check (pass)
 
 - Other pinned profiles: `package.json` SHA-256 + mtime for `aios-base`, `flowgate-dev`, `flowgate-dogfood` captured before [evidence/baseline-profiles.txt](../../../docs/audits/aios-plugin-pilot-verification/baseline-profiles.txt) and after [evidence/after-profiles.txt](../../../docs/audits/aios-plugin-pilot-verification/after-profiles.txt); `Compare-Object` → **identical** (`OTHER_PROFILES_UNCHANGED=True`).
-- Only `aios-pilot` was created under `C:\Users\jason\.dsh-pin-0.2.1\home\profiles`; it remains there as the verification profile (per brief §6.8). No other profile was touched. The throwaway baseline home lived under `%TEMP%` and was removed.
+- Only `aios-pilot` was created under `<pin-home>\profiles`; it remains there as the verification profile (per brief §6.8). No other profile was touched. The throwaway baseline home lived under `%TEMP%` and was removed.
 - Secret scan over `research/aios-plugin-pilot/verification/`: no real token/cookie/Bearer/JWT strings. Every `token=` occurrence in the evidence is `token=<redacted>` (2 occurrences in [evidence/step7-boot-stdout-redacted.txt](../../../docs/audits/aios-plugin-pilot-verification/step7-boot-stdout-redacted.txt) and [evidence/step7-http-evidence.txt](../../../docs/audits/aios-plugin-pilot-verification/step7-http-evidence.txt)). The scan's only `sk-` matches were the substring inside the config id `tool-ask-user` (false positive). The raw token was never printed to the transcript (only the redacted URL) and the cookie jar was deleted.
 - Read-only discipline: Worker 3 only read plugin/spec files; their hashes are recorded in [evidence/artifact-sha256.txt](../../../docs/audits/aios-plugin-pilot-verification/artifact-sha256.txt). Writes were confined to `research/aios-plugin-pilot/verification/` plus the new `aios-pilot` profile and temp files that were removed.
 
@@ -375,9 +375,9 @@ status=200 content_type=text/html; charset=utf-8 bytes=37907 redirects=1 final_u
 ## Reproduction (for the lead / next verifier)
 
 ```powershell
-$env:DSH_HOME = 'C:\Users\jason\.dsh-pin-0.2.1\home'
-$bin = 'C:\Users\jason\.dsh-pin-0.2.1\runtime\node_modules\@deepseek-ai\dsh\lib\bin.js'
-$plugin = 'C:/Apps/ai-os-desktop-2027/pilot/dsh-aios-artifact-inspector'
+$env:DSH_HOME = '<pin-home>'
+$bin = '<user-home>\.dsh-pin-0.2.1\runtime\node_modules\@deepseek-ai\dsh\lib\bin.js'
+$plugin = '<workspace>/pilot/dsh-aios-artifact-inspector'
 
 # static + unit checks
 node research/aios-plugin-pilot/check-spec.mjs pilot/dsh-aios-artifact-inspector

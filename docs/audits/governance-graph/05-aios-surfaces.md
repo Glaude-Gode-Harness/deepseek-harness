@@ -1,7 +1,7 @@
 # 05 — AIOS surfaces: Kernel, Shell, containers, apps, agents, workers
 
 - **Status:** Read-only audit input for the governance knowledge graph (task-5). Not scope authority; authority is the owner decision records cited. Labels: **VERIFIED** (read in code/record/test), **DESIGN** (owner-adopted direction, no implementation), **PROPOSED** (draft contract/plan/spec, not approved), **ABSENT**, **UNKNOWN**.
-- **Recorded:** 2026-12-31 UTC (workspace records carry the 2026-12-30 working date). **Workspace:** `C:/Apps/ai-os-desktop-2027` at `fdb0fc6`, clean.
+- **Recorded:** 2026-12-31 UTC (workspace records carry the 2026-12-30 working date). **Workspace:** `<workspace>` at `fdb0fc6`, clean.
 - **Two runtimes matter:** `@local/dsh-aios-desktop-native` (this workspace) declares `engines.dsh ">=0.4.0-rc.1 <0.5.0-0"` (`package.json:29-30`) and is linked into the 0.4 desktop profile. The pinned base is DSH `0.2.1-rc.5` (`b830ec95…`) with FlowGate `0ac2d48…`; the native plugin is **not installed** there (`docs/decisions/2026-12-30-base-pin-rollback-flowgate.md:14,19`). "Implemented" below means the 0.4 desktop profile/workspace code, **not** the pinned base.
 
 ## 1. Scope, sources and pins
@@ -10,12 +10,12 @@ In scope: AIOS Kernel, AI OS Shell, Container, Super Container, repo/Governance 
 
 | Source | Pin / version | Used for |
 |---|---|---|
-| Workspace repo `C:/Apps/ai-os-desktop-2027` | HEAD `fdb0fc6`, clean | decisions, audits, `lib/containers.js`, `lib/profiles.js`, `index.js`, `client.js`, `spec/desktop-shell-api.json`, `lib/watchdog-policy.js`, tests |
+| Workspace repo `<workspace>` | HEAD `fdb0fc6`, clean | decisions, audits, `lib/containers.js`, `lib/profiles.js`, `index.js`, `client.js`, `spec/desktop-shell-api.json`, `lib/watchdog-policy.js`, tests |
 | DSH base | `dsh-v0.2.1-rc.5` → `b830ec950faba0a46dda564be3e2d854afed94f1`; docs tree `4dcce419…` | pinned runtime framing only (`docs/architecture.md:7-13,118-138`) |
 | FlowGate | `0ac2d48f3dedbc655e29f9f9ffadc449fcea5384`; installed in `aios-base`, `flowgate-dev`, `flowgate-dogfood`; no `.flowgate/` in this workspace | section 6 only |
 | AIOS Governing Documents | `c09b2dff65617ffbbc6fc03dc85b55c920fccaa1`; local pin `~/.dsh-pin-0.2.1/refs/governance/aios-governing-docs` | governing definitions of Kernel, Shell, Platform, Kit, Agent, Worker, PolicyRecord |
 | Governance Container pin manifest | `docs/audits/aios-governance-container-pins-2026-12-30.json` (`aios.governance-container-pin/1`), status `declared-not-written` | Governance Container, Association, RepoPin, DocPin |
-| Internal governance repo | `C:/Apps/ai-os-references/Glaude-Gode-Harness__AI-OS-Governance` at existing pin `5bef95c2…` | nearest DB/graph capability (section 5) |
+| Internal governance repo | `<reference-cache>/Glaude-Gode-Harness__AI-OS-Governance` at existing pin `5bef95c2…` | nearest DB/graph capability (section 5) |
 | Owner decisions | `2026-12-30-container-first-class.md`, `…-container-role-matrix-adopted.md`, `…-super-container-product-bundle.md`, `…-approved-governance-adoption.md`, `…-base-pin-rollback-flowgate.md` | authority for target surfaces |
 | Audits / plans | `aios-container-service-contract-2026-12-30.md` (DRAFT), `aios-container-service-implementation-2026-12-30.md`, `aios-target-architecture-core-app-split-2026-12-30.md`, `aios-agent-loop-parity-2026-12-30.md`, `aios-base-platform-assembly-2026-12-30.md`, `plans/rulegraph-phase1.plan.md`, `spec/parity/ownership.v1.json` | implementation evidence, target, RuleGraph nearest capability |
 
@@ -184,4 +184,4 @@ No global graph IDs exist today; native IDs are native strings. Evidence is per 
 - Governance pins — `docs/audits/aios-governance-container-pins-2026-12-30.json:1-57,59-162,163-234`.
 - Graph/DB — `plans/rulegraph-phase1.plan.md:5,22-27,33-49,53-65,98-116,497`; `spec/schemas/rulegraph-phase1/graph-node.schema.json:12-31`; `graph-edge.schema.json:14-19`; `spec/schemas/rulegraph-phase1/migrations/0001_rulegraph.sql:17-57`; `spec/parity/ownership.v1.json:4-55`; `research/rulegraph-phase1/05-qualification.md:22,36`; `services/account-service/VALIDATION.md:54,67`; `services/account-service/README.md:5,12-15,22-24`; `docs/USERS_AND_GROUPS.md:3-5,18-27,41-48`.
 - Governing docs — `core/technical_manifesto.md:38,39,44-49,84,101,123-141`; `README.md:5,13`; `specifications/agents.md:19-26`; `specifications/AgentIntegrationProtocol.md:26`; `specifications/SecuritySandboxingModel.md:80,119,188`; `core/master_platform_operating_agreement.md:58`; `amendments/AMD-2026-012.md:55-57,73,77-85,91-116,293-302`; `reference/implementation/ADR-001-core-shell-vs-interface-boundaries.md:26,43-60`.
-- Internal governance pin `C:/Apps/ai-os-references/Glaude-Gode-Harness__AI-OS-Governance` — `README.md:31-33,50-53`; `core/ai-os-core-plan.v1.json:8,11-12,22-28`; `concerns/CONCERN-GRAPH-SCAFFOLD.json:2,20-29`.
+- Internal governance pin `<reference-cache>/Glaude-Gode-Harness__AI-OS-Governance` — `README.md:31-33,50-53`; `core/ai-os-core-plan.v1.json:8,11-12,22-28`; `concerns/CONCERN-GRAPH-SCAFFOLD.json:2,20-29`.

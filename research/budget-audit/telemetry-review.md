@@ -19,7 +19,7 @@ The script uses Node ESM builtins only. It reads `~/.dsh/storages/session_projca
 | `pm_token_usage(period=all)` | Host MCP aggregate derived from the same cache | briefing `2026-12-31T05:09:15Z`; own call `05:11:46Z` | baseline to reconcile against |
 | `mcp__board__project_usage_get(P-22, 90d)` | Board project `usage_event` store | `2026-12-31T05:17:13.403Z` | per-project/per-agent billing evidence |
 | `client.js` + `spec/desktop-shell-api.json` | Project Manager Telemetry tab reading `/token-monitor/usage` | repo read-only | shows what the UI displays |
-| `.flowgate/` + pinned `dsh-flowgate` source | change state, ledger, budgets, token accounting | repo & `C:/Users/jason/.dsh-pin-0.2.1` read-only | FlowGate section of audit |
+| `.flowgate/` + pinned `dsh-flowgate` source | change state, ledger, budgets, token accounting | repo & `<user-home>/.dsh-pin-0.2.1` read-only | FlowGate section of audit |
 | `template/` | AI OS template server/UI (pricing, rewards) | repo read-only | pricing/rewards section of audit |
 
 ### Coverage of the cache scan

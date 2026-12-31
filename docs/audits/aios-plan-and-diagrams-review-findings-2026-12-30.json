@@ -966,7 +966,7 @@
     {
       "id": "V-06",
       "name": "reference_cache_with_root",
-      "command": "AIOS_REFERENCE_CACHE=C:/Apps/ai-os-references node scripts/reference-cache.mjs --check",
+      "command": "AIOS_REFERENCE_CACHE=<reference-cache> node scripts/reference-cache.mjs --check",
       "environment": "Outside workspace sandbox",
       "exit_code": 0,
       "result": "referenced 16, checked 16, verified 16, unverified 0, globalErrors 0."
@@ -982,7 +982,7 @@
     {
       "id": "V-08",
       "name": "composite_check",
-      "command": "AIOS_REFERENCE_CACHE=C:/Apps/ai-os-references npm run check",
+      "command": "AIOS_REFERENCE_CACHE=<reference-cache> npm run check",
       "environment": "Outside workspace sandbox",
       "exit_code": 0,
       "result": "Composite check exit 0; final game suite 50 passed, 0 failed; individual plan, ledger, bundle, inventory and reference checks also passed."

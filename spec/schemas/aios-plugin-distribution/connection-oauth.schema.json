@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.aios/schemas/aios-plugin-distribution/connection-oauth.schema.json",
+  "title": "AI OS staged MCP connection record (OAuth and allowedTools slice)",
+  "description": "One normalized connection value (aios_watchdog_connections.connections[<name>], version 1 document) as produced and validated by normalizeStoredConnection/validateConnectionDocument in index.js. It is the OAuth and per-connection tool-scope slice of the staging document: transport, auth mode, Vault token reference for token connections, the OAuth credential reference {credentialKey, clientId, scope} for streamable-http auth=oauth connections, and the allowedTools narrowing list. Only references are stored (a Vault secret name or an mcp-client/<id> credential key); no token value, OAuth grant, client secret or Authorization header is ever part of the document. The SQLite connection_records table is a rebuildable local projection, never authoritative. The schema is the structural contract; normalizeStoredConnection additionally rejects malformed URLs, URL userinfo, query strings/fragments, and is the stricter policy layer.",
+  "$comment": "PROV: ENT-CONNECTION-OAUTH, FLD-CONNECTION-OAUTH, FLD-CONNECTION-ALLOWED-TOOLS",
+  "type": "object",
+  "required": ["name", "transport", "url", "command", "args", "cwd", "auth", "tokenRef", "oauth", "allowedTools", "enabled", "updatedAt"],
+  "additionalProperties": false,
+  "properties": {
+    "name": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,32}$" },
+    "transport": { "enum": ["streamable-http", "stdio"] },
+    "url": { "type": "string" },
+    "command": { "type": "string" },
+    "args": { "type": "array", "maxItems": 60, "items": { "type": "string" } },
+    "cwd": { "type": "string", "maxLength": 500 },
+    "auth": { "enum": ["none", "token", "oauth"] },
+    "tokenRef": {
+      "anyOf": [
+        { "type": "null" },
+        { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }
+      ]
+    },
+    "oauth": {
+      "anyOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/oauth" }
+      ]
+    },
+    "allowedTools": {
+      "anyOf": [
+        { "type": "null" },
+        { "type": "array", "maxItems": 200, "uniqueItems": true, "items": { "$ref": "#/$defs/toolPattern" } }
+      ]
+    },
+    "enabled": { "type": "boolean" },
+    "updatedAt": { "type": "string", "minLength": 1, "format": "date-time" }
+  },
+  "$defs": {
+    "toolPattern": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.*:/-]{1,128}$"
+    },
+    "oauth": {
+      "type": "object",
+      "required": ["credentialKey", "clientId", "scope"],
+      "additionalProperties": false,
+      "properties": {
+        "credentialKey": { "type": "string", "pattern": "^mcp-client/[A-Za-z0-9._/-]{1,160}$" },
+        "clientId": {
+          "anyOf": [
+            { "type": "null" },
+            { "type": "string", "minLength": 1, "maxLength": 200 }
+          ]
+        },
+        "scope": {
+          "anyOf": [
+            { "type": "null" },
+            { "type": "string", "minLength": 1, "maxLength": 500 }
+          ]
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "transport": { "const": "stdio" } }, "required": ["transport"] },
+      "then": {
+        "properties": {
+          "url": { "const": "" },
+          "command": { "type": "string", "minLength": 1 },
+          "args": { "type": "array", "maxItems": 60, "items": { "type": "string" } },
+          "cwd": { "type": "string", "maxLength": 500 },
+          "auth": { "const": "none" },
+          "tokenRef": { "const": null },
+          "oauth": { "const": null }
+        }
+      },
+      "else": {
+        "properties": {
+          "url": { "type": "string", "pattern": "^[Hh][Tt][Tt][Pp][Ss]?://[^\\s]+$" },
+          "command": { "const": "" },
+          "args": { "maxItems": 0 },
+          "cwd": { "const": "" }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "auth": { "const": "token" } }, "required": ["auth"] },
+      "then": { "properties": { "tokenRef": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" } } },
+      "else": { "properties": { "tokenRef": { "const": null } } }
+    },
+    {
+      "if": { "properties": { "auth": { "const": "oauth" } }, "required": ["auth"] },
+      "then": { "properties": { "oauth": { "$ref": "#/$defs/oauth" } } },
+      "else": { "properties": { "oauth": { "const": null } } }
+    }
+  ]
+}

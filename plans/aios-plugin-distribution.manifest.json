@@ -168,6 +168,95 @@
         "CAP-FLOWGATE-COMPAT"
       ],
       "status": "VERIFIED"
+    },
+    {
+      "kind": "contract",
+      "path": "spec/desktop-shell-api.json",
+      "title": "AI OS desktop shell API contract — first-class Container service and OAuth MCP connections",
+      "version": "shell contract 2026-12-30 (T-866)",
+      "versionPin": "repository spec/desktop-shell-api.json at the delivered T-866 revision; shellExperience.containers and shellExperience.dataWindows.watchdog.connections",
+      "status": "VERIFIED",
+      "retrievedAt": "2026-12-30",
+      "section": "shellExperience.containers (route, record, lifecycle, guard rule IDs, roleScopeDefault, agentTool, openChatView, legacyStore, naming) and dataWindows.watchdog.connections (oauth, allowedTools, authorize/sign_out/probe)"
+    },
+    {
+      "title": "Container record schema (aios.container/1)",
+      "kind": "contract",
+      "path": "spec/schemas/aios-plugin-distribution/container-record.schema.json",
+      "version": "1",
+      "versionPin": "JSON Schema 2020-12; aios.container/1 normalized record",
+      "status": "VERIFIED",
+      "retrievedAt": "2026-12-30",
+      "capabilityIds": [
+        "ENT-CONTAINER",
+        "FLD-CONTAINER-ID",
+        "FLD-CONTAINER-STATUS",
+        "FLD-CONTAINER-POLICY",
+        "FLD-CONTAINER-BINDINGS",
+        "FLD-CONTAINER-ATTACHMENTS",
+        "FLD-CONTAINER-GRANTS"
+      ],
+      "section": "identity, lifecycle status/mode, resources, policy, access grants, attachments"
+    },
+    {
+      "title": "Containers document schema (aios_containers)",
+      "kind": "contract",
+      "path": "spec/schemas/aios-plugin-distribution/containers-document.schema.json",
+      "version": "1",
+      "versionPin": "JSON Schema 2020-12; aios_containers single global document",
+      "status": "VERIFIED",
+      "retrievedAt": "2026-12-30",
+      "capabilityIds": [
+        "ENT-CONTAINERS-DOC",
+        "FLD-CONTAINERS-REVISION",
+        "FLD-CONTAINER-ROLE-GRANTS"
+      ],
+      "section": "version, revision, containers map (record $ref), defaultContainerId, roleGrants"
+    },
+    {
+      "title": "Connection OAuth and allowedTools schema",
+      "kind": "contract",
+      "path": "spec/schemas/aios-plugin-distribution/connection-oauth.schema.json",
+      "version": "1",
+      "versionPin": "JSON Schema 2020-12; staged MCP connection OAuth/allowedTools slice",
+      "status": "VERIFIED",
+      "retrievedAt": "2026-12-30",
+      "capabilityIds": [
+        "ENT-CONNECTION-OAUTH",
+        "FLD-CONNECTION-OAUTH",
+        "FLD-CONNECTION-ALLOWED-TOOLS"
+      ],
+      "section": "transport, auth, tokenRef, oauth {credentialKey, clientId, scope}, allowedTools"
+    },
+    {
+      "title": "Container store migration",
+      "kind": "contract",
+      "path": "spec/schemas/aios-plugin-distribution/migrations/0002_container_store.sql",
+      "version": "0002",
+      "versionPin": "SQLite forward migration",
+      "status": "VERIFIED",
+      "retrievedAt": "2026-12-30",
+      "capabilityIds": [
+        "ENT-CONTAINER",
+        "ENT-CONTAINERS-DOC",
+        "ENT-CONNECTION-OAUTH"
+      ],
+      "section": "container_records, container_documents and connection_records derived projection tables"
+    },
+    {
+      "title": "Container store rollback",
+      "kind": "contract",
+      "path": "spec/schemas/aios-plugin-distribution/migrations/0002_container_store.rollback.sql",
+      "version": "0002",
+      "versionPin": "SQLite rollback migration",
+      "status": "VERIFIED",
+      "retrievedAt": "2026-12-30",
+      "capabilityIds": [
+        "ENT-CONTAINER",
+        "ENT-CONTAINERS-DOC",
+        "ENT-CONNECTION-OAUTH"
+      ],
+      "section": "drop connection_records, container_documents and container_records"
     }
   ],
   "validationMethod": {
@@ -186,7 +275,12 @@
       "node --test test/plugin-gate-integration.test.mjs",
       "npm run check",
       "node scripts/review-ledger.mjs check",
-      "node --test test/review-ledger.test.mjs"
+      "node --test test/review-ledger.test.mjs",
+      "node --test test/containers.test.mjs",
+      "node --test test/connections.test.mjs",
+      "node --test test/container-guard.test.mjs",
+      "node --test test/container-acceptance.test.mjs",
+      "node research/aios-plugin-distribution/engine-proof-containers.mjs"
     ],
     "checks": [
       "The plan manifest and all plan files validate against spec/plan-manifest.schema.json",
@@ -196,7 +290,9 @@
       "The inventory scanner is deterministic, read-only and reports unavailable repositories rather than claiming completeness",
       "The registry validator accepts a valid format-1 fixture and rejects forbidden, drifted or unpinned fixtures",
       "The composite check keeps all existing checks and adds the new gate/test commands",
-      "Review-ledger controls accept the delivered ledger chain: fail(fc945d2) superseded by pass(b107584), evidence-only b107584..4658297 diff, all non-fileStructure changed files acknowledged, no unrecorded history rewrite"
+      "Review-ledger controls accept the delivered ledger chain: fail(fc945d2) superseded by pass(b107584), evidence-only b107584..4658297 diff, all non-fileStructure changed files acknowledged, no unrecorded history rewrite",
+      "Container/OAuth suites pass: the aios.container/1 model, lifecycle/attach/role scope, Host guard CONTAINER-* rules and fail-closed behaviour, OAuth/allowlist connection registration, and acceptance T1/T2-T3/T4/T5/T6-T7/T8 plus rename, legacy mirror authority and SEC-001 access boundary",
+      "The T-866 Container/OAuth schema package validates: container-record, containers-document and connection-oauth JSON Schemas; migration 0002 container_records/container_documents/connection_records forward and rollback; engine-proof-containers 32 schema cases, 13 runtime-alignment checks, SQL guard rejections and zero tables after rollback"
     ],
     "evidence": [
       "research/aios-plugin-distribution/research.md",
@@ -209,7 +305,20 @@
       ".review/review-ledger.jsonl",
       ".review/evidence-acknowledgements.json",
       ".review/history-operations.jsonl",
-      "docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md"
+      "docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md",
+      "test/containers.test.mjs",
+      "test/connections.test.mjs",
+      "test/container-guard.test.mjs",
+      "test/container-acceptance.test.mjs",
+      "docs/audits/aios-container-service-implementation-2026-12-30.md",
+      "docs/audits/aios-container-schema-engine-proof-2026-12-30.md",
+      "docs/decisions/2026-12-30-container-first-class.md",
+      "spec/schemas/aios-plugin-distribution/container-record.schema.json",
+      "spec/schemas/aios-plugin-distribution/containers-document.schema.json",
+      "spec/schemas/aios-plugin-distribution/connection-oauth.schema.json",
+      "spec/schemas/aios-plugin-distribution/migrations/0002_container_store.sql",
+      "spec/schemas/aios-plugin-distribution/migrations/0002_container_store.rollback.sql",
+      "research/aios-plugin-distribution/engine-proof-containers.mjs"
     ]
   },
   "completionValidation": {
@@ -228,7 +337,12 @@
       "node --test test/plugin-gate-integration.test.mjs",
       "npm run check",
       "node scripts/review-ledger.mjs check",
-      "node --test test/review-ledger.test.mjs"
+      "node --test test/review-ledger.test.mjs",
+      "node --test test/containers.test.mjs",
+      "node --test test/connections.test.mjs",
+      "node --test test/container-guard.test.mjs",
+      "node --test test/container-acceptance.test.mjs",
+      "node research/aios-plugin-distribution/engine-proof-containers.mjs"
     ],
     "checks": [
       "B-01 through B-13 pass with recorded command output",
@@ -237,7 +351,10 @@
       "Registry self-test passes and no registry index was hand-edited in this slice",
       "Independent completed-work review verifies the diff against this plan and the live checklist with no blocking failure",
       "Owner accepts the work; the builder does not move the task to done",
-      "Review-ledger controls pass at the reviewed HEAD: the latest completed-work pass target is HEAD or an ancestor with an evidence-only diff, no review record was deleted or rewritten, changed files are declared or acknowledged evidence, and history rewrites carry a recorded reason and content check"
+      "Review-ledger controls pass at the reviewed HEAD: the latest completed-work pass target is HEAD or an ancestor with an evidence-only diff, no review record was deleted or rewritten, changed files are declared or acknowledged evidence, and history rewrites carry a recorded reason and content check",
+      "B-14 through B-19 pass with recorded command output: node --test test/containers.test.mjs, node --test test/connections.test.mjs, node --test test/container-guard.test.mjs and node --test test/container-acceptance.test.mjs all exit 0 (35/35 pass re-run 2026-12-30)",
+      "The T-866 task card PC-02 / GATE-AIOS-CONTAINER-T866 evidence is recorded: container guard denial and restore, container_status probe, legacy mirror authority and OAuth/allowlist tests, plus the independent completed-work review outcome",
+      "The T-866 schema evidence is recorded: node research/aios-plugin-distribution/engine-proof-containers.mjs exits 0 with 5 entity schemas and 2 migrations resolved, 32 schema cases, 13/13 runtime alignment, 9/9 SQL guard rejections and 0 tables after rollback; the independent T-866 schemaGate record exists and covers the Container/OAuth schemas"
     ],
     "evidence": [
       "test/bundle-manifest-gate.test.mjs",
@@ -249,7 +366,17 @@
       ".review/gate-result-aios-plugin-distribution.json",
       ".review/review-ledger.jsonl",
       ".review/gate-result-aios-plugin-distribution-completed-work-fc945d2.json",
-      "docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md"
+      "docs/audits/aios-plugin-distribution-review-reconciliation-2026-12-30.md",
+      "test/containers.test.mjs",
+      "test/connections.test.mjs",
+      "test/container-guard.test.mjs",
+      "test/container-acceptance.test.mjs",
+      "docs/audits/aios-container-service-implementation-2026-12-30.md",
+      "docs/audits/aios-container-schema-engine-proof-2026-12-30.md",
+      ".review/gate-result-aios-plugin-distribution-t866.json",
+      "research/aios-plugin-distribution/engine-proof-containers.mjs",
+      "docs/audits/aios-container-schema-gate-candidate-2026-12-30.json",
+      ".review/gate-result-aios-plugin-distribution-schema-t866.json"
     ]
   },
   "planReview": {
@@ -262,9 +389,10 @@
     "reviewerIdentity": "revision 1.2 formal result passed at .review/gate-result-aios-plugin-distribution-r5.json (48 covered, 40 pass, 8 advisory, 0 blockers, exit 0). Merge coordinator: team:lead. Per-check independent identities: mechanics-r5-recheck, mechanics-final, model:repository-final, model:security-final; policy owner: human:Jason Trindade. Author/repairer: lead, session-b6fac82c-6dce-4433-bde1-ae58b046916b. Historical revision-1 failure remains at .review/gate-result-aios-plugin-distribution-r4.json. Post-r5 delta owner-confirmed 2026-12-30: r5 still holds for the evidence-driven plan/manifest edits recorded in plan §18 revision log and docs/decisions/2026-12-30-aios-plugin-inventory-scope.md; r5 is not rewritten."
   },
   "relatedBoard": {
-    "goalId": "G-192",
+    "goalId": "G-199",
     "taskIds": [
-      "T-837"
+      "T-837",
+      "T-866"
     ]
   },
   "research": {
@@ -339,6 +467,46 @@
           "FLD-GATE-RESULT",
           "FLD-GATE-DIGEST"
         ]
+      },
+      {
+        "name": "ContainerRecord",
+        "jsonSchema": "spec/schemas/aios-plugin-distribution/container-record.schema.json",
+        "tables": [
+          "container_records"
+        ],
+        "researchEntries": [
+          "ENT-CONTAINER",
+          "FLD-CONTAINER-ID",
+          "FLD-CONTAINER-STATUS",
+          "FLD-CONTAINER-POLICY",
+          "FLD-CONTAINER-BINDINGS",
+          "FLD-CONTAINER-ATTACHMENTS",
+          "FLD-CONTAINER-GRANTS"
+        ]
+      },
+      {
+        "name": "ContainersDocument",
+        "jsonSchema": "spec/schemas/aios-plugin-distribution/containers-document.schema.json",
+        "tables": [
+          "container_documents"
+        ],
+        "researchEntries": [
+          "ENT-CONTAINERS-DOC",
+          "FLD-CONTAINERS-REVISION",
+          "FLD-CONTAINER-ROLE-GRANTS"
+        ]
+      },
+      {
+        "name": "ConnectionOAuth",
+        "jsonSchema": "spec/schemas/aios-plugin-distribution/connection-oauth.schema.json",
+        "tables": [
+          "connection_records"
+        ],
+        "researchEntries": [
+          "ENT-CONNECTION-OAUTH",
+          "FLD-CONNECTION-OAUTH",
+          "FLD-CONNECTION-ALLOWED-TOOLS"
+        ]
       }
     ],
     "migrations": [
@@ -356,14 +524,35 @@
           "FLD-GATE-RESULT",
           "FLD-GATE-DIGEST"
         ]
+      },
+      {
+        "path": "spec/schemas/aios-plugin-distribution/migrations/0002_container_store.sql",
+        "rollbackPath": "spec/schemas/aios-plugin-distribution/migrations/0002_container_store.rollback.sql",
+        "engine": "node:sqlite (Node v24.6.0; local derived container and staged-connection projection)",
+        "engineEvidence": "node research/aios-plugin-distribution/engine-proof-containers.mjs -> {\"forward\":true,\"engine\":\"node:sqlite\",\"migrations\":[\"0001_plugin_gate_ledger.sql\",\"0002_container_store.sql\"],\"counts\":{\"inventory_items\":1,\"gate_runs\":1,\"container_records\":1,\"container_documents\":1,\"connection_records\":3},\"schemaValidation\":{\"cases\":32,\"positive\":7,\"positivePassed\":7,\"negative\":25,\"negativeRejected\":25},\"runtimeAlignment\":{\"checks\":13,\"passed\":13},\"roundTrip\":{\"containerRecord\":true,\"containersDocument\":true,\"connectionRecords\":3},\"sqlGuardChecks\":{\"attempted\":9,\"rejected\":9},\"foreignKeyViolations\":0,\"tablesAfterRollback0002\":2,\"tablesAfterRollback\":0,\"exitCode\":0} (real node:sqlite engine on Node v24.6.0; rollback 0002 then 0001 leaves 0 application tables)",
+        "researchEntries": [
+          "ENT-CONTAINER",
+          "ENT-CONTAINERS-DOC",
+          "ENT-CONNECTION-OAUTH",
+          "FLD-CONTAINER-ID",
+          "FLD-CONTAINER-STATUS",
+          "FLD-CONTAINER-POLICY",
+          "FLD-CONTAINER-BINDINGS",
+          "FLD-CONTAINER-ATTACHMENTS",
+          "FLD-CONTAINER-GRANTS",
+          "FLD-CONTAINERS-REVISION",
+          "FLD-CONTAINER-ROLE-GRANTS",
+          "FLD-CONNECTION-OAUTH",
+          "FLD-CONNECTION-ALLOWED-TOOLS"
+        ]
       }
     ],
     "schemaGate": {
       "decision": "pass",
       "reviewer": "schema-gate-reviewer",
       "checkedAt": "2026-12-30",
-      "resultPath": ".review/gate-result-aios-plugin-distribution-schema.json",
-      "note": "Independent schemaGate review recorded pass 2026-12-30: 12/12 checks pass covering schemas, migrations, engine proof, ledger round-trip, digest-bound evidence writes, baseline/reference evidence and optional base-relative fileStructure validation; 6 non-blocking observations. r5 does not close this gate."
+      "resultPath": ".review/gate-result-aios-plugin-distribution-schema-t866.json",
+      "note": "Independent T-866 schemaGate review recorded pass (reviewer schema-gate-reviewer, checkedAt 2026-12-30; SCH-T866-01..08 all pass) for the aios.container/1, aios_containers and connection OAuth/allowedTools schemas, migration 0002 and engine-proof-containers.mjs; supplements and does not replace the Phase 1 schemaGate record .review/gate-result-aios-plugin-distribution-schema.json. r5 does not close this gate."
     }
   },
   "design": {
@@ -483,6 +672,91 @@
           "D-5",
           "D-8"
         ]
+      },
+      {
+        "id": "W5",
+        "name": "Container lifecycle, attachment and authority",
+        "entrypoint": "POST /api/aios-containers (create, update, attach_session, detach_session, attach_app, detach_app, set_status, bind_connection, unbind_connection, set_docs, set_repo, set_role_grants, delete) and the legacy POST /api/aios-chat/container docs-pin mirror",
+        "steps": [
+          "Resolve the acting principal from the active local profile; container routes refuse with 403 when no principal resolves and list only containers the principal may access",
+          "Load and validate the aios_containers document inside the Host write queue; refuse with 503 when the store is unavailable",
+          "Create requires a non-blank name and mints a cnt_<hex> aios.container/1 record in status active owned by the actor; create may attach the current session only for an administrator; the first container becomes defaultContainerId",
+          "Update renames or changes mode/policy/resources in place on the same record; attach/detach sessions and apps, bind/unbind MCP connections, set docs/repo and admin-only role grants under manage authority (admin, owner or manage-level grant)",
+          "set_status moves active <-> paused; closed is terminal and only a closed container can be deleted; detaching a parent session removes its worker sessions by default and attaching a session to another container moves it",
+          "GET/HEAD /api/aios-containers returns the visible containers, active container for the session/key, role grants, principal, MCP/connection servers and guard state; GET /api/aios-chat/container returns the record plus the deprecated legacy pin view",
+          "The legacy POST /api/aios-chat/container writes the authoritative aios_containers record first (owner/admin/manager authority) and the deprecated aios_chat_container pin second; if the authoritative write fails the request returns 503 and the legacy pin is left untouched"
+        ],
+        "invariants": [
+          "REQ-012 / B-14: aios.container/1 records and the aios_containers document validate and normalize; document revision increments on every accepted change and defaultContainerId must reference a stored container",
+          "REQ-012 / B-15: create -> active; active <-> paused; active|paused -> closed terminal; a closed container cannot accept sessions or be reactivated and can only be deleted",
+          "REQ-012 / B-15: a session attaches to at most one container (attaching elsewhere moves it); a worker attaches only under an already-attached parentSessionId, inherits the same container policy and detaches with its parent by default",
+          "REQ-012 / B-15, B-19: admin, owner and principalId/role/groupId grants decide access; admin, owner and manage-level grants manage; default roleGrants admin/user are {tools:null, connections:null} and can only narrow",
+          "REQ-013 / B-19: aios_containers is authoritative; aios_chat_container is a deprecated compatibility mirror and a stale legacy write never wins over a stored container docs resource; a legacy pin alone never attaches a session",
+          "REQ-013 / B-15, B-19: private containers and legacy pins are not disclosed to a non-owner; unauthenticated listing is empty and legacy pins are fallback-only for an administrator when no container record exists"
+        ],
+        "failureModes": [
+          "B-14: invalid id/schema/revision/status/mode/resources/policy/grants -> 400; unknown container -> 404; duplicate container id -> 409; unknown action or missing action -> 400",
+          "B-15, B-19: attach to closed container -> 409; worker without attached parent -> 409; reactivate closed or delete non-closed -> 409; non-manager or non-admin mutation -> 403; blank create name -> 400 \"A container name is required.\"",
+          "B-19: authoritative container write fails -> 503 and the legacy pin is not written; a non-manager legacy docs write is refused 403 and the container docs are unchanged",
+          "B-15, B-19: no signed-in principal -> 403 on container routes and no private container/pin disclosure; container store unavailable -> 503 on mutation and available:false on reads"
+        ],
+        "diagramIds": [
+          "D-9"
+        ]
+      },
+      {
+        "id": "W6",
+        "name": "Container guard evaluation and CONTAINER-* denial",
+        "entrypoint": "Host second ctx.tools.guard (evaluateContainerGuard) on every agent tool execution; container_status agent tool for read-only diagnosis",
+        "steps": [
+          "Read the execution tool name and agent session id",
+          "If the aios_containers store is unavailable, deny non-diagnostic tools with CONTAINER-STORE-UNAVAILABLE while container_status/resource_status stay readable",
+          "If the session is not attached to any container, pass the call through unchanged (outside container enforcement)",
+          "Resolve the acting principal from the active local profile; an attached session with no resolvable principal is denied with CONTAINER-PRINCIPAL-UNRESOLVED",
+          "Always allow container_status and resource_status so a denied agent can inspect its state; container_status optionally probes one tool name and returns the same ruleId/reason/unlock the guard would use",
+          "For every other tool evaluate in order: access -> paused -> closed -> bound MCP server -> per-connection allowedTools -> container deniedTools -> container allowedTools -> role/scope tools and connections",
+          "Return a structured ToolGuardDenial with info {name:\"ContainerPolicy\", code:ruleId, reason:unlock} and reason \"Container policy <RULE>: <reason> Unlock: <unlock>\", or undefined to allow"
+        ],
+        "invariants": [
+          "REQ-012 / B-16: evaluation order is diagnostic bypass -> principal resolved -> container access -> paused -> closed -> MCP server bound -> per-connection allowedTools -> container deniedTools -> container allowedTools -> role/scope tools and connections; every non-allow outcome fails closed",
+          "REQ-012 / B-16: role/scope grants (profile role plus non-suspended group roles), container policy, bound MCP connections and per-connection allowedTools intersect; a grant or policy never widens access",
+          "REQ-013 / B-16: enforcement reads the persisted aios_containers record and the principal resolved from the local profile, never the prompt, model, call id or compaction state; the Watchdog per-agent policy guard remains a separate restriction-only layer registered before the container guard",
+          "REQ-012 / B-16: container_status is read-only, never mutates a container and stays available while paused, closed or when the store is unavailable"
+        ],
+        "failureModes": [
+          "B-16: CONTAINER-ACCESS-DENIED (no access grant), CONTAINER-PRINCIPAL-UNRESOLVED (no active local profile), CONTAINER-PAUSED, CONTAINER-CLOSED, CONTAINER-MCP-UNBOUND, CONTAINER-MCP-TOOL-DENIED (per-connection allowedTools), CONTAINER-TOOL-DENIED (container deny rule), CONTAINER-TOOL-NOT-ALLOWED (container allowlist), CONTAINER-SCOPE-DENIED (role tools/connections)",
+          "B-16: guard-level CONTAINER-STORE-UNAVAILABLE when the aios_containers store did not open; diagnostic tools remain allowed so the failure can be reported and repaired",
+          "B-16: when the DSH tools.guard is unavailable the snapshot reports enforced:false with guardError and no enforcement is claimed"
+        ],
+        "diagramIds": [
+          "D-10"
+        ]
+      },
+      {
+        "id": "W7",
+        "name": "OAuth MCP connections and per-connection tool scope",
+        "entrypoint": "POST /api/aios-watchdog/connections (save, enable, disable, remove, authorize, sign_out, probe)",
+        "steps": [
+          "Validate and normalize the staged connection draft (name, transport streamable-http|stdio, URL or command, auth none|token|oauth, tokenRef, OAuth credentialKey/clientId/scope, allowedTools) — save never enables by itself",
+          "Persist to the aios_watchdog_connections single document under optimistic revision; enable registers the connection with ctx.mcpManager and disable/remove disposes the registration",
+          "For auth=oauth on streamable-http register entry.oauth {credentialKey, clientId?, scope?} with no static Authorization header; for token auth register only the Vault header template Authorization: Bearer ${credential:REF}",
+          "The owner runs authorize (mcpManager.startAuthorization), sign_out (mcpManager.signOut) or probe (mcpManager.probe); an unsupported runtime method, unknown connection or unavailable manager fails closed",
+          "Save per-connection allowedTools; when an attached agent calls a tool of a bound MCP server, the container guard enforces the connection allowlist as CONTAINER-MCP-TOOL-DENIED with the allowed tools named in the unlock hint"
+        ],
+        "invariants": [
+          "REQ-012 / B-17: OAuth is streamable-http only; stdio forces auth none and ignores oauth/tokenRef; a streamable-http URL must be http(s) with no userinfo, query string or fragment",
+          "REQ-012 / B-17: no credential value is stored in the connection document, returned to the browser or logged; OAuth credentials live in the DSH OAuth credential record keyed mcp-client/<id> (default mcp-client/aios-watchdog-<name>) and Vault tokens stay referenced by secret name only",
+          "REQ-012 / B-17: allowedTools is validated as tool patterns (or null) and preserved on the stored connection; it is not passed to DSH and is enforced only by the container guard, narrowing an otherwise bound MCP server per tool",
+          "REQ-013 / B-17: a connection is registered with DSH only when enabled; save stages without enabling; validation fails closed on bad shapes and the document revision guards concurrent updates"
+        ],
+        "failureModes": [
+          "B-17: invalid connection name/transport/URL/credentialKey/tokenRef/allowedTools -> 400; OAuth on stdio -> 400; unknown connection -> 404; unknown or missing connection action -> 400",
+          "B-17: connection store or DSH mcpManager unavailable -> 503; authorize/sign_out/probe unsupported by the runtime -> 400; revision conflict -> 409",
+          "B-17: a connection awaiting OAuth authorization surfaces waiting-authorization as \"Authorization required\"; the owner re-runs Authorize or Sign out; sign-out leaves no credential in the connection document"
+        ],
+        "diagramIds": [
+          "D-11"
+        ]
       }
     ],
     "diagrams": [
@@ -570,6 +844,36 @@
           "W4"
         ],
         "anchor": "8.10 Sequence"
+      },
+      {
+        "id": "D-9",
+        "kind": "state",
+        "type": "mermaid",
+        "caption": "aios.container/1 lifecycle (active/paused/closed), session attachment move and worker inheritance, role/owner authority and legacy mirror ordering",
+        "workflowIds": [
+          "W5"
+        ],
+        "anchor": "8.11 Container lifecycle and authority"
+      },
+      {
+        "id": "D-10",
+        "kind": "flowchart",
+        "type": "mermaid",
+        "caption": "Fail-closed guard evaluation order, CONTAINER-* rule IDs and unlock hints, deny shape and container_status diagnosis",
+        "workflowIds": [
+          "W6"
+        ],
+        "anchor": "8.12 Guard evaluation and CONTAINER-* rules"
+      },
+      {
+        "id": "D-11",
+        "kind": "sequence",
+        "type": "mermaid",
+        "caption": "OAuth connection save/enable, authorize/sign_out/probe through the DSH mcpManager, and per-connection allowedTools enforced by the container guard",
+        "workflowIds": [
+          "W7"
+        ],
+        "anchor": "8.13 OAuth MCP connections and allowedTools"
       }
     ],
     "fileStructure": [
@@ -585,6 +889,14 @@
         "path": ".review/gate-result-aios-plugin-distribution-schema.json",
         "action": "create",
         "responsibility": "Independent schemaGate review result",
+        "requirements": [
+          "EVIDENCE"
+        ]
+      },
+      {
+        "path": ".review/gate-result-aios-plugin-distribution-schema-t866.json",
+        "action": "create",
+        "responsibility": "Independent T-866 schemaGate review result (created by the independent schema-gate reviewer covering ContainerRecord/ContainersDocument/ConnectionOAuth, migration 0002 and engine-proof-containers.mjs; not authored by the plan or schema author)",
         "requirements": [
           "EVIDENCE"
         ]
@@ -848,10 +1160,11 @@
       {
         "path": "research/aios-plugin-distribution/research.md",
         "action": "modify",
-        "responsibility": "Research bundle status updated from planned gates to delivered independent sub-gate status",
+        "responsibility": "Research bundle status and artefact/evidence index updated with the T-866 Container/OAuth schema package and proof",
         "requirements": [
           "REQ-001",
-          "REQ-002"
+          "REQ-002",
+          "REQ-012"
         ]
       },
       {
@@ -1311,10 +1624,11 @@
       {
         "path": "research/aios-plugin-distribution/provenance.json",
         "action": "modify",
-        "responsibility": "Research provenance register for the aios-plugin-distribution slice, updated with governance source pins; plan research artifact",
+        "responsibility": "Research provenance register for the aios-plugin-distribution slice, updated with governance source pins and the T-866 Container/OAuth schema sources and entries (ENT-CONTAINER, ENT-CONTAINERS-DOC, ENT-CONNECTION-OAUTH, FLD-CONTAINER-*, FLD-CONNECTION-*); plan research artifact",
         "requirements": [
           "REQ-001",
-          "REQ-002"
+          "REQ-002",
+          "REQ-011"
         ]
       },
       {
@@ -1674,6 +1988,76 @@
           "REQ-012",
           "REQ-013"
         ]
+      },
+      {
+        "path": "spec/schemas/aios-plugin-distribution/container-record.schema.json",
+        "action": "create",
+        "responsibility": "T-866/REP-020 authoritative aios.container/1 record JSON Schema: identity, lifecycle status/mode, resources, policy, access grants, session/worker/app attachments",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "spec/schemas/aios-plugin-distribution/containers-document.schema.json",
+        "action": "create",
+        "responsibility": "T-866/REP-020 aios_containers single-document JSON Schema: version/revision, containers map referencing the record schema, defaultContainerId, roleGrants",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "spec/schemas/aios-plugin-distribution/connection-oauth.schema.json",
+        "action": "create",
+        "responsibility": "T-866/REP-020 staged MCP connection OAuth credential-reference and allowedTools JSON Schema derived from index.js normalizeStoredConnection",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "spec/schemas/aios-plugin-distribution/migrations/0002_container_store.sql",
+        "action": "create",
+        "responsibility": "T-866/REP-020 derived local SQLite projection tables container_records, container_documents and connection_records with CHECK/FK guards (rebuildable cache, not authority)",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "spec/schemas/aios-plugin-distribution/migrations/0002_container_store.rollback.sql",
+        "action": "create",
+        "responsibility": "T-866/REP-020 rollback dropping connection_records, container_documents and container_records in dependency order",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "research/aios-plugin-distribution/engine-proof-containers.mjs",
+        "action": "create",
+        "responsibility": "T-866/REP-020 node:sqlite engine proof: runtime-built Container/OAuth fixtures, JSON Schema validation, 0002 forward/insert/read-back, SQL guard rejection and clean rollback",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "research/aios-plugin-distribution/03-specs/schemas/README.md",
+        "action": "modify",
+        "responsibility": "Schema derivation map updated with the three T-866 schemas, migration 0002 and Container/OAuth provenance entries",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ]
       }
     ],
     "moduleMap": [
@@ -1909,6 +2293,187 @@
         "dependsOn": [
           "scripts/review-ledger.mjs"
         ]
+      },
+      {
+        "module": "lib/containers.js",
+        "responsibility": "T-866 pure aios.container/1 model: record/document validation, lifecycle, attachments and worker inheritance, access/role grants, tool-policy evaluation with CONTAINER-* rule IDs/unlock hints, legacy pin migration and container-wins helpers",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ],
+        "dependsOn": [
+          "lib/watchdog-policy.js"
+        ]
+      },
+      {
+        "module": "index.js",
+        "responsibility": "T-866 Host: aios_containers storage domain, /api/aios-containers actions, second ctx.tools.guard container policy, container_status tool, legacy /api/aios-chat/container authority ordering, OAuth/allowedTools connections with authorize/sign_out/probe",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ],
+        "dependsOn": [
+          "lib/containers.js",
+          "lib/watchdog-policy.js",
+          "lib/profiles.js",
+          "lib/review-artifacts.js",
+          "lib/resource-gate.js"
+        ]
+      },
+      {
+        "module": "client.js",
+        "responsibility": "T-866 first-class Containers app (home tile, Menu and Admin drawer), Open Chat Container view over the persisted record, required-name create and Rename, Watchdog OAuth/Authorize/Sign out/probe and per-connection allowedTools controls",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ],
+        "dependsOn": [
+          "index.js",
+          "spec/desktop-shell-api.json"
+        ]
+      },
+      {
+        "module": "test/containers.test.mjs",
+        "responsibility": "T-866 model tests: initial document and role grants, aios.container/1 create/validation, lifecycle, attach/detach and worker inheritance, connection binding, bound MCP tools, per-connection tool scope, container policy, role/group scope, legacy pin migration and access description",
+        "requirements": [
+          "REQ-012"
+        ],
+        "dependsOn": [
+          "lib/containers.js"
+        ]
+      },
+      {
+        "module": "test/connections.test.mjs",
+        "responsibility": "T-866 OAuth/connection tests: legacy token inference, OAuth 0.4 registration without Authorization header, dynamic client registration, buildStoredConnection OAuth/stdio, allowedTools validation and preservation, fail-closed bad shapes",
+        "requirements": [
+          "REQ-012"
+        ],
+        "dependsOn": [
+          "index.js"
+        ]
+      },
+      {
+        "module": "test/container-guard.test.mjs",
+        "responsibility": "T-866 Host guard tests: resolveActingPrincipal, structured CONTAINER-MCP-UNBOUND deny with ruleId/unlock, allowed/unattached/fail-closed store and principal paths, role scope and lifecycle enforcement, container_status probe without mutation",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ],
+        "dependsOn": [
+          "index.js",
+          "lib/containers.js"
+        ]
+      },
+      {
+        "module": "test/container-acceptance.test.mjs",
+        "responsibility": "T-866 acceptance tests T1 store reload, T2/T3 new and two sessions, T4 model change, T5 compaction, T8 worker inheritance, rename/required name, legacy mirror authority and SEC-001 access boundaries",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ],
+        "dependsOn": [
+          "index.js",
+          "lib/containers.js"
+        ]
+      },
+      {
+        "module": "lib/review-artifacts.js",
+        "responsibility": "Watchdog Reviews review artifacts: single-document aios_review_artifacts ledger, artifact validation (blocker/source/options), owner-only accept/decline/defer/comment decisions, optimistic revisions and action handler",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "module": "test/review-artifacts.test.mjs",
+        "responsibility": "Review-artifact ledger tests: kinds/verdicts/defaults, unsafe paths, update pinning and duplicates, store CRUD/CAS/404, blocker/reasoning/options validation, owner-only decisions and comments, unavailable store fail-closed",
+        "requirements": [
+          "REQ-012"
+        ],
+        "dependsOn": [
+          "lib/review-artifacts.js"
+        ]
+      },
+      {
+        "module": "research/aios-plugin-distribution/engine-proof-containers.mjs",
+        "responsibility": "T-866/REP-020 node:sqlite engine proof: runtime-built Container/OAuth fixtures, JSON Schema validation, 0002 forward/insert/read-back, SQL guard rejection and rollback",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ],
+        "dependsOn": [
+          "spec/schemas/aios-plugin-distribution/container-record.schema.json",
+          "spec/schemas/aios-plugin-distribution/containers-document.schema.json",
+          "spec/schemas/aios-plugin-distribution/connection-oauth.schema.json",
+          "spec/schemas/aios-plugin-distribution/migrations/0002_container_store.sql",
+          "spec/schemas/aios-plugin-distribution/migrations/0002_container_store.rollback.sql",
+          "lib/containers.js",
+          "index.js",
+          "research/aios-plugin-distribution/provenance.json"
+        ]
+      },
+      {
+        "module": "spec/schemas/aios-plugin-distribution/container-record.schema.json",
+        "responsibility": "T-866 authoritative aios.container/1 record JSON Schema: identity, lifecycle status/mode, resources, policy, access grants and session/worker/app attachments",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ],
+        "dependsOn": [
+          "research/aios-plugin-distribution/03-specs/schemas/README.md"
+        ]
+      },
+      {
+        "module": "spec/schemas/aios-plugin-distribution/containers-document.schema.json",
+        "responsibility": "T-866 aios_containers single-document JSON Schema: version/revision, containers map referencing the record schema, defaultContainerId and roleGrants",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ],
+        "dependsOn": [
+          "spec/schemas/aios-plugin-distribution/container-record.schema.json"
+        ]
+      },
+      {
+        "module": "spec/schemas/aios-plugin-distribution/connection-oauth.schema.json",
+        "responsibility": "T-866 staged MCP connection OAuth credential-reference and allowedTools JSON Schema aligned to index.js normalizeStoredConnection",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ],
+        "dependsOn": [
+          "research/aios-plugin-distribution/03-specs/schemas/README.md"
+        ]
+      },
+      {
+        "module": "spec/schemas/aios-plugin-distribution/migrations/0002_container_store.sql",
+        "responsibility": "T-866 derived local SQLite projection tables container_records, container_documents and connection_records with CHECK/FK guards (rebuildable cache, not authority)",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ],
+        "dependsOn": [
+          "spec/schemas/aios-plugin-distribution/container-record.schema.json",
+          "spec/schemas/aios-plugin-distribution/containers-document.schema.json",
+          "spec/schemas/aios-plugin-distribution/connection-oauth.schema.json"
+        ]
+      },
+      {
+        "module": "spec/schemas/aios-plugin-distribution/migrations/0002_container_store.rollback.sql",
+        "responsibility": "T-866 rollback dropping connection_records, container_documents and container_records in dependency order",
+        "requirements": [
+          "REQ-011",
+          "REQ-012",
+          "REQ-013"
+        ],
+        "dependsOn": [
+          "spec/schemas/aios-plugin-distribution/migrations/0002_container_store.sql"
+        ]
       }
     ],
     "parameterSource": "settings/cloudflare.json",
@@ -2091,6 +2656,90 @@
       "boundaries": "all command and path choices are fixed by reviewed implementation; tests run locally without network, credentials, installs, profile access or publication; inventory git metadata must stay inside the supplied root and the baseline manifest path must be repository-relative without backslashes or traversal; git commands on scanned or cache repositories disable fsmonitor, hooksPath, untracked-cache and submodule recursion",
       "testRef": "test/plugin-gate-integration.test.mjs",
       "command": "node --test test/plugin-gate-integration.test.mjs"
+    },
+    {
+      "id": "B-14",
+      "requirementIds": [
+        "REQ-012",
+        "REQ-013"
+      ],
+      "unit": "aios.container/1 model and aios_containers document validation (lib/containers.js)",
+      "inputs": "initial document, then create/update/attach_session/detach_session/attach_app/detach_app/set_status/set_role_grants/delete changes with valid and invalid container ids, names, schema, revision, status, mode, resources.repo/docs/artifacts/connections, policy.allowedTools/deniedTools patterns, access grants, session/worker/app attachments",
+      "outputs": "normalized aios.container/1 records (id cnt_<hex>, positive revision, status active|paused|closed, mode developer|player, normalized name/key, resource and policy normalization, deduped grant/session/app/connection lists), document revision increments, defaultContainerId set to the first container, and default admin/user roleGrants {tools:null,connections:null}",
+      "errors": "invalid container id, non-object record, unsupported schema, record id mismatch, non-positive revision, unsupported status, invalid resources/policy/lifecycle values, duplicate session attachment, invalid grant/role/app/connection names, unknown action, missing container id (400), container not found (404), duplicate container id (409)",
+      "boundaries": "pure model with injectable actor/now/createId and no storage or network access; limits: 200 containers/sessions/patterns, 100 grants, 50 artifacts/apps; closed is terminal; delete requires closed; document version 1; defaultContainerId must reference a stored container; initial roleGrants admin/user are unrestricted null until the owner records a role matrix",
+      "testRef": "test/containers.test.mjs",
+      "command": "node --test test/containers.test.mjs"
+    },
+    {
+      "id": "B-15",
+      "requirementIds": [
+        "REQ-012",
+        "REQ-013"
+      ],
+      "unit": "Container lifecycle, session/worker/app attachment, access and role-grant scope (lib/containers.js)",
+      "inputs": "containers with sessions, workers (kind worker + parentSessionId) and apps; actor owners/admin/users and grants by principalId/role/groupId at level use|manage; roleGrants tools/connections allowlists; status transitions active/paused/closed; a session attached to another container",
+      "outputs": "create->active, active<->paused, active|paused->closed terminal, delete only when closed; attaching a session to a second container moves it; a worker attaches only under an attached parentSessionId and detaches with its parent by default; canAccessContainer (admin, owner, matching grant) and canManageContainer (admin, owner, manage-level grant); applicableRoleGrants includes the profile role and non-suspended group roles; describeContainerAccess summary",
+      "errors": "closed container cannot accept sessions (409); closed container cannot be reactivated (409); delete before close (409); worker without an attached parent (409); invalid session/app/connection name (400); non-admin set_role_grants (403)",
+      "boundaries": "one container per session (attach moves); worker inheritance uses explicit parent binding, automatic parent discovery is deferred; grants/policy only narrow access and never widen it; default admin/user roleGrants are null (inherit all); a legacy docs pin never attaches a session; unattached sessions are outside container enforcement",
+      "testRef": "test/containers.test.mjs",
+      "command": "node --test test/containers.test.mjs"
+    },
+    {
+      "id": "B-16",
+      "requirementIds": [
+        "REQ-012",
+        "REQ-013"
+      ],
+      "unit": "Host container ctx.tools.guard evaluation, CONTAINER-* rule IDs/unlock hints and container_status (index.js, lib/containers.js)",
+      "inputs": "tool executions {name, agent.id, optional model/callId/turn/contextWindow/compacted}; aios_containers document; active local profile principal with role and group memberships; aios_watchdog_connections document; container access/policy/role grants/bound MCP connections; tool names mcp__<server>__<tool>, plain tools, container_status and resource_status",
+      "outputs": "undefined (allow) for unattached sessions or permitted calls; ToolGuardDenial with info {name:\"ContainerPolicy\", code:<ruleId>, reason:<unlock>} and reason \"Container policy <ruleId>: <reason> Unlock: <unlock>\"; guard-level CONTAINER-STORE-UNAVAILABLE; container_status read-only report {attached, container, resources, principal, access, probe {ruleId, reason, unlock}}; resolveActingPrincipal mapping of active account role and non-suspended group roles/ids",
+      "errors": "CONTAINER-ACCESS-DENIED, CONTAINER-PRINCIPAL-UNRESOLVED, CONTAINER-PAUSED, CONTAINER-CLOSED, CONTAINER-MCP-UNBOUND, CONTAINER-MCP-TOOL-DENIED (per-connection allowedTools), CONTAINER-TOOL-DENIED (container deny rule), CONTAINER-TOOL-NOT-ALLOWED (container allowlist), CONTAINER-SCOPE-DENIED (role tools or connections), plus guard-level CONTAINER-STORE-UNAVAILABLE; all fail closed except diagnostic tools",
+      "boundaries": "evaluation order: diagnostic bypass -> principal resolved -> access -> paused -> closed -> MCP unbound -> per-connection allowedTools -> container deniedTools -> container allowedTools -> role tools/connections; role/container/connection layers intersect and never widen; the Watchdog per-agent policy guard stays a separate restriction-only layer; container_status/resource_status are always allowed including paused/closed/store-unavailable; enforcement reads the persisted record, not prompt/model/call id/compaction state; unattached sessions are outside enforcement; when DSH tools.guard is absent the snapshot reports enforced:false with guardError",
+      "testRef": "test/container-guard.test.mjs",
+      "command": "node --test test/container-guard.test.mjs"
+    },
+    {
+      "id": "B-17",
+      "requirementIds": [
+        "REQ-012",
+        "REQ-013"
+      ],
+      "unit": "Watchdog staged MCP connection registration, OAuth auth, allowedTools and authorize/sign_out/probe actions (index.js)",
+      "inputs": "connection drafts/documents {name, transport streamable-http|stdio, url|command, args, cwd, auth none|token|oauth, tokenRef, oauth {credentialKey, clientId, scope}, allowedTools|toolScope, enabled}; POST /api/aios-watchdog/connections actions save, enable, disable, remove, authorize, sign_out, probe; DSH mcpManager and aios_watchdog_connections document",
+      "outputs": "normalized connection records; buildStoredConnection save stages without enabling; OAuth entry {credentialKey default mcp-client/aios-watchdog-<name>, clientId?, scope?} with no Authorization header; Vault-token entry header template Authorization: Bearer ${credential:REF}; allowedTools preserved as validated patterns or null and enforced by the container guard, not passed to DSH; action responses {ok, action, authorization|probe, connectors} and enabled connections registered/disposed through ctx.mcpManager",
+      "errors": "invalid name/transport/URL (userinfo, query or fragment), OAuth on stdio, bad credentialKey prefix, invalid tokenRef, invalid/non-array allowedTools, document version/revision errors; 400 validation or unsupported runtime action, 404 unknown connection, 503 connection store or DSH mcpManager unavailable, 409 revision conflict; runtime waiting-authorization is surfaced as \"Authorization required\"",
+      "boundaries": "OAuth is streamable-http only; stdio forces auth none and ignores oauth/tokenRef; credentials live in the DSH OAuth credential record (mcp-client/...) or Vault, never the connection document, browser response or logs; authorize/sign_out/probe delegate to DSH mcp-client 0.4.0-rc.1 mcpManager.startAuthorization/signOut/probe; token expiry/refresh is managed by the DSH credential record, not stored in the connection; no edit-existing action in the UI (remove/re-add); no credential value is read or printed",
+      "testRef": "test/connections.test.mjs",
+      "command": "node --test test/connections.test.mjs"
+    },
+    {
+      "id": "B-18",
+      "requirementIds": [
+        "REQ-012",
+        "REQ-013"
+      ],
+      "unit": "Container acceptance T1-T5, T6/T7 and T8 across reload, sessions, model change, compaction and worker scope (test/container-acceptance.test.mjs; T6/T7 additionally in test/containers.test.mjs and test/container-guard.test.mjs)",
+      "inputs": "persisted aios_containers document round-tripped through JSON and validateContainersDocument; one container attached to sess-a and sess-b; guard executions varying model/callId/turn/contextWindow/compacted; a worker attached under sess-a; unbound mcp__board__project_task_list and bound mcp__watchdog__activation_status calls; container_status probe",
+      "outputs": "T1 record, docs and attachment survive close/reload with the guard still denying unbound and allowing bound tools; T2/T3 a new session reuses the same container and two sessions are both guarded, detaching one removes only that session; T4 model change gives an identical denial and a byte-identical record; T5 post-compaction denial is identical because the guard reads the persisted store; T6 unbound MCP is denied at the guard and T7 the unbound probe reports CONTAINER-MCP-UNBOUND with unlock; T8 the worker inherits the same policy and ruleId, may call bound tools and detaches with its parent",
+      "errors": "unbound MCP -> CONTAINER-MCP-UNBOUND with \"Bind \\\"board\\\"\" in the unlock hint; worker attach without an attached parent -> 409; any weakened or changed guard decision after reload, model change or compaction fails the acceptance assertion",
+      "boundaries": "enforcement reads the persisted container, never the prompt, context, model or call metadata; T1 models Open Chat close/reopen as a store round-trip (no live UI scripting claimed); worker inheritance is the explicit parent-attach path, automatic parent discovery deferred; T6/T7 are covered by the guard/model tests and the live denial/restore record",
+      "testRef": "test/container-acceptance.test.mjs",
+      "command": "node --test test/container-acceptance.test.mjs"
+    },
+    {
+      "id": "B-19",
+      "requirementIds": [
+        "REQ-012",
+        "REQ-013"
+      ],
+      "unit": "Container naming, legacy aios_chat_container mirror authority and SEC-001 access boundary (index.js, lib/containers.js)",
+      "inputs": "update {name} on the same record; blank create name via handleContainersAction; legacy aios_chat_container pins and container docs keyed workspace:w1; admin vs user principal; a shared container with a user use grant; a failing authoritative upsertLegacyPin; legacy POST with an attacker docsRepo; snapshot/list for owner, non-owner and unauthenticated callers",
+      "outputs": "rename persists the trimmed name with the same id and +1 document revision while a blank create is refused; container docs win on read and legacyStore reports deprecated, authoritative:false, shadowedByContainer:true; a legacy pin is readable only as an admin fallback when no container record exists; a failed authoritative container write returns 503 and leaves the legacy pin untouched; a successful legacy write updates the container first and then the mirror; non-owner/non-manager cannot read a private container or pin, overwrite docs or attach/detach; listing filters to accessible containers and unauthenticated listing is empty",
+      "errors": "blank create name -> 400 \"A container name is required.\"; non-manager legacy docs write -> 403 and the container docs are unchanged; non-manager attach/detach -> 403; non-admin create with attach -> 403; authoritative container write failure -> 503 \"the authoritative container record could not be updated\"; private container/pin is null for a non-owner; unauthorized legacy mutate is never called",
+      "boundaries": "aios_containers is authoritative; aios_chat_container is a deprecated compatibility mirror only; startup migration copies pins idempotently; a docs pin never attaches a session; legacy pin fallback is admin-only; removal of the legacy store is deferred until Open Chat no longer reads pins; containers with no grants are private to owner/admin",
+      "testRef": "test/container-acceptance.test.mjs",
+      "command": "node --test test/container-acceptance.test.mjs"
     }
   ],
   "journeyMap": [
@@ -2183,6 +2832,151 @@
           "evidence": "research/aios-plugin-distribution/open-questions.json"
         }
       ]
+    },
+    {
+      "stepId": "J-06",
+      "actor": "owner or administrator",
+      "step": "creates a Container with a required name, attaches the current session, renames it in place, pauses and reactivates it, then closes it (closed is terminal and only then can it be deleted)",
+      "surface": "Containers app (home tile, Menu drawer and Admin drawer) over GET/HEAD/POST /api/aios-containers",
+      "servedBy": [
+        {
+          "kind": "page",
+          "ref": "Containers app (appId container) — home tile, Menu drawer and Admin drawer",
+          "evidence": "client.js"
+        },
+        {
+          "kind": "api",
+          "ref": "POST /api/aios-containers",
+          "evidence": "index.js"
+        },
+        {
+          "kind": "component",
+          "ref": "aios.container/1 record model, lifecycle, access and role grants",
+          "evidence": "lib/containers.js"
+        },
+        {
+          "kind": "component",
+          "ref": "shellExperience.containers contract — required name, lifecycle, route, naming and legacyStore",
+          "evidence": "spec/desktop-shell-api.json"
+        }
+      ],
+      "testRef": "test/container-acceptance.test.mjs"
+    },
+    {
+      "stepId": "J-07",
+      "actor": "owner/administrator and an attached worker session",
+      "step": "attaches a second session to the same Container record (a new session reuses the container, never creates another), attaches a worker under its already-attached parent so it inherits the same policy, and detaches the parent so the worker also detaches",
+      "surface": "Containers app / Open Chat Container view and POST /api/aios-containers",
+      "servedBy": [
+        {
+          "kind": "component",
+          "ref": "session attachment move, worker parent binding/detach cascade and access grants",
+          "evidence": "lib/containers.js"
+        },
+        {
+          "kind": "api",
+          "ref": "POST /api/aios-containers",
+          "evidence": "index.js"
+        },
+        {
+          "kind": "page",
+          "ref": "Containers app attached-session and worker controls",
+          "evidence": "client.js"
+        }
+      ],
+      "testRef": "test/container-acceptance.test.mjs"
+    },
+    {
+      "stepId": "J-08",
+      "actor": "attached agent session",
+      "step": "calls a container-bound MCP tool: a bound server tool is allowed while an unbound or policy/role-denied call returns a structured CONTAINER-* deny with ruleId and unlock hint, and the agent reads container_status (optionally probing one tool) to explain its state even when paused, closed or denied",
+      "surface": "Host tool guard (second ctx.tools.guard) and the container_status agent tool; policy configured in the Containers app",
+      "servedBy": [
+        {
+          "kind": "component",
+          "ref": "Host container policy guard — ToolGuardDenial info {name:\"ContainerPolicy\", code:ruleId, reason:unlock}",
+          "evidence": "index.js"
+        },
+        {
+          "kind": "component",
+          "ref": "container_status read-only agent tool with optional tool probe",
+          "evidence": "index.js"
+        },
+        {
+          "kind": "component",
+          "ref": "evaluateContainerToolAccess rule order and CONTAINER-* unlock hints",
+          "evidence": "lib/containers.js"
+        },
+        {
+          "kind": "component",
+          "ref": "shellExperience.containers.guard and agentTool contract",
+          "evidence": "spec/desktop-shell-api.json"
+        }
+      ],
+      "testRef": "test/container-guard.test.mjs"
+    },
+    {
+      "stepId": "J-09",
+      "actor": "owner/operator",
+      "step": "configures an OAuth streamable-http MCP connection in Watchdog Connections (save, enable, Authorize, Sign out, probe) and sets per-connection allowedTools so a bound MCP server exposes only the allowed tools to attached agents",
+      "surface": "Watchdog -> Connections (OAuth/Authorize/Sign out/probe and per-connection tool scope) over POST /api/aios-watchdog/connections",
+      "servedBy": [
+        {
+          "kind": "page",
+          "ref": "Watchdog Connections — OAuth auth, Authorize/Sign out/probe and per-connection allowedTools",
+          "evidence": "client.js"
+        },
+        {
+          "kind": "api",
+          "ref": "POST /api/aios-watchdog/connections",
+          "evidence": "index.js"
+        },
+        {
+          "kind": "component",
+          "ref": "OAuth connection registration, connectionToMcpEntry and allowedTools validation",
+          "evidence": "index.js"
+        },
+        {
+          "kind": "component",
+          "ref": "shellExperience.dataWindows.watchdog.connections.oauth and staging contract",
+          "evidence": "spec/desktop-shell-api.json"
+        }
+      ],
+      "testRef": "test/connections.test.mjs"
+    },
+    {
+      "stepId": "J-10",
+      "actor": "owner/administrator in the Open Chat Container view",
+      "step": "reads the Container record and attaches/detaches the session from the Open Chat Container view; a legacy docs pin writes the authoritative container record first and the deprecated aios_chat_container mirror second; the container wins on read and the legacy pin is only an admin fallback when no container record exists",
+      "surface": "Open Chat -> Container view, legacy GET/POST /api/aios-chat/container and GET/POST /api/aios-containers",
+      "servedBy": [
+        {
+          "kind": "page",
+          "ref": "Open Chat Container view over the persistent aios.container/1 record (attach/detach, open Containers app)",
+          "evidence": "client.js"
+        },
+        {
+          "kind": "api",
+          "ref": "POST /api/aios-chat/container",
+          "evidence": "index.js"
+        },
+        {
+          "kind": "api",
+          "ref": "POST /api/aios-containers",
+          "evidence": "index.js"
+        },
+        {
+          "kind": "component",
+          "ref": "legacy aios_chat_container mirror authority, startup migration and container-wins read fallback",
+          "evidence": "lib/containers.js"
+        },
+        {
+          "kind": "component",
+          "ref": "shellExperience.containers.openChatView and legacyStore contract",
+          "evidence": "spec/desktop-shell-api.json"
+        }
+      ],
+      "testRef": "test/container-acceptance.test.mjs"
     }
   ],
   "skills": [
@@ -2272,7 +3066,6 @@
     {
       "cardId": "PC-01",
       "boardTaskId": "T-837",
-      "goalId": "G-192",
       "gateId": "GATE-AIOS-PLUGIN-PH1",
       "reads": "all commands in validationMethod/completionValidation; root and example manifests; schemas and migrations; inventory audit JSON/markdown; inventory source map and runtime env labels; reference-cache and baseline evidence",
       "pass": "node scripts/plan-gate.mjs exits 0; node scripts/security-structure-check.mjs --gate exits 0 with summary.workspaceBlocking.total = 0; node research/aios-plugin-distribution/engine-proof.mjs exits 0 with the C-03 JSON; node scripts/verify-baseline-manifest.mjs verifies 424/424; node scripts/bundle-manifest-gate.mjs --all exits 0 in local mode and --publish is non-zero until owner identity/licence/source decisions; with AIOS_REFERENCE_CACHE and the six source env roots from research/aios-plugin-distribution/inventory-source-map.json, node scripts/plugin-inventory.mjs --scan --require-complete exits 0 with evidence COMPLETE/ELIGIBLE_FOR_OWNER_REVIEW only with declared coverageGaps, and node scripts/plugin-inventory.mjs --check exits 0 without writing; reference-cache --check exits 0 with 16/16 verified and no tracked rewrite; node scripts/plugin-registry-check.mjs --self-test exits 0; all five plugin node --test commands plus baseline/reference suites exit 0, including B-13/REQ-014 structured failure or inert parse with zero side effects, gate/registry --ledger digest binding, and path/symlink containment; npm run check exits 0; documentationGate and schemaGate independently pass; independent completed-work review has no blocking failure; owner accepts",
@@ -2293,12 +3086,30 @@
         "B-12",
         "B-13"
       ]
+    },
+    {
+      "cardId": "PC-02",
+      "boardTaskId": "T-866",
+      "goalId": "G-199",
+      "gateId": "GATE-AIOS-CONTAINER-T866",
+      "reads": "Container/OAuth behaviour specs B-14-B-19 and the exact commands in validationMethod/completionValidation; lib/containers.js; index.js Container service, guard and connections code; client.js Containers app, Open Chat Container view and Watchdog OAuth controls; spec/desktop-shell-api.json shellExperience.containers and dataWindows.watchdog.connections; test/containers.test.mjs, test/connections.test.mjs, test/container-guard.test.mjs, test/container-acceptance.test.mjs; container schema/migration/engine-proof evidence; container guard denial/restore and legacy mirror evidence",
+      "pass": "node scripts/plan-gate.mjs exits 0; node scripts/verify.mjs exits 0; node --test test/containers.test.mjs, node --test test/connections.test.mjs, node --test test/container-guard.test.mjs and node --test test/container-acceptance.test.mjs each exit 0 with 35/35 total tests passing; the Host guard denies unbound/denied tools with a structured CONTAINER-* ruleId and unlock hint, allows bound tools, fails closed when the container store is unavailable or the principal is unresolved, and keeps container_status readable; the T-866 container schema entities validate and the container migration/rollback engine proof exits 0; legacy aios_chat_container remains a deprecated mirror and a failed authoritative write leaves the pin untouched; the four T-866 test files and the delivered container/OAuth docs/decisions are otherwise declared or acknowledged; an independent completed-work review at the remediation HEAD has no blocking failure; owner accepts",
+      "fail": "any container/OAuth command exits non-zero unexpectedly, a CONTAINER-* denial loses its structured ruleId/unlock or silently allows, the guard reads prompt/context instead of the persisted record, a non-owner reads a private container or legacy pin, the legacy pin wins over a stored container or is written after a failed authoritative write, a guard store/principal failure allows a normal tool, OAuth credentials or token values appear in the connection document/browser/log, allowedTools is passed to DSH instead of being enforced by the guard, a container/OAuth file or schema is undeclared, or the independent review leaves a blocker",
+      "evidence": "command transcript and test output for the four container/OAuth suites (35/35 pass), structured guard-denial and unlock assertions, container_status probe output, legacy mirror authority and SEC-001 access tests, OAuth/allowlist tests and mcpManager action evidence, docs/audits/aios-container-service-implementation-2026-12-30.md, docs/audits/aios-container-schema-engine-proof-2026-12-30.md, docs/decisions/2026-12-30-container-first-class.md, independent completed-work review result and owner acceptance",
+      "behaviourSpecIds": [
+        "B-14",
+        "B-15",
+        "B-16",
+        "B-17",
+        "B-18",
+        "B-19"
+      ]
     }
   ],
   "citationAppendix": {
     "heading": "Citation verification appendix",
-    "total": 12,
-    "verified": 12,
+    "total": 14,
+    "verified": 14,
     "unverified": 0,
     "planned": 0
   },

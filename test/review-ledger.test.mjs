@@ -120,7 +120,7 @@ function addAck(repo, relativePath, kind) {
   fs.writeFileSync(ackPath, `${JSON.stringify(ack, null, 2)}\n`, 'utf8')
 }
 
-function setupChain({ onlyFail = false } = {}) {
+function setupChain({ onlyFail = false, shortRecordHash = false } = {}) {
   const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'review-ledger-'))
   createdRoots.push(repo)
   git(repo, ['init', '-q', '-b', 'main'])
@@ -145,7 +145,7 @@ function setupChain({ onlyFail = false } = {}) {
   write(
     repo,
     failPath,
-    `${JSON.stringify(recordFor({ revision: failTarget, base, decision: 'fail', checks: [passCheck(), failCheck()] }), null, 2)}\n`,
+    `${JSON.stringify(recordFor({ revision: shortRecordHash ? failTarget.slice(0, 7) : failTarget, base: shortRecordHash ? base.slice(0, 7) : base, decision: 'fail', checks: [passCheck(), failCheck()] }), null, 2)}\n`,
   )
   const failSha = sha256(fs.readFileSync(path.join(repo, failPath)))
 
@@ -159,7 +159,7 @@ function setupChain({ onlyFail = false } = {}) {
     write(
       repo,
       passPath,
-      `${JSON.stringify(recordFor({ revision: passTarget, base, decision: 'pass', checks: [passCheck()] }), null, 2)}\n`,
+      `${JSON.stringify(recordFor({ revision: shortRecordHash ? passTarget.slice(0, 7) : passTarget, base: shortRecordHash ? base.slice(0, 7) : base, decision: 'pass', checks: [passCheck()] }), null, 2)}\n`,
     )
     passSha = sha256(fs.readFileSync(path.join(repo, passPath)))
   }
@@ -224,6 +224,31 @@ test('passes a reconciled fail-to-pass chain whose reviewed target is an ancesto
   assert.equal(result.json.ledgerEntries, 2)
   assert.ok(result.json.notes.some((note) => note.includes('evidence-only diff')))
   assert.ok(result.json.notes.some((note) => note.includes('file-change audit')))
+})
+
+test('accepts a review record whose target and base are unambiguous short hashes of the same commits as the ledger', () => {
+  const fixture = setupChain({ shortRecordHash: true })
+  const result = runCheck(fixture.repo)
+  assert.equal(result.status, 0, JSON.stringify(result.json, null, 2))
+  assert.equal(result.json.ok, true)
+  assert.equal(result.json.problems.length, 0)
+})
+
+test('rejects a review record whose target short hash names a different commit than the ledger', () => {
+  const fixture = setupChain({ onlyFail: true })
+  const recordPath = path.join(fixture.repo, fixture.failPath)
+  const record = JSON.parse(fs.readFileSync(recordPath, 'utf8'))
+  record.target.revision = '0000000'
+  write(fixture.repo, fixture.failPath, `${JSON.stringify(record, null, 2)}\n`)
+  const updatedSha = sha256(fs.readFileSync(recordPath))
+  const ledgerPath = path.join(fixture.repo, '.review/review-ledger.jsonl')
+  const ledger = JSON.parse(fs.readFileSync(ledgerPath, 'utf8').trim())
+  ledger.recordSha256 = updatedSha
+  write(fixture.repo, '.review/review-ledger.jsonl', `${JSON.stringify(ledger)}\n`)
+  commit(fixture.repo, 'forge the recorded target to a different commit')
+  const result = runCheck(fixture.repo)
+  assert.notEqual(result.status, 0)
+  assert.ok(problemsOf(result).some((problem) => problem.includes('record target revision') && problem.includes('differs from ledger targetRevision')), JSON.stringify(result.json, null, 2))
 })
 
 test('fails STALE when a non-evidence file changes after the completed-work target', () => {

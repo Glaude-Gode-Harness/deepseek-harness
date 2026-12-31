@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.aios/schemas/aios-plugin-distribution/containers-document.schema.json",
+  "title": "AI OS containers document (aios_containers, version 1)",
+  "description": "Single global document of the DSH storage domain aios_containers as validated and normalized by validateContainersDocument in lib/containers.js: version 1, a non-negative revision, a containers map keyed by container id whose values are aios.container/1 records (see container-record.schema.json), a defaultContainerId that is either null or a key of containers, and roleGrants per role (defaults admin and user are both {tools:null, connections:null}). The legacy aios_chat_container store is a deprecated, non-authoritative mirror migrated once at Host start. The SQLite container_documents and container_records tables are rebuildable local projections, never authoritative. Cross-key rules (defaultContainerId must resolve to a stored container and a session may attach to only one container) are enforced by validateContainersDocument, not expressible in JSON Schema alone.",
+  "$comment": "PROV: ENT-CONTAINERS-DOC, FLD-CONTAINERS-REVISION, FLD-CONTAINER-ROLE-GRANTS",
+  "type": "object",
+  "required": ["version", "revision", "containers", "defaultContainerId", "roleGrants"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "revision": { "type": "integer", "minimum": 0 },
+    "containers": {
+      "type": "object",
+      "additionalProperties": { "$ref": "container-record.schema.json" }
+    },
+    "defaultContainerId": {
+      "anyOf": [
+        { "type": "null" },
+        { "type": "string", "pattern": "^cnt_[a-f0-9]{8,32}$" }
+      ]
+    },
+    "roleGrants": {
+      "type": "object",
+      "required": ["admin", "user"],
+      "additionalProperties": { "$ref": "#/$defs/roleGrant" }
+    }
+  },
+  "$defs": {
+    "toolPattern": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.*:/-]{1,128}$"
+    },
+    "roleGrant": {
+      "type": "object",
+      "required": ["tools", "connections"],
+      "additionalProperties": false,
+      "properties": {
+        "tools": {
+          "anyOf": [
+            { "type": "null" },
+            { "type": "array", "maxItems": 200, "uniqueItems": true, "items": { "$ref": "#/$defs/toolPattern" } }
+          ]
+        },
+        "connections": {
+          "anyOf": [
+            { "type": "null" },
+            { "type": "array", "maxItems": 200, "uniqueItems": true, "items": { "$ref": "#/$defs/toolPattern" } }
+          ]
+        }
+      }
+    }
+  }
+}

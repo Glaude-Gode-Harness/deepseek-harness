@@ -2,5 +2,5 @@
 A cleanup ok: disposed duplicate keeps first; first dispose unregisters
 B optional inject ok: registered when commands appeared; removed on dispose
 C no-service ok: plugin loaded and disposed without commands
-PASS: pinned Cordis in-process probe (cordis entry: C:\Users\jason\.dsh-pin-0.2.1\runtime\node_modules\@deepseek-ai\cordis\lib\index.js)
+PASS: pinned Cordis in-process probe (cordis entry: <user-home>\.dsh-pin-0.2.1\runtime\node_modules\@deepseek-ai\cordis\lib\index.js)
 EXIT=0

@@ -123,7 +123,7 @@
       "role": "AIOS constitutional governance authority (README, DOCUMENT_REGISTRY, core constitution and manifesto, specifications, amendments)",
       "localPin": "~/.dsh-pin-0.2.1/refs/governance/aios-governing-docs",
       "files": 2137,
-      "note": "Pinned at the current origin/main HEAD observed 2026-12-30. The pre-existing local checkout at C:/Apps/governing_docs is at d94023f038c9950a55d2cdee666bca1ffc977ea2 and is behind this pin; it was not modified."
+      "note": "Pinned at the current origin/main HEAD observed 2026-12-30. The pre-existing local checkout at <source-root>/governing_docs is at d94023f038c9950a55d2cdee666bca1ffc977ea2 and is behind this pin; it was not modified."
     },
     {
       "id": "GOV-AGF-STANDARDS",
@@ -156,7 +156,7 @@
       "tree": null,
       "license": "not checked",
       "role": "Existing internal AI OS governance library (rules, roles, runbooks, policies, schemas, decisions, source traceability); related internal authority referenced by the existing reference cache",
-      "localPin": "C:/Apps/ai-os-references/Glaude-Gode-Harness__AI-OS-Governance (existing pin; not cloned into the governance refs)",
+      "localPin": "<reference-cache>/Glaude-Gode-Harness__AI-OS-Governance (existing pin; not cloned into the governance refs)",
       "note": "Recorded as a related governance repo at the existing reference pin; adoption/conformance against it is not yet assessed."
     }
   ],

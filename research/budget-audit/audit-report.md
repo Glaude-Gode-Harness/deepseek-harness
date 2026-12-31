@@ -62,7 +62,7 @@ Reading: "USD at budget edge" is the cost if a change actually consumes the whol
 
 ### Q3 — FlowGate budgets: what USD do they correspond to, and what should change?
 
-**Verified semantics** (pinned `C:/Users/jason/.dsh-pin-0.2.1/src/dsh-flowgate`):
+**Verified semantics** (pinned `<user-home>/.dsh-pin-0.2.1/src/dsh-flowgate`):
 - Defaults `low 200,000 / medium 600,000 / high 1,200,000 / ultra 2,000,000` (`src/core/store/config.ts:55`; effective `.flowgate/config.yaml:14-18`).
 - `tokenUsageFromProjection` sums `uncachedInputTokens + outputTokens + cacheReadTokens + cacheWriteTokens` (`src/host/projection/context.ts:86-105`). `readTokenUsage` reads the **main session's** cumulative `tokenUsage` projection (`:108-130`, `:157`). `runtime.emit` passes it to `engine.recordTokenUsage` on every emit (`src/host/runtime.ts:750-760`).
 - `recordTokenUsage` stores it on `change.tokenUsage`, compares with `limits.token_budget[change.complexity]`, creates a risk RK on `used > budget` and logs `budget.exceeded` (`src/core/engine.ts:2858-2884`). R-BUDGET denies actions while an **open** token-budget RK exists (`src/core/engine.ts:2200-2216`).
@@ -310,7 +310,7 @@ Live sources:
 - `mcp__board__project_usage_get(projectId="P-22", windowSeconds=7776000)`: `2026-12-31T05:17:13.403Z`, `tracked=true`, `events=0`, `costUsd=null`.
 
 Key source citations (full list in `pricing-model.json → citations` and `telemetry-review.md` §8):
-- **FlowGate:** `C:/Users/jason/.dsh-pin-0.2.1/src/dsh-flowgate/src/core/store/config.ts:55`; `src/host/projection/context.ts:86-105,108-130,157`; `src/host/runtime.ts:750-760`; `src/core/engine.ts:2200-2216,2858-2884`; `.flowgate/config.yaml:14-18`; `.flowgate/changes/A-001/status.json:58-99,197`; `.flowgate/state/ledger.jsonl` seq 9–28; `docs/audits/aios-flowgate-in-place-2026-12-30.md:81-98`.
+- **FlowGate:** `<user-home>/.dsh-pin-0.2.1/src/dsh-flowgate/src/core/store/config.ts:55`; `src/host/projection/context.ts:86-105,108-130,157`; `src/host/runtime.ts:750-760`; `src/core/engine.ts:2200-2216,2858-2884`; `.flowgate/config.yaml:14-18`; `.flowgate/changes/A-001/status.json:58-99,197`; `.flowgate/state/ledger.jsonl` seq 9–28; `docs/audits/aios-flowgate-in-place-2026-12-30.md:81-98`.
 - **Template pricing/rewards:** `template/server/governanceService.ts:33,94-99,348-520,933-971,974-1046,1067-1073,1116-1135,1479,1553,1607-1618,1676-1800,1818-1875`; `template/data/governance-state.json:6-11`; `spec/developer-ui-action-manifests.sample.json:65,128,198,270`; `template/docs/AI_OS_UI_SHELL_DEVELOPER_SPEC.md:129`.
 - **Telemetry/UI:** `client.js:10642-10659,10727-10745`; `spec/desktop-shell-api.json:581-588,734-738`; `~/.dsh/storages/session_projcache/sessions/*.json` (2,433 `.json`, 2 `.tmp` excluded).
 

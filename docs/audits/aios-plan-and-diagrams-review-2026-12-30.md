@@ -14,7 +14,7 @@ This is a different center of gravity from the plugin-distribution gate. Applied
 
 - **The current plan is an enabler, not the main-focus plan.** [plans/aios-plugin-distribution.plan.md](../../plans/aios-plugin-distribution.plan.md) line 56 explicitly puts "Changing `index.js`, `client.js`, Open Chat app behaviour, shell/kernel boundaries or the Container tab" out of scope; line 154 marks `OQ-aios-plugin-distribution-09` (resource/Container-tab declaration) as a non-blocking Phase 2 product decision; line 486 puts Container resource declarations inside the future shared client/kernel contract. Passing this plan's gates is therefore **not** evidence that the owner's Container/resource-pinning objective is implemented.
 - **What the Container does now (verified in code and the two screenshots):**
-  - Screens show Workspace `C:\Apps\ai-os-desktop-2027`, Repo branch `master` with no docs repo pinned, DataSource connections (Coding Lab Board/`board` 91 tools, Cloudflare 8, Identity 2, Microsoft Learn 3, Stripe failed, Watchdog 7), and Publishing providers Cloudflare Off / GitHub Off. Guardrail status is shown for cloudflare/github credential refs; the CTA is **Connect / manage in Watchdog**.
+  - Screens show Workspace `<workspace>`, Repo branch `master` with no docs repo pinned, DataSource connections (Coding Lab Board/`board` 91 tools, Cloudflare 8, Identity 2, Microsoft Learn 3, Stripe failed, Watchdog 7), and Publishing providers Cloudflare Off / GitHub Off. Guardrail status is shown for cloudflare/github credential refs; the CTA is **Connect / manage in Watchdog**.
   - The only **persisted pin** is `docsRepo`, stored in the DSH storage domain `aios_chat_container` as `{ version, revision, pins }`, keyed by workspaceId/cwd/sessionId (`index.js` lines 839–874, 1037–1068; `client.js` lines 3443–3670). `normalizeContainerDocument` accepts only a pin that has a `docsRepo`.
   - Workspace/cwd is read from the selected DSH session; Repo is read live by `readRepositoryAt(cwd)` (git root/branch/remote); DataSource is read live from `/api/aios-watchdog/connections` (the DSH MCP manager list + tool counts); Publishing is read live from the provider/credential bridge. Those are **displayed**, not pinned into the Container document.
   - The docs pin's runtime effect is a `<system-reminder>` appended to each outgoing user message naming the pinned repo as the authoritative docs source (`client.js` lines 8140–8141). No cache, node/resource graph or tool/connection pin is stored.
@@ -127,7 +127,7 @@ The gate passes, and the package is currently `private: true` with warning `BUND
 
 ### A-3 — Operational notes
 
-- `npm run check` requires `AIOS_REFERENCE_CACHE` (or `--cache-root`). Without it, the composite check fails closed at `reference:verify` with `REFERENCE-CACHE-ROOT-REQUIRED`; with `C:/Apps/ai-os-references`, `reference-cache --check` is 16/16 and the full `npm run check` exits 0. This matches the plan's documented requirement, but a reviewer/agent running `npm run check` without the cache will see a red result that is environmental, not a product regression.
+- `npm run check` requires `AIOS_REFERENCE_CACHE` (or `--cache-root`). Without it, the composite check fails closed at `reference:verify` with `REFERENCE-CACHE-ROOT-REQUIRED`; with `<reference-cache>`, `reference-cache --check` is 16/16 and the full `npm run check` exits 0. This matches the plan's documented requirement, but a reviewer/agent running `npm run check` without the cache will see a red result that is environmental, not a product regression.
 - Node `spawnSync git` is blocked (`EPERM`) under this Windows sandbox. `plan:check`/`review-ledger` initially failed for that reason only; run outside the sandbox they pass. Do not record sandbox `EPERM` as a repository defect.
 - The remote DSH Discover index and the missing-tool causes for `mcp__rea__*`, `mcp__supabase__*`, `mcp__stripe__*` were not re-tested. The library ingest remains failed at `entries[107] (dsh-rea): tools may contain at most 100 items`; 670 entries are listed despite the failed batches.
 
@@ -152,8 +152,8 @@ Run outside the Windows sandbox only because Node's `git` spawn is blocked there
 - `node scripts/bundle-manifest-gate.mjs --all` → PASS for root, will-run, pulsegrid, hello-desktop-app; each emits `BUNDLE-LOCAL-IDENTITY` local/private warning.
 - `node scripts/plugin-inventory.mjs --check` → exit 0.
 - `node scripts/update-artifact.mjs check` → exit 0.
-- `AIOS_REFERENCE_CACHE=C:/Apps/ai-os-references node scripts/reference-cache.mjs --check` → checked 16, verified 16, unverified 0, globalErrors 0.
-- `AIOS_REFERENCE_CACHE=C:/Apps/ai-os-references npm run check` → exit 0 (the same command without the cache exits 1 at `reference:verify` with `REFERENCE-CACHE-ROOT-REQUIRED`).
+- `AIOS_REFERENCE_CACHE=<reference-cache> node scripts/reference-cache.mjs --check` → checked 16, verified 16, unverified 0, globalErrors 0.
+- `AIOS_REFERENCE_CACHE=<reference-cache> npm run check` → exit 0 (the same command without the cache exits 1 at `reference:verify` with `REFERENCE-CACHE-ROOT-REQUIRED`).
 - `plugin_manager list_bundles` → `total: 47`; 27 enabled. `plugin_library status` → 670 entries, last ingest failed. `pm_plugins tags` → 278 total, 252 enabled.
 - P-22 board readbacks: local and remote both return only T-647 and T-648 under G-132; no T-856/T-857/T-858 and no G-192.
 

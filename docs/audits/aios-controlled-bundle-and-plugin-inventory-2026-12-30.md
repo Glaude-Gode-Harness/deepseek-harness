@@ -34,19 +34,19 @@
 | 9 | `@deepseek-ai/dsh-subagent-codex` | 0.2.1-rc.5 | upstream profile dependency | pnpm profile package | Codex subagent provider |
 | 10 | `@deepseek-ai/dsh-client-ui-sidechat` | 0.4.0-rc.1 | upstream profile dependency | pnpm profile package | Right-sidebar side conversation |
 | 11 | **`@local/dsh-aios-desktop-native`** | **0.1.0** | **controlled shell (this workspace)** | profile link → this repository | **AI OS Desktop**: 12 inline apps, Host routes, two loopback MCP servers, 3 packaged examples |
-| 12 | `@local/dsh-project-office` | 0.29.0 | local plugin | link → `C:/Apps/Harness/plugin` | Coding Lab PM, board/knowledge/runbooks/repos/skills, Plugin Marketplace library page; supplies project-office routes and `pm_*` + `plugin_library` tools |
-| 13 | `@local/dsh-watchdog-admin` | 0.1.0 | local plugin | link → `C:/Apps/WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin` | Host-owned Watchdog admin boundary; provides `watchdogAdminHost`; serves `/api/watchdog-admin/*`; direct tools and 7 tools mirrored through the shell |
-| 14 | `@local/dsh-review-gate` | 1.3.0 | local plugin | link → `C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate` | Plan/completed-work review tools and skills; no desktop UI |
-| 15 | `@local/dsh-dependency-hygiene` | 0.1.0 | local plugin | link → `C:/Apps/Harness/dep-hygiene` | `hyg_*` / `vault_*` tools; no desktop UI |
+| 12 | `@local/dsh-project-office` | 0.29.0 | local plugin | link → `<source-root>/Harness/plugin` | Coding Lab PM, board/knowledge/runbooks/repos/skills, Plugin Marketplace library page; supplies project-office routes and `pm_*` + `plugin_library` tools |
+| 13 | `@local/dsh-watchdog-admin` | 0.1.0 | local plugin | link → `<source-root>/WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin` | Host-owned Watchdog admin boundary; provides `watchdogAdminHost`; serves `/api/watchdog-admin/*`; direct tools and 7 tools mirrored through the shell |
+| 14 | `@local/dsh-review-gate` | 1.3.0 | local plugin | link → `<user-home>/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate` | Plan/completed-work review tools and skills; no desktop UI |
+| 15 | `@local/dsh-dependency-hygiene` | 0.1.0 | local plugin | link → `<source-root>/Harness/dep-hygiene` | `hyg_*` / `vault_*` tools; no desktop UI |
 | 16 | `@local/dsh-will-run` | 1.0.0 | **separate app plugin (workspace example)** | link → this workspace `examples/will-run` | Registers **Will Run** tile through `aiosDesktopApps`; own Host route `/aios-will-run/shop` |
-| 17 | `@local/dsh-aios-desktop` | 0.1.0 | local plugin (older shell) | link → `C:/Apps/glaude-gode-v2/plugins/aios-desktop` | Older virtual desktop sidebar/main panel; still enabled; not called by the native shell |
-| 18 | `@local/dsh-aios-shell-studio` | 0.1.0 | local plugin (older shell) | link → `C:/Apps/AI-OS-SHELL` | Older shell sidebar/main panel; its Host `/aios-shell/api/tts` is called by the native shell for voice replies |
-| 19 | `@local/dsh-token-monitor` | 0.1.0 | local plugin | link → `C:/Apps/Harness/token-monitor` | `pm_token_usage`, `/token-monitor/usage`, sidebar panel; Project Manager app calls its usage route |
-| 20 | `@local/dsh-supabase` | 0.2.1 | local plugin (repackaged third-party) | profile `file:` package → `C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-supabase` (pnpm store) | `supabase_*` direct tools; no MCP row |
-| 21 | `@local/mcp-supabase` | 1.0.0 | local plugin | link → `C:/Apps/Harness/mcp-supabase` | MCP client row for Supabase; enabled, `mcp__supabase__*` not present in this session |
-| 22 | `@local/race-team-memory` | 0.1.0 | local plugin | link → `C:/Apps/Harness/race-team-memory` | Race Team memory; adds DSH settings section, not the desktop Memory app |
-| 23 | `@local/dsh-interactive-learning` | 0.2.0 | local plugin | link → `C:/Apps/learning-games-plugin` | `learning_game` tool; no desktop UI |
-| 24 | `@local/dsh-microsoft-learn-mcp` | 1.0.0 | local plugin | link → `\\wsl.localhost\Ubuntu-24.04\home\jason\src\AI-OS-Harness\packages\microsoft-learn-mcp` | Microsoft Learn MCP; `mcp__microsoft_learn__*` visible |
+| 17 | `@local/dsh-aios-desktop` | 0.1.0 | local plugin (older shell) | link → `<source-root>/glaude-gode-v2/plugins/aios-desktop` | Older virtual desktop sidebar/main panel; still enabled; not called by the native shell |
+| 18 | `@local/dsh-aios-shell-studio` | 0.1.0 | local plugin (older shell) | link → `<source-root>/AI-OS-SHELL` | Older shell sidebar/main panel; its Host `/aios-shell/api/tts` is called by the native shell for voice replies |
+| 19 | `@local/dsh-token-monitor` | 0.1.0 | local plugin | link → `<source-root>/Harness/token-monitor` | `pm_token_usage`, `/token-monitor/usage`, sidebar panel; Project Manager app calls its usage route |
+| 20 | `@local/dsh-supabase` | 0.2.1 | local plugin (repackaged third-party) | profile `file:` package → `<user-home>/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-supabase` (pnpm store) | `supabase_*` direct tools; no MCP row |
+| 21 | `@local/mcp-supabase` | 1.0.0 | local plugin | link → `<source-root>/Harness/mcp-supabase` | MCP client row for Supabase; enabled, `mcp__supabase__*` not present in this session |
+| 22 | `@local/race-team-memory` | 0.1.0 | local plugin | link → `<source-root>/Harness/race-team-memory` | Race Team memory; adds DSH settings section, not the desktop Memory app |
+| 23 | `@local/dsh-interactive-learning` | 0.2.0 | local plugin | link → `<source-root>/learning-games-plugin` | `learning_game` tool; no desktop UI |
+| 24 | `@local/dsh-microsoft-learn-mcp` | 1.0.0 | local plugin | link → `<wsl-share>\Ubuntu-24.04\<wsl-home>\src\AI-OS-Harness\packages\microsoft-learn-mcp` | Microsoft Learn MCP; `mcp__microsoft_learn__*` visible |
 | 25 | `dsh-rea` | 1.2.0 | third-party adapter | pnpm profile store | REA MCP adapter; enabled, `mcp__rea__*` not present in this session |
 | 26 | `dsh-github-copilot-models` | 0.1.0 | third-party model plugin | pnpm profile store | GitHub Copilot model provider and settings |
 | 27 | `dsh-web-preview-panel` | 0.2.4 | local vendored fork | profile `vendor/dsh-web-preview-panel` | Side preview panel; not a desktop app |
@@ -69,7 +69,7 @@
 | Fact | Value |
 |---|---|
 | Package | `@local/dsh-aios-desktop-native` v0.1.0, `private: true`, MIT |
-| Installed link | desktop profile `node_modules/@local/dsh-aios-desktop-native` → this workspace `C:/Apps/ai-os-desktop-2027`; enabled as **AI OS Desktop (Native)** |
+| Installed link | desktop profile `node_modules/@local/dsh-aios-desktop-native` → this workspace `<workspace>`; enabled as **AI OS Desktop (Native)** |
 | DSH manifest | `dsh.bundle.patch: ./cordis.patch.yml`; `dsh.client.platform: web`, `immediately: true`, six UI injections |
 | Root patch | `cordis.patch.yml` inserts one row: `id: aios-desktop-native`, module `@local/dsh-aios-desktop-native` |
 | Exports | `.` → `index.js`; `./client` → `client.js`; `./cordis.patch.yml`; `./package.json`; `./locale/*.json`; `./icon` → `icon.svg` |
@@ -152,12 +152,12 @@ Only `@local/dsh-will-run` among the 27 enabled bundles registers a desktop app 
 
 | Desktop consumer | Route/service | Provider plugin | Source in profile/workspace |
 |---|---|---|---|
-| Project Manager app | `/project-office/state`, `/project-office/agents`, `/project-office/control` | `@local/dsh-project-office` | link `C:/Apps/Harness/plugin` |
-| Project Manager app | `/token-monitor/usage` | `@local/dsh-token-monitor` | link `C:/Apps/Harness/token-monitor` |
-| Memory app | `/project-office/state` | `@local/dsh-project-office` | link `C:/Apps/Harness/plugin` |
-| Watchdog app | `/project-office/state` | `@local/dsh-project-office` | link `C:/Apps/Harness/plugin` |
-| Watchdog app | `/api/watchdog-admin/approvals`, `/credentials`, `/sweep`; `watchdogAdminHost` | `@local/dsh-watchdog-admin` | link `C:/Apps/WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin` |
-| Voice reply TTS | `/aios-shell/api/tts` | `@local/dsh-aios-shell-studio` | link `C:/Apps/AI-OS-SHELL` |
+| Project Manager app | `/project-office/state`, `/project-office/agents`, `/project-office/control` | `@local/dsh-project-office` | link `<source-root>/Harness/plugin` |
+| Project Manager app | `/token-monitor/usage` | `@local/dsh-token-monitor` | link `<source-root>/Harness/token-monitor` |
+| Memory app | `/project-office/state` | `@local/dsh-project-office` | link `<source-root>/Harness/plugin` |
+| Watchdog app | `/project-office/state` | `@local/dsh-project-office` | link `<source-root>/Harness/plugin` |
+| Watchdog app | `/api/watchdog-admin/approvals`, `/credentials`, `/sweep`; `watchdogAdminHost` | `@local/dsh-watchdog-admin` | link `<source-root>/WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin` |
+| Voice reply TTS | `/aios-shell/api/tts` | `@local/dsh-aios-shell-studio` | link `<source-root>/AI-OS-SHELL` |
 | Current desktop shell | `/api/aios-profile`; own routes above | itself | this workspace |
 | Project Manager / Settings / other panels | DSH slots | project-office, token-monitor, two older shells, preview panel, sidechat | outside the shell, in DSH UI |
 
@@ -282,7 +282,7 @@ Machine-readable copy: [aios-plugin-inventory-63-classification-2026-12-30.csv](
 
 ## 5. Reference-only pins — 16 repositories, 0 scanned items
 
-All 16 verified in the frozen cache at `C:/Apps/ai-os-references` on this review: `reference-cache.mjs --check` returned checked 16, verified 16, unverified 0, global errors 0. Each repository has a clean detached checkout at the commit whose tree matches the recorded tree hash. They are reference-only; their contents are not item-scanned, and their pins never enter the registry.
+All 16 verified in the frozen cache at `<reference-cache>` on this review: `reference-cache.mjs --check` returned checked 16, verified 16, unverified 0, global errors 0. Each repository has a clean detached checkout at the commit whose tree matches the recorded tree hash. They are reference-only; their contents are not item-scanned, and their pins never enter the registry.
 
 | Repository | Pinned commit | Tree hash | Cache directory label |
 |---|---|---|---|

@@ -14,8 +14,8 @@
  *
  * Usage (from the plugin directory):
  *   node scripts/probe-cordis.mjs
- *   DSH_PIN_ROOT=C:/path/to/.dsh-pin-0.2.1 node scripts/probe-cordis.mjs
- *   DSH_CORDIS_ENTRY=C:/path/to/@deepseek-ai/cordis/lib/index.js node scripts/probe-cordis.mjs
+ *   DSH_PIN_ROOT=<pin-root> node scripts/probe-cordis.mjs
+ *   DSH_CORDIS_ENTRY=<pin-root>/runtime/node_modules/@deepseek-ai/cordis/lib/index.js node scripts/probe-cordis.mjs
  *
  * This script is a development aid only; it is not listed in package.json `files` and
  * ships with nothing. All temp files live under os.tmpdir() and are removed at the end.
@@ -28,7 +28,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const PLUGIN_ENTRY = path.resolve(HERE, '..', 'lib', 'index.js')
-const PIN_ROOT = process.env.DSH_PIN_ROOT || 'C:/Users/jason/.dsh-pin-0.2.1'
+const PIN_ROOT = process.env.DSH_PIN_ROOT || path.join(os.homedir(), '.dsh-pin-0.2.1')
 const CORDIS_ENTRY = process.env.DSH_CORDIS_ENTRY || path.join(PIN_ROOT, 'runtime', 'node_modules', '@deepseek-ai', 'cordis', 'lib', 'index.js')
 
 const cordis = await import(pathToFileURL(path.resolve(CORDIS_ENTRY)).href)

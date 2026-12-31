@@ -51,6 +51,30 @@
       "path": "research/aios-plugin-distribution/pinned/flowgate-compat-0.1.0.md",
       "version": "commit 0ac2d48f3dedbc655e29f9f9ffadc449fcea5384; version 0.1.0",
       "readAt": "2026-12-30"
+    },
+    {
+      "id": "SRC-CONTAINER-MODEL",
+      "type": "source-repo",
+      "title": "T-866 first-class Container model (lib/containers.js)",
+      "path": "lib/containers.js",
+      "version": "workspace source read 2026-12-30; T-866 Container service delivery",
+      "readAt": "2026-12-30"
+    },
+    {
+      "id": "SRC-CONNECTION-VALIDATOR",
+      "type": "source-repo",
+      "title": "Staged MCP connection OAuth/allowedTools validator (index.js)",
+      "path": "index.js",
+      "version": "workspace source read 2026-12-30; normalizeStoredConnection and validateConnectionDocument",
+      "readAt": "2026-12-30"
+    },
+    {
+      "id": "SRC-CONTAINER-CONTRACT",
+      "type": "local-doc",
+      "title": "Desktop shell API contract: containers service and OAuth connections",
+      "path": "spec/desktop-shell-api.json",
+      "version": "contract read 2026-12-30; shellExperience.containers record/storage and watchdog connections oauth fields",
+      "readAt": "2026-12-30"
     }
   ],
   "entries": [
@@ -366,6 +390,123 @@
       "registerIds": [
         "EXT-FLOWGATE"
       ]
+    },
+    {
+      "id": "ENT-CONTAINER",
+      "kind": "entity",
+      "claim": "Container is one first-class persisted AI OS kernel object with aios.container/1 identity, lifecycle status active|paused|closed, mode developer|player, resources, policy, access grants and session/app attachments. It is stored as aios_containers.containers[id] and validated by normalizeContainerRecord in lib/containers.js; the SQLite container_records table is a rebuildable local projection, never authoritative.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-CONTAINER-MODEL",
+      "locator": "lib/containers.js:23-35,265-303,323-356; container-record.schema.json; migrations/0002_container_store.sql container_records",
+      "evidenceRef": "spec/schemas/aios-plugin-distribution/container-record.schema.json"
+    },
+    {
+      "id": "ENT-CONTAINERS-DOC",
+      "kind": "entity",
+      "claim": "The aios_containers storage domain is a single global document {version:1, revision, containers:{id: record}, defaultContainerId, roleGrants}; validateContainersDocument normalizes it and defaultContainerId must reference a stored container; aios_chat_container is a deprecated, non-authoritative compatibility mirror.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-CONTAINER-MODEL",
+      "locator": "lib/containers.js:323-356; containers-document.schema.json; spec/desktop-shell-api.json shellExperience.containers.storage and legacyStore",
+      "evidenceRef": "spec/schemas/aios-plugin-distribution/containers-document.schema.json"
+    },
+    {
+      "id": "ENT-CONNECTION-OAUTH",
+      "kind": "entity",
+      "claim": "A staged Watchdog MCP connection (aios_watchdog_connections.connections[name]) is normalized by normalizeStoredConnection with transport streamable-http|stdio, auth none|token|oauth, optional tokenRef Vault name, optional oauth {credentialKey, clientId, scope} for streamable-http auth=oauth, allowedTools null|patterns and enabled. Only credential references are stored; no token value, OAuth grant or client secret is part of the document.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-CONNECTION-VALIDATOR",
+      "locator": "index.js:502-595,636-658; connection-oauth.schema.json; spec/desktop-shell-api.json shellExperience.dataWindows.watchdog.connections.oauth",
+      "evidenceRef": "spec/schemas/aios-plugin-distribution/connection-oauth.schema.json"
+    },
+    {
+      "id": "FLD-CONTAINER-ID",
+      "kind": "field",
+      "claim": "Container.id is cnt_<8-32 lowercase hex>, equals its containers map key and is the container_records primary key; owner is an account id (default local-owner); revision is a positive integer incremented per applied change.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-CONTAINER-MODEL",
+      "locator": "lib/containers.js:48-49,82-87,265-303; container-record.schema.json id/owner/revision; SQL container_records.container_id/owner/revision",
+      "evidenceRef": "spec/schemas/aios-plugin-distribution/container-record.schema.json"
+    },
+    {
+      "id": "FLD-CONTAINER-STATUS",
+      "kind": "field",
+      "claim": "Container.status is active|paused|closed and mode is developer|player; closed is terminal (cannot be reactivated, accept sessions or be deleted until closed), and paused suspends tool execution.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-CONTAINER-MODEL",
+      "locator": "lib/containers.js:28-29,271-273,469-476,505-511; container-record.schema.json status/mode; SQL container_records.status/mode CHECK",
+      "evidenceRef": "spec/schemas/aios-plugin-distribution/container-record.schema.json"
+    },
+    {
+      "id": "FLD-CONTAINER-POLICY",
+      "kind": "field",
+      "claim": "Container.policy is {allowedTools: null|pattern[], deniedTools: pattern[]} where each pattern matches the Watchdog pattern grammar ^[A-Za-z0-9_.*:/-]{1,128}$; null allowedTools inherits, while a non-empty allowlist or any deny rule narrows. The guard intersects policy with role grants and bound connections.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-CONTAINER-MODEL",
+      "locator": "lib/containers.js:179-185,766-776; lib/watchdog-policy.js:21,33-35; container-record.schema.json policy and $defs.toolPattern",
+      "evidenceRef": "spec/schemas/aios-plugin-distribution/container-record.schema.json"
+    },
+    {
+      "id": "FLD-CONTAINER-BINDINGS",
+      "kind": "field",
+      "claim": "Container.resources binds connection server names (1-32 letters, digits, underscore or dash), a repo {cwd,root,remote,branch,provider} or null, docs {repo,required,pinnedAt} or null and artifacts[{path,label?,addedAt?}]; an MCP tool mcp__<server>__<tool> is permitted only when <server> is bound to the container.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-CONTAINER-MODEL",
+      "locator": "lib/containers.js:115-177,290-295,750-764; container-record.schema.json resources; SQL container_records.resources_json",
+      "evidenceRef": "spec/schemas/aios-plugin-distribution/container-record.schema.json"
+    },
+    {
+      "id": "FLD-CONTAINER-ATTACHMENTS",
+      "kind": "field",
+      "claim": "Container.attachments.sessions[] hold sessionId, principalId, role, kind session|worker, attachedAt and, for workers only, parentSessionId naming an attached parent; apps[] hold appId (^[a-z0-9][a-z0-9._-]{1,63}$) and attachedAt. A session attaches to at most one container and a closed container accepts no sessions.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-CONTAINER-MODEL",
+      "locator": "lib/containers.js:217-263,510-552; container-record.schema.json attachments; SQL container_records.attachments_json",
+      "evidenceRef": "spec/schemas/aios-plugin-distribution/container-record.schema.json"
+    },
+    {
+      "id": "FLD-CONTAINER-GRANTS",
+      "kind": "field",
+      "claim": "Container.access.grants[] each require a principalId (account id), role (lowercase role key) or groupId (grp_...) and a level use|manage; admin and owner always manage, and a grant level manage is required to administer the container.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-CONTAINER-MODEL",
+      "locator": "lib/containers.js:187-215,670-699; container-record.schema.json access; SQL container_records.access_json",
+      "evidenceRef": "spec/schemas/aios-plugin-distribution/container-record.schema.json"
+    },
+    {
+      "id": "FLD-CONTAINERS-REVISION",
+      "kind": "field",
+      "claim": "The aios_containers document has version const 1, a non-negative integer revision incremented per applied change, containers keyed by container id, defaultContainerId null or a stored container id, and roleGrants keyed by role. The SQLite container_documents row enforces domain aios_containers, version 1, revision >= 0 and a foreign key to container_records.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-CONTAINER-MODEL",
+      "locator": "lib/containers.js:323-356; containers-document.schema.json; migrations/0002_container_store.sql container_documents",
+      "evidenceRef": "spec/schemas/aios-plugin-distribution/containers-document.schema.json"
+    },
+    {
+      "id": "FLD-CONTAINER-ROLE-GRANTS",
+      "kind": "field",
+      "claim": "roleGrants[role] = {tools: null|pattern[], connections: null|pattern[]}; defaults admin and user are both {tools:null, connections:null} so no role matrix is invented; set_role_grants requires an admin actor; a non-null role allowlist can only narrow and applies together with container policy and bound connections.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-CONTAINER-MODEL",
+      "locator": "lib/containers.js:30-35,305-321,478-486,778-790; containers-document.schema.json roleGrants and $defs.roleGrant; spec/desktop-shell-api.json shellExperience.containers.roleScopeDefault",
+      "evidenceRef": "spec/schemas/aios-plugin-distribution/containers-document.schema.json"
+    },
+    {
+      "id": "FLD-CONNECTION-OAUTH",
+      "kind": "field",
+      "claim": "Connection auth=oauth is accepted only for streamable-http; oauth is {credentialKey matching ^mcp-client/[A-Za-z0-9._/-]{1,160}$ (default mcp-client/aios-watchdog-<name>), clientId up to 200 chars or null, scope up to 500 chars or null}. auth=token stores only a Vault secret name tokenRef matching ^[A-Za-z_][A-Za-z0-9_]*$; stdio accepts auth none only; no credential value is stored in the document.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-CONNECTION-VALIDATOR",
+      "locator": "index.js:523-580,636-658; connection-oauth.schema.json properties.auth/tokenRef/oauth and $defs.oauth; spec/desktop-shell-api.json shellExperience.dataWindows.watchdog.connections.oauth",
+      "evidenceRef": "spec/schemas/aios-plugin-distribution/connection-oauth.schema.json"
+    },
+    {
+      "id": "FLD-CONNECTION-ALLOWED-TOOLS",
+      "kind": "field",
+      "claim": "Connection.allowedTools is null or a deduplicated array (up to 200) of tool patterns matching the Watchdog pattern grammar; null or an empty list does not narrow that connection, a non-empty list restricts mcp__<server>__<tool> calls to matching patterns, and the container guard returns CONTAINER-MCP-TOOL-DENIED otherwise. SQL CHECK constraints tie auth, oauth and token_ref columns together.",
+      "status": "VERIFIED",
+      "sourceRef": "SRC-CONNECTION-VALIDATOR",
+      "locator": "index.js:510-520,556,575-576; lib/containers.js:758-763; connection-oauth.schema.json allowedTools; migrations/0002_container_store.sql connection_records",
+      "evidenceRef": "spec/schemas/aios-plugin-distribution/connection-oauth.schema.json"
     }
   ]
 }
