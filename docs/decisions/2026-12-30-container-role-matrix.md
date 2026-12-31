@@ -1,7 +1,7 @@
 # Container role matrix — OPEN owner decision record
 
 - **Recorded:** 2026-12-30 (UTC)
-- **Status:** **OPEN — owner decision required. No matrix is decided by this record.**
+- **Status:** **SUPERSEDED 2026-12-30** by the owner-adopted six-role direction in [2026-12-30-container-role-matrix-adopted.md](2026-12-30-container-role-matrix-adopted.md) and the attached [proposal](2026-12-30-container-role-matrix-proposal.md). This options draft is retained for history only; it records no decision and is no longer the open owner question.
 - **Authority:** human owner (Jason Trindade), owner review 2026-12-30: *"Role scope defaults unrestricted for `admin` and `user` — this is the one real product gap left... Owner decision required: the role matrix (what `admin` vs `user` vs worker may do). Until recorded, role-based least privilege does not exist — only container-binding enforcement does."*
 - **Related:** [container-first-class decision](2026-12-30-container-first-class.md), [Container service contract DRAFT](../audits/aios-container-service-contract-2026-12-30.md) §15 question 1, [implementation record](../audits/aios-container-service-implementation-2026-12-30.md), K-779.
 

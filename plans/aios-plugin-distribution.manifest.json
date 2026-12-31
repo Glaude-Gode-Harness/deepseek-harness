@@ -1178,6 +1178,24 @@
           "REQ-012",
           "REQ-013"
         ]
+      },
+      {
+        "path": "docs/decisions/2026-12-30-container-role-matrix-proposal.md",
+        "action": "create",
+        "responsibility": "Owner-provided six-role Container role matrix proposal retained verbatim (roles, access levels, group presets, Host decision order, persistence, acceptance tests)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "docs/decisions/2026-12-30-container-role-matrix-adopted.md",
+        "action": "create",
+        "responsibility": "Owner-adopted six-role direction and owner clarifications: Host Container with reusable Workers, pin resources -> deploy Worker -> execute, Super-Admin owns Kernel/Shell Containers; gap analysis and implementation slices T-868/G-201",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
       }
     ],
     "moduleMap": [

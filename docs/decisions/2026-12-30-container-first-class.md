@@ -28,6 +28,8 @@
 | D-CONTAINER-08 | **Container names are required on create and editable by rename.** Host `create` rejects a blank name; the Containers UI disables Create until a name is entered and provides Rename on the same record. The legacy pin upsert may derive a name from its key. | Owner asked to confirm naming; the live default-named container can now be renamed in place. |
 | D-CONTAINER-09 | **Worker inheritance uses explicit parent attachment in this slice.** A worker attaches under an already-attached parent (`kind: worker`, `parentSessionId`), inherits the same container policy, and detaches with the parent; automatic discovery of a spawned subagent's parent is deferred because DSH `ToolExecution` exposes only the executing `agent.id`. | Documented limit accepted by the owner as a slice boundary; T8 test covers parent/worker attach, denial, allow and detach. |
 | D-CONTAINER-10 | **Watchdog Connections supports OAuth** for streamable-http MCP servers via DSH 0.4.0-rc.1 `entry.oauth {credentialKey, clientId?, scope?}` with no static Authorization header; per-connection `allowedTools`; Authorize (`mcpManager.startAuthorization`), Sign out (`mcpManager.signOut`) and probe (`mcpManager.probe`). External provider sign-in was not exercised and is not claimed end-to-end. | Live form/schema/registration verified; provider authorization requires the owner's browser. |
+| D-CONTAINER-11 | **The Kernel and the Shell are first-class Containers owned by Super Admin.** Platform Containers use the same identity, resources, policy, access and lifecycle records; only Super Admin (or an explicitly delegated administrator) can own/manage them. | Owner clarification 2026-12-30; six-role proposal; see [adopted role-matrix decision](2026-12-30-container-role-matrix-adopted.md). |
+| D-CONTAINER-12 | **The Host is a Container that can deploy reusable Workers.** Pin resources to a Container, deploy a Worker identity into it, assign a task-scoped delegation (targets, expiry, budget, revocation), and the Worker executes and returns results through the Host. Workers are reusable identities, not standing access; ownership and management never pass to a machine. | Owner clarification 2026-12-30; six-role proposal §1/§4; implementation tracked under G-201/T-868. |
 
 ## Legacy store disposition (detail)
 
@@ -37,9 +39,9 @@
 - **Migration:** at Host startup any existing non-empty legacy pins are copied into containers when no container exists for the key; current pins were `{}`.
 - **Retirement:** the legacy domain, route and Open Chat prompt reminder can be removed after the owner accepts the Containers app and Open Chat no longer needs pin storage. Until then the shim is documented as deprecated and non-authoritative.
 
-## Role scope (open)
+## Role scope — owner direction adopted
 
-The role matrix is **not decided by this record**. Until the owner records it, `admin` and `user` both inherit all non-MCP tools and all bound MCP servers; container binding is still enforced for every attached session. The owner decision is tracked in [2026-12-30-container-role-matrix.md](2026-12-30-container-role-matrix.md).
+The owner provided and adopted the six-role proposal on 2026-12-30: human roles Super Admin, Admin and User; machine roles Host, Agent and Worker; four access levels View/Use/Manage/Owner; Host decision order; delegation and execution-event accountability; Kernel and Shell as Super Admin-owned Containers; the Host Container deploying reusable Workers. The full direction is recorded in [2026-12-30-container-role-matrix-adopted.md](2026-12-30-container-role-matrix-adopted.md) with the verbatim [proposal](2026-12-30-container-role-matrix-proposal.md). Implementation is **not yet done** — the current code still has `admin`/`user` defaults unrestricted and the T-866 review blockers remain; the new slice is tracked under G-201/T-868. The superseded options draft is [2026-12-30-container-role-matrix.md](2026-12-30-container-role-matrix.md).
 
 ## Acceptance test mapping
 
