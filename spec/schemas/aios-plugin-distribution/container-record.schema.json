@@ -5,7 +5,7 @@
   "description": "Normalized persisted record of one first-class AI OS Container as produced and validated by normalizeContainerRecord/validateContainersDocument in lib/containers.js and stored as aios_containers.containers[<id>]. The interactive runtime state is the DSH storage domain aios_containers document; the SQLite container_records table is a rebuildable local projection and never authoritative. The schema is the structural contract; normalizeContainerRecord additionally enforces uniqueness of attached session ids and container-wide cross-record rules.",
   "$comment": "PROV: ENT-CONTAINER, FLD-CONTAINER-ID, FLD-CONTAINER-STATUS, FLD-CONTAINER-POLICY, FLD-CONTAINER-BINDINGS, FLD-CONTAINER-ATTACHMENTS, FLD-CONTAINER-GRANTS",
   "type": "object",
-  "required": ["schema", "id", "name", "revision", "owner", "status", "mode", "key", "createdAt", "updatedAt", "resources", "policy", "access", "attachments"],
+  "required": ["schema", "id", "name", "revision", "owner", "status", "mode", "kind", "parentId", "key", "createdAt", "updatedAt", "resources", "github", "githubValidation", "policy", "access", "attachments"],
   "additionalProperties": false,
   "properties": {
     "schema": { "const": "aios.container/1" },
@@ -15,6 +15,8 @@
     "owner": { "type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$" },
     "status": { "enum": ["active", "paused", "closed"] },
     "mode": { "enum": ["developer", "player"] },
+    "kind": { "enum": ["container", "super-container"] },
+    "parentId": { "type": ["string", "null"], "pattern": "^cnt_[a-f0-9]{8,32}$" },
     "key": { "type": "string", "maxLength": 500 },
     "createdAt": { "type": "string", "minLength": 1, "format": "date-time" },
     "updatedAt": { "type": "string", "minLength": 1, "format": "date-time" },
@@ -79,6 +81,54 @@
           "maxItems": 200,
           "uniqueItems": true,
           "items": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,32}$" }
+        }
+      }
+    },
+    "github": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "required": ["schema", "url", "repo", "commit", "path", "mustExist", "priority", "label"],
+        "additionalProperties": false,
+        "properties": {
+          "schema": { "const": "aios.github-pin/1" },
+          "url": { "type": "string", "pattern": "^https://github\\.com/[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})/[A-Za-z0-9._-]{1,100}/blob/[0-9a-f]{40}/.+$" },
+          "repo": { "type": "string", "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})/[A-Za-z0-9._-]{1,100}$" },
+          "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+          "path": { "type": "string", "minLength": 1, "maxLength": 500 },
+          "mustExist": { "type": "boolean" },
+          "priority": { "type": ["integer", "null"], "minimum": 1, "maximum": 99 },
+          "label": { "type": ["string", "null"], "maxLength": 160 }
+        }
+      }
+    },
+    "githubValidation": {
+      "type": "object",
+      "required": ["status", "checkedAt", "checkedBy", "pinsDigest", "results"],
+      "additionalProperties": false,
+      "properties": {
+        "status": { "enum": ["unverified", "valid", "invalid", "stale"] },
+        "checkedAt": { "type": ["string", "null"], "minLength": 1 },
+        "checkedBy": { "type": ["string", "null"], "minLength": 1 },
+        "pinsDigest": { "type": ["string", "null"], "minLength": 1 },
+        "results": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "required": ["url", "expected", "exists", "status", "httpStatus", "checkedAt", "error"],
+            "additionalProperties": false,
+            "properties": {
+              "url": { "type": "string", "minLength": 1 },
+              "expected": { "enum": ["exists", "absent"] },
+              "exists": { "type": ["boolean", "null"] },
+              "status": { "enum": ["unverified", "exists", "missing", "error"] },
+              "httpStatus": { "type": ["integer", "null"] },
+              "checkedAt": { "type": ["string", "null"] },
+              "error": { "type": ["string", "null"] }
+            }
+          }
         }
       }
     },

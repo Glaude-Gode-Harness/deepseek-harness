@@ -58,3 +58,13 @@ Thumbs.db
 # ${VAULT:...} references and records bindings). Only the atomic-rewrite temp files are
 # ignored; the same pattern covers a crashed env-file rewrite temp file in a project.
 *.sweep-*.tmp
+
+# --- DSH worktree pool: user profile workspaces live here, never in git -----------
+# DSH's own worktree service defaults to `.agents/worktrees` and writes a
+# self-ignoring `.gitignore` there; this root rule is defense in depth so a
+# profile workspace (and any parallel task worktree) can never be committed.
+.agents/worktrees/
+
+# --- Agent scratch relay and local pre-edit audit backups (not deliverables) ------
+relay/
+docs/audits/aios-workspace-flowgate-fix-2026-12-31/backups/

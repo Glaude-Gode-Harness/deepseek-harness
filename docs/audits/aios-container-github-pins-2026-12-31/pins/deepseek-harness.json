@@ -1,0 +1,86 @@
+{
+  "repository": "deepseek-ai/deepseek-harness",
+  "commit": "c66d0951286d8351e85186dc50d660ae2703ba4c",
+  "pinnedAt": "2026-12-31",
+  "note": "Commit-pinned GitHub blob permalinks for the DeepSeek Harness reference set (upstream master at this commit; installed runtime is DSH 0.4.0-rc.1 and is not modified by this pin).",
+  "github": [
+    {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/README.md",
+      "label": "README.md — primary setup, compatibility, warnings, quick start",
+      "priority": 1,
+      "mustExist": true
+    },
+    {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/LICENSE",
+      "label": "LICENSE — legal/usage constraints",
+      "priority": 2,
+      "mustExist": true
+    },
+    {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/package.json",
+      "label": "package.json — workspace manifest, scripts, toolchain",
+      "priority": 3,
+      "mustExist": true
+    },
+    {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/pnpm-lock.yaml",
+      "label": "pnpm-lock.yaml — reproducible installs",
+      "priority": 4,
+      "mustExist": true
+    },
+    {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/index.md",
+      "label": "docs/user/index.md — user documentation entry",
+      "priority": 6,
+      "mustExist": true
+    },
+    {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/index.md",
+      "label": "docs/user/guide/index.md — user guide / quickstart entry",
+      "priority": 6,
+      "mustExist": true
+    },
+    {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/development.md",
+      "label": "docs/development.md — development and build guidance",
+      "priority": 6,
+      "mustExist": true
+    },
+    {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/.github/workflows/ci.yml",
+      "label": "CI workflow — authoritative build/test/verify commands",
+      "priority": 7,
+      "mustExist": true
+    },
+    {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/scripts/check-workspace-constraints.ts",
+      "label": "Workspace constraints gate script",
+      "priority": 8,
+      "mustExist": true
+    },
+    {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/scripts/verify-npm-install-layout.ts",
+      "label": "npm install layout verification script",
+      "priority": 8,
+      "mustExist": true
+    },
+    {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/scripts/verify-package-paths.ts",
+      "label": "Package path verification script",
+      "priority": 8,
+      "mustExist": true
+    },
+    {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/AGENTS.md",
+      "label": "AGENTS.md — project instructions for agents",
+      "priority": 10,
+      "mustExist": true
+    },
+    {
+      "url": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/CONTRIBUTING.md",
+      "label": "CONTRIBUTING.md — contribution rules",
+      "priority": 10,
+      "mustExist": true
+    }
+  ]
+}

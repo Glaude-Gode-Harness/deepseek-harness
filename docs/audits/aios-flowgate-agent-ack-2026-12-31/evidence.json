@@ -1,0 +1,343 @@
+{
+  "schema": "aios.flowgate-agent-ack-evidence/1",
+  "id": "FG-ACK-EVIDENCE-2026-12-31",
+  "generatedAt": "2026-12-31T11:10:00.000Z",
+  "board": {
+    "project": "P-22",
+    "goalId": "G-213",
+    "taskId": "T-905"
+  },
+  "ownerDirection": "Owner direction 2026-12-31: create a session-start FlowGate artifact all agents acknowledge; review every stage/document and source-of-truth parity/non-hand-edit policy; review protections; confirm the knowledge graph with the FlowGate install; locate setup documents and verify the README-attached setup claims before continuing.",
+  "artifacts": {
+    "acknowledgment": {
+      "path": "docs/FLOWGATE_AGENT_ACK.md",
+      "artifactId": "FLOWGATE-AGENT-ACK-v1",
+      "sha256": "2766b76562551a455059e101d5cf4e2b6fb033f3941fc75c501dc4251a4965d6",
+      "note": "Updated 2026-12-31 to the r4 governance-graph build, 4 verified Container artifact revisions, README parity pointer and F-FLOWGATE-GRAPH-01 follow-up."
+    },
+    "skill": {
+      "path": ".dsh/skills/flowgate-session/SKILL.md",
+      "sha256": "0dad92d107b8a4b35059037e6b579cf97e7f3b3a503fbdff0045b9065c153a3f",
+      "catalogRegistration": "Registered as available skill 'flowgate-session' after creation; load succeeded 2026-12-31."
+    },
+    "agentsPointer": {
+      "path": "AGENTS.md",
+      "sha256": "b7bc963d109572651e4116be991e7138cbd592374b24681b9a6c0f1a255b6eae",
+      "change": "Added mandatory session-start FlowGate acknowledgment section at the top."
+    },
+    "screenshot": {
+      "path": "docs/audits/aios-flowgate-agent-ack-2026-12-31/pinned-flowgate-live.png",
+      "sha256": "8e09eeb6bf3127c63cbc2f089a1465f9cf29cf399feac87d493dd01fff9c78b6",
+      "observed": "Pinned 127.0.0.1:56880 live UI on 2026-12-31: workspace ai-os-desktop-2027, FlowGate panel, A-001 Review pinned DSH 0.2.1-rc.5 host-only plugin contract, 0 Scoping G0 Passed, 1 Clarify current G1 Pending, 1/7 done, budget risk blocks/retries shown in transcript."
+    },
+    "readmeParity": {
+      "path": "README.md",
+      "sha256": "acb7f739e330150ea9adb5571052200b52207f49d2cabf85c2677c783a70c989",
+      "parityAudit": "docs/audits/aios-readme-container-parity-2026-12-31.md",
+      "parityAuditSha256": "b89353f28c644e90d0cce7d53a33f6e54a637404c4fda1eda2801e4236ba5a72",
+      "taskId": "T-908",
+      "status": "updated in working tree 2026-12-31; uncommitted; owner acceptance pending",
+      "summary": "Corrected authoritative-store/docs-pin claim, Watchdog content-first and OAuth/Reviews drift, Host route/domain inventory, and Containers menu/home lists; added implemented-vs-target Super Container/App Container and container-artifact sections plus FlowGate governance/source-of-truth parity."
+    }
+  },
+  "pinnedInstall": {
+    "runtime": "@deepseek-ai/dsh@0.2.1-rc.5",
+    "flowgateVersion": "0.1.0",
+    "flowgateSourceCommit": "0ac2d48f3dedbc655e29f9f9ffadc449fcea5384",
+    "flowgateEnginesDsh": ">=0.2.1-rc.5 <0.3.0",
+    "sourceRoot": "~/.dsh-pin-0.2.1/src/dsh-flowgate",
+    "pinnedHome": "~/.dsh-pin-0.2.1/home",
+    "profiles": {
+      "aios-base": {
+        "dependency": "file:dsh-flowgate-0.1.0.tgz",
+        "installedHostSha256": "ed727c399a1f14d6f57fd19ea735660c66aac29582f0cfbd118e55e6dc3b5bf8",
+        "dumpConfig": { "exit": 0, "totalLines": 1322, "flowgateMatches": 24 },
+        "cordisPatch": "dsh-flowgate enabled: true; ledgerKeyPath ~/.dsh-pin-0.2.1/home/flowgate/ledger.key; takeover: enforce"
+      },
+      "flowgate-dev": {
+        "dependency": "link:source tree",
+        "installedHostSha256": "ed727c399a1f14d6f57fd19ea735660c66aac29582f0cfbd118e55e6dc3b5bf8",
+        "dumpConfig": { "exit": 0, "totalLines": 1315, "flowgateMatches": 22 }
+      },
+      "flowgate-dogfood": {
+        "dependency": "file:dsh-flowgate-0.1.0.tgz",
+        "installedHostSha256": "ed727c399a1f14d6f57fd19ea735660c66aac29582f0cfbd118e55e6dc3b5bf8",
+        "dumpConfig": { "exit": 0, "totalLines": 1315, "flowgateMatches": 22 }
+      }
+    },
+    "sourceHostSha256": "ed727c399a1f14d6f57fd19ea735660c66aac29582f0cfbd118e55e6dc3b5bf8",
+    "tgzSha256": "751616d0620ab4c3c94bdce29df7fc8f62c81cb837bd96b799563805b332e0e6",
+    "tgzBytes": 1235505,
+    "buildProvenanceLimit": "lib/ is build output and not tracked by git; source tree HEAD is 0ac2d48f... with only untracked package-lock.json and dsh-flowgate-0.1.0.tgz. All three profiles' installed lib/host.js hashes equal the built worktree; the commit-to-binary binding is recorded by audit Â§8.6, not by a committed reproducible-build digest.",
+    "dailyIsolation": {
+      "desktopHasFlowgateDependency": false,
+      "dailyDshFlowgateDirectoryExists": false,
+      "pinnedLedgerKeyExists": true,
+      "ledgerKeyContentRead": false,
+      "safeModeSentinelPresent": false,
+      "takeover": "enforce"
+    }
+  },
+  "liveState": {
+    "host": "http://127.0.0.1:56880",
+    "workspace": "ai-os-desktop-2027",
+    "configBudgets": { "low": 200000, "medium": 600000, "high": 1200000, "ultra": 2000000 },
+    "configSha256": "087bdda3fc3fdb756e3c3885e4dfd0c32ccd2cc44bdf7e2272125b4487b381da",
+    "ledgerEntries": 28,
+    "ledgerSeqRange": "1..28",
+    "ledgerEventCounts": {
+      "flow.init": 1,
+      "change.created": 1,
+      "gate.passed": 1,
+      "stage.entered": 1,
+      "change.updated": 12,
+      "budget.exceeded": 3,
+      "rule.denied": 3,
+      "risk.approved": 3,
+      "gate.approved": 3
+    },
+    "ruleDenied": [
+      { "seq": 10, "ruleId": "R-BUDGET", "tool": "read" },
+      { "seq": 12, "ruleId": "R-BUDGET", "tool": "flow_submit_analysis" },
+      { "seq": 23, "ruleId": "R-BUDGET", "tool": "flow_submit_analysis" }
+    ],
+    "lease": {
+      "sessionId": "session-40f0c064-42d3-4558-9d1a-a2167dd0d65c",
+      "changeId": "A-001",
+      "heartbeatAt": "2026-12-31T02:55:51-08:00"
+    },
+    "change": {
+      "id": "A-001",
+      "kind": "analysis",
+      "stage": "S1",
+      "lifecycle": "active",
+      "gates": { "G0": "passed" },
+      "pending": [
+        { "id": "RK-1", "trigger": "token-budget", "status": "approved" },
+        { "id": "RK-2", "trigger": "token-budget", "status": "approved" },
+        { "id": "RK-3", "trigger": "token-budget", "status": "approved" }
+      ],
+      "tokenUsage": 396164,
+      "frozenArtifacts": [],
+      "contractBudgets": { "low": 200000, "medium": 600000, "high": 1200000, "ultra": 2000000 }
+    },
+    "projectDocDraft": "project.md generated with title/stack/test command; module responsibilities docs/lib/scripts/services/test = å¾…ç¡®è®¤; coding conventions/forbidden/reusable modules = å¾…è´Ÿè´£äººè¡¥å……; test command corrected to node --disable-warning=ExperimentalWarning --test."
+  },
+  "setupClaims": [
+    {
+      "id": "S-CLAIM-01",
+      "claim": "FlowGate 0.1.0 requires DSH >=0.2.1-rc.5 <0.3.0; the base is the earlier pinned DSH 0.2.1-rc.5 state.",
+      "source": "pinned FlowGate package.json and README; docs/decisions/2026-12-30-base-pin-rollback-flowgate.md D-BASE-01",
+      "verified": "Pinned runtime version 0.2.1-rc.5; FlowGate package 0.1.0 engines >=0.2.1-rc.5 <0.3.0; source HEAD 0ac2d48f...; installed host hashes match built source.",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "S-CLAIM-02",
+      "claim": "Do not link a workspace source checkout into the daily desktop profile; use isolated profiles for development/trial installs. README-attached docs/impl/dev-loop.md defines dev=link, dogfood=tgz, daily=published known-good, with verify:host before dogfood upgrade.",
+      "source": "FlowGate README.en lines 61-71; docs/impl/dev-loop.md lines 10-30, 70-95, 131-148",
+      "verified": "Daily desktop has no dsh-flowgate dependency and daily ~/.dsh/flowgate is absent; pinned home is isolated; flowgate-dev dependency is link to source; flowgate-dogfood dependency is file tgz; aios-base is an isolated fresh web profile using the pinned local tgz; all three installed host.js hashes equal built source.",
+      "status": "VERIFIED for isolation/install; GAP for verify:host gate evidence",
+      "findingId": "F-FLOWGATE-SETUP-01"
+    },
+    {
+      "id": "S-CLAIM-03",
+      "claim": "Create isolated profile from web template, install FlowGate, confirm plugin line with --dump-config, then start host.",
+      "source": "FlowGate README.en lines 61-91; local decision D-BASE-03 and audit Â§8.6",
+      "verified": "All three profiles contain dsh-base, dsh-web-app, dsh-flowgate; installed manifests match roles; --dump-config exit 0 for aios-base (1322 lines, 24 FlowGate matches), flowgate-dev (1315, 22), flowgate-dogfood (1315, 22); current host listening at 56880 and live UI shows FlowGate with repo workspace.",
+      "status": "VERIFIED with recorded deviation",
+      "note": "aios-base uses pinned local tgz, not npm/link examples. D-BASE-03 still says published npm 0.1.0 for aios-base; later owner-directed Â§8.6 and actual manifest use source tgz because npm tag c193e980 is older. Stale wording recorded as F-FLOWGATE-SETUP-03.",
+      "findingId": "F-FLOWGATE-SETUP-03"
+    },
+    {
+      "id": "S-CLAIM-04",
+      "claim": "Initialize FlowGate on the repo and bind the repo workspace session; generated .flowgate is the source of truth; ledger key is isolated from daily home.",
+      "source": "FlowGate README.en lines 93-107 and 322; local audit in-place Â§2 and F-FLOWGATE-01/02",
+      "verified": ".flowgate/config.yaml, project.md, README.md and state/ledger.jsonl exist; seq 1 flow.init root is repo; current ledger 28 entries; state/sessions.json lease bound to repo session for A-001; live UI 56880 shows FlowGate live on ai-os-desktop-2027; profile patch has ledgerKeyPath under pinned home and takeover: enforce; key exists under pinned home only; daily key dir absent; no key content read.",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "S-CLAIM-05",
+      "claim": "Project context project.md must be reviewed/filled after init (commands, conventions, forbidden paths, reusable modules).",
+      "source": "FlowGate README.en lines 93-107; local audit in-place F-FLOWGATE-03/04",
+      "verified": "project.md has stack and corrected test command, but module responsibilities and conventions/forbidden/reusable remain placeholders (å¾…ç¡®è®¤ / å¾…è´Ÿè´£äººè¡¥å……).",
+      "status": "GAP",
+      "findingId": "F-FLOWGATE-SETUP-02"
+    },
+    {
+      "id": "S-CLAIM-06",
+      "claim": "FlowGate gates unplanned writes and over-budget writes; owner approves risk takeovers.",
+      "source": "FlowGate README.en lines 55-59, 195-203, 233-273; local audit in-place Â§6",
+      "verified": "Local audit Â§6.1 records R-NO-CHANGE denial of unplanned flowgate-denial-probe.txt (file absent). Live ledger has 3 R-BUDGET rule.denied events and 3 risk.approved/gate.approved events; A-001 remains S1/G1 pending; no source change. Full S1-S6 not exercised.",
+      "status": "PARTIAL"
+    },
+    {
+      "id": "S-CLAIM-07",
+      "claim": "Ledger is append-only and tamper-evident (sequence + prev hash chain + HMAC); corruption triggers locked mode.",
+      "source": "FlowGate README.en lines 207-231; src/core/ledger/ledger.ts lines 1-22, 170-238; docs/impl/host-recovery.md",
+      "verified": "Graph keyless reader parsed 28 entries, contiguous seq 1..28 and prev-hash chain; no live-ledger-chain-break gap reported; source implements HMAC verify and locked mode. HMAC itself was not verified because key content was not read; graph reports hmac_verified=0 and gap flowgate.hmac-unverified.",
+      "status": "PARTIAL (HMAC unverified by this check)"
+    }
+  ],
+  "knowledgeGraph": {
+    "implementation": {
+      "paths": ["lib/governance-graph.js", "scripts/governance-graph.mjs", "settings/governance-graph.json"],
+      "relationToFlowGate": "Separate derived/rebuildable SQLite projection in this repo; reads pinned FlowGate source and live .flowgate state read-only/keyless; not part of the FlowGate plugin."
+    },
+    "previousBuild": "b_045db508474e9b12 (stale: flowgate_head seq:21 at 2026-12-31T05:03:25Z)",
+    "rebuiltBuild": "b_8c3527770166b3de",
+    "intermediateBuild": "b_fe254a7517e043d4 (before Container artifact r4 was recorded)",
+    "rebuiltAt": "2026-12-31T11:04:46.976Z",
+    "db": "~/.dsh/aios/governance-graph.sqlite",
+    "nodes": 664,
+    "edges": 1555,
+    "contentDigest": "2f2f03e60c76597e8d881db6d2e30a5fa6504ff6895b16c34a0358dc318a986f",
+    "parity": "pass",
+    "integrityChecksPass": "9/9",
+    "gaps": 17,
+    "flowgateStatic": {
+      "nodes": 188,
+      "status": "source-only",
+      "stages": 9,
+      "gates": 9,
+      "gateChecks": 52,
+      "eventTypes": 96,
+      "artifacts": 22
+    },
+    "flowgateLive": {
+      "nodes": 32,
+      "ledgerEntries": 28,
+      "headSeq": 28,
+      "changes": 1,
+      "hmacVerified": false,
+      "hmacGap": "flowgate.hmac-unverified",
+      "chainBreakGap": false,
+      "nodeExamples": [
+        "flowgate:live:project (VERIFIED)",
+        "flowgate:live:config (VERIFIED)",
+        "flowgate:live:ledger (UNVERIFIED)",
+        "flowgate:live:ledger:1..28 (UNVERIFIED)",
+        "flowgate:live:change:A-001 (UNVERIFIED)"
+      ]
+    },
+    "containerLoop": { "designNodes": 9, "designEdges": 39, "workflowStages": 9, "workflowGates": 9, "liveContainers": 1, "runtimeBindings": 0 },
+    "containerArtifacts": {
+      "revisions": 4,
+      "containers": 1,
+      "latestRevision": 4,
+      "latestStage": "S1",
+      "latestGate": "G1",
+      "latestGateStatus": "in-progress",
+      "latestDigest": "cb7e4b5aaf0fa79f72de787d14d4ef714d941f4e08b4c9b8ba749404a32df2e5",
+      "latestRecordedAt": "2026-12-31T11:04:39.865Z",
+      "latestFlowgateLedgerHeadSeq": 28,
+      "role": "repo-container (candidate)",
+      "chainsVerified": true
+    },
+    "remainingGaps": [
+      "flowgate.runtime-binding",
+      "flowgate.schema-versioning",
+      "flowgate.hmac-unverified",
+      "aios.container.docs-unpinned",
+      "container.loop.design-only",
+      "aios.guard-denials-unpersisted",
+      "aios.execution-events-absent",
+      "aios.runtime-split",
+      "aios.identity-authorities",
+      "dsh.agent-loop",
+      "rulegraph.boundary",
+      "standards.crosswalk",
+      "aiosdocs.untyped-crossrefs",
+      "aiosdocs.unresolved-crossrefs",
+      "aiosdocs.upstream-g3-inert",
+      "aiosdocs.source-not-clean",
+      "aiosdocs.standards-mapping"
+    ]
+  },
+  "findings": [
+    {
+      "id": "F-FLOWGATE-SETUP-01",
+      "severity": "major",
+      "summary": "No local evidence that the README-attached dev-loop SOP's mandatory pnpm verify:host gate was run before installing/upgrading the pinned base/dogfood artifacts.",
+      "evidence": "docs/impl/dev-loop.md lines 16-17, 70-95, 131-148; FlowGate README feature status (upstream runs); local base assembly audit Â§8.2-8.4 records install/dump-config/boot HTTP 200, not verify:host; no local smoke/verify-host result found in project docs.",
+      "effect": "Pinned install is boot/load/live-UI verified, not SOP regression-gate verified. Do not claim the full setup SOP was followed."
+    },
+    {
+      "id": "F-FLOWGATE-SETUP-02",
+      "severity": "major",
+      "summary": "Generative .flowgate/project.md draft is not finalized: module responsibilities and coding conventions/forbidden/reusable modules remain placeholders.",
+      "evidence": ".flowgate/project.md lines 10-36; FlowGate README.en lines 93-107; local audit F-FLOWGATE-04.",
+      "effect": "Project-level context quality is incomplete; gates relying on project.md context and agent guidance may be weaker. Does not block the current analysis mode or observed R-NO-CHANGE/R-BUDGET enforcement."
+    },
+    {
+      "id": "F-FLOWGATE-SETUP-03",
+      "severity": "minor",
+      "summary": "Documentation drift: D-BASE-03 says aios-base installs published npm dsh-flowgate@0.1.0, while the later owner-directed pin correction Â§8.6 and actual profile manifest use the pinned source tarball.",
+      "evidence": "docs/decisions/2026-12-30-base-pin-rollback-flowgate.md D-BASE-03 line 16; docs/audits/aios-base-platform-assembly-2026-12-30.md Â§8.6 line 150; ~/.dsh-pin-0.2.1/home/profiles/aios-base/package.json dependency file:...dsh-flowgate-0.1.0.tgz.",
+      "effect": "Stale status text can mislead setup audits. Live manifest and later audit correction win."
+    },
+    {
+      "id": "F-FLOWGATE-GRAPH-01",
+      "severity": "major",
+      "summary": "Governance graph static FlowGate evidence_ref paths do not resolve under the configured sources root; graph parity does not check their existence.",
+      "evidence": "Graph nodes source_id=FLOWGATE carry evidence_ref governance/flowgate/README.en.md, governance/flowgate/src/core/state/stages.ts, etc.; configured --sources ~/.dsh-pin-0.2.1/refs has no governance/flowgate directory (only agaf, agf-standards, aios-governing-docs, trace); actual source is ~/.dsh-pin-0.2.1/src/dsh-flowgate. Build and parity still pass.",
+      "effect": "Cannot cite those graph evidence_ref strings as resolvable source links. Underlying source files were read directly. Needs path mapping fix and an existence check."
+    },
+    {
+      "id": "F-README-CONTAINER-PARITY-01",
+      "severity": "major",
+      "taskId": "T-908",
+      "summary": "README said a docs pin stores to aios_chat_container and attaches to future prompts as the authoritative docs source of truth; contradicted by the authoritative-container rule and no-attach rule.",
+      "evidence": "Pre-edit README line 13; index.js lines 1258-1286 (aios_containers authoritative; aios_chat_container deprecated mirror, never authoritative); lib/containers.js lines 25-27, 652; D-CONTAINER-05/07; docs/audits/aios-container-service-implementation-2026-12-30.md.",
+      "effect": "Fixed in README working tree; says the tab is a view over aios_containers, docs pin writes the container docs resource plus deprecated mirror, mirror is never authoritative and a pin never attaches a session."
+    },
+    {
+      "id": "F-README-CONTAINER-PARITY-02",
+      "severity": "major",
+      "taskId": "T-908",
+      "summary": "README lacked the Super Container / App Container model, the container-artifact ledger/CLI/gates/parity and the implemented-vs-target distinction.",
+      "evidence": "Pre-edit README had no Super Container/container-artifact text; D-SUPERCONTAINER-01..07; D-CONTAINER-13/19..24; live aios_containers.json has one flat record with no kind/parent/members; container-artifacts.jsonl r1-r4; graph build b_8c3527770166b3de.",
+      "effect": "Added README section stating owner framing (Desktop AI OS = Super Container; Apps/repositories = Containers), implemented service/artifacts/r4 state, and an explicit not-yet-implemented target list."
+    },
+    {
+      "id": "F-README-CONTAINER-PARITY-03",
+      "severity": "major",
+      "taskId": "T-908",
+      "summary": "README listed Watchdog as chat+content split and said OAuth MCP connections were unavailable; current code is content-first and OAuth-capable.",
+      "evidence": "Pre-edit README lines 18/144; client.js lines 2370-2378; D-WATCHDOG-01..03; D-CONTAINER-10; index.js lines 522-660; client.js OAuth labels/controls around 1549-1559 and 12270-12295; docs/decisions/2026-12-30-watchdog-content-first.md; docs/decisions/2026-12-30-watchdog-review-artifacts.md.",
+      "effect": "README now says Watchdog is content-first, documents OAuth with its unexercised external-signin limit, and summarizes Reviews/review artifacts."
+    },
+    {
+      "id": "F-README-CONTAINER-PARITY-04",
+      "severity": "minor",
+      "taskId": "T-908",
+      "summary": "README Host route/domain counts and Containers home/Menu/Admin lists were stale.",
+      "evidence": "Pre-edit README lines 19-20 and 146 (three read-only routes, two connection-bridge routes, two domains); index.js route registrations lines 3105-3459 and ROUTE_PREFIXES line 85 (13 routes; 7 domains: aios_containers, aios_chat_container, aios_profiles, aios_watchdog_connections, aios_watchdog_policy, aios_review_artifacts, aios_video_reviews); client.js lines 2182-2196, 14725, 14805; D-CONTAINER-04.",
+      "effect": "README now lists current routes/domains and includes Containers in home/Menu/Admin lists."
+    },
+    {
+      "id": "F-README-FLOWGATE-PARITY-01",
+      "severity": "major",
+      "taskId": "T-908",
+      "summary": "Root README had no FlowGate/source-of-truth parity, session-start acknowledgment, governance-graph or budget-change-control status.",
+      "evidence": "Pre-edit README had no FlowGate mention; docs/FLOWGATE_AGENT_ACK.md; AGENTS.md; graph build b_8c3527770166b3de; docs/decisions/2026-12-31-budget-change-control.md and pending D-BUDGET-CHANGE-01/02.",
+      "effect": "Added a FlowGate governance and source-of-truth parity section that points to the ACK artifact, the graph build and gaps, and the unapproved budget-change control."
+    },
+    {
+      "id": "F-CONTAINER-ARTIFACT-PARITY-01",
+      "severity": "minor",
+      "status": "resolved",
+      "taskId": "T-908",
+      "summary": "Container artifact ledger was stale at r3 (recorded at FlowGate ledger seq 21) while live state was seq 28; current fingerprint differed.",
+      "evidence": "relay/_t908-container-parity.mjs output; container-artifacts.jsonl r1-r3; live .flowgate ledger head seq 28; scripts/container-artifact.mjs CLI output after recording r4: digest cb7e4b5a..., recorded 2026-12-31T11:04:39.865Z, stage S1, gate G1 in-progress; verify PASS 4 revisions; graph build b_8c3527770166b3de.",
+      "effect": "Appended r4 through the designed CLI only (no hand edit), verified the chain and rebuilt the graph; runtime bindings remain 0 and automatic capture is still absent."
+    }
+  ],
+  "notVerified": [
+    "Local pnpm verify:host / verify:compat / verify:package rerun on the local pinned install.",
+    "HMAC verification of the FlowGate ledger with the key (key content not read; keyless graph reports hmac_verified=0).",
+    "Full FlowGate S0-S6 pipeline completion on the test account; current A-001 is analysis at S1/G1 pending.",
+    "Task execution, flow_verify G5/G6, repair lane, delivery/report on the pinned test account.",
+    "Container/Worker/Delegation/ExecutionEvent runtime binding to FlowGate IDs.",
+    "End-to-end A-001 analysis archival; it remains blocked by the budget policy decision and owner gate."
+  ]
+}

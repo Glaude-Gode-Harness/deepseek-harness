@@ -16,6 +16,7 @@ import {
   upsertLegacyContainerPin,
   validateContainersDocument,
 } from '../lib/containers.js'
+import { createValidatedContainer } from './helpers/container-pins.mjs'
 
 // Acceptance behaviors T1, T2, T3, T4, T5, T8 for the first-class Container.
 // T6 (unbound MCP denied at the guard) and T7 (unbound probe denied) are covered
@@ -52,7 +53,7 @@ const createId = () => 'cnt_' + (++counter).toString(16).padStart(8, '0')
 const ctx = { actor: admin, now: NOW, createId }
 
 function docWith(input = {}) {
-  const result = applyContainerChange(initialContainersDocument(), Object.assign({
+  const result = createValidatedContainer(initialContainersDocument(), Object.assign({
     action: 'create', name: 'AI OS workspace', connections: ['watchdog'], attachSessionId: 'sess-a',
   }, input), ctx)
   return { doc: result.document, id: result.containerId }

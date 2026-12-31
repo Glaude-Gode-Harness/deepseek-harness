@@ -1,5 +1,12 @@
 # Project rules
 
+## Session start — mandatory FlowGate acknowledgment
+
+- Before planning, editing files, or running mutating commands, every agent — including every delegated subagent — must read [`docs/FLOWGATE_AGENT_ACK.md`](docs/FLOWGATE_AGENT_ACK.md) and load the `flowgate-session` skill (`.dsh/skills/flowgate-session/SKILL.md`).
+- Begin the first status update with: **FLOWGATE ACK v1 — read and accepted.** State that you will use `.flowgate/` and FlowGate's `flow_*` tools as the process source of truth, will not hand-edit plugin-owned/derived files, will not bypass gates or owner approvals, and will not change budget surfaces without an owner-approved proof-backed record.
+- Root agents must include this requirement in every delegation prompt and must not accept a subagent return that has not acknowledged it. Acknowledgment is an instruction, not technical enforcement; FlowGate's host guard, frozen hashes, ledger and owner gates are the enforcement layers.
+- `.flowgate/state/**`, `status.json`, derived execution-plan/evidence/review/handoff/report/index/dashboard files and frozen artifacts are not agent-editable. Budget changes are frozen pending the owner-approved method in [`docs/decisions/2026-12-31-budget-change-control.md`](docs/decisions/2026-12-31-budget-change-control.md).
+
 ## Status claims require authority
 
 - Status documents are replicas; owner-approved decision records are authority.

@@ -1,0 +1,18 @@
+{
+  "schema": "aios.pinned-reference/1",
+  "name": "deepseek-harness-0.2.1",
+  "repository": "deepseek-ai/deepseek-harness",
+  "remote": "https://github.com/deepseek-ai/deepseek-harness.git",
+  "tag": "dsh-v0.2.1-rc.5",
+  "commit": "b830ec950faba0a46dda564be3e2d854afed94f1",
+  "tree": "83b5907ce7d490eaafc7f5acadb81876b25bb77a",
+  "version": "0.2.1-rc.5",
+  "license": "MIT",
+  "snapshot": "sparse checkout: docs/ and website/ plus root metadata; source packages not materialized",
+  "sourceCheckout": "isolated pinned home refs/deepseek-harness",
+  "files": 858,
+  "bytes": 25645774,
+  "excluded": [".git", "packages/", "apps/", "vendor/", "native/", "python/", "scripts/", "patches/", "snapshots/", "benchmarks/"],
+  "recordedAt": "2026-12-31",
+  "note": "Owner-directed pinned base for FlowGate 0.1.0 (D-BASE-01). Docs/website were already materialized in the offline pinned home; the full source tree could not be fetched in this session."
+}

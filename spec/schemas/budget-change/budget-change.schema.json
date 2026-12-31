@@ -1,0 +1,466 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.aios/schemas/budget-change/budget-change.schema.json",
+  "title": "AI OS Budget Change record (aios.budget-change/1)",
+  "description": "PROPOSED record format for any change to a budget value, rule, enforcement path, pricing policy, connected-hour envelope, local-worker policy or budget-related schema. A budget is a derived claim about workflow and expected cost: the required proof bundle must show the provenance, workflow mapping, observed evidence, expected-cost model, derivation, alternatives and post-apply parity plan. A schema-valid draft or a proxy-band estimate is not approval and never establishes parity. Owner approval is only through the Watchdog review artifact and paired aios.project-update/1 decision named in approval.reviewArtifactId and approval.updateArtifactId. Source grounding: docs/decisions/2026-12-31-budget-change-control.md.",
+  "$comment": "PROPOSED 2026-12-31 (T-903), revised after owner direction that budgets must line up with workflow reality and expected costs and carry a source of proof. No validator is wired until D-BUDGET-CHANGE-01 and D-BUDGET-CHANGE-02 are approved. No drive-letter host paths, credentials or secret values are permitted in any field.",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "title",
+    "createdAt",
+    "author",
+    "status",
+    "changeClass",
+    "board",
+    "change",
+    "rationale",
+    "proof",
+    "sourceGrounding",
+    "impact",
+    "approval",
+    "implementation",
+    "verification",
+    "parity",
+    "rollback",
+    "evidenceRefs"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "aios.budget-change/1" },
+    "id": { "type": "string", "pattern": "^bc-[a-z0-9][a-z0-9-]{5,63}$" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "author": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "status": {
+      "enum": [
+        "draft",
+        "proof_complete",
+        "proposed",
+        "approved",
+        "applied",
+        "parity_verified",
+        "drifted",
+        "rolled_back",
+        "rejected",
+        "withdrawn"
+      ]
+    },
+    "changeClass": {
+      "enum": ["config-value", "enforcement-code", "pricing-policy", "schema-or-contract"]
+    },
+    "board": {
+      "type": "object",
+      "required": ["project", "goalId", "taskId"],
+      "additionalProperties": false,
+      "properties": {
+        "project": { "type": "string", "pattern": "^P-[0-9]+$" },
+        "goalId": { "type": "string", "pattern": "^G-[0-9]+$" },
+        "taskId": { "type": "string", "pattern": "^T-[0-9]+$" }
+      }
+    },
+    "change": {
+      "type": "object",
+      "required": ["surface", "summary", "scope", "operations", "effectiveFor", "inFlightPolicy"],
+      "additionalProperties": false,
+      "properties": {
+        "surface": {
+          "enum": [
+            "flowgate-token-budget",
+            "flowgate-enforcement",
+            "pricing-entitlements",
+            "connected-hour-envelope",
+            "local-worker-policy",
+            "telemetry-usage-event",
+            "other-budget-surface"
+          ]
+        },
+        "summary": { "type": "string", "minLength": 10, "maxLength": 600 },
+        "scope": {
+          "type": "object",
+          "required": ["profile", "files"],
+          "additionalProperties": false,
+          "properties": {
+            "profile": { "type": "string", "minLength": 1, "maxLength": 120 },
+            "workspace": { "type": "string", "minLength": 1, "maxLength": 200 },
+            "files": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string", "minLength": 1, "maxLength": 300 }
+            }
+          }
+        },
+        "operations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["op", "target", "before", "after", "unit"],
+            "additionalProperties": false,
+            "properties": {
+              "op": { "enum": ["set", "replace", "add", "remove"] },
+              "target": { "type": "string", "minLength": 3, "maxLength": 300 },
+              "before": {},
+              "after": {},
+              "unit": { "enum": ["tokens", "usd", "hours", "count", "boolean", "text"] }
+            }
+          }
+        },
+        "effectiveFor": {
+          "enum": ["new-changes-only", "after-reload", "future-usage", "future-sessions", "not-applicable"]
+        },
+        "inFlightPolicy": { "type": "string", "minLength": 20, "maxLength": 1200 },
+        "existingChanges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "treatment"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "maxLength": 80 },
+              "treatment": { "type": "string", "minLength": 1, "maxLength": 500 }
+            }
+          }
+        }
+      }
+    },
+    "rationale": { "type": "string", "minLength": 20, "maxLength": 6000 },
+    "proof": {
+      "type": "object",
+      "description": "The source of proof. A budget value cannot be approved from an anecdote, a raw-token coverage chart or an unlabeled proxy without an explicit grade and owner waiver for a reversible calibration experiment.",
+      "required": [
+        "grade",
+        "decisionQuestion",
+        "workflow",
+        "dataProvenance",
+        "observedEvidence",
+        "expectedCostModel",
+        "budgetDerivation",
+        "parityPlan"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "grade": { "enum": ["measured", "proxy-band", "unmeasured"] },
+        "decisionQuestion": { "type": "string", "minLength": 20, "maxLength": 1200 },
+        "workflow": {
+          "type": "object",
+          "required": ["workKinds", "unitOfWork", "labelsPresent", "mappingBasis", "limitations"],
+          "additionalProperties": false,
+          "properties": {
+            "workKinds": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string", "minLength": 1, "maxLength": 120 }
+            },
+            "unitOfWork": { "type": "string", "minLength": 2, "maxLength": 200 },
+            "labelsPresent": { "type": "boolean" },
+            "labelingMethod": { "type": "string", "minLength": 5, "maxLength": 500 },
+            "mappingBasis": { "type": "string", "minLength": 10, "maxLength": 1000 },
+            "limitations": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+            }
+          }
+        },
+        "dataProvenance": {
+          "type": "object",
+          "required": ["snapshotAt", "sources", "extractionMethod", "analyzerCommand", "analyzerOutputRef", "limitations"],
+          "additionalProperties": false,
+          "properties": {
+            "snapshotAt": { "type": "string", "format": "date-time" },
+            "sources": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string", "minLength": 1, "maxLength": 300 }
+            },
+            "extractionMethod": { "type": "string", "minLength": 20, "maxLength": 1200 },
+            "analyzerCommand": { "type": "string", "minLength": 3, "maxLength": 600 },
+            "analyzerOutputRef": { "type": "string", "minLength": 1, "maxLength": 300 },
+            "analyzerOutputDigest": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            "filters": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1, "maxLength": 400 }
+            },
+            "limitations": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+            }
+          }
+        },
+        "observedEvidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["metric", "value", "unit", "sampleSize", "source"],
+            "additionalProperties": false,
+            "properties": {
+              "metric": { "type": "string", "minLength": 2, "maxLength": 200 },
+              "value": {},
+              "unit": { "type": "string", "minLength": 1, "maxLength": 80 },
+              "sampleSize": { "type": "integer", "minimum": 1 },
+              "percentile": { "type": "string", "maxLength": 40 },
+              "source": { "type": "string", "minLength": 1, "maxLength": 300 },
+              "confidence": { "enum": ["high", "medium", "low"] }
+            }
+          }
+        },
+        "expectedCostModel": {
+          "type": "object",
+          "required": [
+            "currency",
+            "ratesAsOf",
+            "rates",
+            "formula",
+            "expectedCostPerUnit",
+            "expectedCostAtBudgetEdge",
+            "sensitivity"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+            "ratesAsOf": { "type": "string", "minLength": 4, "maxLength": 80 },
+            "rates": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["name", "unit", "value", "source"],
+                "additionalProperties": false,
+                "properties": {
+                  "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+                  "unit": { "type": "string", "minLength": 1, "maxLength": 80 },
+                  "value": { "type": "number" },
+                  "source": { "type": "string", "minLength": 1, "maxLength": 300 }
+                }
+              }
+            },
+            "formula": { "type": "string", "minLength": 10, "maxLength": 1200 },
+            "expectedCostPerUnit": { "type": "number", "minimum": 0 },
+            "expectedCostAtBudgetEdge": { "type": "number", "minimum": 0 },
+            "concurrencyAssumption": { "type": "string", "maxLength": 500 },
+            "idleCostAssumption": { "type": "string", "maxLength": 500 },
+            "sensitivity": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+            }
+          }
+        },
+        "budgetDerivation": {
+          "type": "object",
+          "required": [
+            "method",
+            "inputs",
+            "chosenValue",
+            "coverageOrPassRate",
+            "expectedTriggers",
+            "alternativesConsidered",
+            "limitations"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "method": { "type": "string", "minLength": 20, "maxLength": 1200 },
+            "inputs": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string", "minLength": 1, "maxLength": 400 }
+            },
+            "chosenValue": { "type": ["number", "string"] },
+            "coverageOrPassRate": { "type": "string", "minLength": 1, "maxLength": 500 },
+            "expectedTriggers": { "type": "string", "minLength": 1, "maxLength": 500 },
+            "alternativesConsidered": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+            },
+            "limitations": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+            }
+          }
+        },
+        "parityPlan": {
+          "type": "object",
+          "required": ["baseline", "measurements", "tolerance", "window", "driftTrigger", "rollbackTrigger"],
+          "additionalProperties": false,
+          "properties": {
+            "baseline": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+            },
+            "measurements": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+            },
+            "tolerance": { "type": "string", "minLength": 1, "maxLength": 500 },
+            "window": { "type": "string", "minLength": 1, "maxLength": 300 },
+            "driftTrigger": { "type": "string", "minLength": 5, "maxLength": 600 },
+            "rollbackTrigger": { "type": "string", "minLength": 5, "maxLength": 600 },
+            "recalibrationRoute": { "type": "string", "maxLength": 600 }
+          }
+        }
+      }
+    },
+    "sourceGrounding": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["claim", "source", "locator"],
+        "additionalProperties": false,
+        "properties": {
+          "claim": { "type": "string", "minLength": 10, "maxLength": 600 },
+          "source": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "locator": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "observedAt": { "type": "string", "format": "date-time" },
+          "digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        }
+      }
+    },
+    "impact": {
+      "type": "object",
+      "required": ["affectedSurfaces", "limitations"],
+      "additionalProperties": false,
+      "properties": {
+        "affectedSurfaces": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1, "maxLength": 200 }
+        },
+        "coverageEstimate": { "type": "string", "maxLength": 600 },
+        "usdAtEdge": { "type": "string", "maxLength": 600 },
+        "riskCards": { "type": "string", "maxLength": 600 },
+        "limitations": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+        }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "required": ["status", "reviewArtifactId", "updateArtifactId", "decisionId", "optionId", "decidedBy", "decidedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "status": { "enum": ["pending", "accepted", "declined", "deferred"] },
+        "reviewArtifactId": { "type": ["string", "null"], "pattern": "^ra-[a-z0-9-]+$" },
+        "updateArtifactId": { "type": ["string", "null"], "maxLength": 160 },
+        "decisionId": { "type": ["string", "null"], "maxLength": 80 },
+        "optionId": { "type": ["string", "null"], "maxLength": 40 },
+        "decidedBy": { "type": ["string", "null"], "maxLength": 120 },
+        "decidedAt": { "type": ["string", "null"], "format": "date-time" },
+        "decisionRef": { "type": "string", "maxLength": 500 }
+      }
+    },
+    "implementation": {
+      "type": "object",
+      "required": ["taskId", "steps", "expectedFiles", "rollbackPlan"],
+      "additionalProperties": false,
+      "properties": {
+        "taskId": { "type": "string", "pattern": "^T-[0-9]+$" },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 5, "maxLength": 500 }
+        },
+        "expectedFiles": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1, "maxLength": 300 }
+        },
+        "backupRef": { "type": ["string", "null"], "maxLength": 300 },
+        "rollbackPlan": { "type": "string", "minLength": 20, "maxLength": 1200 }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "required": ["method", "checks"],
+      "additionalProperties": false,
+      "properties": {
+        "method": { "type": "string", "minLength": 20, "maxLength": 1200 },
+        "checks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "command", "expected"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "maxLength": 80 },
+              "command": { "type": "string", "minLength": 1, "maxLength": 600 },
+              "expected": { "type": "string", "minLength": 1, "maxLength": 600 }
+            }
+          }
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 300 }
+        }
+      }
+    },
+    "parity": {
+      "type": "object",
+      "description": "Post-application measurement against the approved proof's expected workflow and cost. Approval does not establish parity; only measured in-parity evidence does.",
+      "required": ["status"],
+      "additionalProperties": false,
+      "properties": {
+        "status": { "enum": ["not_started", "measuring", "in_parity", "drifted", "recalibration_required", "rolled_back"] },
+        "baselineRef": { "type": ["string", "null"], "maxLength": 300 },
+        "measuredAt": { "type": ["string", "null"], "format": "date-time" },
+        "observed": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+        },
+        "variance": { "type": ["string", "null"], "maxLength": 500 },
+        "decisionRef": { "type": ["string", "null"], "maxLength": 300 },
+        "nextReviewAt": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "rollback": {
+      "type": "object",
+      "required": ["method", "backupRef", "expectedRestoredValues"],
+      "additionalProperties": false,
+      "properties": {
+        "method": { "type": "string", "minLength": 20, "maxLength": 1200 },
+        "backupRef": { "type": ["string", "null"], "maxLength": 300 },
+        "expectedRestoredValues": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1, "maxLength": 400 }
+        },
+        "ledgerPolicy": { "type": "string", "minLength": 10, "maxLength": 800 }
+      }
+    },
+    "evidenceRefs": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1, "maxLength": 300 }
+    },
+    "notes": { "type": "string", "maxLength": 4000 },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["at", "status", "actor", "note"],
+        "additionalProperties": false,
+        "properties": {
+          "at": { "type": "string", "format": "date-time" },
+          "status": { "type": "string", "minLength": 1, "maxLength": 40 },
+          "actor": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "note": { "type": "string", "minLength": 1, "maxLength": 1000 },
+          "evidenceRefs": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1, "maxLength": 300 }
+          }
+        }
+      }
+    }
+  }
+}

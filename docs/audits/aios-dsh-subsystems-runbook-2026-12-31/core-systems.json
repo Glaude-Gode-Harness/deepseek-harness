@@ -1,0 +1,195 @@
+{
+  "schema": "aios.dsh-core-guidelines/1",
+  "generatedAt": "2026-12-31T12:30:15.466Z",
+  "repository": "deepseek-ai/deepseek-harness",
+  "commit": "c66d0951286d8351e85186dc50d660ae2703ba4c",
+  "sourcePath": "docs/core-guidelines/README.md",
+  "sourceSha256": "c322cfab3402153abb292d114c1c35d5738adf9aade3fa69363616cfcf2499aa",
+  "sourceBlobUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/README.md",
+  "sectionCount": 5,
+  "ruleCount": 14,
+  "coreSystems": [
+    {
+      "id": "G",
+      "name": "General",
+      "readmeLine": 11,
+      "readmeUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/README.md#L11",
+      "sourcePath": "docs/core-guidelines/general.md",
+      "sourceSha256": "70971cf3c51b7cc5a3f0b15ee5b34d1da28c47f6222cad029c9efb9f5b31712a",
+      "blobUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/general.md",
+      "rawUrl": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/general.md",
+      "ruleCount": 9,
+      "rules": [
+        {
+          "id": "G.1",
+          "title": "Write every rule in the standard format",
+          "sourceLine": 8,
+          "anchor": "#g1",
+          "blobUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/general.md#L8",
+          "quote": "## G.1: Write every rule in the standard format"
+        },
+        {
+          "id": "G.2",
+          "title": "Avoid callbacks in public interface parameters",
+          "sourceLine": 61,
+          "anchor": "#g2",
+          "blobUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/general.md#L61",
+          "quote": "## G.2: Avoid callbacks in public interface parameters"
+        },
+        {
+          "id": "G.3",
+          "title": "Add a gate with every new rule that a script can check",
+          "sourceLine": 120,
+          "anchor": "#g3",
+          "blobUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/general.md#L120",
+          "quote": "## G.3: Add a gate with every new rule that a script can check"
+        },
+        {
+          "id": "G.4",
+          "title": "Store only state, and compute derived values with a function or method",
+          "sourceLine": 164,
+          "anchor": "#g4",
+          "blobUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/general.md#L164",
+          "quote": "## G.4: Store only state, and compute derived values with a function or method"
+        },
+        {
+          "id": "G.5",
+          "title": "Never nest a conditional expression, and keep its operands literal-level",
+          "sourceLine": 261,
+          "anchor": "#g5",
+          "blobUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/general.md#L261",
+          "quote": "## G.5: Never nest a conditional expression, and keep its operands literal-level"
+        },
+        {
+          "id": "G.6",
+          "title": "Do not implement a specific business need inside infrastructure",
+          "sourceLine": 319,
+          "anchor": "#g6",
+          "blobUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/general.md#L319",
+          "quote": "## G.6: Do not implement a specific business need inside infrastructure"
+        },
+        {
+          "id": "G.7",
+          "title": "Translate external data into domain types at the integration point",
+          "sourceLine": 376,
+          "anchor": "#g7",
+          "blobUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/general.md#L376",
+          "quote": "## G.7: Translate external data into domain types at the integration point"
+        },
+        {
+          "id": "G.8",
+          "title": "Make invalid states unrepresentable",
+          "sourceLine": 416,
+          "anchor": "#g8",
+          "blobUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/general.md#L416",
+          "quote": "## G.8: Make invalid states unrepresentable"
+        },
+        {
+          "id": "G.9",
+          "title": "After changing an input, classify each old value by its effect",
+          "sourceLine": 449,
+          "anchor": "#g9",
+          "blobUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/general.md#L449",
+          "quote": "## G.9: After changing an input, classify each old value by its effect"
+        }
+      ],
+      "note": null
+    },
+    {
+      "id": "F",
+      "name": "Frontend",
+      "readmeLine": 21,
+      "readmeUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/README.md#L21",
+      "sourcePath": "docs/core-guidelines/frontend.md",
+      "sourceSha256": "c72976f4916acaaf417999404edaf46c93dfe8527ff40d5744b337d5db8168d4",
+      "blobUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/frontend.md",
+      "rawUrl": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/frontend.md",
+      "ruleCount": 2,
+      "rules": [
+        {
+          "id": "F.1",
+          "title": "Use CSS and browser mechanisms for layout and animation instead of real-time JS calibration",
+          "sourceLine": 8,
+          "anchor": "#f1",
+          "blobUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/frontend.md#L8",
+          "quote": "## F.1: Use CSS and browser mechanisms for layout and animation instead of real-time JS calibration"
+        },
+        {
+          "id": "F.2",
+          "title": "Limit style recalculation to what the interaction changes",
+          "sourceLine": 67,
+          "anchor": "#f2",
+          "blobUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/frontend.md#L67",
+          "quote": "## F.2: Limit style recalculation to what the interaction changes"
+        }
+      ],
+      "note": null
+    },
+    {
+      "id": "B",
+      "name": "Backend",
+      "readmeLine": 24,
+      "readmeUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/README.md#L24",
+      "sourcePath": "docs/core-guidelines/backend.md",
+      "sourceSha256": "982c3d6cd4eedc4df95e37cd842f0fc8be4d8a76d37132a4c5d4b053befdcaca",
+      "blobUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/backend.md",
+      "rawUrl": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/backend.md",
+      "ruleCount": 2,
+      "rules": [
+        {
+          "id": "B.1",
+          "title": "Drive plugin work from lifecycle events, not loops that poll Agent state",
+          "sourceLine": 8,
+          "anchor": "#b1",
+          "blobUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/backend.md#L8",
+          "quote": "## B.1: Drive plugin work from lifecycle events, not loops that poll Agent state"
+        },
+        {
+          "id": "B.2",
+          "title": "Register independent entries through a registry instead of listing them in one plugin's config",
+          "sourceLine": 86,
+          "anchor": "#b2",
+          "blobUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/backend.md#L86",
+          "quote": "## B.2: Register independent entries through a registry instead of listing them in one plugin's config"
+        }
+      ],
+      "note": null
+    },
+    {
+      "id": "D",
+      "name": "Data exchange",
+      "readmeLine": 27,
+      "readmeUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/README.md#L27",
+      "sourcePath": "docs/core-guidelines/data-exchange.md",
+      "sourceSha256": "158774f304146c588eaf2d348a661f60eb6798adba16b73e01a32932e79af50f",
+      "blobUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/data-exchange.md",
+      "rawUrl": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/data-exchange.md",
+      "ruleCount": 0,
+      "rules": [],
+      "note": "This section explicitly declares that it has no rules at the pinned commit."
+    },
+    {
+      "id": "P",
+      "name": "Prompt",
+      "readmeLine": 28,
+      "readmeUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/README.md#L28",
+      "sourcePath": "docs/core-guidelines/prompt.md",
+      "sourceSha256": "c254f220d9ddb78dbab0e5ebf9d9a1f234ed75fb1ab40de4967ed82ba1fd9bcf",
+      "blobUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/prompt.md",
+      "rawUrl": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/prompt.md",
+      "ruleCount": 1,
+      "rules": [
+        {
+          "id": "P.1",
+          "title": "Describe a tool in its schema description, not in a system prompt section",
+          "sourceLine": 8,
+          "anchor": "#p1",
+          "blobUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/prompt.md#L8",
+          "quote": "## P.1: Describe a tool in its schema description, not in a system prompt section"
+        }
+      ],
+      "note": null
+    }
+  ],
+  "method": "Sections are the five entries in the pinned docs/core-guidelines/README.md \"Sections\" list. Rules are H2 headings of the form \"## <ID>: <title>\" outside code fences in the section file; the G.1 format template heading \"## G.9: <One imperative sentence>\" and the \"## Callbacks\" example heading are not rules."
+}

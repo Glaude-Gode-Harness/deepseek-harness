@@ -1,0 +1,12 @@
+﻿# == dsh-flowgate
+- id: dsh-flowgate
+  name: dsh-flowgate
+- id: preset-flowgate
+    id: flowgate
+    name: FlowGate 工程模式
+    description: 硬约束开发流程：先澄清与设计，再按执行图 TDD，证据驱动验收；写操作由 FlowGate 守卫把关。
+      - id: flowgate-persona
+            你在 FlowGate
+      - id: flowgate-tool-fs
+      - id: flowgate-tool-fs-search
+      - id: flowgate-tool-skill

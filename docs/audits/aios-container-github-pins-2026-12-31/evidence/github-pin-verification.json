@@ -1,0 +1,261 @@
+{
+  "store": "C:\\Users\\jason\\.dsh\\storages\\aios_containers.json",
+  "documentRevision": 7,
+  "valid": true,
+  "containers": [
+    {
+      "containerId": "cnt_ac9da952e2f2",
+      "name": "Containers",
+      "kind": "container",
+      "parentId": "cnt_d10984492467",
+      "status": "valid",
+      "checkedAt": "2026-12-31T12:01:06.699Z",
+      "pinsDigest": "5e765d45806dc9a537f958f8d3e4e9ffc5bc4b3f54d4549cc1d97719d5ecba92",
+      "results": [
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/README.en.md",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "expected": "exists",
+          "error": null
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/README.md",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "expected": "exists",
+          "error": null
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/LICENSE",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "expected": "exists",
+          "error": null
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/package.json",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "expected": "exists",
+          "error": null
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/pnpm-lock.yaml",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "expected": "exists",
+          "error": null
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/cordis.patch.yml",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "expected": "exists",
+          "error": null
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/docs/impl/dev-loop.md",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "expected": "exists",
+          "error": null
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/docs/impl/host-recovery.md",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "expected": "exists",
+          "error": null
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/docs/compat/0.2.1-rc.5.md",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "expected": "exists",
+          "error": null
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/docs/impl/implementation-status.md",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "expected": "exists",
+          "error": null
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/docs/impl/repair-lane.md",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "expected": "exists",
+          "error": null
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/docs/release/v0.1.0.md",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "expected": "exists",
+          "error": null
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/scripts/smoke-host.mjs",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "expected": "exists",
+          "error": null
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/scripts/host-recover.mjs",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "expected": "exists",
+          "error": null
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/.github/workflows/ci.yml",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "expected": "exists",
+          "error": null
+        },
+        {
+          "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/CHANGELOG.md",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "expected": "exists",
+          "error": null
+        }
+      ]
+    },
+    {
+      "containerId": "cnt_d10984492467",
+      "name": "AI OS Desktop (Super Container)",
+      "kind": "super-container",
+      "parentId": null,
+      "status": "valid",
+      "checkedAt": "2026-12-31T12:01:06.989Z",
+      "pinsDigest": "aef04c8f5ceb7fab839e82118cda09cd0c9ceb55910a462ff3237a2e3a3b8585",
+      "results": [
+        {
+          "url": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/README.md",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "expected": "exists",
+          "error": null
+        },
+        {
+          "url": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/LICENSE",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "expected": "exists",
+          "error": null
+        },
+        {
+          "url": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/package.json",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "expected": "exists",
+          "error": null
+        },
+        {
+          "url": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/pnpm-lock.yaml",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "expected": "exists",
+          "error": null
+        },
+        {
+          "url": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/index.md",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "expected": "exists",
+          "error": null
+        },
+        {
+          "url": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/index.md",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "expected": "exists",
+          "error": null
+        },
+        {
+          "url": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/development.md",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "expected": "exists",
+          "error": null
+        },
+        {
+          "url": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/.github/workflows/ci.yml",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "expected": "exists",
+          "error": null
+        },
+        {
+          "url": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/scripts/check-workspace-constraints.ts",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "expected": "exists",
+          "error": null
+        },
+        {
+          "url": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/scripts/verify-npm-install-layout.ts",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "expected": "exists",
+          "error": null
+        },
+        {
+          "url": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/scripts/verify-package-paths.ts",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "expected": "exists",
+          "error": null
+        },
+        {
+          "url": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/AGENTS.md",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "expected": "exists",
+          "error": null
+        },
+        {
+          "url": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/CONTRIBUTING.md",
+          "exists": true,
+          "status": "exists",
+          "httpStatus": 200,
+          "expected": "exists",
+          "error": null
+        }
+      ]
+    }
+  ]
+}

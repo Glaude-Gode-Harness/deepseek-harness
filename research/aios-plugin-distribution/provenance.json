@@ -629,10 +629,10 @@
     {
       "id": "CON-CONTAINER-DSH-GROUNDING",
       "kind": "constraint",
-      "claim": "All 93 enumerated logical schema paths of the three target schemas - container-record.schema.json (56), containers-document.schema.json (14) and connection-oauth.schema.json (23) - are mapped exactly once in container-dsh-grounding.json: 18 dsh-contract entries cite the pinned DSH 0.4.0-rc.1 source at commit a27af8b2726eccfcbdbffc1c79b5100248bb81bc with verbatim snapshot quotes, and 75 aios-extension entries cite real AIOS sources (lib/containers.js, index.js, lib/watchdog-policy.js). scripts/harness-grounding-gate.mjs fails closed on missing/duplicate/non-existent paths, wrong pin/version, unsourced or unknown classifications, quote/snapshot mismatch and missing AIOS sources, and passes on the repository in portable mode; optional --source strict mode additionally checks git HEAD and every excerpt/quote against the pinned checkout.",
+      "claim": "All 119 enumerated logical schema paths of the three target schemas - container-record.schema.json (82), containers-document.schema.json (14) and connection-oauth.schema.json (23) - are mapped exactly once in container-dsh-grounding.json: 18 dsh-contract entries cite the pinned DSH 0.4.0-rc.1 source at commit a27af8b2726eccfcbdbffc1c79b5100248bb81bc with verbatim snapshot quotes, and 101 aios-extension entries cite real AIOS sources (lib/containers.js, lib/github-pins.js, index.js, lib/watchdog-policy.js). scripts/harness-grounding-gate.mjs fails closed on missing/duplicate/non-existent paths, wrong pin/version, unsourced or unknown classifications, quote/snapshot mismatch and missing AIOS sources, and passes on the repository in portable mode; optional --source strict mode additionally checks git HEAD and every excerpt/quote against the pinned checkout.",
       "status": "VERIFIED",
       "sourceRef": "SRC-DSH-040",
-      "locator": "research/aios-plugin-distribution/container-dsh-grounding.json; scripts/harness-grounding-gate.mjs; test/harness-grounding-gate.test.mjs; coverage 93/93 (18 dsh-contract, 75 aios-extension)",
+      "locator": "research/aios-plugin-distribution/container-dsh-grounding.json; scripts/harness-grounding-gate.mjs; test/harness-grounding-gate.test.mjs; coverage 119/119 (18 dsh-contract, 101 aios-extension)",
       "evidenceRef": "research/aios-plugin-distribution/container-dsh-grounding.json"
     }
   ]

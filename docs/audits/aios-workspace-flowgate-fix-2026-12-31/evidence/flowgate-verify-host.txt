@@ -1,0 +1,21 @@
+隔离根目录：C:\Users\jason\AppData\Local\Temp\fg-host-smoke-ESpIdH
+  DSH_HOME=C:\Users\jason\AppData\Local\Temp\fg-host-smoke-ESpIdH\dsh-home
+  HOME=C:\Users\jason\AppData\Local\Temp\fg-host-smoke-ESpIdH\home（护住插件 ledger.key，不落真实 ~/.dsh）
+  workspace=C:\Users\jason\AppData\Local\Temp\fg-host-smoke-ESpIdH\workspace
+插件构建：C:\Users\jason\.dsh-pin-0.2.1\src\dsh-flowgate（入口 host.js）
+profile：flowgate-smoke（--from-default-profile web）
+✓ workspace 已带 FlowGate 初始化产物（.flowgate/） — C:\Users\jason\AppData\Local\Temp\fg-host-smoke-ESpIdH\workspace
+✓ 隔离 web profile 已创建 — DSH_HOME=C:\Users\jason\AppData\Local\Temp\fg-host-smoke-ESpIdH\dsh-home
+✓ 插件已安装且组合树包含 dsh-flowgate — plugin add 输出 6 行
+
+启动宿主：C:\Program Files\nodejs\node.exe --profile flowgate-smoke --no-open --host 127.0.0.1 --port 0
+✓ 真实 Web 宿主已就绪 — http://127.0.0.1:62299（5.0s）
+✓ 启动 URL 带鉴权 token
+✓ GET /connect 换取鉴权 Cookie — HTTP 302
+✓ 创建会话 #1/3 成功（ok:true + sessionId + 无 lossless 错误） — session-6e81d347-0bff-4aed-93ac-1a06f8e4da55 · 0.04s
+✓ 创建会话 #2/3 成功（ok:true + sessionId + 无 lossless 错误） — session-a0e9d298-4def-4c86-b6f8-47bb731b5505 · 0.01s
+✓ 创建会话 #3/3 成功（ok:true + sessionId + 无 lossless 错误） — session-e0b943dc-a60d-4fef-8574-c2e8f25067ca · 0.01s
+✓ 全部会话创建均成功（本次事故的回归断言） — 3/3 成功
+✓ 响应中没有 not lossless JSON / gateway/internal — 未命中
+
+verify:host 通过：隔离宿主可正常创建新会话（无 not lossless JSON）。

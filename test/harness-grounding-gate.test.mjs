@@ -43,7 +43,7 @@ function makeRepoFixture(t) {
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   cpSync(join(REPO_ROOT, SCHEMA_DIR), join(dir, SCHEMA_DIR), { recursive: true })
   cpSync(join(REPO_ROOT, 'research', 'aios-plugin-distribution'), join(dir, 'research', 'aios-plugin-distribution'), { recursive: true })
-  for (const rel of ['lib/containers.js', 'lib/watchdog-policy.js', 'index.js']) {
+  for (const rel of ['lib/containers.js', 'lib/github-pins.js', 'lib/watchdog-policy.js', 'index.js']) {
     mkdirSync(dirname(join(dir, rel)), { recursive: true })
     cpSync(join(REPO_ROOT, rel), join(dir, rel))
   }
@@ -297,10 +297,10 @@ test('real repository passes the gate in portable mode with full coverage', () =
   assert.equal(report.mode.portable, true)
   assert.equal(report.mode.strictSource, false)
   assert.equal(report.mode.source, null)
-  assert.equal(report.counts.schemaPaths, 93)
-  assert.equal(report.counts.entries, 93)
+  assert.equal(report.counts.schemaPaths, 119)
+  assert.equal(report.counts.entries, 119)
   assert.equal(report.counts.dshContract, 18)
-  assert.equal(report.counts.aiosExtension, 75)
+  assert.equal(report.counts.aiosExtension, 101)
   assert.equal(report.counts.snapshotExcerpts, 31)
   assert.equal(report.counts.components, 8)
   assert.equal(report.counts.runtimeBindings, 6)
@@ -314,7 +314,7 @@ test('real repository passes the gate in portable mode with full coverage', () =
 
 test('exported enumerator yields the expected per-schema path counts and kinds', () => {
   const expected = {
-    'container-record.schema.json': 56,
+    'container-record.schema.json': 82,
     'containers-document.schema.json': 14,
     'connection-oauth.schema.json': 23,
   }
@@ -342,7 +342,7 @@ test('a copied workspace root passes portable mode without any DSH checkout', (t
   const result = runCli(['--root', dir, '--json'])
   assert.equal(result.status, 0, `stdout:\n${result.stdout}\nstderr:\n${result.stderr}`)
   assert.equal(result.json.pass, true)
-  assert.equal(result.json.counts.entries, 93)
+  assert.equal(result.json.counts.entries, 119)
 })
 
 // ---------------------------------------------------------------------------

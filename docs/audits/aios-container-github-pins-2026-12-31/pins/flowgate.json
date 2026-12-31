@@ -1,0 +1,104 @@
+{
+  "repository": "ChthollyWn/dsh-flowgate",
+  "commit": "0ac2d48f3dedbc655e29f9f9ffadc449fcea5384",
+  "pinnedAt": "2026-12-31",
+  "note": "Commit-pinned GitHub blob permalinks for the FlowGate author runbook and package (pinned source commit 0ac2d48f3dedbc655e29f9f9ffadc449fcea5384).",
+  "github": [
+    {
+      "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/README.en.md",
+      "label": "README.en.md — setup and profile-isolation runbook",
+      "priority": 1,
+      "mustExist": true
+    },
+    {
+      "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/README.md",
+      "label": "README.md — Chinese setup and warnings",
+      "priority": 1,
+      "mustExist": true
+    },
+    {
+      "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/LICENSE",
+      "label": "LICENSE — legal/usage constraints",
+      "priority": 2,
+      "mustExist": true
+    },
+    {
+      "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/package.json",
+      "label": "package.json — scripts (verify:host, host:recover), entrypoints, compatibility",
+      "priority": 3,
+      "mustExist": true
+    },
+    {
+      "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/pnpm-lock.yaml",
+      "label": "pnpm-lock.yaml — reproducible installs",
+      "priority": 4,
+      "mustExist": true
+    },
+    {
+      "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/cordis.patch.yml",
+      "label": "cordis.patch.yml — plugin composition/preset manifest",
+      "priority": 5,
+      "mustExist": true
+    },
+    {
+      "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/docs/impl/dev-loop.md",
+      "label": "dev-loop.md — author setup/verification/recovery runbook",
+      "priority": 6,
+      "mustExist": true
+    },
+    {
+      "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/docs/impl/host-recovery.md",
+      "label": "host-recovery.md — safe-mode/recovery ladder",
+      "priority": 6,
+      "mustExist": true
+    },
+    {
+      "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/docs/compat/0.2.1-rc.5.md",
+      "label": "0.2.1-rc.5.md — DSH compatibility record",
+      "priority": 6,
+      "mustExist": true
+    },
+    {
+      "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/docs/impl/implementation-status.md",
+      "label": "implementation-status.md — verified/remaining gaps",
+      "priority": 6,
+      "mustExist": true
+    },
+    {
+      "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/docs/impl/repair-lane.md",
+      "label": "repair-lane.md — repair lane contract",
+      "priority": 6,
+      "mustExist": true
+    },
+    {
+      "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/docs/release/v0.1.0.md",
+      "label": "release/v0.1.0.md — release checklist and verification boundary",
+      "priority": 9,
+      "mustExist": true
+    },
+    {
+      "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/scripts/smoke-host.mjs",
+      "label": "smoke-host.mjs — real-host verify:host gate script",
+      "priority": 8,
+      "mustExist": true
+    },
+    {
+      "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/scripts/host-recover.mjs",
+      "label": "host-recover.mjs — safe-mode/clear recovery CLI",
+      "priority": 8,
+      "mustExist": true
+    },
+    {
+      "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/.github/workflows/ci.yml",
+      "label": "CI workflow — authoritative lint/test/verify commands",
+      "priority": 7,
+      "mustExist": true
+    },
+    {
+      "url": "https://github.com/ChthollyWn/dsh-flowgate/blob/0ac2d48f3dedbc655e29f9f9ffadc449fcea5384/CHANGELOG.md",
+      "label": "CHANGELOG.md — version compatibility and breaking changes",
+      "priority": 9,
+      "mustExist": true
+    }
+  ]
+}

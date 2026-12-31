@@ -1,0 +1,17 @@
+{
+  "schema": "aios.pinned-reference/1",
+  "name": "deepseek-harness",
+  "repository": "deepseek-ai/deepseek-harness",
+  "remote": "https://github.com/deepseek-ai/deepseek-harness.git",
+  "commit": "a27af8b2726eccfcbdbffc1c79b5100248bb81bc",
+  "tree": "dsh-v0.4.0-rc.1",
+  "version": "0.4.0-rc.1",
+  "license": "MIT",
+  "snapshot": "full working tree without .git",
+  "sourceCheckout": "ai-os-bundle/repos/deepseek-harness",
+  "files": 26562,
+  "bytes": 199273387,
+  "excluded": [".git"],
+  "recordedAt": "2026-12-31",
+  "note": "Commit and tree observed from the pinned local checkout on 2026-12-31; the upstream tree hash is recorded in research/aios-plugin-distribution/container-dsh-grounding.json provenance."
+}

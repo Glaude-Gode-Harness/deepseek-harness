@@ -1,0 +1,31 @@
+✔ real repository passes the gate in portable mode with full coverage (122.3573ms)
+✔ exported enumerator yields the expected per-schema path counts and kinds (2.9361ms)
+✔ a copied workspace root passes portable mode without any DSH checkout (203.1071ms)
+✔ missing schema field coverage fails (206.8496ms)
+✔ duplicate and non-existent schema paths fail (190.7199ms)
+✔ unknown classification fails closed (204.5971ms)
+✔ dsh-contract with no DSH citation fails and aios-extension with no AIOS citation fails (191.6547ms)
+✔ AIOS-extension with a missing source file fails (190.5787ms)
+✔ AIOS-extension with a quote absent from its cited AIOS lines fails (193.6024ms)
+✔ wrong pinned commit fails (195.1234ms)
+✔ wrong pinned version fails (200.2126ms)
+✔ provenance SRC-DSH-040 pin mismatch fails (211.8263ms)
+✔ tampered pinned snapshot fails DSH quote verification (242.2885ms)
+✔ tampered DSH quote in the map fails (226.2081ms)
+✔ an absolute host path in dsh.path fails closed (207.0668ms)
+✔ manifest declared pin mismatch fails when present (183.1712ms)
+✔ manifest with matching declared pin passes and a manifest without one is noted, not failed (317.8716ms)
+✔ strict --source passes against a fixture git checkout at the expected commit (294.8352ms)
+✔ strict --source fails when a source quote no longer matches the pinned snapshot (286.5195ms)
+✔ strict --source fails when the checkout HEAD is not the expected commit (365.0882ms)
+✔ strict --source fails when a cited source file is missing from the checkout (305.0575ms)
+✔ CLI --source rejects a checkout whose HEAD is not the pinned commit (445.2049ms)
+﹣ CLI --source passes against the real pinned DSH checkout when DSH_PINNED_SOURCE is supplied (0.1948ms) # DSH_PINNED_SOURCE is not set to the pinned DSH checkout; strict checkout verification skipped
+ℹ tests 23
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 5051.2786

@@ -80,6 +80,7 @@ import {
   upsertLegacyContainerPin,
   validateContainersDocument,
 } from './lib/containers.js'
+import { evaluateGithubPinGate, verifyGithubPins } from './lib/github-pins.js'
 
 const execFileAsync = promisify(execFile)
 const ROUTE_PREFIXES = ['/aios-watchdog', '/aios-browser', '/aios-chat', '/api/aios-chat', '/api/aios-containers', '/aios-video-reviewer', '/api/aios-review-artifacts']
@@ -98,13 +99,16 @@ const VIDEO_REVIEWER_MEDIA_ROUTE = '/aios-video-reviewer/media'
 const VIDEO_REVIEWER_DIR = join(dirname(fileURLToPath(import.meta.url)), 'artifacts', 'video-reviewer')
 const VIDEO_REVIEWS_DOMAIN_NAME = 'aios_video_reviews'
 const REVIEW_ARTIFACTS_ROUTE = '/api/aios-review-artifacts'
-const PROFILE_WORKSPACE_DIRNAME = 'aios-profiles'
-const DECISIONS_DIR = join(dirname(fileURLToPath(import.meta.url)), 'docs', 'updates')
+// User profile workspaces belong in the repository's git-ignored DSH worktree
+// pool (`.agents/worktrees`), never under the DSH profile home or `~/.dsh`.
+// The pool is self-ignoring (DSH writes `.gitignore` = "*" when it creates it)
+// and the repository `.gitignore` also excludes `.agents/worktrees/`.
+const REPO_ROOT = dirname(fileURLToPath(import.meta.url))
+const PROFILE_WORKSPACE_DIRNAME = '.agents/worktrees'
+const DECISIONS_DIR = join(REPO_ROOT, 'docs', 'updates')
 
 function defaultProfileWorkspaceRoot() {
-  const configured = process.env.DSH_PROFILE_DIR && String(process.env.DSH_PROFILE_DIR).trim()
-  const base = configured || join(homedir(), '.dsh', 'profiles', 'desktop')
-  return join(base, PROFILE_WORKSPACE_DIRNAME)
+  return join(REPO_ROOT, '.agents', 'worktrees')
 }
 const VAULT_REFS = [
   'CLOUDFLARE_API_TOKEN',
@@ -1210,7 +1214,13 @@ function createContainerServiceRuntime() {
   runtime.mutate = (change, context) => enqueue(async () => {
     const doc = runtime.document()
     if (!doc) throw statusError(503, runtime.error || 'The container store is unavailable.')
-    const result = applyContainerChange(doc, change, context)
+    let result
+    try {
+      result = applyContainerChange(doc, change, context)
+    } catch (error) {
+      if (error && typeof error.status === 'number') throw error
+      throw statusError(400, error instanceof Error ? error.message : String(error))
+    }
     await runtime.domain.global.set(result.document)
     return result
   })
@@ -1376,6 +1386,10 @@ export async function collectContainersSnapshot(ctx, serviceRuntime, connectionR
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
     resources: record.resources,
+    kind: record.kind || 'container',
+    parentId: record.parentId || null,
+    github: Array.isArray(record.github) ? record.github : [],
+    githubValidation: record.githubValidation || null,
     policy: record.policy,
     access: record.access,
     attachments: record.attachments,
@@ -1433,6 +1447,23 @@ export async function handleContainersAction(ctx, body, serviceRuntime, connecti
     if (!canManageContainer(record, principal)) throw statusError(403, 'Only the container owner, a manager grant holder or an administrator can change this container.')
     return record
   }
+  if (action === 'verify_github_pins') {
+    let record = target
+    if (!record && typeof input.sessionId === 'string' && input.sessionId.trim()) record = containerForSession(doc, input.sessionId.trim())
+    if (!record) throw statusError(404, 'The container was not found.')
+    if (!canAccessContainer(record, principal)) throw statusError(403, 'Your role or account does not have access to this container.')
+    const validation = await verifyGithubPins(record.github, { checkedBy: principal.id })
+    const result = await serviceRuntime.mutate({ action: 'record_github_validation', containerId: record.id, validation }, context)
+    const snapshot = await collectContainersSnapshot(ctx, serviceRuntime, connectionRuntime, profileRuntime, {
+      sessionId: input.sessionId, workspaceId: input.workspaceId, cwd: input.cwd,
+    })
+    return Object.assign(snapshot, {
+      action,
+      containerId: result.containerId,
+      container: result.container,
+      validation: result.container ? result.container.githubValidation : validation,
+    })
+  }
   let change
   if (action === 'create') {
     const name = typeof input.name === 'string' ? input.name.trim() : ''
@@ -1447,6 +1478,9 @@ export async function handleContainersAction(ctx, body, serviceRuntime, connecti
       name,
       key: typeof input.key === 'string' && input.key.trim() ? input.key.trim() : containerKeyOf(input),
       mode: input.mode,
+      kind: input.kind,
+      parentId: input.parentId,
+      github: input.github,
       docsRepo,
       repo,
       connections: input.connections !== undefined ? input.connections : [],
@@ -1466,7 +1500,7 @@ export async function handleContainersAction(ctx, body, serviceRuntime, connecti
   } else if (action === 'attach_app' || action === 'detach_app') {
     requireManage()
     change = Object.assign({}, input, { action, containerId: targetId, principalId: principal.id, role: principal.role })
-  } else if (action === 'set_status' || action === 'bind_connection' || action === 'unbind_connection' || action === 'set_docs' || action === 'set_repo' || action === 'update' || action === 'delete') {
+  } else if (action === 'set_status' || action === 'bind_connection' || action === 'unbind_connection' || action === 'set_docs' || action === 'set_repo' || action === 'set_github_pins' || action === 'update' || action === 'delete') {
     requireManage()
     change = Object.assign({}, input, { action, containerId: targetId })
     if (action === 'set_docs') change.docsRepo = normalizeDocsRepo(input.docsRepo)
@@ -1550,7 +1584,9 @@ export function containerStatusForExecution(execution, serviceRuntime, profileRu
     principal,
     container: {
       id: record.id, name: record.name, status: record.status, mode: record.mode, owner: record.owner, key: record.key,
-      resources: record.resources, policy: record.policy,
+      kind: record.kind || 'container', parentId: record.parentId || null,
+      resources: record.resources, github: record.github, githubValidation: record.githubValidation,
+      policy: record.policy,
     },
     access,
     probe,
@@ -2683,6 +2719,15 @@ export function createProfilesRuntime(options = {}) {
       try { mkdirSync(workspacePath, { recursive: true }) } catch (error) {
         throw statusError(500, 'Could not create the profile workspace directory: ' + (error instanceof Error ? error.message : String(error)))
       }
+      // The worktree pool is self-ignoring. Existing pools keep their files;
+      // only the process that creates the pool writes the `.gitignore` file.
+      try {
+        mkdirSync(runtime.workspaceRoot, { recursive: true })
+        const poolIgnore = join(runtime.workspaceRoot, '.gitignore')
+        if (!existsSync(poolIgnore)) writeFileSync(poolIgnore, '*\n', { flag: 'wx' })
+      } catch (error) {
+        throw statusError(500, 'Could not prepare the worktree pool: ' + (error instanceof Error ? error.message : String(error)))
+      }
       let workspace
       try {
         workspace = await registry.resolveByPath(workspacePath)
@@ -3573,6 +3618,60 @@ export function apply(ctx) {
         return containerStatusForExecution(exec, containerServiceRuntime, profileRuntime, connectionRuntime, args && typeof args.tool === 'string' ? args.tool : '')
       },
     }), 'aios-desktop-native.container-status-tool')
+  })
+
+  // GitHub pin gate: verify every commit-pinned GitHub file on a Container (or
+  // its Super Container) exists — or is absent when mustExist is false — and
+  // record the resulting validation. Work in a Container is blocked by the
+  // guard until the Container and its Super Container parent are validated.
+  ctx.inject(['tools'], (scope) => {
+    const tools = scope.tools || hostService(scope, 'tools')
+    if (!tools || typeof tools.register !== 'function') return
+    scope.effect(() => tools.register({
+      name: 'container_verify_pins',
+      description: 'Verify every commit-pinned GitHub file pin on the attached Container (or a specified container via containerId, including a Super Container) and record the validation result. Each pin is a commit-pinned URL https://github.com/<owner>/<repo>/blob/<40-hex commit>/<path>; the tool performs read-only HEAD requests and records exists/missing/error per input. Work in the container is blocked by the Container guard until every pin matches its mustExist expectation and the Super Container parent is validated too.',
+      parameters: {
+        type: 'object',
+        properties: {
+          containerId: { type: 'string', description: 'Optional container or super-container id. Default: the container attached to this session.' },
+        },
+        additionalProperties: false,
+      },
+      output: { schema: { type: 'object', additionalProperties: true }, render: (_args, value) => [{ type: 'text', text: JSON.stringify(value, null, 2) }] },
+      async execute(args, exec) {
+        const doc = containerServiceRuntime.document()
+        if (!doc) return { ok: false, available: false, error: containerServiceRuntime.error || 'The container store is unavailable.' }
+        const sessionId = exec && exec.agent && typeof exec.agent.id === 'string' ? exec.agent.id : ''
+        const containerId = args && typeof args.containerId === 'string' && args.containerId.trim() ? args.containerId.trim() : ''
+        const record = containerId ? doc.containers[containerId] || null : (sessionId ? containerForSession(doc, sessionId) : null)
+        if (!record) return { ok: false, attached: false, containerId: containerId || null, error: containerId ? 'The container was not found.' : 'This session is not attached to a container. Pass containerId to verify a container or Super Container.' }
+        const principal = resolveActingPrincipal(profileRuntime)
+        if (!principal) return { ok: false, error: 'Sign in to the local profile that owns this session, then retry.' }
+        if (!canAccessContainer(record, principal)) return { ok: false, error: 'Your role or account does not have access to this container.' }
+        const validation = await verifyGithubPins(record.github, { checkedBy: principal.id })
+        const result = await containerServiceRuntime.mutate({ action: 'record_github_validation', containerId: record.id, validation }, { actor: { id: principal.id, role: principal.role }, now: new Date().toISOString(), createId: generateContainerId })
+        const updated = result.container || record
+        const currentDoc = containerServiceRuntime.document()
+        let workAllowedAfterValidation = updated.status === 'active' && evaluateGithubPinGate(updated).ok
+        if (updated.parentId) {
+          const parent = currentDoc && currentDoc.containers ? currentDoc.containers[updated.parentId] : null
+          workAllowedAfterValidation = workAllowedAfterValidation && Boolean(parent && parent.kind === 'super-container' && parent.status === 'active' && evaluateGithubPinGate(parent).ok)
+        }
+        return {
+          ok: validation.status === 'valid',
+          containerId: updated.id,
+          name: updated.name,
+          kind: updated.kind || 'container',
+          parentId: updated.parentId || null,
+          status: validation.status,
+          checkedAt: validation.checkedAt,
+          checkedBy: validation.checkedBy,
+          pins: validation.results,
+          validation: updated.githubValidation,
+          workAllowedAfterValidation,
+        }
+      },
+    }), 'aios-desktop-native.container-verify-pins-tool')
   })
 
   // Host resource gate: runs on plugin load and is recorded in the local machine

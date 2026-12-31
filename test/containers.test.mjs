@@ -16,6 +16,7 @@ import {
   upsertLegacyContainerPin,
   validateContainersDocument,
 } from '../lib/containers.js'
+import { createValidatedContainer } from './helpers/container-pins.mjs'
 
 const NOW = '2026-12-30T16:00:00.000Z'
 let counter = 0
@@ -30,7 +31,7 @@ function fresh() {
 }
 
 function created(actor = admin, input = {}, doc = fresh()) {
-  return applyContainerChange(doc, Object.assign({ action: 'create', name: 'Main', connections: ['watchdog'], attachSessionId: 'sess-main' }, input), ctx(actor))
+  return createValidatedContainer(doc, Object.assign({ action: 'create', name: 'Main', connections: ['watchdog'], attachSessionId: 'sess-main' }, input), ctx(actor))
 }
 
 function docWith(actor = admin, input = {}, doc = fresh()) {

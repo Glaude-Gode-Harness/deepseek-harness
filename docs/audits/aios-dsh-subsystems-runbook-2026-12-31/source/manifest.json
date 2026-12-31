@@ -1,0 +1,72 @@
+{
+  "schema": "aios.dsh-source-manifest/1",
+  "repository": "deepseek-ai/deepseek-harness",
+  "commit": "c66d0951286d8351e85186dc50d660ae2703ba4c",
+  "generatedAt": "2026-12-31T12:30:15.466Z",
+  "files": [
+    {
+      "path": "docs/subsystems/README.md",
+      "blobUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/README.md",
+      "rawUrl": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/README.md",
+      "sha256": "5d73027a6daf7d990cbd5d6d95eca886916346e8786ce4a6d751a47b1dd099cf",
+      "bytes": 12183,
+      "lines": 84
+    },
+    {
+      "path": "docs/core-guidelines/README.md",
+      "blobUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/README.md",
+      "rawUrl": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/README.md",
+      "sha256": "c322cfab3402153abb292d114c1c35d5738adf9aade3fa69363616cfcf2499aa",
+      "bytes": 3586,
+      "lines": 48
+    },
+    {
+      "path": "docs/core-guidelines/general.md",
+      "blobUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/general.md",
+      "rawUrl": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/general.md",
+      "sha256": "70971cf3c51b7cc5a3f0b15ee5b34d1da28c47f6222cad029c9efb9f5b31712a",
+      "bytes": 29847,
+      "lines": 540
+    },
+    {
+      "path": "docs/core-guidelines/frontend.md",
+      "blobUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/frontend.md",
+      "rawUrl": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/frontend.md",
+      "sha256": "c72976f4916acaaf417999404edaf46c93dfe8527ff40d5744b337d5db8168d4",
+      "bytes": 8483,
+      "lines": 105
+    },
+    {
+      "path": "docs/core-guidelines/backend.md",
+      "blobUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/backend.md",
+      "rawUrl": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/backend.md",
+      "sha256": "982c3d6cd4eedc4df95e37cd842f0fc8be4d8a76d37132a4c5d4b053befdcaca",
+      "bytes": 7356,
+      "lines": 150
+    },
+    {
+      "path": "docs/core-guidelines/data-exchange.md",
+      "blobUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/data-exchange.md",
+      "rawUrl": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/data-exchange.md",
+      "sha256": "158774f304146c588eaf2d348a661f60eb6798adba16b73e01a32932e79af50f",
+      "bytes": 221,
+      "lines": 6
+    },
+    {
+      "path": "docs/core-guidelines/prompt.md",
+      "blobUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/prompt.md",
+      "rawUrl": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/prompt.md",
+      "sha256": "c254f220d9ddb78dbab0e5ebf9d9a1f234ed75fb1ab40de4967ed82ba1fd9bcf",
+      "bytes": 2865,
+      "lines": 62
+    },
+    {
+      "path": "docs/architecture.md",
+      "blobUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/architecture.md",
+      "rawUrl": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/architecture.md",
+      "sha256": "5a772ebdb0782f81088333d165928005e2fa493cf28676763c747a47fc6d5349",
+      "bytes": 19042,
+      "lines": 173
+    }
+  ]
+}

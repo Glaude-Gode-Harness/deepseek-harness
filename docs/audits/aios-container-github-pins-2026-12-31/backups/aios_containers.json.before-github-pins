@@ -1,0 +1,73 @@
+{
+  "unit": {
+    "name": "aios_containers",
+    "version": 1
+  },
+  "global": {
+    "version": 1,
+    "revision": 3,
+    "containers": {
+      "cnt_ac9da952e2f2": {
+        "schema": "aios.container/1",
+        "id": "cnt_ac9da952e2f2",
+        "name": "Containers",
+        "revision": 3,
+        "owner": "usr_8f9d670ab08e088a",
+        "status": "active",
+        "mode": "developer",
+        "key": "workspace:80c7fb36-cdb7-4a97-8760-fb69df547b29",
+        "createdAt": "2026-12-30T23:30:50.977Z",
+        "updatedAt": "2026-12-30T23:31:47.394Z",
+        "resources": {
+          "repo": {
+            "cwd": "",
+            "root": "C:/Apps/ai-os-desktop-2027",
+            "remote": "",
+            "branch": "master",
+            "provider": "Git"
+          },
+          "docs": null,
+          "artifacts": [],
+          "connections": [
+            "cloudflare",
+            "identity",
+            "microsoft_learn",
+            "watchdog",
+            "board"
+          ]
+        },
+        "policy": {
+          "allowedTools": null,
+          "deniedTools": []
+        },
+        "access": {
+          "grants": []
+        },
+        "attachments": {
+          "sessions": [
+            {
+              "sessionId": "session-da4812b0-a45a-4a36-8f9a-e3dea741313c",
+              "principalId": "usr_8f9d670ab08e088a",
+              "role": "admin",
+              "kind": "session",
+              "attachedAt": "2026-12-30T23:30:50.977Z"
+            }
+          ],
+          "apps": []
+        }
+      }
+    },
+    "defaultContainerId": "cnt_ac9da952e2f2",
+    "roleGrants": {
+      "admin": {
+        "tools": null,
+        "connections": null
+      },
+      "user": {
+        "tools": null,
+        "connections": null
+      }
+    }
+  },
+  "tables": {}
+}

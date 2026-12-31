@@ -210,6 +210,7 @@ doc = applyContainerChange(doc, {
   docs: { repo: 'docs/evidence-container', required: true },
   artifacts: [{ path: 'docs/evidence.md', label: 'Evidence' }],
   connections: ['watchdog', 'board'],
+  github: [{ url: 'https://github.com/example/repo/blob/' + 'a'.repeat(40) + '/README.md', label: 'evidence pin', priority: 1 }],
   policy: { allowedTools: ['mcp__watchdog__*', 'container_status'], deniedTools: ['mcp__stripe__delete_*'] },
   grants: [{ principalId: 'usr_evidence_01', level: 'use' }, { role: 'user', level: 'use' }],
 }, { actor, now: NOW, createId: () => 'cnt_0123456789ab' }).document
@@ -361,10 +362,10 @@ db.prepare('INSERT INTO inventory_items (item_id, run_id, repo, path, name, vers
 db.prepare('INSERT INTO gate_runs (run_id, bundle_path, manifest_digest, registry_digest, result, checks_json, created_at) VALUES (?,?,?,?,?,?,?)')
   .run('gate-proof-01', 'package.json', 'a'.repeat(64), null, 'pass', '[{"id":"dsh.bundle.patch","result":"pass"}]', NOW)
 
-const insertContainer = db.prepare('INSERT INTO container_records (container_id, schema, name, revision, owner, status, mode, key, created_at, updated_at, resources_json, policy_json, access_json, attachments_json) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+const insertContainer = db.prepare('INSERT INTO container_records (container_id, schema, name, revision, owner, status, mode, kind, parent_id, key, created_at, updated_at, resources_json, github_json, github_validation_json, policy_json, access_json, attachments_json) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
 for (const id of Object.keys(doc.containers)) {
   const item = doc.containers[id]
-  insertContainer.run(item.id, item.schema, item.name, item.revision, item.owner, item.status, item.mode, item.key, item.createdAt, item.updatedAt, JSON.stringify(item.resources), JSON.stringify(item.policy), JSON.stringify(item.access), JSON.stringify(item.attachments))
+  insertContainer.run(item.id, item.schema, item.name, item.revision, item.owner, item.status, item.mode, item.kind, item.parentId, item.key, item.createdAt, item.updatedAt, JSON.stringify(item.resources), JSON.stringify(item.github), JSON.stringify(item.githubValidation), JSON.stringify(item.policy), JSON.stringify(item.access), JSON.stringify(item.attachments))
 }
 db.prepare('INSERT INTO container_documents (domain, version, revision, default_container_id, role_grants_json) VALUES (?,?,?,?,?)')
   .run('aios_containers', doc.version, doc.revision, doc.defaultContainerId, JSON.stringify(doc.roleGrants))
@@ -406,10 +407,14 @@ for (const row of db.prepare('SELECT * FROM container_records ORDER BY container
     owner: row.owner,
     status: row.status,
     mode: row.mode,
+    kind: row.kind,
+    parentId: row.parent_id,
     key: row.key,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     resources: JSON.parse(row.resources_json),
+    github: JSON.parse(row.github_json),
+    githubValidation: JSON.parse(row.github_validation_json),
     policy: JSON.parse(row.policy_json),
     access: JSON.parse(row.access_json),
     attachments: JSON.parse(row.attachments_json),
@@ -462,11 +467,11 @@ function sqlRejects(label, fn) {
     if (!rejected) failures.push(`SQL guard rejected for an unexpected reason: ${label}`)
   }
 }
-const insertContainerRow = db.prepare('INSERT INTO container_records (container_id, schema, name, revision, owner, status, mode, key, created_at, updated_at, resources_json, policy_json, access_json, attachments_json) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+const insertContainerRow = db.prepare('INSERT INTO container_records (container_id, schema, name, revision, owner, status, mode, kind, parent_id, key, created_at, updated_at, resources_json, github_json, github_validation_json, policy_json, access_json, attachments_json) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
 const containerValues = (id, overrides = {}) => {
-  const base = { id, schema: 'aios.container/1', name: 'Guard Probe', revision: 1, owner: 'local-owner', status: 'active', mode: 'developer', key: '', createdAt: NOW, updatedAt: NOW }
+  const base = { id, schema: 'aios.container/1', name: 'Guard Probe', revision: 1, owner: 'local-owner', status: 'active', mode: 'developer', kind: 'container', parentId: null, key: '', createdAt: NOW, updatedAt: NOW }
   const merged = { ...base, ...overrides }
-  return [merged.id, merged.schema, merged.name, merged.revision, merged.owner, merged.status, merged.mode, merged.key, merged.createdAt, merged.updatedAt, '{}', '{}', '{}', '{}']
+  return [merged.id, merged.schema, merged.name, merged.revision, merged.owner, merged.status, merged.mode, merged.kind, merged.parentId, merged.key, merged.createdAt, merged.updatedAt, '{}', '[]', '{}', '{}', '{}', '{}']
 }
 sqlRejects('container_records.status CHECK rejects deleted', () => insertContainerRow.run(...containerValues('cnt_deadbeef0001', { status: 'deleted' })))
 sqlRejects('container_records.schema CHECK rejects aios.container/2', () => insertContainerRow.run(...containerValues('cnt_deadbeef0002', { schema: 'aios.container/2' })))

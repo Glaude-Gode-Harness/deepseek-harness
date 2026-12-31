@@ -1,0 +1,21 @@
+✔ an active admin sees every local account with contact, platform ID and preview key (3.6716ms)
+✔ the account directory is withheld when no local account is active (0.3325ms)
+✔ the local ledger remains the source of truth for platform IDs and preview keys (0.2557ms)
+✔ a non-admin active user cannot see the directory and cannot manage users (0.95ms)
+✔ an admin creates a pending user and the user verifies their phone through Login OTP (0.8253ms)
+✔ only the first signup bootstraps as admin; later signups default to user (0.4034ms)
+✔ admin role and disable controls protect the signed-in admin and current admin roles persist (0.7655ms)
+✔ a web profile is created for the same account, key, role and plan (0.3169ms)
+✔ an admin creates groups, assigns users, and deleting a group removes memberships (2.3291ms)
+✔ a non-admin cannot create, assign, or delete groups (1.4154ms)
+✔ only an active admin can reset the ledger; a non-admin cannot bootstrap as admin (0.4495ms)
+✔ a disabled group owner breaks the owner invariant and cannot be disabled (0.3271ms)
+✔ parallel OTP guesses cannot exceed the five-attempt Host limit (11.5987ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 94.6428

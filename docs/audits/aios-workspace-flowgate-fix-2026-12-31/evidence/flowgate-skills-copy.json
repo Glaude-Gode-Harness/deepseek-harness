@@ -1,0 +1,238 @@
+{
+  "schema": "aios.flowgate-skills-copy/1",
+  "sourceRepo": "ChthollyWn/dsh-flowgate",
+  "sourceCommit": "0ac2d48f3dedbc655e29f9f9ffadc449fcea5384",
+  "sourceCheckout": "~/.dsh-pin-0.2.1/src/dsh-flowgate/skills",
+  "destination": ".dsh/skills",
+  "discoverySource": "DSH docs/subsystems/skills.md: local discovery priority includes <projectRoot>/.dsh/skills (project-dsh, rank 100)",
+  "count": 15,
+  "files": 30,
+  "allMatch": true,
+  "skills": [
+    {
+      "name": "flow-analysis",
+      "files": {
+        "SKILL.md": {
+          "sourceSha256": "d743b8e1b167e25de20ec1c61f5f1de6dfc62ff77e36ced71aae762585085e8c",
+          "copiedSha256": "d743b8e1b167e25de20ec1c61f5f1de6dfc62ff77e36ced71aae762585085e8c",
+          "match": true
+        },
+        "learn.md": {
+          "sourceSha256": "3b45ce6061f8f408ad2d319510295895d9ea270c4513709344012a6e91505331",
+          "copiedSha256": "3b45ce6061f8f408ad2d319510295895d9ea270c4513709344012a6e91505331",
+          "match": true
+        }
+      }
+    },
+    {
+      "name": "flow-clarify",
+      "files": {
+        "SKILL.md": {
+          "sourceSha256": "9bcb4002110e899c9f34d062fea0035b6a93eace5ec68137f9701d9e3695d938",
+          "copiedSha256": "9bcb4002110e899c9f34d062fea0035b6a93eace5ec68137f9701d9e3695d938",
+          "match": true
+        },
+        "learn.md": {
+          "sourceSha256": "33818536d3a4b61c54a07a990a06a43e7caec1e01d5baabee94f1d92b9fca8d8",
+          "copiedSha256": "33818536d3a4b61c54a07a990a06a43e7caec1e01d5baabee94f1d92b9fca8d8",
+          "match": true
+        }
+      }
+    },
+    {
+      "name": "flow-context",
+      "files": {
+        "SKILL.md": {
+          "sourceSha256": "254d869f8624b67f41962e24acea84bd36d3112f902e9bcc2ccee46520968f28",
+          "copiedSha256": "254d869f8624b67f41962e24acea84bd36d3112f902e9bcc2ccee46520968f28",
+          "match": true
+        },
+        "learn.md": {
+          "sourceSha256": "84b40ee82607bdc8cf5db579c8a39affdb6f870ffc059837a7492b364ccb437a",
+          "copiedSha256": "84b40ee82607bdc8cf5db579c8a39affdb6f870ffc059837a7492b364ccb437a",
+          "match": true
+        }
+      }
+    },
+    {
+      "name": "flow-debug",
+      "files": {
+        "SKILL.md": {
+          "sourceSha256": "f463e765dcbdbd30ef5e1e153072ab11392eaadfea7bccf8ac616712ba9eaa5c",
+          "copiedSha256": "f463e765dcbdbd30ef5e1e153072ab11392eaadfea7bccf8ac616712ba9eaa5c",
+          "match": true
+        },
+        "learn.md": {
+          "sourceSha256": "6b4a16f226dd3a4546a9320a48fab412b62d327475f9c9e8ba9e3eb82e785e72",
+          "copiedSha256": "6b4a16f226dd3a4546a9320a48fab412b62d327475f9c9e8ba9e3eb82e785e72",
+          "match": true
+        }
+      }
+    },
+    {
+      "name": "flow-design",
+      "files": {
+        "SKILL.md": {
+          "sourceSha256": "87abc9f8ba3cb5733bc64f462f672c886b0bf518ea42a8a2235ca919278f5cca",
+          "copiedSha256": "87abc9f8ba3cb5733bc64f462f672c886b0bf518ea42a8a2235ca919278f5cca",
+          "match": true
+        },
+        "learn.md": {
+          "sourceSha256": "c7628990c3535b52a1a31291ac7ad4fb104168dc6842fffe9e9da3d8593e0ef0",
+          "copiedSha256": "c7628990c3535b52a1a31291ac7ad4fb104168dc6842fffe9e9da3d8593e0ef0",
+          "match": true
+        }
+      }
+    },
+    {
+      "name": "flow-orchestrate",
+      "files": {
+        "SKILL.md": {
+          "sourceSha256": "66d248e08411882110c5569f99cffa5aa109033a48d9f006137f4bb8c92fd441",
+          "copiedSha256": "66d248e08411882110c5569f99cffa5aa109033a48d9f006137f4bb8c92fd441",
+          "match": true
+        },
+        "learn.md": {
+          "sourceSha256": "2828b16e5710606a1068332e14caf8f0d31b8b66ee7cd9ccfd851b4ca1f661d6",
+          "copiedSha256": "2828b16e5710606a1068332e14caf8f0d31b8b66ee7cd9ccfd851b4ca1f661d6",
+          "match": true
+        }
+      }
+    },
+    {
+      "name": "flow-plan",
+      "files": {
+        "SKILL.md": {
+          "sourceSha256": "54fbeca5a44018a22443e532fbd20224d3e7c7f469bcf44fd7f797215e6fd122",
+          "copiedSha256": "54fbeca5a44018a22443e532fbd20224d3e7c7f469bcf44fd7f797215e6fd122",
+          "match": true
+        },
+        "learn.md": {
+          "sourceSha256": "e77614e86548ead65267cbf7633aa5bfd094166293fe1098a75ed1f95e16fe67",
+          "copiedSha256": "e77614e86548ead65267cbf7633aa5bfd094166293fe1098a75ed1f95e16fe67",
+          "match": true
+        }
+      }
+    },
+    {
+      "name": "flow-qa",
+      "files": {
+        "SKILL.md": {
+          "sourceSha256": "0e1c51e026e1266d3730b5a58cfe3f12d0235887a937bd336f795ad21c69bb62",
+          "copiedSha256": "0e1c51e026e1266d3730b5a58cfe3f12d0235887a937bd336f795ad21c69bb62",
+          "match": true
+        },
+        "learn.md": {
+          "sourceSha256": "f9fb96b279576be25efbc97283397feb4fc96189a08529e25c4fdcddca12e638",
+          "copiedSha256": "f9fb96b279576be25efbc97283397feb4fc96189a08529e25c4fdcddca12e638",
+          "match": true
+        }
+      }
+    },
+    {
+      "name": "flow-retro",
+      "files": {
+        "SKILL.md": {
+          "sourceSha256": "2eacb206caa7097d22042f7d853758a52545050743d82ddc1f5bbc31401bcf97",
+          "copiedSha256": "2eacb206caa7097d22042f7d853758a52545050743d82ddc1f5bbc31401bcf97",
+          "match": true
+        },
+        "learn.md": {
+          "sourceSha256": "390dba83325052b935395ed71d3882f352400c7775ec6c6d2d43c62648a41dc2",
+          "copiedSha256": "390dba83325052b935395ed71d3882f352400c7775ec6c6d2d43c62648a41dc2",
+          "match": true
+        }
+      }
+    },
+    {
+      "name": "flow-review",
+      "files": {
+        "SKILL.md": {
+          "sourceSha256": "8efcc06aa305ff86b0a4b210e2b05960bbe09186ea8c216494312fa82e5c1e26",
+          "copiedSha256": "8efcc06aa305ff86b0a4b210e2b05960bbe09186ea8c216494312fa82e5c1e26",
+          "match": true
+        },
+        "learn.md": {
+          "sourceSha256": "10017abd0e5d85f77b1c4d98e09d661522a19bf14975ff778e172a736ac1bd54",
+          "copiedSha256": "10017abd0e5d85f77b1c4d98e09d661522a19bf14975ff778e172a736ac1bd54",
+          "match": true
+        }
+      }
+    },
+    {
+      "name": "flow-roadmap",
+      "files": {
+        "SKILL.md": {
+          "sourceSha256": "edf3f86714f3f262ceca23abf44abe9624553f052acb533fc84f70571bf1b568",
+          "copiedSha256": "edf3f86714f3f262ceca23abf44abe9624553f052acb533fc84f70571bf1b568",
+          "match": true
+        },
+        "learn.md": {
+          "sourceSha256": "7bc61e5f28f5aeca050e5884b108654431067187d433c2405158b52eaafb731f",
+          "copiedSha256": "7bc61e5f28f5aeca050e5884b108654431067187d433c2405158b52eaafb731f",
+          "match": true
+        }
+      }
+    },
+    {
+      "name": "flow-scope",
+      "files": {
+        "SKILL.md": {
+          "sourceSha256": "aebd01c1e0cf5d761ada7474c4713590c3b48632307d9f2e18fc44757788f969",
+          "copiedSha256": "aebd01c1e0cf5d761ada7474c4713590c3b48632307d9f2e18fc44757788f969",
+          "match": true
+        },
+        "learn.md": {
+          "sourceSha256": "069be20d16cea594b0732fbf189d6b16ede4a40a2f5dc71e21f4d524248fa40f",
+          "copiedSha256": "069be20d16cea594b0732fbf189d6b16ede4a40a2f5dc71e21f4d524248fa40f",
+          "match": true
+        }
+      }
+    },
+    {
+      "name": "flow-ship",
+      "files": {
+        "SKILL.md": {
+          "sourceSha256": "ffd5875eac90fef89f6791988c1b7c8c5542c43702539978f1671b339254f4bb",
+          "copiedSha256": "ffd5875eac90fef89f6791988c1b7c8c5542c43702539978f1671b339254f4bb",
+          "match": true
+        },
+        "learn.md": {
+          "sourceSha256": "4c5a8e77465cf42b931c05174efc54389df5cfd3eb527f0e21f0256e9fb9b8f9",
+          "copiedSha256": "4c5a8e77465cf42b931c05174efc54389df5cfd3eb527f0e21f0256e9fb9b8f9",
+          "match": true
+        }
+      }
+    },
+    {
+      "name": "flow-tdd",
+      "files": {
+        "SKILL.md": {
+          "sourceSha256": "ffd2e90c1c733cd738ed89454fe4e7d3bd2d49d0a9853d308e65efe312be0006",
+          "copiedSha256": "ffd2e90c1c733cd738ed89454fe4e7d3bd2d49d0a9853d308e65efe312be0006",
+          "match": true
+        },
+        "learn.md": {
+          "sourceSha256": "469551025692cd477a5296ef1f0726bf08818df95635e4ee8df75657c9014d04",
+          "copiedSha256": "469551025692cd477a5296ef1f0726bf08818df95635e4ee8df75657c9014d04",
+          "match": true
+        }
+      }
+    },
+    {
+      "name": "flow-verify",
+      "files": {
+        "SKILL.md": {
+          "sourceSha256": "4ec02b4dcfe9dd63eb19cdbd84a75e549fe9fdb4c5cdb236e2caf0fa76b522bd",
+          "copiedSha256": "4ec02b4dcfe9dd63eb19cdbd84a75e549fe9fdb4c5cdb236e2caf0fa76b522bd",
+          "match": true
+        },
+        "learn.md": {
+          "sourceSha256": "2338b550822ead162da19390c1daf78393ea0b125a4f9761f1d123482988dabe",
+          "copiedSha256": "2338b550822ead162da19390c1daf78393ea0b125a4f9761f1d123482988dabe",
+          "match": true
+        }
+      }
+    }
+  ]
+}

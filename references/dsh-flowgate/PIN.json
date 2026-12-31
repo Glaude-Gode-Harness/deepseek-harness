@@ -1,0 +1,17 @@
+{
+  "schema": "aios.pinned-reference/1",
+  "name": "dsh-flowgate",
+  "repository": "ChthollyWn/dsh-flowgate",
+  "remote": "https://github.com/ChthollyWn/dsh-flowgate.git",
+  "commit": "0ac2d48f3dedbc655e29f9f9ffadc449fcea5384",
+  "tree": "4bb4d93c3a9c8da4fa24e3f3f8605e585f6c06be",
+  "version": "0.1.0",
+  "license": "MIT",
+  "snapshot": "source working tree including built lib/ and docs, without .git or node_modules",
+  "sourceCheckout": "isolated pinned home src/dsh-flowgate",
+  "files": 1064,
+  "bytes": 32922028,
+  "excluded": [".git", "node_modules", "lib.tmp", "dsh-flowgate-0.1.0.tgz"],
+  "recordedAt": "2026-12-31",
+  "note": "Pinned FlowGate 0.1.0 source used by the isolated FlowGate profiles; MIT LICENSE and THIRD_PARTY_NOTICES.md are included in the snapshot."
+}

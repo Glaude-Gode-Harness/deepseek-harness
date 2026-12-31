@@ -1,0 +1,36 @@
+{
+  "schema": "aios.dsh-directory-crosscheck/1",
+  "repository": "deepseek-ai/deepseek-harness",
+  "commit": "c66d0951286d8351e85186dc50d660ae2703ba4c",
+  "checkedAt": "2026-12-31T12:12:56.870Z",
+  "method": "GitHub contents API at ref=commit; compare English subsystem .md files (excluding README*, .zh.md translations, .i18n.yaml metadata) to the 73-row pinned README index.",
+  "subsystems": {
+    "directoryTotalFiles": 222,
+    "englishSubsystemPages": 73,
+    "zhTranslations": 73,
+    "i18nMetadata": 73,
+    "readmeFiles": 3,
+    "indexRows": 73,
+    "missingFromIndex": [],
+    "extraInIndex": [],
+    "match": true
+  },
+  "coreGuidelines": {
+    "directoryTotalFiles": 18,
+    "englishSectionPages": [
+      "backend.md",
+      "data-exchange.md",
+      "frontend.md",
+      "general.md",
+      "prompt.md"
+    ],
+    "expected": [
+      "backend.md",
+      "data-exchange.md",
+      "frontend.md",
+      "general.md",
+      "prompt.md"
+    ],
+    "match": true
+  }
+}

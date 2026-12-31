@@ -1,0 +1,1410 @@
+{
+  "schema": "aios.dsh-runbook-requirements/1",
+  "generatedAt": "2026-12-31T12:30:15.466Z",
+  "repository": "deepseek-ai/deepseek-harness",
+  "commit": "c66d0951286d8351e85186dc50d660ae2703ba4c",
+  "ownerDemand": "A runbook is required for each Core System and each subsystem, following best practices at the relevant commit; the artifact is required for all integrations built on an open-source repo. The owner-provided FlowGate Setup Runbook (RB-0..RB-8) is the reference shape.",
+  "runbookCount": 78,
+  "coreSystemRunbooks": 5,
+  "subsystemRunbooks": 73,
+  "authoredAtThisSlice": 0,
+  "note": "This slice delivers the complete pinned catalog and the per-system runbook requirements; it does not claim the 78 individual runbooks are authored. The owner-provided FlowGate Setup Runbook is transcribed in owner-provided-flowgate-setup-runbook.md (code fences restored from bare language labels in the received message); flowgateReferenceRunbook indexes it and maps its RB-0..RB-8 steps to the pinned sources they cite.",
+  "requirements": [
+    {
+      "runbookId": "RB-DSH-CORE-G",
+      "kind": "core-system",
+      "id": "G",
+      "name": "General",
+      "pinnedSource": "docs/core-guidelines/general.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/general.md",
+      "sourceSha256": "70971cf3c51b7cc5a3f0b15ee5b34d1da28c47f6222cad029c9efb9f5b31712a",
+      "requiredRuleIds": [
+        "G.1",
+        "G.2",
+        "G.3",
+        "G.4",
+        "G.5",
+        "G.6",
+        "G.7",
+        "G.8",
+        "G.9"
+      ],
+      "requiredRuleCount": 9,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs and rule IDs; (3) procedure for each rule with reason, compliant/bad example or concrete check, and enforcement/gate (G.1/G.3); (4) required gates/tests and exact commands; (5) deviation record format (rule ID or clause + why it does not apply); (6) limits and unverified items. Rule-by-rule coverage is mandatory."
+    },
+    {
+      "runbookId": "RB-DSH-CORE-F",
+      "kind": "core-system",
+      "id": "F",
+      "name": "Frontend",
+      "pinnedSource": "docs/core-guidelines/frontend.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/frontend.md",
+      "sourceSha256": "c72976f4916acaaf417999404edaf46c93dfe8527ff40d5744b337d5db8168d4",
+      "requiredRuleIds": [
+        "F.1",
+        "F.2"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs and rule IDs; (3) procedure for each rule with reason, compliant/bad example or concrete check, and enforcement/gate (G.1/G.3); (4) required gates/tests and exact commands; (5) deviation record format (rule ID or clause + why it does not apply); (6) limits and unverified items. Rule-by-rule coverage is mandatory."
+    },
+    {
+      "runbookId": "RB-DSH-CORE-B",
+      "kind": "core-system",
+      "id": "B",
+      "name": "Backend",
+      "pinnedSource": "docs/core-guidelines/backend.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/backend.md",
+      "sourceSha256": "982c3d6cd4eedc4df95e37cd842f0fc8be4d8a76d37132a4c5d4b053befdcaca",
+      "requiredRuleIds": [
+        "B.1",
+        "B.2"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs and rule IDs; (3) procedure for each rule with reason, compliant/bad example or concrete check, and enforcement/gate (G.1/G.3); (4) required gates/tests and exact commands; (5) deviation record format (rule ID or clause + why it does not apply); (6) limits and unverified items. Rule-by-rule coverage is mandatory."
+    },
+    {
+      "runbookId": "RB-DSH-CORE-D",
+      "kind": "core-system",
+      "id": "D",
+      "name": "Data exchange",
+      "pinnedSource": "docs/core-guidelines/data-exchange.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/data-exchange.md",
+      "sourceSha256": "158774f304146c588eaf2d348a661f60eb6798adba16b73e01a32932e79af50f",
+      "requiredRuleIds": [],
+      "requiredRuleCount": 0,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs and rule IDs; (3) procedure for each rule with reason, compliant/bad example or concrete check, and enforcement/gate (G.1/G.3); (4) required gates/tests and exact commands; (5) deviation record format (rule ID or clause + why it does not apply); (6) limits and unverified items. Rule-by-rule coverage is mandatory."
+    },
+    {
+      "runbookId": "RB-DSH-CORE-P",
+      "kind": "core-system",
+      "id": "P",
+      "name": "Prompt",
+      "pinnedSource": "docs/core-guidelines/prompt.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/core-guidelines/prompt.md",
+      "sourceSha256": "c254f220d9ddb78dbab0e5ebf9d9a1f234ed75fb1ab40de4967ed82ba1fd9bcf",
+      "requiredRuleIds": [
+        "P.1"
+      ],
+      "requiredRuleCount": 1,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs and rule IDs; (3) procedure for each rule with reason, compliant/bad example or concrete check, and enforcement/gate (G.1/G.3); (4) required gates/tests and exact commands; (5) deviation record format (rule ID or clause + why it does not apply); (6) limits and unverified items. Rule-by-rule coverage is mandatory."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-BOOT",
+      "kind": "subsystem",
+      "id": "boot",
+      "name": "Profile management",
+      "pinnedSource": "docs/subsystems/boot.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/boot.md",
+      "sourceSha256": "c357519de4a9f9641628fa4b8353d4e999af9ba099526bed8c6f0502fc549458",
+      "owns": "Current-profile plugin management and launcher reload coordination",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-CORE",
+      "kind": "subsystem",
+      "id": "core",
+      "name": "Core",
+      "pinnedSource": "docs/subsystems/core.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/core.md",
+      "sourceSha256": "657b099f5b54499f777e0e2f53503d753a52e34d84786a46ef788fe60cb64d34",
+      "owns": "how `packages/core` controls the agent loop: the package-by-package loop description, agent creation and ownership (`AgentHandle`), the `Agent` handle's delivery/cancellation/interception contracts, and the repo-wide type patterns (`…Map → derived-union`, branded ids)",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-LLM_STREAMING",
+      "kind": "subsystem",
+      "id": "llm-streaming",
+      "name": "LLM Streaming",
+      "pinnedSource": "docs/subsystems/llm-streaming.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/llm-streaming.md",
+      "sourceSha256": "977ff88e5e0f86b38b247b845ab4a90003828be3c5bfbe20313e4af8f900f79e",
+      "owns": "the `packages/llm` conversation types — `Message`/`ContentBlock`, the assembled model request, the `StreamChunk` wire protocol and adapter contract, `BlockAssembler`, and the `LlmAdapter` provider contract",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-TOKEN_METER",
+      "kind": "subsystem",
+      "id": "token-meter",
+      "name": "Token Meter",
+      "pinnedSource": "docs/subsystems/token-meter.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/token-meter.md",
+      "sourceSha256": "d284e102ddc834fe25acc45d613cdbdb6c11ec59ce9d9fca951e5a4c843c5490",
+      "owns": "immutable scalar and positional replay measurements with consumed-log revisions",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-SCOPE",
+      "kind": "subsystem",
+      "id": "scope",
+      "name": "Scoped Registration",
+      "pinnedSource": "docs/subsystems/scope.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/scope.md",
+      "sourceSha256": "e0c374a5d8ec48dc0750e05524e2054ba51d0306c2287679b4a1ccb34dd9ad0d",
+      "owns": "scoped registration identity, dispatch carriers, and the owned `Scope` context",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-TYPERT",
+      "kind": "subsystem",
+      "id": "typert",
+      "name": "Typert remote calls",
+      "pinnedSource": "docs/subsystems/typert.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/typert.md",
+      "sourceSha256": "06aaefcc704e5219560df6c782c98b80a2724d5c83dc5a63b2f44a1178b5eefa",
+      "owns": "Remote invocation descriptors, lookup/Context declarations, Typert registries, and the Host Gateway/Client API boundaries",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-GOAL",
+      "kind": "subsystem",
+      "id": "goal",
+      "name": "Same-session goals",
+      "pinnedSource": "docs/subsystems/goal.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/goal.md",
+      "sourceSha256": "61ffd70b828be91d1f25441ba05a75475996ead524c3d0004209e4111a6e9d17",
+      "owns": "persisted goal identity, lifecycle snapshots, activation, change records, and round attribution",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-IM",
+      "kind": "subsystem",
+      "id": "im",
+      "name": "IM automation",
+      "pinnedSource": "docs/subsystems/im.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/im.md",
+      "sourceSha256": "157c576df3e9845e8cd7559def8a129b08f43a055b478ed0197663f0501a993d",
+      "owns": "IM sources, fixed-session ownership, and explicit send outcomes",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-SCHEDULE",
+      "kind": "subsystem",
+      "id": "schedule",
+      "name": "Host-wide Schedule",
+      "pinnedSource": "docs/subsystems/schedule.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/schedule.md",
+      "sourceSha256": "e3df992e18be291eb79767e0128e318d0d2a4e12232635628a2e36d95860db4b",
+      "owns": "Host-owned reminder records, durable transitions, active and ended views, and ordinary-conversation delivery",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-TODO",
+      "kind": "subsystem",
+      "id": "todo",
+      "name": "Todo",
+      "pinnedSource": "docs/subsystems/todo.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/todo.md",
+      "sourceSha256": "ca361f42e16346ae4c02142b6b83afd67dda5ff27ea27d2748c436b8854cfd0c",
+      "owns": "the todo package's whole-list item type, durable event ownership, and projection",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-DELIVERABLES",
+      "kind": "subsystem",
+      "id": "deliverables",
+      "name": "Deliverables",
+      "pinnedSource": "docs/subsystems/deliverables.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/deliverables.md",
+      "sourceSha256": "2d2242cf33e0c64353114ff0d70fd675b7a8deab1318f68587f3414c0334dd80",
+      "owns": "what a turn hands to the user: `PresentedFile` deliveries from `present` and the Host-served `WorkspaceChangesSummary` of changed files from git snapshots",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-COMMANDS",
+      "kind": "subsystem",
+      "id": "commands",
+      "name": "Human Commands",
+      "pinnedSource": "docs/subsystems/commands.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/commands.md",
+      "sourceSha256": "c8e48e2883696f19a31df8a9f0bc05964107e8d9e3eb0f4b8cc4c5c94457fd48",
+      "owns": "the human-command registry service: definitions, adapter discovery, direct invocation, results, and parsing views",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-SESSION",
+      "kind": "subsystem",
+      "id": "session",
+      "name": "Sessions",
+      "pinnedSource": "docs/subsystems/session.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/session.md",
+      "sourceSha256": "494395e9390af6b1ac2cd6c7ec549341d8bca918733db3405e49f1fd80e4de26",
+      "owns": "the full `SessionEventMap` variant catalog, `TurnEndReason`, `deriveMessages()`, execution enclosure, and standalone events",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-WORKING_DIRECTORY",
+      "kind": "subsystem",
+      "id": "working-directory",
+      "name": "Working Directory",
+      "pinnedSource": "docs/subsystems/working-directory.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/working-directory.md",
+      "sourceSha256": "98e9e29d0bfca0404a752c3d22b602c6968dbdd27b994d7c0d7b63c0dc06e2be",
+      "owns": "Session execution directories, durable changes, recovery, and user context",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-WORKTREES",
+      "kind": "subsystem",
+      "id": "worktrees",
+      "name": "Git Worktrees",
+      "pinnedSource": "docs/subsystems/worktrees.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/worktrees.md",
+      "sourceSha256": "bd9eeb280aaab07e1ce9c467e43bb405ed845d7f66d3a55133be3ad6b15dbb60",
+      "owns": "Experimental Git branch and checkout creation under existing permissions",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-EXEC_HOST",
+      "kind": "subsystem",
+      "id": "exec-host",
+      "name": "Execution hosts",
+      "pinnedSource": "docs/subsystems/exec-host.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/exec-host.md",
+      "sourceSha256": "86083ebaabd096724983e497b15e5e912da3a6ab7f4f1d01b4af9077f3f30bf1",
+      "owns": "Tool functions run in a daemon on another machine, with host handler calls",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-FORGE",
+      "kind": "subsystem",
+      "id": "forge",
+      "name": "Forges",
+      "pinnedSource": "docs/subsystems/forge.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/forge.md",
+      "sourceSha256": "ed98838959ee7b7bf3c4453d2e0ade4ce9abad162308e03adb6167210109f17f",
+      "owns": "Experimental code host change requests: provider contract, shared status polling, and Session bindings",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-PERSISTENCE",
+      "kind": "subsystem",
+      "id": "persistence",
+      "name": "Session Persistence",
+      "pinnedSource": "docs/subsystems/persistence.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/persistence.md",
+      "sourceSha256": "63364e954a6a1fc11179878d6b85d294b356be0afd72739d9533566c62316f8e",
+      "owns": "the durability seam: `SessionPersistence`, the JSONL provider, `session/flush`, crash recovery, `SessionHeader`",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-SETTINGS",
+      "kind": "subsystem",
+      "id": "settings",
+      "name": "Plugin Configuration Forms",
+      "pinnedSource": "docs/subsystems/settings.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/settings.md",
+      "sourceSha256": "f928e56c58691c887eacb5aeff066edac574a01bf0d49c471e01017b591c1b7c",
+      "owns": "the user-settings seam: `SettingsNamespace` registration, layered resolution (defaults → composition `base` → user document), owner scopes, hot commits",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-CREDENTIALS",
+      "kind": "subsystem",
+      "id": "credentials",
+      "name": "User Credentials",
+      "pinnedSource": "docs/subsystems/credentials.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/credentials.md",
+      "sourceSha256": "c4c447af4353ed4afe30586d8f7f25d989fc814538dfe8de2ddbec76d7a62914",
+      "owns": "the credential seam: `CredentialRef` references (never values) in configuration, per-operation resolution, UI-safe `CredentialInfo`, provider source layers",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-ACCOUNT",
+      "kind": "subsystem",
+      "id": "account",
+      "name": "DeepSeek Account",
+      "pinnedSource": "docs/subsystems/account.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/account.md",
+      "sourceSha256": "030e44001b94d17e1d9122bf622cab4eb1f6f73b97e14fcfeef3c5449c1cef46",
+      "owns": "the DeepSeek account: browser sign-in state, the stored grant, Host-only request credentials for the account model route and the web providers, and the Platform session projection",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-SESSION_QUERY",
+      "kind": "subsystem",
+      "id": "session-query",
+      "name": "Session Query",
+      "pinnedSource": "docs/subsystems/session-query.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/session-query.md",
+      "sourceSha256": "87e2f64f7943e238893327dc7ec5609bfd9032e746c9c60bfeb5c3c7659a2bc4",
+      "owns": "logical records, bounded exact-event reads, relationship traces, semantic filters/documents, and full-text result pages",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-SESSION_SEARCH",
+      "kind": "subsystem",
+      "id": "session-search",
+      "name": "Session Search",
+      "pinnedSource": "docs/subsystems/session-search.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/session-search.md",
+      "sourceSha256": "b2ad10d5f4e7db6f433b89737f32091c8a99e2cb2c62012ae0608169f8d52148",
+      "owns": "standalone full-text search scopes, semantic fields, UTF-16 highlight spans, and streamed session/within-session hits",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-FEEDBACK",
+      "kind": "subsystem",
+      "id": "feedback",
+      "name": "Message Feedback",
+      "pinnedSource": "docs/subsystems/feedback.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/feedback.md",
+      "sourceSha256": "c5f0013c783c0a72f73d224c215b27302073c77fee1e787011f7911606ed785e",
+      "owns": "lifecycle-bound per-message feedback records, optimistic versions, sidecar persistence, and the Host Remote contract",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-SESSION_TITLE",
+      "kind": "subsystem",
+      "id": "session-title",
+      "name": "Session Titles",
+      "pinnedSource": "docs/subsystems/session-title.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/session-title.md",
+      "sourceSha256": "8a00854c52c0697644562ecb6308da739e70bc957227377e39daf5ab9e180b89",
+      "owns": "durable title snapshots, cited source-message seqs, and the asynchronous provider contract",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-SESSION_REFERENCE",
+      "kind": "subsystem",
+      "id": "session-reference",
+      "name": "Session References",
+      "pinnedSource": "docs/subsystems/session-reference.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/session-reference.md",
+      "sourceSha256": "12b1aa01fbce2e487b8e30baaca7a9c84b61157d1716450c4405afcfd2c64cdc",
+      "owns": "structured cross-session references: `SessionReferenceInput`/`Candidate`, prepared message contexts, the stable error taxonomy",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-SYSTEM_PROMPT",
+      "kind": "subsystem",
+      "id": "system-prompt",
+      "name": "System Prompt Assembly",
+      "pinnedSource": "docs/subsystems/system-prompt.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/system-prompt.md",
+      "sourceSha256": "7c9d360f2cc0671622c2cd179e863b6b129fb9564f8ceb14bdc3c9e80591d749",
+      "owns": "per-assembly context, tool-provider results, prompt sections, and cooperative assembly",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-TOOLS",
+      "kind": "subsystem",
+      "id": "tools",
+      "name": "Tools",
+      "pinnedSource": "docs/subsystems/tools.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/tools.md",
+      "sourceSha256": "b0bd14c10ef9204e79a3a8b2e0856b329e2dfe541dd5eb00dc229e42d5ba3a4a",
+      "owns": "`ToolDefinition` full fields, the schema DSL, `ToolExecution`/`ToolResult`, tool-presentation UI types, and the guarded execution pipeline",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-MCP",
+      "kind": "subsystem",
+      "id": "mcp",
+      "name": "MCP",
+      "pinnedSource": "docs/subsystems/mcp.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/mcp.md",
+      "sourceSha256": "2fdc3e12e326dbdce3b18ac56f4f8c86464fde1e6d072b9a79e579f25aaba443",
+      "owns": "external MCP connections, scoped tools and resources, server instructions, protocol results, and configuration ownership",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-USER_QUESTIONS",
+      "kind": "subsystem",
+      "id": "user-questions",
+      "name": "User Interaction",
+      "pinnedSource": "docs/subsystems/user-questions.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/user-questions.md",
+      "sourceSha256": "33d278d15bd3414997fd38533874d3045828492bf929a1ad28a56ca227a90bd5",
+      "owns": "the UI-backed human question/answer seam: `AskUserQuestionRequest`, answer/options vocabulary, provider API, error taxonomy",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-APPROVAL",
+      "kind": "subsystem",
+      "id": "approval",
+      "name": "User Approval",
+      "pinnedSource": "docs/subsystems/approval.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/approval.md",
+      "sourceSha256": "795418a89bbd276c9fa9ea7144730761def6d55259b4815955ded718877f2cdd",
+      "owns": "the one-shot user-approval seam: `ApprovalRequest`, `ApprovalOutcome`, per-session policy, audit events, and answerer contracts",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-OFFICE_KIT",
+      "kind": "subsystem",
+      "id": "office-kit",
+      "name": "Office Kit",
+      "pinnedSource": "docs/subsystems/office-kit.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/office-kit.md",
+      "sourceSha256": "686a8d81617ddbdaf57079743312add93cc0fa9cb08612a79e4032097165051a",
+      "owns": "authorized Office rendering, conversion, and recalculation, native/WASM engines, and bounded shared reuse",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-ATTACHMENT",
+      "kind": "subsystem",
+      "id": "attachment",
+      "name": "Durable Attachments",
+      "pinnedSource": "docs/subsystems/attachment.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/attachment.md",
+      "sourceSha256": "5aff2dab7e1071cd99e9052d21d9b092cb6ac01248854fa0069bf6d300dab53d",
+      "owns": "durable image identity and metadata, validation inputs, verified reads, and the `AttachmentStore` seam",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-SHELL",
+      "kind": "subsystem",
+      "id": "shell",
+      "name": "Shell Executor",
+      "pinnedSource": "docs/subsystems/shell.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/shell.md",
+      "sourceSha256": "90d24082f66ee1cccac3be29f62acd3461c62e18ca7ad689890ef13722aa01a5",
+      "owns": "the shell executor seam: `ShellExecRequest`/`Spec`, `ShellRunResult`, background `ShellProcess` handles",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-SUBPROCESS",
+      "kind": "subsystem",
+      "id": "subprocess",
+      "name": "Subprocess",
+      "pinnedSource": "docs/subsystems/subprocess.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/subprocess.md",
+      "sourceSha256": "94e384487ddd67089fb77d6ed5cded3f6a4fc046a8f5ededea3339b2713fc539",
+      "owns": "the subprocess seam: fully-explicit `SubprocessSpawnSpec`, offset-based output readers, unclassified `SubprocessOutcome`, and the managed `DSH_*` environment vocabulary",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-SSH",
+      "kind": "subsystem",
+      "id": "ssh",
+      "name": "SSH",
+      "pinnedSource": "docs/subsystems/ssh.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/ssh.md",
+      "sourceSha256": "459f74fe52a2505502421691fd788c8396efc7a8f10bd003a8eff1d63ccf5ca6",
+      "owns": "the POSIX SSH connection and remote filesystem, subprocess and sandbox providers",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-TERMINAL",
+      "kind": "subsystem",
+      "id": "terminal",
+      "name": "Persistent PTY Sessions",
+      "pinnedSource": "docs/subsystems/terminal.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/terminal.md",
+      "sourceSha256": "894b2e1155d719dbb9796c6e851df27cdad92b2e99a63b6109fd93f1be4286a7",
+      "owns": "persistent terminal ids, backend/session contracts, send readiness, bounded reads, and owner-visible snapshots",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-SANDBOX",
+      "kind": "subsystem",
+      "id": "sandbox",
+      "name": "Process Sandbox",
+      "pinnedSource": "docs/subsystems/sandbox.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/sandbox.md",
+      "sourceSha256": "bdbd4053daf17a9c2eaa96eaaf745dad388c4bf95a465da33f2845d6111371ef",
+      "owns": "per-session policy resolution and the process-confinement seam: file-effect modes, execution/provider policies, `ConfinedArgv`, enforcement and fail-closed errors",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-PTC_RUNTIME",
+      "kind": "subsystem",
+      "id": "ptc-runtime",
+      "name": "PTC runtime",
+      "pinnedSource": "docs/subsystems/ptc-runtime.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/ptc-runtime.md",
+      "sourceSha256": "3df8cf79a5fee2d63e376adc53be3d6054587dcfa246ccbf2a637ac1b79fe384",
+      "owns": "the PTC execution seam: `PtcRunRequest`/`Result`, binding namespaces, captured logs, the `PtcRunFailure` taxonomy",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-COMPUTER_USE",
+      "kind": "subsystem",
+      "id": "computer-use",
+      "name": "Computer use",
+      "pinnedSource": "docs/subsystems/computer-use.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/computer-use.md",
+      "sourceSha256": "d3cce058a22294983c46eb24f03837822a1751bfba40f01219a80a054b036a6e",
+      "owns": "exclusive named computer-use provider registration and Cua Driver integration choices",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-BROWSER_USE",
+      "kind": "subsystem",
+      "id": "browser-use",
+      "name": "Browser use",
+      "pinnedSource": "docs/subsystems/browser-use.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/browser-use.md",
+      "sourceSha256": "828c60dec80bdccb937751050788234e7a7d526bf1af48135ec056b3cfaed87f",
+      "owns": "exclusive named browser-use registration, provider choices, and per-Session browser ownership",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-EXTENSIONS",
+      "kind": "subsystem",
+      "id": "extensions",
+      "name": "Extensions",
+      "pinnedSource": "docs/subsystems/extensions.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/extensions.md",
+      "sourceSha256": "875263fe5a363c9bfc44b61e39c77ae9c0485390c70e8158ed3244b63a95baaa",
+      "owns": "versioned dynamic Cordis Plugins and Packages, Host/Client activation, approval, runtime inspection, and lifecycle teardown",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-FILESYSTEM",
+      "kind": "subsystem",
+      "id": "filesystem",
+      "name": "Filesystem",
+      "pinnedSource": "docs/subsystems/filesystem.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/filesystem.md",
+      "sourceSha256": "450117f6d9ed7859422b3fb418b12f510ceb3dce9b7b6d53a72acaa9b7aa2622",
+      "owns": "the filesystem seam: `FsTarget`, read/write/edit outcomes, observed-file state, `FsErrorCode`",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-LSP",
+      "kind": "subsystem",
+      "id": "lsp",
+      "name": "LSP navigation",
+      "pinnedSource": "docs/subsystems/lsp.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/lsp.md",
+      "sourceSha256": "4923ad2e32e38765d504422a08c4fad02418ed87cb8372c21f9de14dad9c403b",
+      "owns": "the LSP navigation seam: `LspQueryRequest`/`Result`, `LspProvider`/`Service`, four operations, `LspError`",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-SKILLS",
+      "kind": "subsystem",
+      "id": "skills",
+      "name": "Skills",
+      "pinnedSource": "docs/subsystems/skills.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/skills.md",
+      "sourceSha256": "24926d6acef4867192778b23879648e84b3ec4130987654e6b96db2d2e662f78",
+      "owns": "the skill service: discovery priority, `SkillSummary`/`SkillDefinition`, session-prefix catalog, model-facing `skill` loading",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-COMPACTION",
+      "kind": "subsystem",
+      "id": "compaction",
+      "name": "Compaction",
+      "pinnedSource": "docs/subsystems/compaction.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/compaction.md",
+      "sourceSha256": "609c4f537885d9de56c0495975d1505546f35ca282b1d8abfe98c61b49fd68f7",
+      "owns": "the compaction seam: the `compaction/*` session events, `CompactionResult`, the `CompactionEngine` interface",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-SUBAGENT",
+      "kind": "subsystem",
+      "id": "subagent",
+      "name": "Subagents",
+      "pinnedSource": "docs/subsystems/subagent.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/subagent.md",
+      "sourceSha256": "4cf9beb0b597726d3f062cc86eae96503c0e2b7e87fbe5b9cc52f30103042e80",
+      "owns": "the subagent seam: the named-provider registry, `SubagentStartRequest`/`Result`/`Run`, the start-time-vs-runtime capability split",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-VOICE_INPUT",
+      "kind": "subsystem",
+      "id": "voice-input",
+      "name": "Voice input",
+      "pinnedSource": "docs/subsystems/voice-input.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/voice-input.md",
+      "sourceSha256": "b35376df3615d33809f7fe5e675c44c8df82c5e1f0bddf6fe95c94018610fcbb",
+      "owns": "experimental named recognizers, transient audio and revision-guarded draft insertion",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-READ_ALOUD",
+      "kind": "subsystem",
+      "id": "read-aloud",
+      "name": "Read-aloud",
+      "pinnedSource": "docs/subsystems/read-aloud.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/read-aloud.md",
+      "sourceSha256": "869487400334528d7a44547e468d8a46199ce8a3ed6da499c8e6b884a2c2f591",
+      "owns": "experimental named synthesizers and segment-paced reading of assistant replies",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-TRANSLATION",
+      "kind": "subsystem",
+      "id": "translation",
+      "name": "Text translation",
+      "pinnedSource": "docs/subsystems/translation.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/translation.md",
+      "sourceSha256": "67d6ce2b6966c49eca7d5711073a4bd0cbcd5c413e5b859252892cf236d78f42",
+      "owns": "experimental anonymous text translation and explicit provider requests",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-AGENT_TEAM",
+      "kind": "subsystem",
+      "id": "agent-team",
+      "name": "Agent Teams",
+      "pinnedSource": "docs/subsystems/agent-team.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/agent-team.md",
+      "sourceSha256": "9a2c9b10d2b8a6c911941cdf6c1f149fdc288df8499e65fc967f5f5d75354530",
+      "owns": "Agent Teams: shared task DAG and task ownership for a subagent tree",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-LIVESHARE",
+      "kind": "subsystem",
+      "id": "liveshare",
+      "name": "LiveShare",
+      "pinnedSource": "docs/subsystems/liveshare.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/liveshare.md",
+      "sourceSha256": "bb3d813696328c350a1896c30cb3a9add363aa4af4d9d88ea00b3052d85fd95c",
+      "owns": "the opt-in LiveShare bundle: nested share modes, a fork's ceiling and durability, enforcement installation, and the constraint a shared Session's externally driven turns run under",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-CLAUDE_CODE_MODS",
+      "kind": "subsystem",
+      "id": "claude-code-mods",
+      "name": "Claude Code mods: compatibility",
+      "pinnedSource": "docs/subsystems/claude-code-mods.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/claude-code-mods.md",
+      "sourceSha256": "c13a592a9dc9ee1563ff25c7c575acefd4a9a5a560381fb05c03edebe4c9050a",
+      "owns": "Claude Code mods through the experimental bridge: every event, `$` member, chain rule, drawing feature, and example mod that differs from Claude Code",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-WEB",
+      "kind": "subsystem",
+      "id": "web",
+      "name": "Web Access",
+      "pinnedSource": "docs/subsystems/web.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/web.md",
+      "sourceSha256": "d2f14b1bcdb062506a66bcf2611db5c262ead521ddb081122a43d0ae5e221063",
+      "owns": "the web access seam: `WebSearchRequest`/`Result`, `WebFetchRequest`/`Result`, `WebFetchBody`, provider availability, `WebError`",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-SPILL",
+      "kind": "subsystem",
+      "id": "spill",
+      "name": "Spill Storage",
+      "pinnedSource": "docs/subsystems/spill.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/spill.md",
+      "sourceSha256": "030d0f5361283f39021105f065944ebf97310d780625708d3c2f5993a135142e",
+      "owns": "the spill storage seam: `SaveTextSpill`, `SpillOwner`/`SpillSource`, `SpillRef`, the branded `SpillLocator`",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-JOBS",
+      "kind": "subsystem",
+      "id": "jobs",
+      "name": "Background Job Runtime",
+      "pinnedSource": "docs/subsystems/jobs.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/jobs.md",
+      "sourceSha256": "47b6f8bdcebfc31d7ec414895ecd49ebac1809b53d1b7607e0f945af93598130",
+      "owns": "the background-job runtime: branded `JobId`s, the producer contract, consumer views, and `ctx.jobs` service behavior",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-PERMISSION_PRESETS",
+      "kind": "subsystem",
+      "id": "permission-presets",
+      "name": "Permission Presets",
+      "pinnedSource": "docs/subsystems/permission-presets.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/permission-presets.md",
+      "sourceSha256": "59fc82e9cccce5d6e6444378bc24f8b14f429b0b02bd092c0a467b666a0c727d",
+      "owns": "the permission-preset layer: `PresetSpec`/`PresetOption`, the derived `custom` state, the log-only `permission/preset` event",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-PLAN",
+      "kind": "subsystem",
+      "id": "plan",
+      "name": "Plan Mode",
+      "pinnedSource": "docs/subsystems/plan.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/plan.md",
+      "sourceSha256": "d5e43c86effee9da82ed4668721a9cc42d34d1df14f0f4c0a5a317224b73ac22",
+      "owns": "plan mode: the log-only `plan/mode` state, pending-selection flush, `PlanModeConfig`, the `exit_plan_mode` review arc",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-WEB_SERVER",
+      "kind": "subsystem",
+      "id": "web-server",
+      "name": "HTTP Server",
+      "pinnedSource": "docs/subsystems/web-server.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/web-server.md",
+      "sourceSha256": "3c85ddba719f903436820a1f59686e7c4d0724b7b4de1cb8e126b1d4171a88df",
+      "owns": "the HTTP carrier: `WebRouteKind`/`WebRoute`, match order, the claimable fallback seat, index taps",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-WEBHOOK",
+      "kind": "subsystem",
+      "id": "webhook",
+      "name": "Webhook runtime",
+      "pinnedSource": "docs/subsystems/webhook.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/webhook.md",
+      "sourceSha256": "b9aa487cc851ec95eb8ebfda96860d6f6a739d6bf42fd67d49f0723d94e22b54",
+      "owns": "authenticated provider deliveries, arbitrary programmatic rules, and fire-and-forget Workspace Session creation",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-STORAGE",
+      "kind": "subsystem",
+      "id": "storage",
+      "name": "Storage",
+      "pinnedSource": "docs/subsystems/storage.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/storage.md",
+      "sourceSha256": "baf12a69cb2cc9ff171ee1126909b9706bc1716e9afcfe9b347c3cc1b577ded2",
+      "owns": "the storage subsystem: the backend contract (`StorageBackend`), `StorageForms`, `DomainSpec`/`Domain`, `domain/changed`",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-WORKSPACE",
+      "kind": "subsystem",
+      "id": "workspace",
+      "name": "Workspaces",
+      "pinnedSource": "docs/subsystems/workspace.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/workspace.md",
+      "sourceSha256": "a33a81002b3876a0f47182716d836451fb8dde13e5f353638694142ad73b5b7e",
+      "owns": "the workspace registry: `Workspace`/`WorkspaceId`, registration and resolution, the session `cwd` relationship",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-WEB_CLIENT",
+      "kind": "subsystem",
+      "id": "web-client",
+      "name": "Web Client architecture",
+      "pinnedSource": "docs/subsystems/web-client.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/web-client.md",
+      "sourceSha256": "cd07cb9bae087914f6fde6c0b639027a752c14da9d9b7ea032241a50972c987f",
+      "owns": "the browser architecture: boot, Remote communication, paired Client models, UI adapters, Conversation assembly, Slots, and reconnect semantics",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-CLIENT_MODULES",
+      "kind": "subsystem",
+      "id": "client-modules",
+      "name": "Client Modules",
+      "pinnedSource": "docs/subsystems/client-modules.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/client-modules.md",
+      "sourceSha256": "5eee118b0c0616ddfdb13f81710c0e94feddac46e4a1c9dffa376e2fa72b3b22",
+      "owns": "the web plugin table: `dsh.client` declarations, `WebBootGraph` wire composition, the bundle route and index tap",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-SLOTS",
+      "kind": "subsystem",
+      "id": "slots",
+      "name": "Web Client Slots",
+      "pinnedSource": "docs/subsystems/slots.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/slots.md",
+      "sourceSha256": "85dc2c92086b1ed60fab90d162cd066287cdcabc8612c186527397baa05fa2c1",
+      "owns": "typed Web UI composition: declaration ownership, cardinality and scope, framework and feature injection, props derivation, and the shipped hierarchy",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-CLIENT_RESOURCES",
+      "kind": "subsystem",
+      "id": "client-resources",
+      "name": "Client Resources",
+      "pinnedSource": "docs/subsystems/client-resources.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/client-resources.md",
+      "sourceSha256": "10a283b26356cddf1f85d72560bb7379b79d0270a04cad43cfaef83894e791e5",
+      "owns": "the client resource model: `dsh-resource://<type>/…` addresses, protocol providers and `ResourceProtocolMap`, the `useResource` global hook and its states, pins and release",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-SIDEBAR_RIGHT",
+      "kind": "subsystem",
+      "id": "sidebar-right",
+      "name": "Right Sidebar",
+      "pinnedSource": "docs/subsystems/sidebar-right.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/sidebar-right.md",
+      "sourceSha256": "4247318e0047a9e67ff38bf3c314a5fb123017fa2607583bbb8b46d690ec9c7b",
+      "owns": "the right Sidebar: resource and navigation addresses, tab-type registration and routing, the `ctx.sidebarRight` navigation service, the pane-tab slots and owner props, the resource model, and the Workspace Files service",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-CONVERSATION",
+      "kind": "subsystem",
+      "id": "conversation",
+      "name": "Conversation assembly",
+      "pinnedSource": "docs/subsystems/conversation.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/conversation.md",
+      "sourceSha256": "cdbf001d4e8be6c6eda9c2adc791233cdf7f125a7769495f141319d178bb909d",
+      "owns": "target-neutral Session-event assembly: Context identity, Location data, replay paths, view builders, and target-owned render nodes",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-SESSION_PROJECTION",
+      "kind": "subsystem",
+      "id": "session-projection",
+      "name": "Session Projections",
+      "pinnedSource": "docs/subsystems/session-projection.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/session-projection.md",
+      "sourceSha256": "620c607b9f19615bb2801ec3dec88bf64a9c958c4949e582647be6abe32324bb",
+      "owns": "the projection seam: `SessionProjectionMap`, the pure `ProjectionDefinition` unit, `ProjectionSnapshot`'s consistent cut, the change feed",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-SESSION_TELEMETRY",
+      "kind": "subsystem",
+      "id": "session-telemetry",
+      "name": "SessionTelemetryBackend",
+      "pinnedSource": "docs/subsystems/session-telemetry.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/session-telemetry.md",
+      "sourceSha256": "455dc79903517067ee2bc0a8cf5689fa8fa400fb7bd8cbd204224ff539ac5a16",
+      "owns": "the outbound session-reporting capability seam: `SessionTelemetryRecord`/`SessionTelemetrySeverity`, the `SessionTelemetrySink` contract, and the `session-telemetry/record` redact waterfall",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-OTEL",
+      "kind": "subsystem",
+      "id": "otel",
+      "name": "OTel reporting",
+      "pinnedSource": "docs/subsystems/otel.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/otel.md",
+      "sourceSha256": "129244f44e85bdf571ba353b3b199a757a9e7cf960d9a57484760a8e26c9bc8e",
+      "owns": "Shared ordinary-event and Session-log OTLP channels",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-PRODUCT_TELEMETRY",
+      "kind": "subsystem",
+      "id": "product-telemetry",
+      "name": "Product telemetry",
+      "pinnedSource": "docs/subsystems/product-telemetry.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/product-telemetry.md",
+      "sourceSha256": "d2d37fd56c1b8af25bcb6e30edf054c752518aba864f7a6c44de048ee4f374a3",
+      "owns": "Explicit product analytics submission and OTLP/HTTP transport",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    },
+    {
+      "runbookId": "RB-DSH-SUB-SHARED_TEXTURE",
+      "kind": "subsystem",
+      "id": "shared-texture",
+      "name": "Shared textures",
+      "pinnedSource": "docs/subsystems/shared-texture.md",
+      "pinnedUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/shared-texture.md",
+      "sourceSha256": "359695a07802db166a5ec9d7658c907d937e7dc9c403a93a3f8e6d7ae383d2c0",
+      "owns": "Abstract Host shared-texture service, Client bridge plugin, and renderer bridge types",
+      "requiredRuleIds": [
+        "G.1",
+        "G.3"
+      ],
+      "requiredRuleCount": 2,
+      "status": "required-not-yet-authored",
+      "requiredSections": "Required runbook sections: (1) scope and applicability at the pinned commit; (2) normative sources with commit-pinned URLs (the subsystem page + every cited core rule ID); (3) the data structures/services/events the subsystem moves and the seams it exposes; (4) how to code against it safely, with the applicable core-guideline rules cited by ID and reason (G.1 format); (5) integration procedure and required checks/gates; (6) failure/recovery and deviation record; (7) limits. The subsystem page is the reference for vocabulary and wiring; core rules govern how the code is written."
+    }
+  ],
+  "flowgateReferenceRunbook": {
+    "title": "FlowGate Setup Runbook — DSH contract-aligned",
+    "ownerProvided": true,
+    "sourceFile": "owner-provided-flowgate-setup-runbook.md",
+    "sourceSha256": "b73ac73f98e41e7e1f8ea4812cc481c44be4991ac0ecd0159e3ddf5db8fb74f3",
+    "noteOnVerbatim": "The complete owner-provided FlowGate Setup Runbook text (Scope/normative sources, RB-0..RB-8, Reference pins) is transcribed in sourceFile. The received chat message displayed code-block language labels (text/bash) as bare lines; fenced code blocks were restored around those blocks. Prose, steps, sources and pins are otherwise as supplied. This object carries the step index and the author-derived mapping only.",
+    "referencePins": [
+      "docs/core-guidelines/README.md",
+      "docs/core-guidelines/general.md",
+      "docs/subsystems/README.md",
+      "docs/subsystems/boot.md",
+      "docs/subsystems/scope.md",
+      "docs/subsystems/settings.md",
+      "docs/subsystems/credentials.md",
+      "docs/subsystems/commands.md",
+      "docs/subsystems/persistence.md"
+    ],
+    "steps": [
+      "RB-0 Pin the normative sources",
+      "RB-1 Create the isolated profile",
+      "RB-2 Install FlowGate into that profile",
+      "RB-3 Verify composition and registration",
+      "RB-4 Start the isolated host",
+      "RB-5 Initialize the project through an authorized seam",
+      "RB-6 Configure settings and credentials correctly",
+      "RB-7 Recovery and safe mode",
+      "RB-8 Record deviations with a rule ID"
+    ],
+    "mappedToPinnedSources": {
+      "RB-0": [
+        "docs/core-guidelines/README.md",
+        "docs/core-guidelines/general.md G.1 (rule format: reason/enforcement)",
+        "docs/subsystems/README.md"
+      ],
+      "RB-1": [
+        "docs/subsystems/boot.md"
+      ],
+      "RB-2": [
+        "docs/subsystems/boot.md"
+      ],
+      "RB-3": [
+        "docs/subsystems/scope.md",
+        "docs/subsystems/boot.md"
+      ],
+      "RB-4": [
+        "docs/subsystems/boot.md"
+      ],
+      "RB-5": [
+        "docs/subsystems/commands.md",
+        "docs/subsystems/approval.md",
+        "docs/core-guidelines/general.md G.2"
+      ],
+      "RB-6": [
+        "docs/subsystems/credentials.md",
+        "docs/subsystems/settings.md"
+      ],
+      "RB-7": [
+        "docs/subsystems/persistence.md",
+        "docs/subsystems/boot.md"
+      ],
+      "RB-8": [
+        "docs/core-guidelines/general.md G.1",
+        "G.3"
+      ]
+    },
+    "note": "The owner-provided reference runbook's Reference pins list has 9 files: core-guidelines README and general.md, the subsystems README, boot, scope, settings, credentials, commands and persistence. Its RB-5 also cites docs/subsystems/approval.md, which is not in that list but is present in the 73-row catalog (row 31, README line 39). The reference pins list is a minimum, not the full subsystem set."
+  },
+  "limits": [
+    "78 runbooks are REQUIRED and indexed here, but none is authored in this slice; status is required-not-yet-authored for each.",
+    "requiredRuleIds G.1/G.3 for subsystem runbooks are the minimum formatting/gate rules; a subsystem runbook must add every core rule the subsystem actually touches.",
+    "The pinned commit is upstream master at pin time; a different integration commit requires re-pinning and re-validation."
+  ]
+}

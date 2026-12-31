@@ -1,0 +1,23 @@
+{
+  "schema": "aios.workspace-relocation/1",
+  "movedAt": "2026-12-31T13:07:29.871Z",
+  "oldPath": "C:/Users/jason/.dsh/profiles/desktop/aios-profiles/usr_8f9d670ab08e088a",
+  "newPath": "C:\\Apps\\ai-os-desktop-2027\\.agents\\worktrees\\usr_8f9d670ab08e088a",
+  "oldPathExists": false,
+  "newPathExists": true,
+  "newPathFileCount": 172,
+  "workspaceId": "2e016fcb-90e5-4a92-9a3e-9b5cffce76d7",
+  "workspaceRowEnvironmentPath": "C:\\Apps\\ai-os-desktop-2027\\.agents\\worktrees\\usr_8f9d670ab08e088a",
+  "profileAccountWorkspacePath": "C:\\Apps\\ai-os-desktop-2027\\.agents\\worktrees\\usr_8f9d670ab08e088a",
+  "poolGitignore": "*\n",
+  "rootGitignoreRule": ".agents/worktrees/",
+  "dshHome": "C:/Users/jason/.dsh",
+  "backups": {
+    "workspaceJson": "~/.dsh/backups/worktree-skills-fix-2026-12-31/workspace.json",
+    "aiosProfilesJson": "~/.dsh/backups/worktree-skills-fix-2026-12-31/aios_profiles.json"
+  },
+  "storagesSha256After": {
+    "workspaceJson": "15ad6be760d30afd0d787a5fca25e27796a85312b59e180275a15b836f1b3153",
+    "aiosProfilesJson": "7b038929b7a826ebb94cbdd06af9babee1ed696c616927406f0ece31a7b0feef"
+  }
+}

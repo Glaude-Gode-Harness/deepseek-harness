@@ -6,6 +6,7 @@ import {
   resolveActingPrincipal,
 } from '../index.js'
 import { applyContainerChange, initialContainersDocument } from '../lib/containers.js'
+import { createValidatedContainer } from './helpers/container-pins.mjs'
 
 const NOW = '2026-12-30T16:00:00.000Z'
 const admin = { id: 'usr_admin0001', role: 'admin', groupRoles: [], groupIds: [] }
@@ -29,7 +30,7 @@ function profileRuntime(account, memberships = []) {
 }
 
 function buildDoc(input = {}, actor = admin, base = initialContainersDocument()) {
-  return applyContainerChange(base, Object.assign({
+  return createValidatedContainer(base, Object.assign({
     action: 'create', name: 'Guarded', connections: ['watchdog'], attachSessionId: 'sess-guard',
   }, input), context(actor)).document
 }

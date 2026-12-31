@@ -1,0 +1,284 @@
+{
+  "schema": "aios.profile-structure/1",
+  "generatedAt": "2026-12-31T11:23:05.085Z",
+  "homeLabel": "~/.dsh",
+  "profileName": "aios-base",
+  "workspaceRoot": "<workspace>",
+  "policy": {
+    "expectIsolatedFromDailyHome": true,
+    "allowedWorkspacePaths": [
+      "<workspace>"
+    ],
+    "note": "A new profile launched for the bundle should not inherit the daily home workspaces/sessions/credentials. Only the repository workspace is expected to be owned by this profile."
+  },
+  "observed": {
+    "home": {
+      "homeLabel": "~/.dsh",
+      "topLevel": {
+        "directories": [
+          "acl-recovery",
+          "aios",
+          "attachments",
+          "cache",
+          "dependency-hygiene",
+          "dsh-runtimes",
+          "llm-deepseek",
+          "logs",
+          "office-kit",
+          "profiles",
+          "project-office",
+          "sessions",
+          "speech-to-text",
+          "storages"
+        ],
+        "otherFiles": [
+          "AGENTS.md"
+        ],
+        "redactedFileCount": 5,
+        "anonymousUserIdPresent": true
+      },
+      "profileNames": [
+        "aios-base",
+        "desktop",
+        "flowgate-dev",
+        "flowgate-dogfood",
+        "headless",
+        "m3a6-clean",
+        "mcp-test",
+        "plugincompiler",
+        "web"
+      ],
+      "workspaceRegistry": {
+        "present": true,
+        "defaultWorkspaceId": "6e038eaf-0d2b-41e6-b2a0-d99c663247ed",
+        "workspaceCount": 17,
+        "defaultWorkspaceFound": false
+      }
+    },
+    "profile": {
+      "root": "~/profiles/aios-base",
+      "entries": [
+        {
+          "path": ".plugin-manager",
+          "kind": "dir",
+          "children": [
+            "logs"
+          ]
+        },
+        {
+          "path": "cordis.patch.yml",
+          "kind": "file",
+          "bytes": 217,
+          "sha256": "ef189a8c27db6d63930aa3046a3040482e952eafcb7487c644d508e8d461f027"
+        },
+        {
+          "path": "cordis.yml",
+          "kind": "file",
+          "bytes": 223,
+          "sha256": "c300dcf2ebc5f02062d6591268d29d3db6fe45e0cb138f5467276fe2ba06076e"
+        },
+        {
+          "path": "node_modules",
+          "kind": "dir",
+          "note": "dependency links recorded separately"
+        },
+        {
+          "path": "package.json",
+          "kind": "file",
+          "bytes": 330,
+          "sha256": "5b31956764eb88f7de4b5bce108c6c4d6c7f734071447eb8e153376a42906262"
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "kind": "file",
+          "bytes": 282,
+          "sha256": "5c72873c4633064b0756fee6c52d5a8e1a3d920c9737ddf328d197203e7d0c2b"
+        },
+        {
+          "path": "pnpm-workspace.yaml",
+          "kind": "file",
+          "bytes": 61,
+          "sha256": "ae7c5b68e2f157528e62885804e69e88583897b775e03c86fcbe52feaf498aba"
+        }
+      ],
+      "nodeModulesLinks": [
+        {
+          "name": "@local/dsh-aios-desktop-native",
+          "target": "<workspace>"
+        }
+      ],
+      "manifest": {
+        "name": "dsh-profile-aios-base",
+        "private": true,
+        "bundles": [
+          "@deepseek-ai/dsh-base",
+          "@deepseek-ai/dsh-web-app",
+          "@local/dsh-aios-desktop-native"
+        ],
+        "dependencies": [
+          {
+            "name": "@local/dsh-aios-desktop-native",
+            "kind": "link",
+            "target": "<workspace>"
+          }
+        ]
+      }
+    },
+    "bundles": [
+      {
+        "name": "@local/dsh-aios-desktop-native",
+        "installed": true,
+        "resolvedTo": "<workspace>",
+        "packageName": "@local/dsh-aios-desktop-native",
+        "version": "0.1.0",
+        "enginesDsh": ">=0.4.0-rc.1 <0.5.0-0",
+        "bundlePatch": [
+          "./cordis.patch.yml"
+        ],
+        "bundlePatchPresent": true,
+        "entryFiles": [
+          "index.js",
+          "client.js"
+        ]
+      }
+    ],
+    "workspaces": [
+      {
+        "id": "9d324df6-9a64-486a-95a1-e220699c5db8",
+        "title": "Apps",
+        "pathRole": "<parent-of-workspace>",
+        "pathBasename": "Apps",
+        "sessions": 13,
+        "createdAt": "2026-12-08T23:02:21.949Z"
+      },
+      {
+        "id": "80c7fb36-cdb7-4a97-8760-fb69df547b29",
+        "title": "ai-os-desktop-2027",
+        "pathRole": "<workspace>",
+        "pathBasename": "ai-os-desktop-2027",
+        "sessions": 11,
+        "createdAt": "2026-12-28T06:42:44.008Z"
+      },
+      {
+        "id": "2e016fcb-90e5-4a92-9a3e-9b5cffce76d7",
+        "title": "AI OS Profile — David Trindade",
+        "pathRole": "~/profiles/desktop/aios-profiles/usr_8f9d670ab08e088a",
+        "pathBasename": "usr_8f9d670ab08e088a",
+        "sessions": 5,
+        "createdAt": "2026-12-28T22:19:19.044Z"
+      },
+      {
+        "id": "2153dede-4020-4f86-94a1-45157805afc5",
+        "title": "ai-os-bundle",
+        "pathRole": "external:ai-os-bundle",
+        "pathBasename": "ai-os-bundle",
+        "sessions": 3,
+        "createdAt": "2026-12-27T21:17:00.764Z"
+      },
+      {
+        "id": "ceed8602-47ab-411d-8d6b-293679e28d98",
+        "title": "AI-OS-CLOUDFLARE",
+        "pathRole": "external:AI-OS-CLOUDFLARE",
+        "pathBasename": "AI-OS-CLOUDFLARE",
+        "sessions": 5,
+        "createdAt": "2026-12-24T12:53:04.922Z"
+      },
+      {
+        "id": "b569361d-5243-4cd4-985b-2f35a9f14bdd",
+        "title": "AI-OS-RESEARCH",
+        "pathRole": "external:AI-OS-RESEARCH",
+        "pathBasename": "AI-OS-RESEARCH",
+        "sessions": 2,
+        "createdAt": "2026-12-21T06:18:49.221Z"
+      },
+      {
+        "id": "46d778e1-dc06-43ce-b7e5-2639d9bca28d",
+        "title": "AI-OS-SHELL",
+        "pathRole": "external:AI-OS-SHELL",
+        "pathBasename": "AI-OS-SHELL",
+        "sessions": 1,
+        "createdAt": "2026-12-16T10:26:28.745Z"
+      },
+      {
+        "id": "91bab326-f051-4d2d-a1ab-c70ec5a1ed78",
+        "title": "Automations",
+        "pathRole": "external:Automations",
+        "pathBasename": "Automations",
+        "sessions": 3,
+        "createdAt": "2026-12-14T03:18:01.893Z"
+      },
+      {
+        "id": "a2de3f78-447b-4856-bae7-d2fe1d9f2890",
+        "title": "glaude-gode-v2",
+        "pathRole": "external:glaude-gode-v2",
+        "pathBasename": "glaude-gode-v2",
+        "sessions": 29,
+        "createdAt": "2026-12-07T20:14:41.076Z"
+      },
+      {
+        "id": "4d010c9b-2970-4bae-8307-0d4bc9dd9351",
+        "title": "Harness Plugins",
+        "pathRole": "external:Harness Plugins",
+        "pathBasename": "Harness Plugins",
+        "sessions": 10,
+        "createdAt": "2026-12-10T03:30:54.061Z"
+      },
+      {
+        "id": "f84bf6aa-b331-49e3-ab57-477c75bb703b",
+        "title": "HETI-Bank-Real-Estate-Agent-Intelligence-and-Marketing",
+        "pathRole": "external:HETI-Bank-Real-Estate-Agent-Intelligence-and-Marketing",
+        "pathBasename": "HETI-Bank-Real-Estate-Agent-Intelligence-and-Marketing",
+        "sessions": 2,
+        "createdAt": "2026-12-10T06:47:01.253Z"
+      },
+      {
+        "id": "407566a6-6aeb-4879-aeaa-77fe0935c21a",
+        "title": "mlsplugin.pro",
+        "pathRole": "external:mlsplugin.pro",
+        "pathBasename": "mlsplugin.pro",
+        "sessions": 1,
+        "createdAt": "2026-12-10T01:15:09.136Z"
+      },
+      {
+        "id": "7a16c743-ca8c-4de9-bb83-cb1e2220e207",
+        "title": "PGM",
+        "pathRole": "external:PGM",
+        "pathBasename": "PGM",
+        "sessions": 2,
+        "createdAt": "2026-12-14T05:15:15.116Z"
+      },
+      {
+        "id": "768d09e9-d727-44bf-b4a7-15b52bc640da",
+        "title": "Platform Economics",
+        "pathRole": "external:Platform Economics",
+        "pathBasename": "Platform Economics",
+        "sessions": 6,
+        "createdAt": "2026-12-09T12:24:16.496Z"
+      },
+      {
+        "id": "f787c171-342c-4ea9-936d-84cea811902d",
+        "title": "relay",
+        "pathRole": "external:relay",
+        "pathBasename": "relay",
+        "sessions": 7,
+        "createdAt": "2026-12-11T04:46:25.675Z"
+      },
+      {
+        "id": "b460ab86-a3fc-4002-b302-158730c5c7a7",
+        "title": "REPO RESEARCH NODE",
+        "pathRole": "external:REPO RESEARCH NODE",
+        "pathBasename": "REPO RESEARCH NODE",
+        "sessions": 1,
+        "createdAt": "2026-12-24T07:06:20.506Z"
+      },
+      {
+        "id": "c383def7-ceca-477f-9793-4739035f97fe",
+        "title": "WatchDogAdmin",
+        "pathRole": "external:WatchDogAdmin",
+        "pathBasename": "WatchDogAdmin",
+        "sessions": 25,
+        "createdAt": "2026-12-16T20:34:11.970Z"
+      }
+    ]
+  }
+}

@@ -1459,7 +1459,7 @@ assert.equal(profileView.workspaceId, null, 'a new profile has no conversation w
 // The profile workspace root is host/config-dependent, so the fixture uses a relative
 // path and asserts only on the preserved workspace id and account-named suffix.
 const workspaceProfile = validateProfileAccountEntry(Object.assign({}, completedProfile, {
-  workspaceId: 'ws-abcdef12', workspacePath: path.join('profiles', 'desktop', 'aios-profiles', 'usr_abcdef12'),
+    workspaceId: 'ws-abcdef12', workspacePath: path.join('.agents', 'worktrees', 'usr_abcdef12'),
 }))
 assert.equal(workspaceProfile.workspaceId, 'ws-abcdef12')
 assert.equal(publicProfileAccount(workspaceProfile).workspaceId, 'ws-abcdef12')
@@ -1481,7 +1481,8 @@ for (const action of ['send_otp', 'verify_otp', 'activate_profile', 'update_prof
 }
 assert.ok(host.includes('runtime.ensureWorkspace = () =>'), 'Host must expose the profile workspace action')
 assert.ok(host.includes("ctx.inject(['workspaceRegistry']"), 'Host must attach the DSH workspace registry')
-assert.ok(host.includes("PROFILE_WORKSPACE_DIRNAME = 'aios-profiles'"), 'profile workspaces must live under their own directory')
+  assert.ok(host.includes("PROFILE_WORKSPACE_DIRNAME = '.agents/worktrees'"), 'profile workspaces must live in the DSH worktree pool')
+  assert.ok(host.includes("join(REPO_ROOT, '.agents', 'worktrees')"), 'profile workspaces must live under the repository worktree pool, not ~/.dsh')
 assert.ok(host.includes("join(runtime.workspaceRoot, active.id)"), 'profile workspace path must be derived from the account id')
 assert.ok(host.includes("registry.resolveByPath(workspacePath)"), 'ensure_workspace must resolve an existing workspace by path')
 const profilesSource = read('lib/profiles.js')
