@@ -1,7 +1,7 @@
 {
   "schema": "aios.evidence-acknowledgements/1",
   "planId": "aios-plugin-distribution",
-  "recordedAt": "2026-12-31T08:36:32.907Z",
+  "recordedAt": "2026-12-31T09:03:30.458Z",
   "policy": "Changed files since design.baseCommit that are not declared in design.fileStructure must be acknowledged here. Only review/audit evidence under the review-evidence roots may be acknowledged as evidence. Owner-facing governance artifacts under docs/updates/ and docs/decisions/ are NOT evidence-only: they must be acknowledged with kind \"governance-artifact\", and each must be an owner-approved decision or be covered by the latest completed-work review pass. Code, tests, specs, plans, scripts, package/config and docs outside those roots must be declared in design.fileStructure instead of being acknowledged here.",
   "allowedEvidenceRoots": [
     ".review/",
@@ -847,6 +847,76 @@
       "action": "create",
       "reason": "Completed-work gate record merged from the four round-3 returns at d4bf299: decision pass, 45 checks, 41 pass, 0 fail, 4 needs_policy_legal_verification, 0 blocking; sha256 ffef6cb6215513b9d2bfce79aeb16f4e45d344d455f9e5dd867ad36de6bd9f50.",
       "acknowledgedIn": "T-866; review-ledger seq 7"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-ui-fork-merge-plan-2026-12-31.md",
+      "action": "create",
+      "reason": "Owner-facing merge plan: merge AI OS into the forked DeepSeek UI repo (base/pin recommendation, fork-only packages/aios layout, DSH component reuse via slots, super/child containers, base+scaffold, Will Run + Just Kidding samples, pipeline parity, phases, D-UI decisions).",
+      "acknowledgedIn": "G-210/T-887; T-889/T-885/T-890; K-806/K-807; docs/audits/aios-dsh-ui-fork-merge-plan-2026-12-31.md"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-ui-fork-merge-2026-12-31/01-dsh-shell-components.md",
+      "action": "create",
+      "reason": "DSH shell/UI component library extraction at pin a27af8b2 and fork c66d095 plus pin-to-fork delta summary (dsh-ui-inventory + dsh-fork-diff evidence).",
+      "acknowledgedIn": "G-210/T-887; T-889/T-885/T-890; K-806/K-807; docs/audits/aios-dsh-ui-fork-merge-plan-2026-12-31.md"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-ui-fork-merge-2026-12-31/02-aios-current-ui.md",
+      "action": "create",
+      "reason": "Current AI OS UI capability inventory and 33-row feature map to DSH components (13 built-in apps + starter-app; duplicates, unique capabilities, risks).",
+      "acknowledgedIn": "G-210/T-887; T-889/T-885/T-890; K-806/K-807; docs/audits/aios-dsh-ui-fork-merge-plan-2026-12-31.md"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-ui-fork-merge-2026-12-31/03-diff-and-merge-plan.md",
+      "action": "create",
+      "reason": "Detailed component diff and merge plan: DSH shell/UI library, pin-to-fork delta, AI OS duplicates, fork layout, super-container manager already in UI, sample child containers, phases and risks.",
+      "acknowledgedIn": "G-210/T-887; T-889/T-885/T-890; K-806/K-807; docs/audits/aios-dsh-ui-fork-merge-plan-2026-12-31.md"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-ui-fork-merge-2026-12-31/04-sample-apps-container-fit.md",
+      "action": "create",
+      "reason": "Will Run and Just Kidding v10 as the first two child-container samples/templates (games + learning): stacks, tests, learning layers, artifact delta, plan consequences.",
+      "acknowledgedIn": "G-210/T-887; T-889/T-885/T-890; K-806/K-807; docs/audits/aios-dsh-ui-fork-merge-plan-2026-12-31.md"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-ui-fork-merge-2026-12-31/05-super-container-manager-existing-ui.md",
+      "action": "create",
+      "reason": "Verified owner clarification: Virtual desktops view + window manager is already the super-container manager; what exists, what is missing, how to extend it.",
+      "acknowledgedIn": "G-210/T-887; T-889/T-885/T-890; K-806/K-807; docs/audits/aios-dsh-ui-fork-merge-plan-2026-12-31.md"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-ui-fork-merge-2026-12-31/aios-current-ui-capabilities.json",
+      "action": "create",
+      "reason": "Machine-readable AI OS current UI inventory: 26 surfaces, 15 subsystems, 13 native-reuse rows, 33 feature rows, 15 duplicate candidates, 12 unique capabilities, 5 risks, 11 merge implications, 7 drift items, 9 unverified.",
+      "acknowledgedIn": "G-210/T-887; T-889/T-885/T-890; K-806/K-807; docs/audits/aios-dsh-ui-fork-merge-plan-2026-12-31.md"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-ui-fork-merge-2026-12-31/dsh-fork-diff.json",
+      "action": "create",
+      "reason": "Pin a27af8b2 to fork c66d095 UI diff: 453 added / 7 removed / 946 changed files, package/slot/api catalog deltas, 23 notable changes.",
+      "acknowledgedIn": "G-210/T-887; T-889/T-885/T-890; K-806/K-807; docs/audits/aios-dsh-ui-fork-merge-plan-2026-12-31.md"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-ui-fork-merge-2026-12-31/dsh-ui-inventory.json",
+      "action": "create",
+      "reason": "Machine-readable DSH shell/UI component inventory: 84 client packages, 6 apps, 7 bundles, 6 extensions, 12 host packages, 163 slots, design system, web shell composition.",
+      "acknowledgedIn": "G-210/T-887; T-889/T-885/T-890; K-806/K-807; docs/audits/aios-dsh-ui-fork-merge-plan-2026-12-31.md"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-ui-fork-merge-2026-12-31/sample-apps-inventory.json",
+      "action": "create",
+      "reason": "Machine-readable samples inventory for Will Run and Just Kidding v10: files, stack, games, learning layer, tests (20/20; 103/103), container fit and artifact delta.",
+      "acknowledgedIn": "G-210/T-887; T-889/T-885/T-890; K-806/K-807; docs/audits/aios-dsh-ui-fork-merge-plan-2026-12-31.md"
     }
   ],
   "governanceArtifactRoots": [

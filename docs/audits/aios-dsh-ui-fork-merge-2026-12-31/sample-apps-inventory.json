@@ -1,0 +1,197 @@
+{
+  "schema": "aios.sample-apps-container-fit/1",
+  "audit": "aios-dsh-ui-fork-merge-2026-12-31",
+  "task": "T-887",
+  "goal": "G-210",
+  "generated_at_utc": "2026-12-31T09:05:00Z",
+  "status": "Read-only evidence. Owner named these two apps as the first sample apps that can be put in a container. Not an owner decision, not an authorization to modify either app or the fork.",
+  "owner_direction": "We already have 2 sample apps that can be put in a container. This example combined 2 games in one. The other is on our desktop. 'Will Run' and its incorporated into this. We built the game and added an educational learning experience to it.",
+  "method": {
+    "just_kidding": "Archive `<downloads>/Just-Kidding-v10-Source.zip` inspected with System.IO.Compression.ZipFile (read-only) and extracted to a scratch directory outside the repository; `node --test tests/*.cjs` run from the extracted `Just-Kidding/` directory; archive untouched.",
+    "will_run": "Existing example plugin at `<workspace>/examples/will-run` inspected from source; `node --test test/game-core.test.mjs test/plugin.test.mjs` run from the plugin directory; live installed/enabled state taken from the T-861 package breakdown and the example README (not re-probed)."
+  },
+  "samples": [
+    {
+      "id": "just-kidding",
+      "name": "Just Kidding v10",
+      "version": "v10 (archive name Just-Kidding-v10-Source)",
+      "kind": "static multi-page browser game bundle (two games in one) with a developer-edition learning guide",
+      "source_archive": {
+        "path_placeholder": "<downloads>/Just-Kidding-v10-Source.zip",
+        "zip_bytes": 19504132,
+        "entries": 77,
+        "uncompressed_bytes": 22678174,
+        "uncompressed_mib": 21.63,
+        "top_level": "Just-Kidding/"
+      },
+      "files": {
+        "total": 77,
+        "total_bytes": 22678174,
+        "groups": {
+          "dist": { "files": 47, "bytes": 21361075 },
+          "src": { "files": 11, "bytes": 1181130 },
+          "scripts": { "files": 5, "bytes": 23545 },
+          "tests": { "files": 11, "bytes": 99483 },
+          "root": { "files": 3, "bytes": 12941 }
+        }
+      },
+      "stack": {
+        "runtime": "static HTML/CSS/vanilla JS served at site root from dist/; no server process, no framework build step at runtime",
+        "engines": ["browser DOM", "WebGL via bundled three.js (dist/jump-zone/three.js, 670990 B)", "localStorage", "audio (mp3 via WebAudio/HTML)", "webfonts (body.ttf, bold.ttf, display.ttf with licence txt files)"],
+        "build_tooling": "Python 3 scripts (build-game.py, build-shop.py, build-ride.py, round_mode.py) + Node pack-assets.cjs; optional FFmpeg/libwebp asset cache; original PNGs kept as fallback",
+        "entry_points": ["dist/index.html (game picker)", "dist/rider-lobby.html (rider lobby)", "dist/paperboy.html (Paperboy Las Vegas)", "dist/jump-zone/index.html (Jump Zone)", "START-HERE.html (developer-edition learning guide)"]
+      },
+      "games": [
+        {
+          "id": "paperboy-las-vegas",
+          "name": "Paperboy Las Vegas",
+          "route": "dist/paperboy.html + dist/rider-lobby.html",
+          "loop": "30-second active-play timed ride on a bike; hold/feather throttle for 60-70 degree wheelie; paper throws at signs/mailboxes; dirt ramps at 78 m and 252 m; four air tricks (+10 coins, up to 20 coins/run); banked ride cash; loop-out at 102 degrees; crossing pets adapt to speed",
+          "content": "Four riders (Keanu, Drew, David, Khaleesi), Pink Petal bike, 3D lobby with drag-to-turn, purchased pets/emotes, item shop (12,450 demo credits; 54T sprocket +8% lift; 72V battery +15% acceleration and +25% speed cap; other accessories previews), local City League leaderboard preview"
+        },
+        {
+          "id": "jump-zone",
+          "name": "Jump Zone",
+          "route": "dist/jump-zone/index.html",
+          "loop": "3D first-person/character backflip jump: charge meter (hold Space), release to jump, tap B once per backflip while upright; landing rules; Keanu character/rig; 5.50 m peak, about 2.36 s full jump at gravity 7.9",
+          "content": "three.js scene, physics.js, jumper.js, arena.js, surface.js, sound.js, zone.css, 16 KB zone.js; touch/keyboard controls; included in the 'combined 2 games in one' picker"
+        }
+      ],
+      "educational_layer": {
+        "artifact": "START-HERE.html (8201 B), plain-language developer edition: 'Keanu's first game mod', 'Just Kidding Developer edition v10'",
+        "model": "guided experiment + code-reading worksheet: change gravity 7.9 -> 3.95 in dist/jump-zone/physics.js and compare height and air time (5.50 m / about 3.34 s at half gravity vs 2.36 s); change jumper.js colour 0x23212d -> 0x00cfff; inspect KeyB in zone.js; rider hat fit in riders.js/css; cat price in shop-model.js; ramp positions [78,252] and j.coins+=10 in src; the touch-to-action path in src/thumb-controls.js; rebuild commands; serve locally with python -m http.server 8742 --bind 127.0.0.1 --directory dist",
+        "progress_persistence": "none found: static guide, no account or saved learning state",
+        "note": "The lesson is a developer-edition HTML guide, not a tracked course. Tracked learning state would be an AIOS extension if the container makes it a governed learning template."
+      },
+      "state_and_data": {
+        "browser_storage": ["shop inventory/favorites/equipped items (localStorage, key family will-run-shop-v1 / legacy Will Run keys)"],
+        "local_leaderboard": "dist/leaderboard.js preview; no online rankings or payments",
+        "accounts": "none",
+        "network_required": false,
+        "credentials": "none",
+        "external_urls_in_non_vendor_files": ["http://127.0.0.1:8742/ (local dev guide only)", "https://will-run-item-shop-purl.jason12474.chatgpt.site/ (historical shop reference in source/comment)", "w3.org SVG namespace", "arcade.test and shop.example (tests only)"]
+      },
+      "tests": {
+        "command": "node --test tests/*.cjs",
+        "files": 11,
+        "tests": 103,
+        "pass": 103,
+        "fail": 0,
+        "skipped": 0,
+        "duration_ms": 1472.7,
+        "verified": true,
+        "runner": "Node v24.6.0 on the extracted scratch copy"
+      },
+      "licensing_and_provenance": {
+        "fonts": "body-font-license.txt and display-font-license.txt included in dist/assets",
+        "audio": "original-menu-music.mp3 included; provenance stated only as original in README",
+        "three_js": "dist/jump-zone/three.js bundled (version string to be confirmed during containerisation)",
+        "lineage": "src/game-adapter.js is titled 'Will Run Garage Ride adapter' and state keys use will-run names: the app is derived from the Will Run codebase (family edition).",
+        "owner_decision": "confirm licence/attribution for art, fonts, audio and three.js before publishing as a platform template"
+      },
+      "container_fit": {
+        "parent": "AI OS Desktop super container",
+        "container_type": "child",
+        "domain": "games + learning",
+        "candidate_template": "learning-game-static (derived from this app and Will Run)",
+        "base_and_scaffold_share": ["desktop shell + app registry tile", "Player Mode / game-first stage and chat overlay", "static route hosting under a per-app prefix", "browser-local storage allowance", "theme/tokens bridge", "tests runner + evidence + gates"],
+        "template_provides": ["dist/ static game payload (two games + picker + lobby + shop)", "src/ + scripts/ rebuild pipeline", "tests/ (103 passing)", "START-HERE.html learning guide", "asset manifest + licence files", "container artifact manifest"],
+        "required_capabilities": ["static-http-serving", "browser-local-storage", "audio-playback", "webgl-3d", "same-origin-sandbox-frame (optional hardening)", "learning-guide-view"],
+        "connections_required": [],
+        "gates": ["app tests (node --test tests/*.cjs)", "asset size budget (dist 21.36 MB)", "licence/attribution register (fonts, audio, three.js, art)", "child/family content review", "publish gate through concept->publish pipeline"],
+        "artifact_fields_that_differ_from_base": ["appId just-kidding", "title/subtitle/glyph/icon", "domain games+learning", "templateId + templateVersion (v10)", "roots (dist/ public root, src/, tests/, START-HERE.html)", "routes (static game routes under app prefix)", "capabilities (static, local-storage, audio, webgl, learning-guide)", "connections []", "persistence keys (shop/locker/leaderboard local)", "test command + last result 103/103", "lessons [{id: first-game-mod, path: START-HERE.html}]", "licence register", "publish/visibility state"]
+      }
+    },
+    {
+      "id": "will-run",
+      "name": "Will Run — Country Club Cash Run",
+      "version": "1.0.0 (@local/dsh-will-run)",
+      "kind": "installed DSH plugin + AI OS Desktop window app with Player Mode Play/Learn/Build and a self-contained shop route",
+      "source_location": "<workspace>/examples/will-run (28 files, 26673632 bytes / 25.44 MiB)",
+      "status": "Installed and enabled in the live DSH desktop profile as @local/dsh-will-run (T-861 audit); runtime, build and presentation modes verified in headless Chrome per README; NOT deployed. Leaderboard Worker not included.",
+      "files": {
+        "package.json": 1032,
+        "client.js": 1079391,
+        "game/Will-Run.html": 999391,
+        "shop/index.html": 23448898,
+        "src/lesson/will-run-lesson.html": 38995,
+        "src/plugin-ui.js": 24037,
+        "index.js": 2381,
+        "cordis.patch.yml": 170,
+        "test/game-core.test.mjs": 11630,
+        "test/plugin.test.mjs": 23929,
+        "other": "src/game/* (app, audio, body, deliveries, game.css, physics, renderer, rider, tricks, world, vendor/three-r160.js), docs/GAME.md, docs/GRAPHICS.md, docs/DETAIL.md, scripts/build.mjs, README.md, GAME.md, icon.svg, locale/en.json"
+      },
+      "stack": {
+        "package": "@local/dsh-will-run 1.0.0, MIT, private, type module",
+        "dsh": {
+          "bundle": { "patch": "./cordis.patch.yml (inserts one row id will-run, name @local/dsh-will-run)" },
+          "client": { "platform": "web", "immediately": true, "inject": ["@deepseek-ai/dsh-client-ui-layout"] }
+        },
+        "host": "index.js registers exact webServer route GET/HEAD /aios-will-run/shop returning bundled shop/index.html with no-store; no network, credentials or user data leave the machine",
+        "client": "client.js is a generated bundle embedding GAME_HTML (game/Will-Run.html) and LESSON_HTML (src/lesson/will-run-lesson.html); game and lesson each run in a sandboxed allow-scripts iframe; src/plugin-ui.js registers the app through aiosDesktopApps",
+        "registry": "aiosDesktopApps.register({id:'will-run', title:'Will Run', description, icon, tone:'brand', glyph:'app', player:true, chat:{sessionId, label:'Will Run — game chat'}, launch:{kind:'window', defaultSize:{w:1120,h:820}, render}})"
+      },
+      "games": [
+        {
+          "id": "will-run-game",
+          "name": "Will Run — Country Club Cash Run",
+          "loop": "3D Three.js r160 wheelie/throw arcade: hold throttle to hold 60-70 degree wheelie for cash multiplier, throw papers at campaign signs/mailboxes, land clean, avoid car/house window hits; loop-out at 102 degrees; run length continuous, street wraps every 464 m; local per-device leaderboard top five",
+          "content": "Country-club street, rider, campaign yard signs (AVERY REED, MORGAN PINE, JORDAN VALE, CASEY BROOK), PURL beanie, hip-hop soundtrack, fictional; GAME.md notes audience/brand owner decision required and audio provenance undocumented"
+        }
+      ],
+      "educational_layer": {
+        "artifact": "src/lesson/will-run-lesson.html (38995 B) embedded as LESSON_HTML; Lesson 1 — Learn How To Create Your Own Game! (course cover; course opened at Phase 6 Build) via Player Mode Play / Learn / Build",
+        "model": "Player Mode stage swaps between game, Lesson 1 cover, and the course at Phase 6 Build; in Learn and Build the right-side chat opens automatically for the learning session and the course makes room for it; lesson iframe posts value-only {source:'will-run-lesson', type:'play'} when 'Play Will Run' links are clicked",
+        "progress_persistence": "not verified from source inspection beyond the lesson document and Play/Build links; treat as course document + chat session, not a tracked learning ledger"
+      },
+      "state_and_data": {
+        "browser_storage": ["will-run.leaderboard.v1 (local per-device leaderboard, persisted by plugin host because the sandboxed frame cannot use localStorage directly)", "will-run-shop-v1 (self-contained shop wallet/locker, same-origin browser-local)"],
+        "accounts": "uses AIOS local profile / Player Mode User menu; no external accounts",
+        "network_required": false,
+        "credentials": "none",
+        "leaderboard": "local only; no Worker, accounts, moderation, online persistence or anti-cheat"
+      },
+      "tests": {
+        "command": "node --test test/game-core.test.mjs test/plugin.test.mjs",
+        "tests": 20,
+        "pass": 20,
+        "fail": 0,
+        "skipped": 0,
+        "verified": true,
+        "runner": "Node v24.6.0 in the plugin directory"
+      },
+      "known_limits": [
+        "audience/brand and audio provenance owner decisions",
+        "leaderboard local to one browser profile/device; no online persistence",
+        "phone mode is a responsive layout plus desktop phone-frame preview, not a native app",
+        "Developer Mode game chat pin is a local DSH session id; falls back to scoped default elsewhere; Player Mode creates/reuses its own clean session under aios.playerchat.v1.will-run",
+        "P-28 WheelieCity kill order remains; Will Run is a separate conversion"
+      ],
+      "container_fit": {
+        "parent": "AI OS Desktop super container",
+        "container_type": "child",
+        "domain": "games + learning",
+        "candidate_template": "learning-game-plugin (DSH plugin app; the reference pattern for child containers)",
+        "base_and_scaffold_share": ["desktop shell + aiosDesktopApps registry", "Player Mode game-first stage with top bar Play/Learn/Build/Chat/Share/Close", "player chat session binding (aios.playerchat.v1.*)", "same-origin Host route registration", "sandboxed allow-scripts iframe pattern", "local storage bridge from host", "theme/tokens + policy cards + evidence/gates"],
+        "template_provides": ["DSH plugin package skeleton (package.json, cordis.patch.yml, index.js Host route)", "client bundle + build script embedding game and lesson HTML", "src/game/* game source and vendored three.js", "src/lesson/will-run-lesson.html", "tests", "README/GAME.md"],
+        "required_capabilities": ["dsh-plugin-client-window", "aiosDesktopApps-registry", "player-mode-stage", "sandboxed-iframe", "same-origin-exact-route", "browser-local-storage", "audio", "webgl-3d", "learning-lesson-view", "player-chat-session"],
+        "connections_required": [],
+        "gates": ["app tests (20/20)", "iframes sandboxed allow-scripts; no CDN/network at runtime", "licence/attribution register (Three.js MIT; audio provenance open)", "audience/brand review", "publish gate through concept->publish pipeline (not deployed today)"],
+        "artifact_fields_that_differ_from_base": ["appId will-run", "title/subtitle/glyph/icon", "domain games+learning", "templateId + templateVersion 1.0.0", "registry flags player:true and launch kind window + defaultSize", "chat pin + player chat session key", "routes [/aios-will-run/shop]", "persistence keys (will-run.leaderboard.v1, will-run-shop-v1)", "capabilities (player-mode, sandboxed-iframe, static-route, local-storage, audio, webgl, learning-lesson)", "connections []", "tests 20/20", "lessons [{id: lesson-1, title: Learn How To Create Your Own Game!, phases: cover + Phase 6 Build}]", "build command scripts/build.mjs", "publish/visibility state (not deployed)", "known owner decisions (audience, audio provenance)"]
+      }
+    }
+  ],
+  "shared": {
+    "lineage": "Just Kidding's src/game-adapter.js is headed 'Will Run Garage Ride adapter' and emits localStorage keys in the will-run family; Just Kidding is the family edition derived from the Will Run codebase and combines Paperboy Las Vegas and Jump Zone.",
+    "both_are_games_plus_learning": "Both combine a playable 3D/browser game with an educational layer: Will Run has Play/Learn/Build and Lesson 1 (Learn How To Create Your Own Game!); Just Kidding has the developer-edition START-HERE guided modding lesson ('Keanu's first game mod').",
+    "both_need_no_external_connections": "No accounts, OAuth, network APIs or server-side persistence; browser-local storage only; Will Run keeps its shop and leaderboard local; Just Kidding's dist is static.",
+    "both_share_the_same_container_pattern": "game payload + build/test source + learning layer + asset/licence manifest + local persistence keys, mounted as a child container of the AI OS Desktop super container with Player Mode + chat + app registry supplied by the base + scaffold."
+  },
+  "consequences_for_plan": {
+    "T-889": "Adopt Will Run and Just Kidding as the first two child-container samples/templates for the 'games + learning' domain. Template family: (a) DSH plugin game app (Will Run reference; package skeleton + Player Mode + route + tests) and (b) static game bundle (Just Kidding; dist served, src/tests, guide). Do not build a broad framework before these two are containerised; generalise the base + scaffold + artifact from these two concrete artifacts, then add other domains (spreadsheets, documents, calendars, email).",
+    "T-885": "Their delta fields are the first concrete test cases for the structured container artifact schema: containerType child, parent super container, domain games+learning, template provenance, roots/routes, capabilities/connections (empty), persistence keys, Player Mode flags, chat pin, lessons, tests, licence register, publish state.",
+    "T-890": "Use one of these (recommended: Will Run, already installed as a DSH plugin) as the first real concept->publish E2E candidate: concept -> plan -> child container (base + scaffold + template) -> build/test -> independent review -> publish/preview receipt. Just Kidding is the second candidate (static bundle template).",
+    "G-210": "In the fork merge, Will Run is the reference for packages/aios/apps/* + template plugin skeleton; Just Kidding is the reference for the static game template under packages/aios/scaffold/templates. Player Mode, aiosDesktopApps, registry/chat binding and sandboxed iframe live in the AI OS outer shell (packages/aios/shell) and are the base + scaffold they consume."
+  }
+}
