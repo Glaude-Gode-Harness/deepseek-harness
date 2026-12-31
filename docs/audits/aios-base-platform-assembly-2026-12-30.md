@@ -9,6 +9,8 @@
 - **Task:** P-22 / G-202 / T-869 (base platform assembly); G-201/T-868 (six-role/Workers/Super Container model).
 - **Environment:** DSH `0.4.0-rc.1`; workspace baseline `0affd53`; daily `desktop` profile untouched.
 
+> **Owner correction, 2026-12-30:** the owner directed that the base is the earlier pinned state FlowGate was built against, not a forward port: *"That was already listed in the repository that Flowgate was pinned to an earlier state so we need to roll back to that pinned version and thats the base. 10 minutes engineering time."* The base was therefore rolled back to **DSH 0.2.1-rc.5** on an isolated runtime/home, with FlowGate 0.1.0 installed in `aios-base`, `flowgate-dev` and `flowgate-dogfood`. Section 8 records the proof; sections 2–4 (0.4.0-rc.1 exploration and the forward-port probe) are retained as history and future-upgrade evidence. The base decision is [2026-12-30-base-pin-rollback-flowgate.md](../decisions/2026-12-30-base-pin-rollback-flowgate.md).
+
 ## 1. Fresh profiles created
 
 Created from the shipped `web` template with `dsh --profile <name> --from-default-profile web --dump-config` (exit 0). Each profile initially contained only the `@deepseek-ai/dsh-base` and `@deepseek-ai/dsh-web-app` bundles, no added dependencies.
@@ -92,3 +94,53 @@ Owner clarified that per-repository Containers are parts of a product-level **Su
 2. Turn the fresh profile's linked monolith into the declared base bundle set (accounts/roles, FlowGate gating integration, Shell UI, Container service with Super Container, “Built With Containers” apps, marketplace) and prove each loads with automated plus live checks.
 3. Implement the Super Container + six-role/Worker schema and migrations before claiming product ship capability.
 4. Record review for the base-assembly plan; do not report T-866 closed.
+
+## 8. Pinned base rollback — DSH 0.2.1-rc.5 with FlowGate (owner-directed, 2026-12-30)
+
+The owner directed the base back to FlowGate's pinned state. FlowGate 0.1.0 declares `engines.dsh ">=0.2.1-rc.5 <0.3.0"` and its repository compatibility record (`docs/compat/0.2.1-rc.5.md`) verifies against the DSH **0.2.1-rc.5** runtime. Decision: [2026-12-30-base-pin-rollback-flowgate.md](../decisions/2026-12-30-base-pin-rollback-flowgate.md), D-BASE-01..07.
+
+### 8.1 Pinned runtime and isolation
+
+- Installed `@deepseek-ai/dsh@0.2.1-rc.5` from npm into an isolated runtime at `~/.dsh-pin-0.2.1/runtime` (684 packages, `npm install` exit 0). `dsh-pin.cmd --version` prints `0.2.1-rc.5`; node is `v24.6.0`.
+- Pinned home is `~/.dsh-pin-0.2.1/home` (`DSH_HOME`); the daily 0.4.0-rc.1 desktop and its `~/.dsh` profiles were not touched.
+- Launcher: `~/.dsh-pin-0.2.1/dsh-pin.cmd` sets `DSH_HOME` and runs the pinned CLI. FlowGate source used by the dev profile lives at `~/.dsh-pin-0.2.1/src/dsh-flowgate`.
+
+### 8.2 Profiles created from the shipped web template (pinned CLI)
+
+All three were created with `--from-default-profile web` (exit 0) and start with `@deepseek-ai/dsh-base` + `@deepseek-ai/dsh-web-app`.
+
+| Profile | FlowGate source | Install result |
+|---|---|---|
+| `aios-base` | published npm `dsh-flowgate@0.1.0` | exit 0 via `plugin --profile aios-base add -w dsh-flowgate@0.1.0`; `package.json` dependency `dsh-flowgate: 0.1.0`, bundle list includes `dsh-flowgate` |
+| `flowgate-dev` | `link:` local built source (`~/.dsh-pin-0.2.1/src/dsh-flowgate`, main `0ac2d48`) | source `npm install --legacy-peer-deps` exit 0, `npm run build` exit 0 (`lib/host.js` 1,355,700 bytes; `lib/client.js` 389,466 bytes); profile add exit 0 |
+| `flowgate-dogfood` | `file:` packed tarball `dsh-flowgate-0.1.0.tgz` (1,235,505 bytes) | `npm pack` + profile add exit 0; dependency resolved to `dsh-flowgate 0.1.0` |
+
+- `--dump-config` for all three exits 0 and contains the `dsh-flowgate` plugin, engineering preset, persona and FlowGate tool entries (20 FlowGate-matching lines each in the dev/dogfood dump).
+- pnpm 9.15.9 in PATH rejects a root add on the profile's `pnpm-workspace.yaml` with `ERR_PNPM_ADDING_TO_ROOT`; passing `-w` to `dsh plugin ... add` succeeds. pnpm 9 also rejects FlowGate's workspace file (`packages field missing or empty`), so the dev build and dogfood pack used npm; this is recorded in D-BASE-04.
+
+### 8.3 Boot results on the pinned runtime
+
+| Profile | Command (via `dsh-pin.cmd`, or `DSH_HOME=... node <pinned bin>`) | Authenticated GET | FlowGate markers in HTML | Unauthenticated GET | Startup log |
+|---|---|---|---|---|---|
+| `aios-base` | `--profile aios-base --no-open --port 0` | **200**, `text/html; charset=utf-8`, 38,319 bytes | `flowgate` / `FlowGate` / `dsh-flowgate`: 5 each | 401 | clean; server stopped and log deleted |
+| `flowgate-dev` | `--profile flowgate-dev --no-open --port 0` | **200**, 38,319 bytes | 5 | not separately probed on this profile | clean; server stopped and log deleted |
+| `flowgate-dogfood` | `--profile flowgate-dogfood --no-open --port 0` | **200**, 38,319 bytes | 5 | not separately probed on this profile | clean; server stopped and log deleted |
+
+Test servers were stopped and their boot logs (which contain the access URL) deleted; listening ports verified closed.
+
+### 8.4 What is proven / not proven on the pinned base
+
+| Claim | Status |
+|---|---|
+| DSH 0.2.1-rc.5 pinned runtime runs from an isolated home; desktop 0.4 untouched | **Proven** |
+| Three fresh profiles created from the shipped web template on the pinned runtime | **Proven** |
+| FlowGate 0.1.0 installed in `aios-base`; dev source built and linked in `flowgate-dev`; packed tarball installed in `flowgate-dogfood` | **Proven** (install + `--dump-config` exit 0) |
+| Pinned `aios-base` / `flowgate-dev` / `flowgate-dogfood` boot and serve the web shell with FlowGate client surface | **Proven at boot/load level** (HTTP 200, markers, clean logs) |
+| A live FlowGate gating session (enable card, write blocked without an active change, approval card, workflow) | **Not yet exercised** |
+| Existing native AI OS plugin on the pinned base | **Not present** — it targets DSH 0.4 (`engines.dsh >=0.4.0-rc.1 <0.5.0-0`) and was not installed into 0.2.1. Accounts, Shell UI, Container/Super Container, apps and marketplace still need to be brought onto the pinned base. |
+
+### 8.5 Next on the pinned base
+
+1. Run a real FlowGate gating session on `aios-base` and record the live denial/approval evidence.
+2. Roll back/adapt the existing native codebase to the 0.2.1 pinned base (or decide which surfaces are rebuilt on it); then prove accounts, Shell UI, Container + Super Container, apps and marketplace there.
+3. Keep the earlier 0.4 forward-port probe as future-upgrade evidence only; do not port FlowGate forward for the pinned base.

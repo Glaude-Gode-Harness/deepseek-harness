@@ -1217,6 +1217,15 @@
           "REQ-012",
           "REQ-013"
         ]
+      },
+      {
+        "path": "docs/decisions/2026-12-30-base-pin-rollback-flowgate.md",
+        "action": "create",
+        "responsibility": "Owner-directed D-BASE-01..07: base pinned to DSH 0.2.1-rc.5 (FlowGate declared/verified runtime); isolated runtime/home ~/.dsh-pin-0.2.1; fresh aios-base/flowgate-dev/flowgate-dogfood profiles with FlowGate 0.1.0; forward 0.4 port deferred; native 0.4 plugin not yet on pinned base",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
       }
     ],
     "moduleMap": [
