@@ -2366,11 +2366,14 @@ window.__ModuleLoader__.load({
       return app.windowed === true || Boolean(app.launch && app.launch.kind === 'window')
     }
 
-    // Open Chat, Browser, and Canvas render their own split. Every other
-    // window app is content-first, so the desktop frames it with the native
-    // DSH chat pane on the left so the user can discuss what they are viewing.
+    // Open Chat, Browser, and Canvas render their own split. Watchdog is
+    // content-first: it must NOT load an embedded chat pane by default, so its
+    // content fills the maximized window; chat opens on demand from the shell
+    // footer's Chat launcher (the Open Chat side overlay). Every other window
+    // app is framed with the native DSH chat pane on the left so the user can
+    // discuss what they are viewing.
     function windowUsesContentChatSplit(id) {
-      return id !== 'open-chat' && id !== 'chat-browser' && id !== 'chat-canvas'
+      return id !== 'open-chat' && id !== 'chat-browser' && id !== 'chat-canvas' && id !== 'watchdog'
     }
 
     function appWindowSize(app) {
@@ -5232,6 +5235,7 @@ window.__ModuleLoader__.load({
    them: no cards-in-cards around the chat or the companion tool. */
 .aiosn-split-app > .aiosn-chat-pane { flex: 0 1 45%; width: 45%; min-width: 0; border: 0; border-radius: 0; background: transparent; }
 .aiosn-split-app > .aiosn-companion-pane { flex: 1 1 0; width: 0; min-width: 0; border: 0; border-radius: 0; border-left: 1px solid var(--aios-border-subtle); background: transparent; }
+.aiosn-split-app.is-content-only > .aiosn-companion-pane { border-left: 0; }
 .aiosn-content-scroll {
   flex: 1 1 auto; min-width: 0; min-height: 0; overflow: auto;
   padding: 18px 20px 24px; user-select: text;
@@ -14095,7 +14099,21 @@ window.__ModuleLoader__.load({
 
       const renderWindowBody = (win, title) => {
         const content = renderWindowContent(win.id)
-        if (!windowUsesContentChatSplit(win.id)) return content
+        if (!windowUsesContentChatSplit(win.id)) {
+          // Watchdog is content-first: no embedded chat pane and no chat split
+          // by default. Its content still needs the scrolling pane inside the
+          // full-bleed window body; the shell footer's Chat launcher is the
+          // chat entry point (Open Chat overlay), so Watchdog can fill the
+          // stage (full screen) when that overlay is closed.
+          if (win.id === 'watchdog') {
+            return h('div', { className: 'aiosn-split-app is-content-only', 'data-aiosn-content-only': win.id },
+              h('section', { className: 'aiosn-companion-pane aiosn-content-pane', 'aria-label': title },
+                h('div', { className: 'aiosn-content-scroll' }, content),
+              ),
+            )
+          }
+          return content
+        }
         // Every content-split window frames its app with a ChatSurface + its
         // own ChatComposer. Registered apps that pin a game chat (boundChatForApp)
         // get a fixed scoped session + label; otherwise the shared host/profile

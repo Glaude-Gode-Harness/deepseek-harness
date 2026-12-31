@@ -31,6 +31,8 @@ with eight large title-only buttons and a **Back** control in each detail view:
 The header carries the title, one posture pill (`Protected`, `Partly verified`,
 `Needs attention`, `At risk`), **Run checks**, and **Auto-watch`.
 
+The Native Watchdog window is **content-first**: it opens with no embedded chat pane and no chat split by default, so its maximized window fills the desktop stage (full screen) when the Open Chat overlay is closed. Chat is opened on demand from the slim shell footer's **Chat** launcher (the Open Chat side overlay); the Watchdog window does not load its own chat by default. The target direction for a later build is app-aware chat that can read the app it is in and load into that app's container as the container's agent (recorded as G-209/T-884; not implemented).
+
 ### 1.1 Protections
 
 Real read-only checks from `GET /aios-watchdog/security` (Host probe in `index.js`):

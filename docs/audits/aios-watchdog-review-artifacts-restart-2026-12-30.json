@@ -1,0 +1,91 @@
+{
+  "schema": "aios.watchdog-review-artifacts-restart/1",
+  "recordedAt": "2026-12-31T07:05:06.0943602Z",
+  "repositoryCommit": "a9b7d1b",
+  "reason": "Owner-directed Watchdog -> Reviews review artifacts (T-882/G-208): reload the DSH host so the new route, review_artifact tool and Reviews UI are live.",
+  "preRestart": {
+    "hostPid": 102088,
+    "appPid": 141208,
+    "ports": [
+      63470,
+      63469,
+      51627,
+      9230
+    ],
+    "profileRevision": 7,
+    "profileObservedAt": "2026-12-31T06:45:02.455Z",
+    "machineId": "mach_6e8a3f4b31577d16",
+    "ledgerRevision": 1,
+    "artifactIds": [
+      "ra-myb7vpyr-24a1879c",
+      "ra-myb7vpyr-b656e643"
+    ],
+    "artifactKinds": [
+      "verification",
+      "completed_work"
+    ],
+    "decisionRequested": [
+      false,
+      true
+    ],
+    "decisions": [
+      "pending",
+      "pending"
+    ]
+  },
+  "afterRestart": {
+    "hostPid": 49668,
+    "appPid": 141464,
+    "ports": [
+      55996,
+      55995,
+      55988,
+      9230
+    ],
+    "profileRevision": 8,
+    "profileObservedAt": "2026-12-31T07:05:03.880Z",
+    "machineId": "mach_6e8a3f4b31577d16",
+    "loadTimeRecordAdvanced": true,
+    "ledgerRevision": 1,
+    "artifactIds": [
+      "ra-myb7vpyr-24a1879c",
+      "ra-myb7vpyr-b656e643"
+    ],
+    "artifactKinds": [
+      "verification",
+      "completed_work"
+    ],
+    "decisionRequested": [
+      false,
+      true
+    ],
+    "decisions": [
+      "pending",
+      "pending"
+    ]
+  },
+  "checks": {
+    "hostRestarted": true,
+    "newHostListeningPorts": true,
+    "loadTimeResourceGateRecorded": true,
+    "reviewArtifactsLedgerPresent": true,
+    "reviewArtifactsUnchangedByRestart": true
+  },
+  "uiVerification": "Verified live in the DeepSeek Harness desktop window on the restarted host (2026-12-31T07:20Z): Watchdog -> Reviews shows the Review artifacts section above Video reviews, the T-866 artifact with title/verdict/kind/reviewer pills, Awaiting owner decision, blocker, reasoning, findings, three options (recommended + two alternatives) each with Accept this option, owner decision panel with comment box and Decline / Defer / Comment, blocking ids, counts, evidence and artifact digest; the verification artifact renders as a plain record with no owner decision panel. The live review_artifact tool returned both artifacts (available: true, revision: 1).",
+  "rawNetworkValuesIncluded": false,
+  "note": "Owner-approved DSH host/desktop restart to load the committed Watchdog review-artifacts plugin. The machine profile advance proves the load-time resource gate ran on the new host. Raw MAC/IP/gateway/subnet are not included; the review-artifacts ledger is local and contains only review records.",
+  "uiEvidence": [
+    "docs/audits/aios-watchdog-review-artifacts-2026-12-30/reviews-blocker-reasoning-options.webp",
+    "docs/audits/aios-watchdog-review-artifacts-2026-12-30/reviews-options-accept.webp",
+    "docs/audits/aios-watchdog-review-artifacts-2026-12-30/reviews-owner-decision.webp"
+  ],
+  "uiChecks": {
+    "reviewArtifactsSectionAboveVideoReviews": true,
+    "blockerReasoningFindingsShown": true,
+    "optionsRecommendedPlusTwoAlternatives": true,
+    "perOptionAcceptButtons": true,
+    "ownerDecisionPanelDeclineDeferComment": true,
+    "plainVerificationArtifactHasNoOwnerPrompt": true,
+    "liveToolListReturnedBothArtifacts": true
+  }
+}
