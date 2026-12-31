@@ -1,0 +1,35 @@
+{
+  "schema": "aios.sdk-minimal-handshake/1",
+  "checkedAt": "2026-12-31T12:21:41.842Z",
+  "home": "C:\\Users\\jason\\.dsh-sdk-minimal",
+  "launcher": "C:\\Users\\jason\\.dsh-sdk-minimal\\dsh-sdk-minimal.cmd",
+  "workspace": "C:\\Users\\jason\\.dsh-sdk-minimal\\workspace",
+  "apiKeyPresentInWriterEnv": false,
+  "promptSent": false,
+  "initialize": {
+    "ok": true,
+    "elapsedMs": 1374,
+    "serverInfo": {
+      "name": "deepseek-harness-sdk-runtime",
+      "version": "0.0.1"
+    },
+    "rawResult": {
+      "serverInfo": {
+        "name": "deepseek-harness-sdk-runtime",
+        "version": "0.0.1"
+      }
+    }
+  },
+  "shutdown": {
+    "ok": true,
+    "rawResult": {}
+  },
+  "exit": {
+    "timedOut": false,
+    "code": 0,
+    "signal": null
+  },
+  "stdoutNonJsonLines": [],
+  "stderrLines": [],
+  "verdict": "pass"
+}

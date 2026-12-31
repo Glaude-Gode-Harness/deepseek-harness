@@ -1,0 +1,109 @@
+﻿AI OS sdk-minimal wiring — home verification (P-22 / G-215 / T-920)
+captured: 2026-12-31T04:21:55.2970901-08:00 (local)
+home: C:\Users\jason\.dsh-sdk-minimal
+
+== home tree ==
+profiles/ (dir)
+workspace/ (dir)
+dsh-sdk-minimal.cmd (1796 bytes)
+README.md (5698 bytes)
+profiles\sdk-minimal/ (dir)
+profiles\sdk-minimal\cordis.patch.yml (217 bytes)
+profiles\sdk-minimal\cordis.yml (223 bytes)
+profiles\sdk-minimal\package.json (186 bytes)
+profiles\sdk-minimal\pnpm-workspace.yaml (61 bytes)
+
+== profiles\sdk-minimal\package.json ==
+{
+  "name": "dsh-profile-sdk-minimal",
+  "private": true,
+  "dependencies": {},
+  "dsh": {
+    "profile": {
+      "bundles": [
+        "@deepseek-ai/dsh-sdk-minimal"
+      ]
+    }
+  }
+}
+
+== composed --dump-default-config ==
+entry ids: 39
+sdk-app-startup, sdk-jsonrpc-server, deepseek-llm-api-extensions, session-log-deepseek, plugin-package-inventory-deepseek, deepseek-auth, llm-deepseek, sandbox, filesystem, attachment-local, tool-fs, working-directory, working-directory-context, session-projection, token-meter, compaction-basic, image-offload, sandbox-policy, subprocess, pty, terminal-bash, terminal-pwsh, timer, llm, session, session-title, system-prompt, tools, tool-registry-native, mcp-resources, agent, llm-retry, jobs, agent-loop, persistent-bash, persistent-pwsh, sessions, session-data-persisted, session-checkpoint-policy
+distinct package names: 38
+@deepseek-ai/cordis-plugin-timer
+@deepseek-ai/dsh-agent
+@deepseek-ai/dsh-agent-loop
+@deepseek-ai/dsh-attachment-local
+@deepseek-ai/dsh-compaction-basic
+@deepseek-ai/dsh-compaction-image-offload
+@deepseek-ai/dsh-deepseek-auth
+@deepseek-ai/dsh-deepseek-llm-api-extensions
+@deepseek-ai/dsh-fs-local
+@deepseek-ai/dsh-jobs-local
+@deepseek-ai/dsh-llm
+@deepseek-ai/dsh-llm-deepseek-api-key
+@deepseek-ai/dsh-llm-retry
+@deepseek-ai/dsh-mcp-resources
+@deepseek-ai/dsh-plugin-package-inventory-deepseek
+@deepseek-ai/dsh-sandbox-local
+@deepseek-ai/dsh-sandbox-policy
+@deepseek-ai/dsh-sdk-app
+@deepseek-ai/dsh-sdk-jsonrpc-server
+@deepseek-ai/dsh-session-checkpoint-policy
+@deepseek-ai/dsh-session-data-persisted
+@deepseek-ai/dsh-session-log-deepseek
+@deepseek-ai/dsh-session-persistence-jsonl
+@deepseek-ai/dsh-session-projection
+@deepseek-ai/dsh-session-store
+@deepseek-ai/dsh-session-title
+@deepseek-ai/dsh-subprocess-local
+@deepseek-ai/dsh-system-prompt
+@deepseek-ai/dsh-terminal
+@deepseek-ai/dsh-terminal-bash
+@deepseek-ai/dsh-token-meter
+@deepseek-ai/dsh-tool-bash-persistent
+@deepseek-ai/dsh-tool-fs
+@deepseek-ai/dsh-tool-pwsh-persistent
+@deepseek-ai/dsh-tool-registry-native
+@deepseek-ai/dsh-tools
+@deepseek-ai/dsh-working-directory
+@deepseek-ai/dsh-working-directory-context
+
+== exclusion checks over composed package names ==
+dsh-base: ABSENT
+dsh-web-app: ABSENT
+settings: ABSENT
+telemetry: ABSENT
+managed-credentials: ABSENT
+skills: ABSENT
+subagent: ABSENT
+text-file: ABSENT
+workspace-instructions: ABSENT
+
+== launcher --help (via launcher) ==
+Usage: dsh --profile sdk-minimal [options]
+
+Serve DeepSeek Harness SDK clients over stdio JSON-RPC.
+
+Options:
+  -h, --help  show this help
+
+Example:
+  dsh --profile sdk-minimal     serve one SDK runtime until its client disconnects
+
+== sha256 ==
+ed2782ae6cbabe0779d2c80ed962f14da3d8cb4795c41769ba202dd52974acb8  C:\Users\jason\.dsh-sdk-minimal\dsh-sdk-minimal.cmd
+3cfbf4b1c5e3f72dc0d024224307f7c8c7d7f55d0a8c86f989ee9225af0e5cbe  C:\Users\jason\.dsh-sdk-minimal\README.md
+73c089627acc47000fd21b1a47445f166241b867cfdd59eb1eb66b269810ed93  C:\Users\jason\.dsh-sdk-minimal\profiles\sdk-minimal\package.json
+84968de638a7d89770ba29841460fbdfa2c96d4c51c58268eb9b2eeba6f6a71b  C:\Apps\ai-os-desktop-2027\docs\audits\aios-sdk-minimal-wiring-2026-12-31\evidence\dump-default-config.txt
+84968de638a7d89770ba29841460fbdfa2c96d4c51c58268eb9b2eeba6f6a71b  C:\Apps\ai-os-desktop-2027\docs\audits\aios-sdk-minimal-wiring-2026-12-31\evidence\dump-config.txt
+
+== untouched-scope checks ==
+daily desktop profile has sdk-minimal? False
+C:\Users\jason\profiles (stray from initial variable collision) exists? False
+desktop profile package.json lastWrite: 2026-12-30T15:39:38.3612740-08:00
+desktop cordis.patch.yml lastWrite: 2026-12-29T21:55:34.0974845-08:00
+pinned 0.2.1 home profiles: aios-base, aios-pilot, flowgate-dev, flowgate-dogfood
+pinned 0.2.1 home has sdk-minimal profile? False
+DEEPSEEK_API_KEY present in writer env? False
