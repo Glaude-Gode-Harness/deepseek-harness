@@ -1559,6 +1559,33 @@
           "REQ-012",
           "REQ-013"
         ]
+      },
+      {
+        "path": "research/budget-audit/process-efficiency-connected-hour.md",
+        "action": "create",
+        "responsibility": "Process-efficiency and connected-hour budgeting report: margin formula, measured inference rates, connected-hour reconciliation against $25, concurrency, idle-hour economics, remote-viewer and upload budget rules, D-BUDGET-13..15 proposals, reference digests",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "research/budget-audit/connected-hour-model.mjs",
+        "action": "create",
+        "responsibility": "Deterministic read-only connected-hour scenario model: observed-day and peak-day spreads, concurrency table, required non-inference allowance, worker ceilings, break-even hours, process-efficiency references",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "research/budget-audit/connected-hour-model.json",
+        "action": "create",
+        "responsibility": "Connected-hour model output (generatedAt 2026-12-31T05:58:07.349Z): Flash avg day 8 connected h = $2.09 inference + $5.00 assumed non-inference = $7.09, 71.6% margin; 8 fully active workers at median = $11.75 inference, 33.0%; envelope soft $12.50/h / hard $17.50/h",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
       }
     ],
     "moduleMap": [

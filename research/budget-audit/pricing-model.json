@@ -1559,6 +1559,474 @@
       "hourly concurrency across streams/workers",
       "hosting/compute/storage/support/payment-processing costs (platform 10% is an assumption)",
       "customer WTP/plan mix/churn; invoice reconciliation per provider/model"
+    ],
+    "revisionNote": "D-BUDGET-13 proposes connected-hour billing as the revenue basis and supersedes the active-hour basis here; D-BUDGET-12 active-hour envelope remains the fallback if billing stays active-hour based. Streaming/infrastructure are unmeasured; see connectedHourModel."
+  },
+  "connectedHourModel": {
+    "schema": "budget-audit/connected-hour-model@1",
+    "generatedAt": "2026-12-31T05:58:07.349Z",
+    "status": "PROPOSED model — inference rates measured; streaming/infrastructure/platform are explicit assumptions; connected-hour occupancy and media/upload costs not yet metered; owner decisions D-BUDGET-13..15 required; not applied",
+    "pricePerConnectedHourUsd": 25,
+    "formula": "Margin = (Revenue_connected_hours - Inference_all_workers - Streaming - Infrastructure - Other) / Revenue_connected_hours; Revenue = connectedHours x $25; Inference = actual model usage across every session/worker; non-inference assumption = $5/connected hour",
+    "inferenceRatesUsdPerActiveAgentHour": {
+      "weighted": 1.0884,
+      "medianSession": 1.4685,
+      "p90": 2.0265,
+      "p95": 2.202,
+      "p99": 2.7414,
+      "maxObserved": 8.4047
+    },
+    "measured": {
+      "flashOnly": {
+        "activeDays": 49,
+        "inferenceUsd": 819.05,
+        "activeAgentHours": 752.53,
+        "inferencePerActiveDayUsd": 16.72,
+        "activeAgentHoursPerActiveDay": 15.36,
+        "weightedUsdPerActiveHour": 1.0884
+      },
+      "allModels": {
+        "activeDays": 49,
+        "inferenceUsd": 920.34,
+        "activeAgentHours": 900.65,
+        "inferencePerActiveDayUsd": 18.78,
+        "activeAgentHoursPerActiveDay": 18.38,
+        "weightedUsdPerActiveHour": 1.0219
+      },
+      "peakDay": {
+        "inferenceUsd": 75.371552,
+        "sessions": 61
+      }
+    },
+    "nonInferenceAssumption": {
+      "status": "ASSUMPTION — not measured; replace with provider bills",
+      "streamingUsdPerConnectedHour": 1,
+      "infrastructureUsdPerConnectedHour": 1.5,
+      "platformPaymentSupportUsdPerConnectedHour": 2.5,
+      "totalUsdPerConnectedHour": 5,
+      "note": "Streaming and infrastructure are placeholders; platform/payment/support approximates the audit 10%-of-price assumption. Sensitivity: every $1/h of non-inference cost moves margin by 4.0 percentage points at $25."
+    },
+    "envelopeProposal": {
+      "status": "PROPOSED D-BUDGET-13; owner decision required",
+      "softTotalCostPerConnectedHourUsd": 12.5,
+      "softTargetMarginPct": 50,
+      "hardTotalCostPerConnectedHourUsd": 17.5,
+      "hardFloorMarginPct": 30,
+      "softInferenceBudgetUsdPerConnectedHour": 7.5,
+      "hardInferenceBudgetUsdPerConnectedHour": 12.5,
+      "nonInferenceBudgetUsdPerConnectedHour": 5,
+      "sharedBy": "all sessions/workers; idle connection accrues streaming/infrastructure only"
+    },
+    "observedDayScenarios": {
+      "flashOnly": [
+        {
+          "connectedHoursPerDay": 1,
+          "inferencePerConnectedHourUsd": 16.72,
+          "averageConcurrentActiveAgents": 15.36,
+          "fitsWithin8StreamsAtFullActivity": false,
+          "nonInferenceAssumedUsd": 5,
+          "totalCostPerConnectedHourUsd": 21.72,
+          "marginPct": 13.1,
+          "inferenceOnlyMarginPct": 33.1
+        },
+        {
+          "connectedHoursPerDay": 2,
+          "inferencePerConnectedHourUsd": 8.36,
+          "averageConcurrentActiveAgents": 7.68,
+          "fitsWithin8StreamsAtFullActivity": true,
+          "nonInferenceAssumedUsd": 5,
+          "totalCostPerConnectedHourUsd": 13.36,
+          "marginPct": 46.6,
+          "inferenceOnlyMarginPct": 66.6
+        },
+        {
+          "connectedHoursPerDay": 4,
+          "inferencePerConnectedHourUsd": 4.18,
+          "averageConcurrentActiveAgents": 3.84,
+          "fitsWithin8StreamsAtFullActivity": true,
+          "nonInferenceAssumedUsd": 5,
+          "totalCostPerConnectedHourUsd": 9.18,
+          "marginPct": 63.3,
+          "inferenceOnlyMarginPct": 83.3
+        },
+        {
+          "connectedHoursPerDay": 8,
+          "inferencePerConnectedHourUsd": 2.09,
+          "averageConcurrentActiveAgents": 1.92,
+          "fitsWithin8StreamsAtFullActivity": true,
+          "nonInferenceAssumedUsd": 5,
+          "totalCostPerConnectedHourUsd": 7.09,
+          "marginPct": 71.6,
+          "inferenceOnlyMarginPct": 91.6
+        },
+        {
+          "connectedHoursPerDay": 12,
+          "inferencePerConnectedHourUsd": 1.39,
+          "averageConcurrentActiveAgents": 1.28,
+          "fitsWithin8StreamsAtFullActivity": true,
+          "nonInferenceAssumedUsd": 5,
+          "totalCostPerConnectedHourUsd": 6.39,
+          "marginPct": 74.4,
+          "inferenceOnlyMarginPct": 94.4
+        },
+        {
+          "connectedHoursPerDay": 24,
+          "inferencePerConnectedHourUsd": 0.7,
+          "averageConcurrentActiveAgents": 0.64,
+          "fitsWithin8StreamsAtFullActivity": true,
+          "nonInferenceAssumedUsd": 5,
+          "totalCostPerConnectedHourUsd": 5.7,
+          "marginPct": 77.2,
+          "inferenceOnlyMarginPct": 97.2
+        }
+      ],
+      "allModels": [
+        {
+          "connectedHoursPerDay": 1,
+          "inferencePerConnectedHourUsd": 18.78,
+          "averageConcurrentActiveAgents": 18.38,
+          "fitsWithin8StreamsAtFullActivity": false,
+          "nonInferenceAssumedUsd": 5,
+          "totalCostPerConnectedHourUsd": 23.78,
+          "marginPct": 4.9,
+          "inferenceOnlyMarginPct": 24.9
+        },
+        {
+          "connectedHoursPerDay": 2,
+          "inferencePerConnectedHourUsd": 9.39,
+          "averageConcurrentActiveAgents": 9.19,
+          "fitsWithin8StreamsAtFullActivity": false,
+          "nonInferenceAssumedUsd": 5,
+          "totalCostPerConnectedHourUsd": 14.39,
+          "marginPct": 42.4,
+          "inferenceOnlyMarginPct": 62.4
+        },
+        {
+          "connectedHoursPerDay": 4,
+          "inferencePerConnectedHourUsd": 4.7,
+          "averageConcurrentActiveAgents": 4.6,
+          "fitsWithin8StreamsAtFullActivity": true,
+          "nonInferenceAssumedUsd": 5,
+          "totalCostPerConnectedHourUsd": 9.7,
+          "marginPct": 61.2,
+          "inferenceOnlyMarginPct": 81.2
+        },
+        {
+          "connectedHoursPerDay": 8,
+          "inferencePerConnectedHourUsd": 2.35,
+          "averageConcurrentActiveAgents": 2.3,
+          "fitsWithin8StreamsAtFullActivity": true,
+          "nonInferenceAssumedUsd": 5,
+          "totalCostPerConnectedHourUsd": 7.35,
+          "marginPct": 70.6,
+          "inferenceOnlyMarginPct": 90.6
+        },
+        {
+          "connectedHoursPerDay": 12,
+          "inferencePerConnectedHourUsd": 1.57,
+          "averageConcurrentActiveAgents": 1.53,
+          "fitsWithin8StreamsAtFullActivity": true,
+          "nonInferenceAssumedUsd": 5,
+          "totalCostPerConnectedHourUsd": 6.57,
+          "marginPct": 73.7,
+          "inferenceOnlyMarginPct": 93.7
+        },
+        {
+          "connectedHoursPerDay": 24,
+          "inferencePerConnectedHourUsd": 0.78,
+          "averageConcurrentActiveAgents": 0.77,
+          "fitsWithin8StreamsAtFullActivity": true,
+          "nonInferenceAssumedUsd": 5,
+          "totalCostPerConnectedHourUsd": 5.78,
+          "marginPct": 76.9,
+          "inferenceOnlyMarginPct": 96.9
+        }
+      ]
+    },
+    "peakDayScenarios": {
+      "inferenceUsd": 75.371552,
+      "sessions": 61,
+      "scenarios": [
+        {
+          "connectedHours": 2,
+          "inferencePerConnectedHourUsd": 37.69,
+          "nonInferenceAssumedUsd": 5,
+          "totalCostPerConnectedHourUsd": 42.69,
+          "marginPct": -70.7
+        },
+        {
+          "connectedHours": 4,
+          "inferencePerConnectedHourUsd": 18.84,
+          "nonInferenceAssumedUsd": 5,
+          "totalCostPerConnectedHourUsd": 23.84,
+          "marginPct": 4.6
+        },
+        {
+          "connectedHours": 6,
+          "inferencePerConnectedHourUsd": 12.56,
+          "nonInferenceAssumedUsd": 5,
+          "totalCostPerConnectedHourUsd": 17.56,
+          "marginPct": 29.8
+        },
+        {
+          "connectedHours": 8,
+          "inferencePerConnectedHourUsd": 9.42,
+          "nonInferenceAssumedUsd": 5,
+          "totalCostPerConnectedHourUsd": 14.42,
+          "marginPct": 42.3
+        },
+        {
+          "connectedHours": 10,
+          "inferencePerConnectedHourUsd": 7.54,
+          "nonInferenceAssumedUsd": 5,
+          "totalCostPerConnectedHourUsd": 12.54,
+          "marginPct": 49.9
+        },
+        {
+          "connectedHours": 12,
+          "inferencePerConnectedHourUsd": 6.28,
+          "nonInferenceAssumedUsd": 5,
+          "totalCostPerConnectedHourUsd": 11.28,
+          "marginPct": 54.9
+        },
+        {
+          "connectedHours": 16,
+          "inferencePerConnectedHourUsd": 4.71,
+          "nonInferenceAssumedUsd": 5,
+          "totalCostPerConnectedHourUsd": 9.71,
+          "marginPct": 61.2
+        },
+        {
+          "connectedHours": 24,
+          "inferencePerConnectedHourUsd": 3.14,
+          "nonInferenceAssumedUsd": 5,
+          "totalCostPerConnectedHourUsd": 8.14,
+          "marginPct": 67.4
+        }
+      ]
+    },
+    "concurrencyScenarios": [
+      {
+        "workersFullyActiveForConnectedHour": 1,
+        "weighted": {
+          "inferencePerConnectedHourUsd": 1.09,
+          "inferenceOnlyMarginPct": 95.6,
+          "marginAfterAssumedNonInferencePct": 75.6
+        },
+        "medianSession": {
+          "inferencePerConnectedHourUsd": 1.47,
+          "inferenceOnlyMarginPct": 94.1,
+          "marginAfterAssumedNonInferencePct": 74.1
+        },
+        "p99": {
+          "inferencePerConnectedHourUsd": 2.74,
+          "inferenceOnlyMarginPct": 89,
+          "marginAfterAssumedNonInferencePct": 69
+        },
+        "maxObserved": {
+          "inferencePerConnectedHourUsd": 8.4,
+          "inferenceOnlyMarginPct": 66.4,
+          "marginAfterAssumedNonInferencePct": 46.4
+        }
+      },
+      {
+        "workersFullyActiveForConnectedHour": 2,
+        "weighted": {
+          "inferencePerConnectedHourUsd": 2.18,
+          "inferenceOnlyMarginPct": 91.3,
+          "marginAfterAssumedNonInferencePct": 71.3
+        },
+        "medianSession": {
+          "inferencePerConnectedHourUsd": 2.94,
+          "inferenceOnlyMarginPct": 88.3,
+          "marginAfterAssumedNonInferencePct": 68.3
+        },
+        "p99": {
+          "inferencePerConnectedHourUsd": 5.48,
+          "inferenceOnlyMarginPct": 78.1,
+          "marginAfterAssumedNonInferencePct": 58.1
+        },
+        "maxObserved": {
+          "inferencePerConnectedHourUsd": 16.81,
+          "inferenceOnlyMarginPct": 32.8,
+          "marginAfterAssumedNonInferencePct": 12.8
+        }
+      },
+      {
+        "workersFullyActiveForConnectedHour": 4,
+        "weighted": {
+          "inferencePerConnectedHourUsd": 4.35,
+          "inferenceOnlyMarginPct": 82.6,
+          "marginAfterAssumedNonInferencePct": 62.6
+        },
+        "medianSession": {
+          "inferencePerConnectedHourUsd": 5.87,
+          "inferenceOnlyMarginPct": 76.5,
+          "marginAfterAssumedNonInferencePct": 56.5
+        },
+        "p99": {
+          "inferencePerConnectedHourUsd": 10.97,
+          "inferenceOnlyMarginPct": 56.1,
+          "marginAfterAssumedNonInferencePct": 36.1
+        },
+        "maxObserved": {
+          "inferencePerConnectedHourUsd": 33.62,
+          "inferenceOnlyMarginPct": -34.5,
+          "marginAfterAssumedNonInferencePct": -54.5
+        }
+      },
+      {
+        "workersFullyActiveForConnectedHour": 8,
+        "weighted": {
+          "inferencePerConnectedHourUsd": 8.71,
+          "inferenceOnlyMarginPct": 65.2,
+          "marginAfterAssumedNonInferencePct": 45.2
+        },
+        "medianSession": {
+          "inferencePerConnectedHourUsd": 11.75,
+          "inferenceOnlyMarginPct": 53,
+          "marginAfterAssumedNonInferencePct": 33
+        },
+        "p99": {
+          "inferencePerConnectedHourUsd": 21.93,
+          "inferenceOnlyMarginPct": 12.3,
+          "marginAfterAssumedNonInferencePct": -7.7
+        },
+        "maxObserved": {
+          "inferencePerConnectedHourUsd": 67.24,
+          "inferenceOnlyMarginPct": -169,
+          "marginAfterAssumedNonInferencePct": -189
+        }
+      }
+    ],
+    "requiredNonInferenceAllowanceAt8FullyActiveWorkers": [
+      {
+        "targetMarginPct": 30,
+        "maxTotalCostPerConnectedHourUsd": 17.5,
+        "maxInferenceAtFullyActive8Workers": {
+          "weighted": 8.79,
+          "medianSession": 5.75,
+          "p99": -4.43
+        }
+      },
+      {
+        "targetMarginPct": 50,
+        "maxTotalCostPerConnectedHourUsd": 12.5,
+        "maxInferenceAtFullyActive8Workers": {
+          "weighted": 3.79,
+          "medianSession": 0.75,
+          "p99": -9.43
+        }
+      },
+      {
+        "targetMarginPct": 60,
+        "maxTotalCostPerConnectedHourUsd": 10,
+        "maxInferenceAtFullyActive8Workers": {
+          "weighted": 1.29,
+          "medianSession": -1.75,
+          "p99": -11.93
+        }
+      }
+    ],
+    "workerCeilings": {
+      "softInferenceBudgetUsdPerConnectedHour": 7.5,
+      "hardInferenceBudgetUsdPerConnectedHour": 12.5,
+      "maxAverageFullyActiveWorkersAtSoftCap": {
+        "weighted": 6.89,
+        "medianSession": 5.11,
+        "p99": 2.74
+      },
+      "maxAverageFullyActiveWorkersAtHardCap": {
+        "weighted": 11.48,
+        "medianSession": 8.51,
+        "p99": 4.56
+      }
+    },
+    "breakEvenConnectedHoursPerDay": {
+      "targetMargins": [
+        {
+          "targetMarginPct": 30,
+          "avgDayFlashOnlyHours": 1.34,
+          "avgDayAllModelsHours": 1.5,
+          "peakDayHours": 6.03
+        },
+        {
+          "targetMarginPct": 50,
+          "avgDayFlashOnlyHours": 2.23,
+          "avgDayAllModelsHours": 2.5,
+          "peakDayHours": 10.05
+        },
+        {
+          "targetMarginPct": 60,
+          "avgDayFlashOnlyHours": 3.34,
+          "avgDayAllModelsHours": 3.76,
+          "peakDayHours": 15.07
+        }
+      ]
+    },
+    "processEfficiencyReference": {
+      "governedVelocityPaper": {
+        "paperIllustrationStatus": "ILLUSTRATIVE, not measured; paper §5.2 and Table 3",
+        "workers": 8,
+        "broadContextInputTokensPerWorker": 100000,
+        "slicedContextInputTokensPerWorker": 12000,
+        "broadTotalInputTokens": 800000,
+        "slicedTotalInputTokens": 96000,
+        "inputTokenReductionPct": 88,
+        "assumedUncachedInputPricePerMillionUsd": 2,
+        "broadInputCostUsd": 1.6,
+        "slicedInputCostUsd": 0.192,
+        "incrementalIndexingGovernanceUsd": 0.45,
+        "broadComparedCostUsd": 1.6,
+        "slicedComparedCostUsd": 0.642,
+        "comparedCostReductionPct": 59.9,
+        "paperNote": "Model cost formula and total delivery cost C in §5.1; costs must be measured at actually billed rates against a caching-enabled baseline; no measured production integration results."
+      },
+      "atDeepSeekFlashUncachedInputRate": {
+        "assumedRatePerMillionUsd": 0.3,
+        "broadInputCostUsd": 0.24,
+        "slicedInputCostUsd": 0.0288,
+        "inputCostSavingUsd": 0.2112,
+        "note": "Same illustrative token counts repriced at DeepSeek Flash uncached-input $0.30/M; real baseline may be cacheRead ($0.006/M) or output-heavy ($1.20/M); indexing deterministic cost unmeasured."
+      },
+      "videoFrameReduction": [
+        {
+          "fps": 24,
+          "relativeFrameVolumeVs24fps": 1,
+          "frameReductionPct": 0
+        },
+        {
+          "fps": 12,
+          "relativeFrameVolumeVs24fps": 0.5,
+          "frameReductionPct": 50
+        },
+        {
+          "fps": 6,
+          "relativeFrameVolumeVs24fps": 0.25,
+          "frameReductionPct": 75
+        },
+        {
+          "fps": 1,
+          "relativeFrameVolumeVs24fps": 0.0417,
+          "frameReductionPct": 95.8
+        }
+      ],
+      "eventOnlyVideo": {
+        "fps": 1,
+        "assumedMeaningfulChangeRatePerSampledFrame": 0.1,
+        "effectiveFramesPerSecond": 0.1,
+        "framesPerMinute": 6,
+        "relativeTo24fpsFullMotion": 0.00417,
+        "reductionPct": 99.6
+      }
+    },
+    "unknowns": [
+      "connected hours per day, idle fraction and mic-on duration",
+      "streaming minutes/bytes: mic audio, TTS seconds, video frames sent/processed, egress",
+      "deterministic compute and infrastructure per connected hour (managed connection, queues, storage)",
+      "storage GB-month for kept/quarantined uploads; per-upload ingestion, slicing and worker cost",
+      "concurrency and active-agent overlap within a connected hour",
+      "actual payment processing, support and platform costs; invoice reconciliation"
     ]
   }
 }
