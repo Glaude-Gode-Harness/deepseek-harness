@@ -50,7 +50,7 @@ function makeFixture() {
       aiosGoverningDocs: { documents: 2, crossReferences: 2, typedCrossReferences: 1, untypedCrossReferences: 1, documentsWithOutgoingReferences: 1 },
       agf: { specs: 1, schemas: 2, kernelSchemas: 1, fixtures: 1 },
       trace: { schemas: 1 },
-      flowgate: { stages: 9, gates: 9, gateChecks: 1, eventTypes: 1, artifacts: 22 },
+      flowgate: { stages: 9, gates: 9, gateChecks: 1, eventTypes: 2, artifacts: 22 },
     },
   }, null, 2))
 
@@ -95,6 +95,7 @@ function makeFixture() {
   ].join('\n'))
   write(path.join(flowgateRoot, 'src', 'core', 'types.ts'), [
     'export type LedgerEventType =',
+    "  | 'flow.init'",
     "  | 'change.created'",
     '',
     'export interface LedgerEvent {',
@@ -146,7 +147,7 @@ test('builds an enforcement-evidence-inclusive derived graph with DESIGN and sou
     assert.equal(result.counts.aiosEnforcement.reviewLedgerEntries, 1)
     assert.equal(result.counts.aiosEnforcement.gateResultFiles, 1)
     assert.equal(result.counts.flowgate.gateChecks, 1)
-    assert.equal(result.counts.flowgate.eventTypes, 1)
+    assert.equal(result.counts.flowgate.eventTypes, 2)
     for (const gapId of ['aios.guard-denials-unpersisted', 'aios.execution-events-absent', 'aios.runtime-split', 'flowgate.live-state', 'flowgate.runtime-binding', 'aiosdocs.source-not-clean', 'standards.crosswalk']) {
       assert.ok(result.gaps.some((g) => g.id === gapId), `missing gap ${gapId}`)
     }
@@ -198,6 +199,44 @@ test('rebuild is deterministic and fail-closed on count drift (prior DB retained
     const status = graphStatus(fx.dbPath)
     assert.equal(status.build.build_id, first.buildId, 'prior build remains readable')
     assert.equal(status.build.result, 'pass')
+  } finally { fs.rmSync(fx.root, { recursive: true, force: true }) }
+})
+
+test('projects live FlowGate state read-only and keyless as observed, unverified records', () => {
+  const fx = makeFixture()
+  try {
+    write(path.join(fx.repoRoot, '.flowgate', 'config.yaml'), 'commands:\n  test: node --test\n')
+    write(path.join(fx.repoRoot, '.flowgate', 'project.md'), [
+      '# FlowGate project: fixture', '', '## 技术栈', '', '- Node.js project', '',
+      '## 命令', '', '| 名称 | 命令 |', '|---|---|', '| test | node --test |',
+    ].join('\n'))
+    write(path.join(fx.repoRoot, '.flowgate', 'state', 'ledger.jsonl'), JSON.stringify({ seq: 1, at: '2026-12-30T20:35:15-08:00', type: 'flow.init', data: { root: '/fixture/repo', stack: 'node', commands: { test: 'node --test' } }, prev: 'genesis', mac: 'a'.repeat(64) }) + '\n')
+    const result = build(fx)
+    assert.equal(result.ok, true, JSON.stringify(result.errors))
+    assert.equal(result.counts.flowgateLive.initialized, true)
+    assert.equal(result.counts.flowgateLive.ledgerEntries, 1)
+    assert.equal(result.counts.flowgateLive.changes, 0)
+    assert.ok(result.gaps.some((g) => g.id === 'flowgate.hmac-unverified'))
+    assert.ok(!result.gaps.some((g) => g.id === 'flowgate.live-state'))
+    assert.ok(result.gaps.some((g) => g.id === 'flowgate.runtime-binding'))
+    assert.ok(result.checks.some((c) => c.id === 'flowgate.live-state' && c.status === 'pass'))
+    const project = graphGet(fx.dbPath, 'flowgate:live:project')
+    assert.ok(project)
+    assert.equal(project.node.status, 'VERIFIED')
+    assert.equal(project.node.attrs.commands.test, 'node --test')
+    const ledger = graphGet(fx.dbPath, 'flowgate:live:ledger')
+    assert.ok(ledger)
+    assert.equal(ledger.node.status, 'UNVERIFIED')
+    assert.equal(ledger.node.attrs.hmacVerified, false)
+    assert.equal(ledger.node.attrs.chainPrevOk, true)
+    const entry = graphGet(fx.dbPath, 'flowgate:live:ledger:1')
+    assert.ok(entry)
+    assert.ok(entry.outgoing.some((e) => e.kind === 'USES_EVENT_TYPE' && e.dst_id === 'flowgate:eventtype:flow.init'))
+    assert.equal(entry.node.attrs.rootProject, 'repo')
+    const status = graphStatus(fx.dbPath)
+    assert.equal(status.build.hmac_verified, 0)
+    assert.equal(status.build.flowgate_head, 'seq:1:unverified')
+    assert.ok(graphFind(fx.dbPath, { kind: 'FlowGateLedgerEntry' }).length === 1)
   } finally { fs.rmSync(fx.root, { recursive: true, force: true }) }
 })
 

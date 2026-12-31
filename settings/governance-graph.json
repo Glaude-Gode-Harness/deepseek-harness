@@ -3,6 +3,7 @@
   "toolVersion": "0.1.0",
   "node": ">=22.19.0",
   "pins": "docs/audits/aios-governance-container-pins-2026-12-30.json",
+  "flowgateState": ".flowgate",
   "sources": {
     "governingDocs": "governance/aios-governing-docs",
     "agf": "governance/agf-standards",

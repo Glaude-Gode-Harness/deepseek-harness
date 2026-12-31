@@ -1325,6 +1325,24 @@
           "REQ-001",
           "REQ-002"
         ]
+      },
+      {
+        "path": "docs/decisions/2026-12-30-flowgate-in-place-owner-direction.md",
+        "action": "create",
+        "responsibility": "Owner direction D-FLOWGATE-01..06: use FlowGate working part now; enabled in place on pinned aios-base; key isolation, single-main-session limitation, live-state projection, honest test boundary (model credentials absent)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "docs/audits/aios-flowgate-in-place-2026-12-30.md",
+        "action": "create",
+        "responsibility": "Test evidence for FlowGate in place: pinned host, repo .flowgate init and signed flow.init ledger entry, isolated key, live panel, findings F-FLOWGATE-01..04, what is not yet exercised",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
       }
     ],
     "moduleMap": [
