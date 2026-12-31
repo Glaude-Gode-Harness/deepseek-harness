@@ -56,6 +56,20 @@ The 0.4.0-rc.1 host also offers an exact-version exemption (`allow-version ... -
 - The repo README and compatibility docs state Host compatibility as DSH `>=0.2.1-rc.5 <0.3.0`; the source has extensive 0.2/0.3-era surface (149 source files per README).
 - **Conclusion:** FlowGate is not installable on the 0.4.0-rc.1 base as published, and `main` is not yet a 0.4 build. A real port (engine/peer ranges plus any host/client API changes, then build and verification) is required before FlowGate can be used for gating in the base platform. `flowgate-dev` and `flowgate-dogfood` therefore exist as fresh empty base profiles, not yet FlowGate-enabled.
 
+### Port-feasibility probe (2026-12-30, scratch only)
+
+A separate scratch probe (FlowGate `main` `0ac2d48`, DSH `0.4.0-rc.1` public packages and the installed runtime) found that **a manifest bump alone is not sufficient**. Full evidence: [aios-flowgate-0.4-port-probe-2026-12-30.md](aios-flowgate-0.4-port-probe-2026-12-30.md) (includes the verified manifest-bump patch; it was not applied to the workspace).
+
+- **Bump result:** updating `engines.dsh`/peers/devDeps to 0.4.0-rc.1 lets the scratch copy install, typecheck, build, lint and pass client-bundle verification. Its test suite reports 10 failed / 1866 passed, matching the original baseline's 10 failed / 1865 — the suite uses a fake `ctx` and does **not** prove runtime compatibility.
+- **Runtime breaks found:**
+  1. Session plugin-record API moved from the DSH session package to the session-store package; FlowGate caches `null` and stops writing its state/ledger, silently losing cold resume/fork state.
+  2. `ctx.subagents.list()` was removed; FlowGate's review capability and subagent dispatch degrade to unavailable.
+  3. Activation spec is flat in 0.4.0; FlowGate still sends a nested `request` object, so executor/reviewer starts would throw.
+  4. `outputSchema` / structured subagent results were removed; FlowGate's executor summaries and review verdicts would be empty and need a replacement schema-validated contract (largest item).
+  5. Delegation/guard drift: missing `presentAs`/`schemas` degrade silently, and the `run_code` deny interaction with the 0.4.0 `restrict` API needs a live PTC check.
+- **Effort estimate:** roughly **3–5 focused engineer-days** for parity; a "loads + core guard/commands/tools" port is about 1–1.5 days but leaves review, dispatch and cross-session state degraded. No live host session was run in the probe; the port must be verified in `flowgate-dev` and then `flowgate-dogfood`.
+- **Decision:** no version exemption was granted or requested. FlowGate integration proceeds via a real 0.4 port, not by accepting the risk warning.
+
 ## 5. Super Container direction (recorded, not implemented)
 
 Owner clarified that per-repository Containers are parts of a product-level **Super Container** that is the shipped product. Decision **D-SUPERCONTAINER-01..07** / **D-CONTAINER-13** in [2026-12-30-super-container-product-bundle.md](../decisions/2026-12-30-super-container-product-bundle.md) records: product Super Container is first-class; each repo gets a child Container with pinned resources; the product ships as the Super Container (member Containers + pinned resources + product manifest); containment grants no implicit access; ownership/management stay human; Kernel/Shell platform Containers remain Super-Admin-owned; existing standalone Containers stay valid. Current `lib/containers.js` still lacks `kind`, parent/member relation and product/release fields, so this is design-only until the T-868/base slice implements it.
@@ -74,7 +88,7 @@ Owner clarified that per-repository Containers are parts of a product-level **Su
 
 ## 7. Next steps
 
-1. Port FlowGate to DSH 0.4.0-rc.1 (or obtain a 0.4-compatible release), then install into `flowgate-dev` and verify the gating tools/host actually load; only then promote through `flowgate-dogfood`.
+1. Port FlowGate to DSH 0.4.0-rc.1 per the probe report (or obtain a 0.4-compatible release): manifest bump, session-store API, subagent provider/flat spec/structured-result replacement, delegation guard, then install into `flowgate-dev` and verify the gating tools/host actually load; only then promote through `flowgate-dogfood`. Budget roughly 3–5 engineer-days for parity.
 2. Turn the fresh profile's linked monolith into the declared base bundle set (accounts/roles, FlowGate gating integration, Shell UI, Container service with Super Container, “Built With Containers” apps, marketplace) and prove each loads with automated plus live checks.
 3. Implement the Super Container + six-role/Worker schema and migrations before claiming product ship capability.
 4. Record review for the base-assembly plan; do not report T-866 closed.
