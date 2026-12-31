@@ -663,6 +663,56 @@
           "result": "verify PASS; plan-gate PASS; security workspace-blocking 0; update-artifact PASS; review-ledger retains only the 4 pre-existing T-866 findings (no ORPHAN)."
         }
       ]
+    },
+    {
+      "id": "U-RESOURCE-02",
+      "title": "DSH host restart verified automatic load-time resource gate; cold-boot gateway/GPU miss found and hardened",
+      "state": "in-progress",
+      "gate": {
+        "id": "GATE-GRAPH-PHASE1",
+        "status": "pass"
+      },
+      "logic": "Owner approved DSH host restart and asked for the PowerShell commands. Packaged DeepSeek Harness has no host-only restart control (Restart App and Host menu is development-only), so a detached helper stopped the desktop app tree and relaunched it, respawning the host. Restart at 2026-12-31T06:35:46Z: old app PID 76876 / host PID 92636 (port 56788); new app PID 141208 / host PID 102088 on port 51627 (plus 63470/63469/9230). Automatic load-time recording PROVED: machine profile advanced revision 5 (06:26:50.193Z) -> revision 6 (2026-12-31T06:36:19.385Z) before any CLI action. COLD-BOOT RACE FOUND: first probe (duration 2791 ms) recorded MAC/IPv4/subnet but missed gateway (powershell Get-NetRoute error no default IPv4 route observed) and GPU (gpu.acceleration unavailable); restart evidence docs/audits/aios-dsh-host-restart-2026-12-30.json honestly shows after.networkRecorded=false. FIX: lib/resource-gate.js Windows gateway probe minimum 3000 ms + one 3500 ms retry after 600 ms; nvidia-smi minimum 3000 ms + one 3500 ms retry after 600 ms; index.js schedules one-shot 5 s settle refresh after profile opens, refreshing gate and recording machine profile if changed (timer cleared on dispose). CURRENT RECORD COMPLETE: CLI refresh/record at 2026-12-31T06:45:02.455Z advanced profile to revision 7 with MAC, IPv4, subnet and gateway (powershell Get-NetRoute) recorded and GPU detected; evidence docs/audits/aios-resource-gate-2026-12-30-post-restart-refresh.json (network redacted); backup backups/aios_profiles-2026-12-31T06-45-02-457Z.json; accounts 1 preserved. Honest limit: revision 6 was written by the pre-hardening build; hardened automatic path (retry + 5 s settle) not yet observed across a second restart. Raw network values stay local only. PowerShell steps to reproduce/diagnose: find host process (DeepSeek Harness.exe with dsh-desktop-host in command line), read parent app PID, snapshot profile machine revision/lastRecordedAt, taskkill /PID <appPid> /T /F, wait for exit, Start-Process DeepSeek Harness.exe, poll new host and port, verify profile revision/lastRecordedAt advanced, run node scripts/resource-gate.mjs --require host,ollama,models,gpu,local-worker,network,watchdog; if gateway/GPU lag at cold boot run node scripts/resource-gate.mjs --record-profile. Full helper script is operator-side in %TEMP% (not repo); evidence includes before/after and post-restart gate PASS.",
+      "next": "Next restart should confirm hardened automatic path records gateway and GPU without CLI; if not, run node scripts/resource-gate.mjs --record-profile. Optionally update plan paragraph with the post-restart note in a follow-up. Raw network values stay local; evidence redacted and acknowledged.",
+      "deliverables": [
+        {
+          "path": "lib/resource-gate.js",
+          "kind": "implementation"
+        },
+        {
+          "path": "index.js",
+          "kind": "implementation"
+        },
+        {
+          "path": "docs/decisions/2026-12-30-load-resource-gate.md",
+          "kind": "design"
+        },
+        {
+          "path": "docs/audits/aios-dsh-host-restart-2026-12-30.json",
+          "kind": "evidence"
+        },
+        {
+          "path": "docs/audits/aios-resource-gate-2026-12-30-post-restart-refresh.json",
+          "kind": "evidence"
+        }
+      ],
+      "evidence": [
+        {
+          "gate": "GATE-GRAPH-PHASE1",
+          "command": "Detached PowerShell restart helper (temp) + Get-CimInstance/Get-NetTCPConnection/profile polling",
+          "result": "Restart ok: old host 92636/app 76876 -> new host 102088/app 141208 on port 51627; profile revision 5 (06:26:50.193Z) -> 6 (06:36:19.385Z) automatic load-time record; post-restart CLI gate exit 0 PASS; cold-boot gateway/GPU missed in rev6. Evidence docs/audits/aios-dsh-host-restart-2026-12-30.json."
+        },
+        {
+          "gate": "GATE-GRAPH-PHASE1",
+          "command": "node scripts/resource-gate.mjs --record-profile --out docs/audits/aios-resource-gate-2026-12-30-post-restart-refresh.json --require host,ollama,models,gpu,local-worker,network,watchdog --json",
+          "result": "exit 0; gate PASS observedAt 2026-12-31T06:45:02.455Z; profile revision 7; gateway recorded via powershell Get-NetRoute; GPU detected; MAC/IPv4/subnet recorded; backup created; evidence redacted."
+        },
+        {
+          "gate": "GATE-GRAPH-PHASE1",
+          "command": "node --test test/resource-gate.test.mjs; node --check lib/resource-gate.js; node --check index.js",
+          "result": "resource-gate tests pass; syntax checks exit 0."
+        }
+      ]
     }
   ],
   "decisions": [

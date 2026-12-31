@@ -1,0 +1,514 @@
+{
+  "report": {
+    "schema": "aios.resource-gate/2",
+    "ok": true,
+    "observedAt": "2026-12-31T06:45:02.455Z",
+    "durationMs": 614,
+    "gate": {
+      "id": "HOST-RESOURCE-GATE",
+      "schema": "aios.resource-gate/2",
+      "status": "pass",
+      "coreHardwareReadable": true,
+      "observedAt": "2026-12-31T06:45:02.455Z",
+      "durationMs": 614,
+      "meaning": "pass means the host was readable and the probe completed; dependent features are controlled by featureGates below. Unknown/unready resources are blocked, never assumed."
+    },
+    "checks": [
+      {
+        "id": "hardware.cpu",
+        "status": "pass",
+        "detail": "28 logical processors — Intel(R) Core(TM) i7-14700F"
+      },
+      {
+        "id": "hardware.memory",
+        "status": "pass",
+        "detail": "31.79 GiB total, 7.74 GiB free"
+      },
+      {
+        "id": "hardware.gpu",
+        "status": "pass",
+        "detail": "1 NVIDIA GPU(s), 8188 MiB total / 4690 MiB free"
+      },
+      {
+        "id": "system.ollama",
+        "status": "pass",
+        "readiness": "running_ready",
+        "detail": "running_ready — Ollama is reachable and at least one model is installed. No inference smoke test was run; model loading was not triggered."
+      },
+      {
+        "id": "models.local",
+        "status": "pass",
+        "detail": "6 installed model(s); 6 fit-estimate(s) possible (1 GPU-resident possible)"
+      },
+      {
+        "id": "system.node",
+        "status": "pass",
+        "detail": "v24.6.0",
+        "optional": false
+      },
+      {
+        "id": "system.python",
+        "status": "pass",
+        "detail": "Python 3.13.7",
+        "optional": true
+      },
+      {
+        "id": "system.git",
+        "status": "pass",
+        "detail": "git version 2.50.1.windows.1",
+        "optional": true
+      },
+      {
+        "id": "system.docker",
+        "status": "not_available",
+        "detail": "not found",
+        "optional": true
+      },
+      {
+        "id": "system.watchdog",
+        "status": "not_run",
+        "detail": "Extensive read-only device security checks are available through the Watchdog app and the Host route /aios-watchdog/security (antivirus, firewall, encryption, screen lock, updates, remote-control apps, detections, sign-ins, services, listeners, UAC/RDP/accounts). They are not executed by this quick resource gate; run/enable Watchdog separately.",
+        "optional": true
+      },
+      {
+        "id": "system.sidecar",
+        "status": "not_running",
+        "detail": "AI OS Companion browser-controls sidecar (extension + bridge) is detected read-only. It is not auto-started or enabled by this resource gate; load/run it separately if browser controls are needed.",
+        "optional": true
+      }
+    ],
+    "featureGates": [
+      {
+        "id": "gpu.acceleration",
+        "status": "available",
+        "available": true,
+        "evidence": "NVIDIA GeForce RTX 4060 — 4690 MiB free VRAM",
+        "note": "NVIDIA GPU(s) observed via nvidia-smi; free VRAM is a point-in-time snapshot and may be used by other workloads. Only NVIDIA is probed; other vendors are not detected."
+      },
+      {
+        "id": "local.models",
+        "status": "available",
+        "available": true,
+        "readiness": "running_ready",
+        "modelCount": 6,
+        "fitPossibleCount": 6,
+        "gpuResidentPossibleCount": 1,
+        "reason": "Ollama is running_ready with 6 model(s); 6 fit the detected memory by size estimate."
+      },
+      {
+        "id": "local.worker",
+        "status": "resource_ready",
+        "resourceReady": true,
+        "enabled": false,
+        "productDecision": "D-BUDGET-16 — proposed, not approved/implemented",
+        "reason": "Resource prerequisite met (Ollama running_ready and at least one model fits by size estimate), but the local worker feature is not enabled: owner decision D-BUDGET-16, capability registration, readiness disclosure and audited fallback are required before use."
+      },
+      {
+        "id": "local.firstSovereignClaim",
+        "status": "blocked",
+        "enabled": false,
+        "reason": "A local-first/sovereign claim requires Ollama as the default interpretation path and readiness/fallback disclosure (AIOS-OPS-001, AIOS-SPEC-009 §16–§17, AMD-2026-008); no such product claim or implementation is approved here."
+      }
+    ],
+    "missing": [],
+    "optionalAbsent": [
+      "docker"
+    ],
+    "hardware": {
+      "platform": "win32",
+      "arch": "x64",
+      "release": "10.0.26300",
+      "cpu": {
+        "model": "Intel(R) Core(TM) i7-14700F",
+        "logicalCores": 28,
+        "note": "Logical processor count from os.cpus(); physical core count is not probed."
+      },
+      "memory": {
+        "totalBytes": 34138730496,
+        "freeBytes": 8313344000,
+        "totalGb": 31.79,
+        "freeGb": 7.74
+      },
+      "gpu": {
+        "detected": true,
+        "probe": "nvidia-smi",
+        "devices": [
+          {
+            "name": "NVIDIA GeForce RTX 4060",
+            "totalMiB": 8188,
+            "freeMiB": 4690,
+            "usedMiB": 3498,
+            "utilizationPct": 38,
+            "driverVersion": "610.88",
+            "totalBytes": 8585740288,
+            "freeBytes": 4917821440
+          }
+        ],
+        "totalVramBytes": 8585740288,
+        "freeVramBytes": 4917821440,
+        "totalVramMiB": 8188,
+        "freeVramMiB": 4690,
+        "note": "NVIDIA GPU(s) observed via nvidia-smi; free VRAM is a point-in-time snapshot and may be used by other workloads. Only NVIDIA is probed; other vendors are not detected."
+      },
+      "disk": {
+        "workspaceFreeBytes": 818449170432,
+        "workspaceTotalBytes": 1999645962240,
+        "workspaceFreeGb": 762.24,
+        "workspaceTotalGb": 1862.32
+      }
+    },
+    "network": {
+      "available": true,
+      "primary": {
+        "interface": "Wi-Fi",
+        "macAddress": "[recorded in local user profile]",
+        "ipv4Address": "[recorded in local user profile]",
+        "netmask": "[recorded in local user profile]",
+        "prefixLength": 24,
+        "cidr": "[recorded in local user profile]",
+        "subnetCidr": "[recorded in local user profile]",
+        "networkAddress": "[recorded in local user profile]",
+        "broadcastAddress": "[recorded in local user profile]",
+        "gateway": "[recorded in local user profile]"
+      },
+      "gateway": {
+        "address": "[recorded in local user profile]",
+        "interfaceAlias": "Wi-Fi",
+        "interfaceIndex": 6,
+        "source": "powershell Get-NetRoute",
+        "error": null
+      },
+      "interfaces": [
+        {
+          "interface": "Wi-Fi",
+          "macAddress": "[recorded in local user profile]",
+          "virtual": false,
+          "ipv4": [
+            {
+              "address": "[recorded in local user profile]",
+              "netmask": "[recorded in local user profile]",
+              "cidr": "[recorded in local user profile]",
+              "prefixLength": 24,
+              "subnetCidr": "[recorded in local user profile]",
+              "networkAddress": "[recorded in local user profile]",
+              "broadcastAddress": "[recorded in local user profile]"
+            }
+          ]
+        },
+        {
+          "interface": "vEthernet (WSL (Hyper-V firewall))",
+          "macAddress": "[recorded in local user profile]",
+          "virtual": true,
+          "ipv4": [
+            {
+              "address": "[recorded in local user profile]",
+              "netmask": "[recorded in local user profile]",
+              "cidr": "[recorded in local user profile]",
+              "prefixLength": 20,
+              "subnetCidr": "[recorded in local user profile]",
+              "networkAddress": "[recorded in local user profile]",
+              "broadcastAddress": "[recorded in local user profile]"
+            }
+          ]
+        }
+      ],
+      "warnings": [
+        "2 non-internal IPv4 interface(s) observed; primary selected by gateway alias/subnet/non-virtual preference."
+      ],
+      "observedAt": "2026-12-31T06:45:02.454Z",
+      "note": "Raw MAC address, IPv4 address, gateway and subnet are recorded in the local user profile for this machine and redacted from this output. Pass includeNetwork=true (owner/local display only) to see them.",
+      "redacted": true
+    },
+    "networkSummary": {
+      "available": true,
+      "primaryInterface": "Wi-Fi",
+      "macAddressRecorded": true,
+      "ipv4AddressRecorded": true,
+      "subnetRecorded": true,
+      "gatewayRecorded": true,
+      "recordedInLocalProfile": true,
+      "note": "Raw MAC/IP/gateway/subnet live in the local user profile for this machine; redacted from tool/CLI output by default."
+    },
+    "systems": [
+      {
+        "name": "ollama",
+        "kind": "local-inference-runtime",
+        "installed": true,
+        "binary": {
+          "present": true,
+          "path": "C:\\Users\\jason\\AppData\\Local\\Programs\\Ollama\\ollama.exe",
+          "source": "known_path"
+        },
+        "reachable": true,
+        "endpoint": "http://127.0.0.1:11434",
+        "version": "0.40.24",
+        "readiness": "running_ready",
+        "readinessMeaning": "Ollama is reachable and at least one model is installed. No inference smoke test was run; model loading was not triggered.",
+        "models": [
+          {
+            "name": "qwen3.8:27b",
+            "sizeBytes": 17741872154,
+            "sizeGb": 16.52,
+            "fitVerdict": "cpu_ram_offload"
+          },
+          {
+            "name": "jt_authoring_agent:latest",
+            "sizeBytes": 5225389863,
+            "sizeGb": 4.87,
+            "fitVerdict": "gpu_contended_possible"
+          },
+          {
+            "name": "gurubot/self-after-dark:latest",
+            "sizeBytes": 4920736461,
+            "sizeGb": 4.58,
+            "fitVerdict": "gpu_contended_possible"
+          },
+          {
+            "name": "fluffy/l3-8b-stheno-v3.2:latest",
+            "sizeBytes": 4921247877,
+            "sizeGb": 4.58,
+            "fitVerdict": "gpu_contended_possible"
+          },
+          {
+            "name": "qwen3:8b",
+            "sizeBytes": 5225388164,
+            "sizeGb": 4.87,
+            "fitVerdict": "gpu_contended_possible"
+          },
+          {
+            "name": "llama3.2:latest",
+            "sizeBytes": 2019393189,
+            "sizeGb": 1.88,
+            "fitVerdict": "gpu_resident_possible"
+          }
+        ],
+        "loadedModels": [],
+        "errors": [],
+        "approvedCapabilities": [
+          "local.llm.summarize",
+          "local.llm.classify",
+          "local.llm.extract_actions",
+          "local.llm.propose_reply"
+        ],
+        "capabilityScope": "Workspace mail/calendar interpretation (AIOS-SPEC-009 §16); initial approved local.llm.* capabilities only",
+        "runtimeStandard": "AIOS-OPS-001 v0.1.0 (ratified 2026-04-08)",
+        "notes": [
+          "No inference smoke test and no model load was performed by this gate.",
+          "running_ready means API reachable and at least one installed model listed; policy/capability approval is a separate gate."
+        ]
+      },
+      {
+        "name": "node",
+        "present": true,
+        "version": "v24.6.0",
+        "status": "current-host-runtime",
+        "note": "The plugin is running inside this Node runtime."
+      },
+      {
+        "name": "python",
+        "present": true,
+        "version": "Python 3.13.7",
+        "status": "present",
+        "note": "Python is optional; used only if present. Version command is read-only."
+      },
+      {
+        "name": "git",
+        "present": true,
+        "version": "git version 2.50.1.windows.1",
+        "status": "present",
+        "note": "Git is optional; version command is read-only."
+      },
+      {
+        "name": "docker",
+        "present": false,
+        "version": null,
+        "status": "not_found",
+        "note": "Docker version is read-only; daemon reachability is not probed."
+      },
+      {
+        "name": "watchdog",
+        "kind": "security-checks",
+        "present": true,
+        "status": "available_not_run",
+        "note": "Extensive read-only device security checks are available through the Watchdog app and the Host route /aios-watchdog/security (antivirus, firewall, encryption, screen lock, updates, remote-control apps, detections, sign-ins, services, listeners, UAC/RDP/accounts). They are not executed by this quick resource gate; run/enable Watchdog separately."
+      },
+      {
+        "name": "sidecar",
+        "kind": "browser-controls",
+        "present": true,
+        "filesPresent": true,
+        "status": "loadable_not_running",
+        "bridge": {
+          "host": "127.0.0.1",
+          "port": 47821,
+          "listening": false
+        },
+        "note": "AI OS Companion browser-controls sidecar (extension + bridge) is detected read-only. It is not auto-started or enabled by this resource gate; load/run it separately if browser controls are needed."
+      }
+    ],
+    "models": [
+      {
+        "name": "qwen3.8:27b",
+        "sizeBytes": 17741872154,
+        "sizeGb": 16.52,
+        "family": "qwen35",
+        "parameterSize": "27.3B",
+        "quantization": "Q4_K_M",
+        "modifiedAt": "2026-11-16T02:21:47.6063233-08:00",
+        "fit": {
+          "verdict": "cpu_ram_offload",
+          "sizeBytes": 17741872154,
+          "sizeGb": 16.52,
+          "gpuDetected": true,
+          "fitsFreeVram": false,
+          "fitsTotalVram": false,
+          "fitsRam": true,
+          "note": "Model size exceeds GPU VRAM (or no GPU was detected) but fits total system RAM; expect CPU/RAM offload and different latency/energy."
+        }
+      },
+      {
+        "name": "jt_authoring_agent:latest",
+        "sizeBytes": 5225389863,
+        "sizeGb": 4.87,
+        "family": "qwen3",
+        "parameterSize": "8.2B",
+        "quantization": "Q4_K_M",
+        "modifiedAt": "2026-04-08T23:54:02.1601398-07:00",
+        "fit": {
+          "verdict": "gpu_contended_possible",
+          "sizeBytes": 5225389863,
+          "sizeGb": 4.87,
+          "gpuDetected": true,
+          "fitsFreeVram": false,
+          "fitsTotalVram": true,
+          "fitsRam": true,
+          "note": "Model size fits total GPU VRAM but not the VRAM free at check; another GPU user would need to release memory (size-only estimate)."
+        }
+      },
+      {
+        "name": "gurubot/self-after-dark:latest",
+        "sizeBytes": 4920736461,
+        "sizeGb": 4.58,
+        "family": "llama",
+        "parameterSize": "8.0B",
+        "quantization": "Q4_K_M",
+        "modifiedAt": "2026-04-08T22:55:30.3268535-07:00",
+        "fit": {
+          "verdict": "gpu_contended_possible",
+          "sizeBytes": 4920736461,
+          "sizeGb": 4.58,
+          "gpuDetected": true,
+          "fitsFreeVram": false,
+          "fitsTotalVram": true,
+          "fitsRam": true,
+          "note": "Model size fits total GPU VRAM but not the VRAM free at check; another GPU user would need to release memory (size-only estimate)."
+        }
+      },
+      {
+        "name": "fluffy/l3-8b-stheno-v3.2:latest",
+        "sizeBytes": 4921247877,
+        "sizeGb": 4.58,
+        "family": "llama",
+        "parameterSize": "8.0B",
+        "quantization": "Q4_K_M",
+        "modifiedAt": "2026-04-08T22:39:53.2734121-07:00",
+        "fit": {
+          "verdict": "gpu_contended_possible",
+          "sizeBytes": 4921247877,
+          "sizeGb": 4.58,
+          "gpuDetected": true,
+          "fitsFreeVram": false,
+          "fitsTotalVram": true,
+          "fitsRam": true,
+          "note": "Model size fits total GPU VRAM but not the VRAM free at check; another GPU user would need to release memory (size-only estimate)."
+        }
+      },
+      {
+        "name": "qwen3:8b",
+        "sizeBytes": 5225388164,
+        "sizeGb": 4.87,
+        "family": "qwen3",
+        "parameterSize": "8.2B",
+        "quantization": "Q4_K_M",
+        "modifiedAt": "2026-04-08T22:32:20.3240421-07:00",
+        "fit": {
+          "verdict": "gpu_contended_possible",
+          "sizeBytes": 5225388164,
+          "sizeGb": 4.87,
+          "gpuDetected": true,
+          "fitsFreeVram": false,
+          "fitsTotalVram": true,
+          "fitsRam": true,
+          "note": "Model size fits total GPU VRAM but not the VRAM free at check; another GPU user would need to release memory (size-only estimate)."
+        }
+      },
+      {
+        "name": "llama3.2:latest",
+        "sizeBytes": 2019393189,
+        "sizeGb": 1.88,
+        "family": "llama",
+        "parameterSize": "3.2B",
+        "quantization": "Q4_K_M",
+        "modifiedAt": "2026-04-08T13:40:33.9375011-07:00",
+        "fit": {
+          "verdict": "gpu_resident_possible",
+          "sizeBytes": 2019393189,
+          "sizeGb": 1.88,
+          "gpuDetected": true,
+          "fitsFreeVram": true,
+          "fitsTotalVram": true,
+          "fitsRam": true,
+          "note": "Model size fits within currently free GPU VRAM (size-only estimate; context/KV overhead and other GPU users not modeled)."
+        }
+      }
+    ],
+    "localModels": {
+      "readiness": "running_ready",
+      "count": 6,
+      "loadedCount": 0,
+      "fitPossibleCount": 6,
+      "gpuResidentPossibleCount": 1,
+      "fitVerdicts": {
+        "cpu_ram_offload": 1,
+        "gpu_contended_possible": 4,
+        "gpu_resident_possible": 1
+      },
+      "note": "Model fit is a size-only estimate (no KV-cache/context/runtime overhead, no model loaded); loadedModels comes from /api/ps."
+    },
+    "warnings": [],
+    "errors": [],
+    "probeErrors": [],
+    "privacy": {
+      "readOnly": true,
+      "noAutoInstall": true,
+      "noModelLoad": true,
+      "noPull": true,
+      "noConfigWrite": true,
+      "loopbackOnly": true,
+      "noSecretsRead": true,
+      "noPromptContent": true,
+      "networkIdentifiersLocalProfileOnly": true,
+      "note": "Probes read hardware metadata, version commands, local network configuration and the loopback Ollama API only; no environment values, credentials, prompts or session content are returned. Network identifiers are persisted only in the local user profile."
+    },
+    "claimPolicy": "Do not claim that a system, GPU or local model is available unless the corresponding featureGate is available/resource_ready in a fresh resource gate run. A resource-ready gate is not feature approval. Network identity is recorded in the local user profile; do not paste raw MAC/IP/gateway/subnet into reports, commits or remote services.",
+    "next": [
+      "Local model resources are ready. D-BUDGET-16 approval, capability registration, readiness/fallback disclosure and a measured pilot are still required before enabling a local worker.",
+      "Watchdog security checks are available separately and were not executed by this quick gate; run the Watchdog checks when device posture is needed.",
+      "Browser-controls sidecar is present/loadable but not listening on 127.0.0.1:47821; load/run it separately if browser controls are needed.",
+      "Optional systems not found: docker. This does not block the host gate."
+    ]
+  },
+  "recording": {
+    "recorded": true,
+    "updated": true,
+    "machineId": "mach_6e8a3f4b31577d16",
+    "recordedAt": "2026-12-31T06:45:02.455Z",
+    "profileRevision": 7,
+    "networkRecorded": true,
+    "macAddressRecorded": true,
+    "ipv4AddressRecorded": true,
+    "gatewayRecorded": true,
+    "subnetRecorded": true,
+    "backup": "backups/aios_profiles-2026-12-31T06-45-02-457Z.json"
+  }
+}

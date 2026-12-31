@@ -679,6 +679,20 @@
       "action": "create",
       "reason": "Live run of the load-time host resource gate on this machine (network-redacted evidence): gate PASS, Ollama 0.40.24 running_ready with six models and size-fit estimates, MAC/IPv4/gateway/subnet recorded in the local machine user profile (raw values redacted from this committed evidence), Watchdog security checks available/not run, browser-controls sidecar loadable/not running, D-BUDGET-16 still pending. Evidence, not implementation.",
       "acknowledgedIn": "docs/decisions/2026-12-30-load-resource-gate.md; plans/aios-plugin-distribution.plan.md §23"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-dsh-host-restart-2026-12-30.json",
+      "action": "create",
+      "reason": "Detached-helper DSH host/desktop restart evidence: old host 92636/app 76876 -> new host 102088/app 141208 on port 51627; profile advanced revision 5 -> 6 at 2026-12-31T06:36:19.385Z proving automatic load-time gate recording; post-restart gate PASS; cold-boot first probe missed gateway/GPU while MAC/IP/subnet recorded (networkRecorded false, honestly recorded); raw network values absent.",
+      "acknowledgedIn": "docs/decisions/2026-12-30-load-resource-gate.md §6; plans/aios-plugin-distribution.plan.md §23"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-resource-gate-2026-12-30-post-restart-refresh.json",
+      "action": "create",
+      "reason": "Post-restart CLI refresh/record at 2026-12-31T06:45:02.455Z: profile revision 7, gateway recorded via powershell Get-NetRoute, GPU detected, MAC/IPv4/subnet recorded, gate PASS, network redacted; backup created; accounts preserved.",
+      "acknowledgedIn": "docs/decisions/2026-12-30-load-resource-gate.md §6; plans/aios-plugin-distribution.plan.md §23"
     }
   ],
   "governanceArtifactRoots": [

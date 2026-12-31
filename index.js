@@ -2999,6 +2999,26 @@ export function apply(ctx) {
         profileRuntime.machineReportError = 'Could not record the machine resource report in the local user profile: ' + message
         resourceGateRuntime.profileRecord = { recorded: false, error: message }
       }
+      // Cold-boot settle pass: the GPU driver and default-route query can be
+      // slower than the first probe right after launch. Refresh once after boot
+      // and update the machine record if the observation changed.
+      const settleTimer = setTimeout(async () => {
+        try {
+          const refreshed = await resourceGateRuntime.refresh()
+          const doc = await profileRuntime.recordMachineResourceReport(refreshed)
+          resourceGateRuntime.profileRecord = {
+            recorded: true,
+            machineId: doc.machine ? doc.machine.machineId : null,
+            recordedAt: doc.machine ? doc.machine.lastRecordedAt : null,
+            profileRevision: doc.revision,
+          }
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error)
+          profileRuntime.machineReportError = 'Could not refresh the machine resource report after boot: ' + message
+        }
+      }, 5000)
+      if (typeof settleTimer.unref === 'function') settleTimer.unref()
+      if (typeof scope.effect === 'function') scope.effect(() => () => { clearTimeout(settleTimer) }, 'aios-desktop-native.resource-gate-settle-refresh')
     })
   })
   ctx.inject(['workspaceRegistry'], (scope) => {

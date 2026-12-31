@@ -1,0 +1,71 @@
+﻿{
+    "schema":  "aios.dsh-host-restart-evidence/1",
+    "generatedAt":  "2026-12-31T06:36:28.5521191Z",
+    "ok":  true,
+    "delaySeconds":  35,
+    "before":  {
+                   "profileRevision":  5,
+                   "lastRecordedAt":  "2026-12-31T06:26:50.193Z",
+                   "machineId":  "mach_6e8a3f4b31577d16",
+                   "hostPid":  92636,
+                   "appPid":  76876,
+                   "hostPorts":  [
+                                     57149,
+                                     57148,
+                                     56788,
+                                     9230
+                                 ]
+               },
+    "after":  {
+                  "profileRevision":  6,
+                  "lastRecordedAt":  "2026-12-31T06:36:19.385Z",
+                  "machineId":  "mach_6e8a3f4b31577d16",
+                  "schema":  "aios.resource-gate/2",
+                  "accounts":  1,
+                  "activeAccountPresent":  true,
+                  "networkRecorded":  false,
+                  "hostPid":  102088,
+                  "appPid":  141208,
+                  "hostPorts":  [
+                                    63470,
+                                    63469,
+                                    51627,
+                                    9230
+                                ]
+              },
+    "postRestartResourceGate":  {
+                                    "ok":  true,
+                                    "observedAt":  "2026-12-31T06:36:28.403Z",
+                                    "gateStatus":  "pass",
+                                    "ollamaReadiness":  "running_ready",
+                                    "featureGates":  [
+                                                         {
+                                                             "id":  "gpu.acceleration",
+                                                             "status":  "available",
+                                                             "resourceReady":  null,
+                                                             "enabled":  null
+                                                         },
+                                                         {
+                                                             "id":  "local.models",
+                                                             "status":  "available",
+                                                             "resourceReady":  null,
+                                                             "enabled":  null
+                                                         },
+                                                         {
+                                                             "id":  "local.worker",
+                                                             "status":  "resource_ready",
+                                                             "resourceReady":  true,
+                                                             "enabled":  false
+                                                         },
+                                                         {
+                                                             "id":  "local.firstSovereignClaim",
+                                                             "status":  "blocked",
+                                                             "resourceReady":  null,
+                                                             "enabled":  false
+                                                         }
+                                                     ],
+                                    "networkRedacted":  true
+                                },
+    "postRestartGateExitCode":  0,
+    "note":  "Detached helper after owner-approved DSH host/desktop restart. Raw network values are not included. The machine profile advance proves the load-time plugin recording ran after restart."
+}
