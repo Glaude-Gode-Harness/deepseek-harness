@@ -206,3 +206,16 @@ AIOS Container/Profile/Connection stores ─┘              ├─► read-only
 - Auditor reports in [governance-graph/](governance-graph/) with per-file evidence indexes and VERIFIED/INFERRED/UNKNOWN labels; all six shared task outputs completed.
 - Pins: [aios-governance-container-pins-2026-12-30.json](aios-governance-container-pins-2026-12-30.json); [base assembly evidence](aios-base-platform-assembly-2026-12-30.md) §8; [agent loop parity check](aios-agent-loop-parity-2026-12-30.md); [approved governance adoption](../decisions/2026-12-30-approved-governance-adoption.md).
 - No source pin, profile, secret/token file or product code was modified by this research; only audit reports were added.
+
+## 10. Post-review corrections (peer review, 2026-12-30)
+
+The peer review accepted the research result and the "derived projection, never authority" boundary, and required six tightenings before Phase 1. They are recorded as a proposed owner decision slate in [2026-12-30-governance-graph-phase1-proposal.md](../decisions/2026-12-30-governance-graph-phase1-proposal.md):
+
+1. **v1 scope adds the AIOS enforcement-evidence family** — `aios_containers` records, Host guard denials (currently not persisted; first-class finding), `.review/review-ledger.jsonl` + gate results, baseline/reference manifests and external-dependencies — so the first parity report answers "does the implementation enforce what the document says?", not only docs-vs-standards.
+2. **FlowGate base split:** until FlowGate is ported/tested on 0.4.0-rc.1 in `flowgate-dev` (separate approved change), v1 labels FlowGate nodes/edges `status: source-only`; the graph must not imply change→session→receipt runtime binding.
+3. **HMAC key custody:** the Phase-1 builder is not key-bearing; it does not read the FlowGate ledger key or `.flowgate/`. Live HMAC verification is an owner-gated job with the key in the owner vault (or verify head once and store head+seq per build).
+4. **Standards authority ranking + ratified crosswalks:** one registry owns vocabulary/IDs; primary source per concept (AGF kernel objects, AGAF capability tickets/DEK, TRACE evidence envelope, Agile AI principles, AIOS Governing Documents constitution, FlowGate process, DSH runtime); agents propose `maps_to`, only the ratified amendment path commits them.
+5. **Governing-docs hygiene before parity:** fix G-3 dict-ref validation, dangling refs, untyped edges and aliases via a registry-hygiene amendment; the graph emits broken-ref findings and a "source not clean" caveat until then.
+6. **RuleGraph boundary:** governance graph (governance entities + evidence refs + parity) and RuleGraph (runtime tool-call/process graph from the session log) remain separate projections; references are allowed, merge/duplication is not.
+
+The proposal also records recommendations for D1–D11 (including D2 No for RDF/OWL/SPARQL in v1; D3 local-first; D4 D1 mirror only; D6 head anchoring; D7 no v1 external OSS dependency; D8 pure projection; D9 evidence refs only; D10 source-only FlowGate in v1; D11 hygiene amendment first). **Status: proposed — owner decision required; no implementation was committed.** The uncommitted drafting of the builder was removed before commit.

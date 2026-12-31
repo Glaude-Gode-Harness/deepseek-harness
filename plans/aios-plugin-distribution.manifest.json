@@ -1235,6 +1235,15 @@
           "REQ-012",
           "REQ-013"
         ]
+      },
+      {
+        "path": "docs/decisions/2026-12-30-governance-graph-phase1-proposal.md",
+        "action": "create",
+        "responsibility": "Peer-review corrections and PROPOSED owner-decision slate for governance graph Phase-1: enforcement-evidence-inclusive v1 scope, FlowGate source-only labels, HMAC key custody, standards authority ranking + ratified crosswalks, governing-docs hygiene amendment, RuleGraph boundary, D1-D11; no implementation committed",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
       }
     ],
     "moduleMap": [
