@@ -1,0 +1,91 @@
+{
+  "agent": "policy-router",
+  "checks": [
+    {
+      "id": "POL-001",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "T-922 stores the deployment artifact (repo + $DSH_HOME/aios/containers), per-run pre-deploy store/artifact backups and append-only $DSH_HOME/aios/container-artifacts.jsonl (7 lines, PM absent). No retention period or disposal record is added; settings/policy.json dataRetention covers only agency-foundation-phase1 defaults. Owner must confirm retention/deletion or none applies.",
+      "evidence": [
+        "docs/containers/README.md:11 - pre-T-922, pre-Project-Manager and idempotency rerun backup paths under $DSH_HOME/backups/containers-deploy-2026-12-31T13-53-57-081Z, .../containers-deploy-2026-12-31T20-38-28-843Z and .../containers-deploy-2026-12-31T20-38-32-385Z/aios_containers.json",
+        "docs/containers/PROJECT_MANAGER_CONTAINER.md:45-50 - live store revision 13 (4 Containers); pre-deploy backup at $DSH_HOME/backups/containers-deploy-2026-12-31T20-38-28-843Z/aios_containers.json (store revision 11)",
+        "docs/containers/DSH_BUNDLE_CONTAINER_PLAN.md:39,72,128 - backup directories are kept per run and 'the artifact ledger is append-only and never rewritten'; recovery restores the recorded store backup",
+        "scripts/container-deploy.mjs:72-80 - backupStore copies live $DSH_HOME/storages/aios_containers.json (and existing desktop artifact if present) into $DSH_HOME/backups/<label>-<stamp>/; scripts/container-deploy.mjs:131-173 writeArtifact backs up previous bundle/desktop artifacts under containers-artifact-<stamp>/ before overwriting",
+        "docs/containers/README.md:52-60 - artifact written to repo docs/containers (in npm pack) and $DSH_HOME/aios/containers/; container-artifact ledger PASS 7 revisions / 3 containers; Project Manager snapshot not recorded in the ledger",
+        "docs/containers/dsh-bundle-aios-desktop.container-artifact.json:24-31,48-79 - desktopDsh.artifactLedger $DSH_HOME/aios/container-artifacts.jsonl; observed workspaceCount 17, defaultWorkspaceId, 233 sessions, project-office present, containers revision 13 / count 4",
+        "lib/container-deployment.js:707-760 - inspectSharedDshData reads only aios_containers.json and workspace.json, counts session directories, checks project-office presence, records no whole-file hash; notRead lists profiles/watchdog/review stores, session bodies and credentials",
+        "settings/policy.json:3,5,84-170 - dataRetention is scoped to P-27 / G-179 / agency-foundation-phase1, status recommended-defaults, carries counselConfirm flags and records no T-922 retention period, disposal method or signoff",
+        "docs/containers/README.md:131,150 and plans/dsh-bundle-container-deployment.plan.md:43,52 - POL-001 retention/deletion recorded as still open; no retention/privacy sign-off record found in docs/containers/* or .review",
+        "read-only live check (node, 2026-12-31): $DSH_HOME/backups has 6 containers-* dirs (containers-deploy at 13-53-57-081Z, 20-38-28-843Z, 20-38-32-385Z; containers-artifact at 14-04-41-212Z, 20-38-29-414Z, 20-38-32-398Z); $DSH_HOME/aios/container-artifacts.jsonl has 7 lines over 3 container ids with cnt_c1a0eae3bd58 absent",
+        "git status --porcelain=v1 -> empty before this return file; candidate tree unchanged by the review"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Owner human:Jason Trindade (with counsel/records reviewer as needed) records the retention/deletion period, storage location and disposal method for the T-922 deployment artifact (repo and $DSH_HOME/aios/containers), per-run pre-deploy store and artifact backups under $DSH_HOME/backups, append-only $DSH_HOME/aios/container-artifacts.jsonl revisions (PM not yet recorded), and shared-data metadata (workspace count/defaultWorkspaceId, session count, project-office presence), or records that no obligation applies; then signs POL-001. settings/policy.json does not sign it."
+    },
+    {
+      "id": "POL-002",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "Candidate narrows shared-data reads: artifact's notRead lists profiles/watchdog/review stores; it records only container/workspace counts, defaultWorkspaceId, 233 sessions, project-office presence and owner id. PM stores no new personal data (0 attachments), binds only watchdog; Super and repo children still bind identity (SMS), board, cloudflare, watchdog. No approval recorded.",
+      "evidence": [
+        "lib/container-deployment.js:707-760 - inspectSharedDshData opens only aios_containers.json and workspace.json; never opens aios_profiles.json, credentials, aios_watchdog_connections.json, aios_watchdog_policy.json, aios_review_artifacts.json, review payloads or raw session bodies; returns notRead[] and records no whole-file hash",
+        "docs/containers/dsh-bundle-aios-desktop.container-artifact.json:36-79 - sharedDshData connections cloudflare/identity/microsoft_learn/watchdog/board; storages aios_containers.json and workspace.json; observed containers revision 13 / count 4, workspaceCount 17 / defaultWorkspaceId, sessions count 233, projectOffice present; notRead[] lists profiles, watchdog connections/policy, review artifacts, session bodies, credentials",
+        "docs/containers/dsh-bundle-aios-desktop.container-artifact.json:6-14,236-307 - product.owner usr_8f9d670ab08e088a; managerContainers[0] cnt_c1a0eae3bd58 connections ['watchdog'], repo null, docs null, policy allowedTools pm_*/flow_*/mcp__watchdog__*/read/glob/grep/todo_write and deniedTools mcp__board__*",
+        "docs/containers/dsh-bundle-aios-desktop.container-artifact.json:86-92,143-149,196-202 - superContainer and both repositoryContainers still bind cloudflare, identity, microsoft_learn, watchdog, board",
+        "docs/containers/PROJECT_MANAGER_CONTAINER.md:29-50,75-102 - PM live record cnt_c1a0eae3bd58 revision 2, connections ['watchdog'] only, sessions: [], apps: []; identity/board/cloudflare/microsoft_learn excluded; existing Super/repo children keep their five shared connections",
+        "docs/containers/evidence/pm-container-status.txt:80-96,292-295,297-336 - PM record owner usr_8f9d670ab08e088a, connections ['watchdog'], attachments sessions [] apps []; unchangedContainers list includes identity on the Super Container and both repository children",
+        "docs/containers/PROJECT_MANAGER_CONTAINER.md:81-85,215-218 - watchdog bound for scoped Cloudflare tokens/GitHub publishing; token issuance pending WSL reload and not exercised; no credential requested, read or stored",
+        "spec/schemas/aios-plugin-distribution/migrations/0003_container_deployment.sql:1-9 - derived, rebuildable local projection only; no production runtime path writes these tables",
+        "settings/policy.json:3,5 - scope P-27 / G-179 / agency-foundation-phase1, status recommended-defaults; no T-922 personal-data processing approval or reviewer signoff recorded; docs/containers/README.md:131,150 and plans/dsh-bundle-container-deployment.plan.md:43,52 record POL-002 open",
+        "lib/container-deployment.js:642-650,666 - buildDeploymentArtifact embeds product.owner and sharedDshData.observed metadata",
+        "read-only live check (node, 2026-12-31): aios_containers.json revision 13, 4 containers; PM connections ['watchdog'] with 0 session/app attachments; Super Container and both repository children connections include identity/board/cloudflare/watchdog; repository child cnt_ac9da952e2f2 keeps its 1 unchanged session attachment"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Owner human:Jason Trindade with counsel/privacy reviewer confirms and records approval for processing the artifact's owner id (usr_8f9d670ab08e088a), workspace count/defaultWorkspaceId, session count and project-office presence, and for the shared identity/board/cloudflare/watchdog connection bindings retained on the Super Container and both repository children; confirms the PM Container's watchdog-only binding and no new personal data are acceptable, and signs POL-002. inspectSharedDshData reads no credential, profile, review or session body."
+    },
+    {
+      "id": "POL-006",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "Candidate adds no messaging code, template, send call or consent record; PM excludes identity. Super Container and both repo children still bind the SMS-capable identity connection (Twilio Verify), and the fork gate still requires a child to bind every Super Container connection. Opt-in, verification, unsubscribe and sender-identity basis remain unconfirmed for the owner/counsel.",
+      "evidence": [
+        "docs/containers/dsh-bundle-aios-desktop.container-artifact.json:86-92,143-149,196-202,236-250 - Super Container and both repository children bind identity; Project Manager connections ['watchdog'] only",
+        "docs/containers/PROJECT_MANAGER_CONTAINER.md:75-102,233-237 - PM excludes identity (no identity/SMS duty) and board/cloudflare/microsoft_learn; existing Super/repository records keep them; removing board from existing records is a separate owner decision",
+        "lib/containers.js:987-995 - evaluateRepoForkGate requires the repository child to bind every Super Container connection; missing -> CONTAINER-REPO-FORK-DSH-DATA-UNBOUND",
+        "lib/verification.js:4-10,43,78-92 - existing Twilio Verify SMS OTP client posts to /api/verify/start with channel 'sms' and /api/verify/check; lib/verification.js and lib/identity.js unchanged by candidate",
+        "candidate diff scan (git diff base..candidate -- '*.js' '*.mjs' '*.json' '*.sql'): added lines matching twilio|sendgrid|nodemailer|smtp|unsubscribe|opt-in|smsOtp|/api/verify|channel sms|sendMail|sendSms|phoneE164|outreach -> no code matches; only historical .review/returns-t922/policy-router.json and merged records mention Twilio/SMS; lib/verification.js, lib/identity.js and settings/policy.json are unchanged",
+        "settings/policy.json:3,5,40-47 - smsOtpConsent purpose 'Transactional verification only: sign-in and invitation-acceptance OTP via Twilio Verify', counselConfirm true, scoped to agency-foundation-phase1 and recommended-defaults; no reviewer signoff or T-922 consent/go-ahead recorded",
+        "docs/containers/README.md:131,150 and plans/dsh-bundle-container-deployment.plan.md:43,52 - POL-006 recorded as open; T-922 adds no messaging code and no consent/go-ahead was exercised",
+        "docs/containers/DSH_BUNDLE_CONTAINER_PLAN.md:32,37 - Super Container and both repository children keep cloudflare/identity/microsoft_learn/watchdog/board; Project Manager binds watchdog only",
+        "read-only live check (node, 2026-12-31): live aios_containers revision 13; Super Container and both repo children list identity in resources.connections; PM cnt_c1a0eae3bd58 lists only ['watchdog']",
+        "prior round .review/returns-t922/policy-router.json:44-61 (historical) routed POL-006 to human:Jason Trindade; candidate commit does not alter the identity binding on the Super Container or repository children"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Owner human:Jason Trindade (with counsel) confirms the consent basis (opt-in, verification, unsubscribe, sender identity) for exposing the SMS-capable identity connection (Twilio Verify) to the Super Container and both repository children, including the fork gate's requirement that a repository child bind every Super Container connection; records the determination or that no outreach-consent obligation applies to this binding, and signs POL-006. Before any real send, record explicit go-ahead per settings/policy.json."
+    },
+    {
+      "id": "POL-007",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "Candidate adds no icon, image or font: all 58 changed/new files are text (no svg/png/font); docs/containers has no images. The private MIT package still ships four pre-existing icon.svg files (root + 3 examples), unchanged since baseline 4944dbf8 with no licence/copyright/attribution notice. OQ-08 licensing is still a Phase 2 blocker; owner must confirm they are original or licensed.",
+      "evidence": [
+        "git diff --name-status 8f24fcfbab7885f0b24af8d5c49014f768918ff5..06470138fe6bf7c614e561921b207fc4f216b9ae -> 58 paths; extension counts .js x4, .json x21, .md x9, .mjs x7, .sql x2, .txt x15; zero .svg/.png/.jpg/.webp/.gif/.ico/.woff/.ttf/.otf (no new or modified artwork/font)",
+        "docs/containers non-text check -> all files are .md/.json/.txt; no image or font files added",
+        "package.json:4,7,8,17-21 - package @local/dsh-aios-desktop-native is private true, license MIT, icon ./icon.svg; files[] includes docs, examples, icon.svg (not references/), so the four icons ship",
+        "git log --diff-filter=A -- <icon> -> icon.svg, examples/hello-desktop-app/icon.svg, examples/pulsegrid/icon.svg and examples/will-run/icon.svg first added in 4944dbf8 (2026-12-29, 'chore: pin pre-implementation baseline for aios plugin distribution'), pre-existing and unchanged by candidate",
+        "icon sizes and SHA-256 at candidate: icon.svg 935 B 4f1260bf9e0c6458126d4d96717d8d794653192146ad345cc962bf2ac71e8900; examples/hello-desktop-app/icon.svg 334 B 2b7f1b78f5937b9a14518a8fe8aa7fd4e2faa6621a99aef195b05e7bb9066a28; examples/pulsegrid/icon.svg 908 B c6f221f2cd27e00a882eba59ff15b8160819e3cac36fed3588bcaafcfa27595; examples/will-run/icon.svg 2291 B 2e986eb961fff49b93f89e4f9990342303e78399f95481b9564d22ae0f33bd05; Select-String license|copyright|attribution|author|source -> 0 notices in each",
+        "root LICENSE absent (Test-Path LICENSE -> False); icon.svg headers carry no licence/copyright/attribution notice",
+        "research/aios-plugin-distribution/open-questions.json:44-46,69 - OQ-aios-plugin-distribution-08 asks for owner license/ownership review (shipping catalog and licensing unresolved; examples may be reference-only) and OQ-08 remains a Phase 2 blocker",
+        "settings/policy.json:3,5,203-233 - assets and licensing settings are scoped to agency-foundation hosted /invite page and Cloudflare OS patterns; they do not clear the bundle icon.svg files; no reviewer signoff recorded",
+        "docs/containers/README.md:131,150 and plans/dsh-bundle-container-deployment.plan.md:43,52 - POL-007 licensing/attribution for the four pre-existing icon.svg files recorded as still open; T-922 adds no artwork",
+        "prior round .review/returns-t922/policy-router.json:62-78 (historical) routed POL-007 to human:Jason Trindade; git status --porcelain=v1 empty after review except this authorized return file"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Owner human:Jason Trindade (licence reviewer) confirms the four pre-existing icon.svg files shipped by the private MIT package are original or licensed for redistribution, records source/licence/attribution for each (or replaces/removes uncleared icons before shipping), confirms T-922 adds no artwork or fonts, and signs POL-007. settings/policy.json assets/licensing cover only the agency-foundation hosted /invite page and do not clear bundle icons."
+    }
+  ]
+}

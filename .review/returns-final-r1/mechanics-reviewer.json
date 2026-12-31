@@ -1,0 +1,147 @@
+{
+  "agent": "mechanics-reviewer",
+  "checks": [
+    {
+      "id": "PLG-001",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Host and plugin/skill versions are recorded before reliance: DSH 0.4.0-rc.1 and Node v24.6.0 live, review-gate 1.3.0/checklist 1.1, package @local/dsh-aios-desktop-native 0.1.0, and pinned FlowGate 0.1.0 on the DSH 0.2.1-rc.5 host.",
+      "evidence": [
+        "Live commands: dsh --version -> 0.4.0-rc.1; node --version -> v24.6.0; package.json -> @local/dsh-aios-desktop-native 0.1.0, engines.dsh >=0.4.0-rc.1 <0.5.0-0; review-gate package.json -> @local/dsh-review-gate 1.3.0; review_gate_contract -> schemaVersion 1.1",
+        "docs/containers/PROJECT_MANAGER_CONTAINER.md:58-66 -> FlowGate package 0.1.0 @ 0ac2d48f3dedbc655e29f9f9ffadc449fcea5384, pinned host DSH 0.2.1-rc.5, engines.dsh >=0.2.1-rc.5 <0.3.0; AI OS bundle >=0.4.0-rc.1 <0.5.0-0",
+        "docs/containers/evidence/grounding-gate.txt:2-7 -> pin deepseek-ai/deepseek-harness@a27af8b2726eccfcbdbffc1c79b5100248bb81bc (0.4.0-rc.1, tag dsh-v0.4.0-rc.1); pin.commit/version/tag checks ok",
+        "docs/containers/evidence/compat-0.2.1.txt:1-9 -> pinned DSH 0.2.1-rc.5 runtime probe; @local/dsh-aios-desktop-native@0.1.0; dsh-flowgate@0.1.0 engines.dsh >=0.2.1-rc.5",
+        "docs/containers/dsh-bundle-aios-desktop.manifest.json -> schema aios.container-deployment/1, bundle @local/dsh-aios-desktop-native 0.1.0 profile aios-base; docs/containers/dsh-bundle-aios-desktop.container-artifact.json -> bundle 0.1.0, digest d91899c527f073d522811e5d3326ee7e7159839c33220f6a90a36143b3437544",
+        "plans/aios-plugin-distribution.manifest.json skills plan-reviewer -> plugin @local/dsh-review-gate versionPin 1.3.0 checklist 1.1"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-003",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Scans and checks stay read-only; write paths are explicit and bounded. review-ledger and security-structure-check have no write calls; container plan/status/fork-check only read; deploy/artifact/fork-admit are explicit commands that back up first; Host fork_repo requires manage permission.",
+      "evidence": [
+        "scripts/review-ledger.mjs:1-39 -> 'Read-only: never writes a tracked file'; grep of scripts/review-ledger.mjs, scripts/security-structure-check.mjs and scripts/container-artifact.mjs for writeFile/appendFile/createWriteStream/rename/rmSync/unlinkSync/mkdirSync -> 0 matches",
+        "scripts/container-deploy.mjs:205-229,264-273 -> plan/status/fork-check only read the store, manifest and artifact and print; no write call on those branches",
+        "scripts/container-deploy.mjs:72-94,131-174,230-285 -> deploy and fork-admit call backupStore() before saveStore(); saveStore rejects revision drift and unexpected paths; writeArtifact verifies the digest and confines writes to docs/containers/ and $DSH_HOME/aios/containers/ with backup copies",
+        "index.js:1445-1449,1503-1517 -> fork_repo requires requireManage() and forwards only containerId plus repo/cwd/root/remote/branch/provider; requiredConnections, artifactPath and principal are not forwarded",
+        "node scripts/security-structure-check.mjs --gate -> exit 0; output starts 'Security & structure check (read-only; no secret values read)'; 0 workspace-blocking, 15 owner/host OUT-OF-TREE-LINK; recorded read-only in docs/containers/evidence/pm-container-security-gate.txt:6",
+        "test/container-deployment.test.mjs:153-160,211-241,339-343,411-433 -> fixture writes only under os.tmpdir() via mkdtemp and are removed in finally; test/review-ledger.test.mjs:5 -> 'The real repository is never modified.'; node --test --test-isolation=none test/review-ledger.test.mjs -> 19 pass, 0 fail",
+        "node scripts/container-deploy.mjs status -> exit 0, revision=13, plan 4x noop, artifact bundle/desktop ok digest d91899c5...; git status --porcelain=v1 after read-only commands -> no product/plan/doc modifications (only untracked .review/returns-final/ reviewer returns)"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-004",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Findings name their evidence and remediation: the 15 security-gate findings each carry a file:line and a concrete fix; README pairs results with evidence files and names open items as owner decisions; review-ledger problems name the path and required fresh review/owner decision; the prior 13 REP fails each carried evidence and a fix.",
+      "evidence": [
+        "node scripts/security-structure-check.mjs --gate -> 15 [HIGH] OUT-OF-TREE-LINK findings, each with $DSH_HOME/profiles/desktop/package.json:<line>, category owner-host and a 'fix: Relocate the package into the approved structure and replace the link with a real path' line; 15 findings / 15 fix lines; 0 workspace-blocking; captured in docs/containers/evidence/pm-container-security-gate.txt",
+        "docs/containers/README.md:98-111 -> verification table pairs each check result with its evidence file; docs/containers/README.md:117-133 -> each REP finding mapped to what the cleanup did, POL-001/002/006/007 named as open owner/counsel decisions, fresh review pending",
+        "node scripts/review-ledger.mjs check --json -> exit 1, 4 problems: STALE (pass d4bf299dd7df557895646e0684746853879a04ed does not cover HEAD 0647013) and acknowledgements[290-292] naming docs/decisions/2026-12-31-budget-change-control.md and docs/updates/2026-12-31-P-22-04.json/.md, each saying 'a fresh review or owner decision is required'",
+        "plans/dsh-bundle-container-deployment.manifest.json -> research.gates.documentationGate.decision MISSING and schemaRefs.schemaGate.decision MISSING, each with a note naming the pending fresh review; node scripts/plan-gate.mjs -> PASS 6 plans and lists [open: documentationGate MISSING; schemaGate MISSING; 7 open question(s)] for this plan",
+        ".review/gate-result-t922-completed-work.json -> decision fail, 13 failed REP checks and 13/13 have non-empty evidence and a concrete fix (e.g. REP-001 fix: resolve 104 plan-gate findings then run npm run check); docs/containers/README.md:5,117-129 keeps it as the prior advisory FAIL, not rewritten",
+        "docs/containers/evidence/fork-gate.txt -> DENY CONTAINER-REPO-FORK-DENIED with UNLOCK: 'Pass the fork repository remote or root so the gate can match it to a validated repository Container.'; DENY CONTAINER-REPO-FORK-UNREGISTERED with unlock text"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-005",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Coverage gaps are declared, not implied away: README section 10 and the PM record list owner acceptance, fresh review, Host reload, UI, session attachment, artifact-ledger and target-model gaps; plan documentationGate/schemaGate are MISSING, artifact notRead lists unread stores, and review-ledger declares 3 excluded snapshot roots.",
+      "evidence": [
+        "docs/containers/README.md:147-158 -> section 10 Limits and not done (honest): owner acceptance not recorded, fresh independent review pending, Host not restarted, UI not updated, Project Manager limits, partial-failure non-atomic, target model partial, no remote fork, graph DB not rebuilt",
+        "docs/containers/PROJECT_MANAGER_CONTAINER.md:201-240 -> section 8 Honest limits and not done (not in artifact ledger, no session/app attached, Watchdog token issuance pending, Host reload); docs/containers/README.md:60,111 -> PM snapshot not in immutable ledger and roleForContainer classifies it unclassified/open follow-up",
+        "node scripts/plan-gate.mjs -> PASS 6 plans; dsh-bundle-container-deployment entry reports [open: documentationGate MISSING; schemaGate MISSING; 7 open question(s)]; manifest planReview resultPath .review/gate-result-dsh-bundle-container-deployment-plan.json exists=False and reviewerIdentity pending",
+        "docs/containers/dsh-bundle-aios-desktop.container-artifact.json -> sharedDshData.observed.notRead = [aios_profiles.json, aios_watchdog_connections.json, aios_review_artifacts.json, aios_watchdog_policy.json, session bodies, credentials]",
+        "node scripts/review-ledger.mjs check --json -> notes 'reference snapshots: 3 pinned roots, 28465 changed paths excluded'; plans/aios-plugin-distribution.manifest.json openSourceRepos declares localPath + commit + pinned-snapshot usage for references/deepseek-harness, references/deepseek-harness-0.2.1, references/dsh-flowgate",
+        "docs/containers/README.md:145 -> FlowGate 0.1.0 requires DSH >=0.2.1-rc.5 while the AI OS bundle requires >=0.4.0-rc.1, cannot load in the same host; docs/containers/DSH_BUNDLE_CONTAINER_PLAN.md:299 -> flow_* only on the pinned 0.2.1-rc.5 host, daily desktop lacks dsh-flowgate",
+        "node scripts/container-artifact.mjs verify -> PASS container artifacts: 7 revision(s), 3 container(s); docs/containers/README.md:60,111 disclose the Project Manager is not recorded; node scripts/container-deploy.mjs status -> revision 13, plan four targets all noop; read-only live store check -> revision 13 with 4 containers, no UI/session evidence claimed",
+        "security gate output: 15 owner/host OUT-OF-TREE-LINK findings disclosed as pre-existing; excluded scan roots listed; 0 workspace-blocking is not reported as full coverage"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-006",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Structured gate-readable artifacts exist: four draft-2020-12 JSON Schemas with $id, the deployment manifest and self-digested artifact, a 26-key plan manifest, migration/rollback SQL, API contract entries, JSON acknowledgements/ledger and review-ledger --json output; plan-gate, schema tests and container tests pass.",
+      "evidence": [
+        "spec/schemas/aios-plugin-distribution/container-deployment-manifest.schema.json, container-deployment-artifact.schema.json, fork-repo-request.schema.json and fork-repo-response.schema.json -> each $schema https://json-schema.org/draft/2020-12/schema and $id https://local.aios/schemas/aios-plugin-distribution/<name>; all 4 raw JSON.parse true",
+        "docs/containers/dsh-bundle-aios-desktop.manifest.json -> aios.container-deployment/1, id dsh-bundle-aios-desktop, keys product/artifactPath/bundle/sharedDshData/superContainer/repositoryContainers/managerContainers/sources; docs/containers/dsh-bundle-aios-desktop.container-artifact.json -> aios.container-deployment-artifact/1, digest d91899c527f073d522811e5d3326ee7e7159839c33220f6a90a36143b3437544, managerContainers[0] cnt_c1a0eae3bd58 parentId cnt_d10984492467",
+        "plans/dsh-bundle-container-deployment.manifest.json -> schemaVersion 2.0, planId aios-plugin-distribution, status in_review, 26 top-level keys incl apiDocs(14), schemaRefs(4 entities), design(5 diagrams), behaviourSpecs(12), journeyMap(11), taskGates(1), citationAppendix(13); node scripts/plan-gate.mjs -> PASS: 6 plans validated, exit 0",
+        "spec/schemas/aios-plugin-distribution/migrations/0003_container_deployment.sql -> 4 CREATE TABLE; 0003_container_deployment.rollback.sql -> 4 DROP TABLE; node --test --test-isolation=none test/container-schemas.test.mjs -> 9 pass, 0 fail; npm run container:test -> 69 pass, 0 fail",
+        "spec/desktop-shell-api.json diff -> adds shellExperience.containers.forkRepoContract and containerDeployment; docs/DEVELOPER_API.md updated for fork_repo and the new schemas",
+        "node scripts/review-ledger.mjs check --json -> machine-readable JSON {ok:false, ledgerEntries:7, problems:4, notes:3} exit 1; .review/evidence-acknowledgements.json -> schema aios.evidence-acknowledgements/1, 293 acknowledgements; .review/review-ledger.jsonl -> 7 entries",
+        "docs/containers/evidence/live-status.json and npm-pack-dry-run.json parse as JSON; package.json adds container:plan/deploy/status/artifact/fork-check wrappers over scripts/container-deploy.mjs; node scripts/container-deploy.mjs status -> JSON {storeFile, revision:13, plan, artifact}"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-007",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: this change adds no base-skill-set/vertical composition. No SKILL.md or .dsh/skills file changed (20 pre-existing skills untouched), the package.json dsh field is unchanged (bundle.patch/client only), and the aios.container-deployment/1 manifest declares product/containers only, with no skills or verticals.",
+      "evidence": [
+        "git diff --name-only 8f24fcfbab7885f0b24af8d5c49014f768918ff5 06470138fe6bf7c614e561921b207fc4f216b9ae -- .dsh/skills '*SKILL.md' -> empty; 20 .dsh/skills directories, unchanged in the candidate",
+        "git diff 8f24fcfbab7885f0b24af8d5c49014f768918ff5 06470138fe6bf7c614e561921b207fc4f216b9ae -- package.json -> dsh field unchanged (bundle.patch ./cordis.patch.yml, client.inject list); no base-skill-set/vertical field; root package @local/dsh-aios-desktop-native@0.1.0",
+        "git grep at 06470138 for 'base skill|baseSkill|skillSet|skill-set|owner seat|one owner per subject|vertical overlay|verticals' in lib, scripts, spec, plans, docs/containers and .dsh (excluding references/backups/artifacts/.review) -> 0 matches; targeted 'vertical' only matches pre-existing planning-runbook SKILL.md:185 research/<vertical>/ mapping",
+        "docs/containers/dsh-bundle-aios-desktop.manifest.json -> schema aios.container-deployment/1 keys product, artifactPath, bundle, sharedDshData, superContainer, repositoryContainers, managerContainers, sources; no skills[]/verticals/base-skill-set; container-deployment-manifest.schema.json has no such properties",
+        "git diff --name-status 8f24fcfb..06470138 -> container deployment/fork-gate/plan/schema/review-ledger/tests/docs changes only; no bundle-composition package or skill-set file added"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-008",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: no base/vertical partition exists, so no skill is defined twice or overlaps. The candidate changes 0 files under .dsh/skills and 0 SKILL.md; the 20 pre-existing skills have 20 unique frontmatter names, and neither package.json nor the deployment manifest/schema declares skills or verticals.",
+      "evidence": [
+        "git diff --name-only 8f24fcfbab7885f0b24af8d5c49014f768918ff5 06470138fe6bf7c614e561921b207fc4f216b9ae -- .dsh/skills '*SKILL.md' -> empty (0 files)",
+        "filesystem check: 20 .dsh/skills directories, 20 SKILL.md frontmatter names, 20 unique names (cloudflare-deploy-access, critical-security-audit, flow-analysis, flow-clarify, flow-context, flow-debug, flow-design, flow-orchestrate, flow-plan, flow-qa, flow-retro, flow-review, flow-roadmap, flow-scope, flow-ship, flow-tdd, flow-verify, flowgate-session, planning-runbook, schema-first)",
+        "git grep at 06470138 for base/vertical skill-set composition terms -> 0 matches; docs/containers/dsh-bundle-aios-desktop.manifest.json and container-deployment-manifest.schema.json declare no skills[] or verticals; package.json dsh field unchanged",
+        "git diff --name-status 8f24fcfb..06470138 -> 0 deletions and no file added or renamed under .dsh/skills or any SKILL.md"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-009",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: the change introduces no vertical overlay, so no base skill, question or gate is removed or downgraded. The candidate has 0 deleted files; package.json retains every prior gate and test file (22->24 test files, 20->23 other checks, container:test 5->8) and adds container checks/tests only.",
+      "evidence": [
+        "git diff --name-status 8f24fcfbab7885f0b24af8d5c49014f768918ff5 06470138fe6bf7c614e561921b207fc4f216b9ae -> 0 deleted paths (A/M only); no vertical overlay or skill/gate removal",
+        "package.json check comparison base vs candidate via node: old 22 test files all present in new 24 (+test/container-deployment.test.mjs, +test/container-schemas.test.mjs); old 20 non-test check commands all present in new 23 (+3 node --check); container:test old 5 files all present in new 8 (+container-artifact, container-deployment, container-schemas); the only prior command change is node --test gaining --test-isolation=none",
+        "package.json:50 retains verify, plan-gate, harness-grounding-gate, review-ledger check, verify-baseline-manifest, bundle-manifest-gate --all, plugin-registry-check --self-test, plugin-inventory --check, update-artifact check, reference:verify, security-structure-check --gate and game:test",
+        "git grep at 06470138 for vertical/base-skill-set terms -> 0 matches; .dsh/skills unchanged (20 pre-existing skills); docs/containers/dsh-bundle-aios-desktop.manifest.json has no skill/question/gate ids"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-010",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: no owned-subject vertical or second bundle is forked. Only root package.json is modified and none is added; the 7 tracked packages have unique names; the manifest reuses product:ai-os-desktop / Super Container cnt_d10984492467 and adds Project Manager as a role child; the live store has one super-container.",
+      "evidence": [
+        "git diff --name-status 8f24fcfbab7885f0b24af8d5c49014f768918ff5 06470138fe6bf7c614e561921b207fc4f216b9ae | package.json filter -> only M package.json; tracked non-reference packages -> examples/hello-desktop-app, examples/pulsegrid, examples/will-run, package.json, pilot/dsh-aios-artifact-inspector, services/pulsegrid-service, template; names unique (@local/dsh-aios-desktop-native 0.1.0, @local/dsh-hello-desktop-app 1.0.0, @local/dsh-pulsegrid 0.1.0, @local/dsh-will-run 1.0.0, dsh-aios-artifact-inspector 0.1.0, pulsegrid-service 0.1.0, react-example 0.0.0), 0 duplicate names",
+        "docs/containers/dsh-bundle-aios-desktop.manifest.json -> product.key product:ai-os-desktop existingId cnt_d10984492467; managerContainers[0] Project Manager key role:project-manager; docs/containers/dsh-bundle-aios-desktop.container-artifact.json -> managerContainers[0].parentId cnt_d10984492467, superContainer.members [cnt_ac9da952e2f2, cnt_7ee2bb9ef079, cnt_c1a0eae3bd58]",
+        "read-only live store $DSH_HOME/storages/aios_containers.json rev 13 -> 4 containers, exactly 1 kind=super-container cnt_d10984492467 key product:ai-os-desktop; Project Manager cnt_c1a0eae3bd58 kind=container parent=cnt_d10984492467 key role:project-manager connections=watchdog",
+        "node scripts/container-deploy.mjs status -> exit 0, revision=13, plan actions noop:super-container, noop:repository-container x2, noop:manager-container; artifact bundle/desktop ok digest d91899c527f073d522811e5d3326ee7e7159839c33220f6a90a36143b3437544",
+        "git grep at 06470138 for vertical/owner-seat/one-owner-per-subject composition terms -> 0 matches; no new bundle package added"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    }
+  ]
+}

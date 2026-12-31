@@ -190,7 +190,7 @@ Observed results on 2026-12-31 (evidence under [`evidence/`](evidence/)):
 | Status | plan all `noop`; artifact bundle and desktop digest equal; `ok: true` | [pm-container-status.txt](evidence/pm-container-status.txt) |
 | Artifact | digest `d91899c527f073d522811e5d3326ee7e7159839c33220f6a90a36143b3437544`; bundle and desktop copy SHA-256 `1f3fb47da704931496b0758a9b60e2dd494c1ede8a41b0971041557da05629db` | [pm-container-status.txt](evidence/pm-container-status.txt) |
 | Artifact ledger | `PASS container artifacts: 7 revision(s), 3 container(s)` (unchanged; PM not recorded there — see §9) | [pm-container-status.txt](evidence/pm-container-status.txt) |
-| Tests | 17 pass, 0 fail (focused deployment + artifact files); 60 pass, 0 fail (`npm run container:test`) | [pm-container-tests.txt](evidence/pm-container-tests.txt) |
+| Tests | 17 pass, 0 fail (focused deployment + artifact files); 69 pass, 0 fail (`npm run container:test`, 8 files) | [pm-container-tests.txt](evidence/pm-container-tests.txt) |
 | Security/structure gate | **PASS** — 0 workspace-blocking findings; 15 pre-existing owner/host-blocked OUT-OF-TREE-LINK findings (profile links, not in-repo, not introduced by this slice) | [pm-container-security-gate.txt](evidence/pm-container-security-gate.txt) |
 
 A `deploy` always rebuilds the portable artifact with a new `generatedAt` timestamp,

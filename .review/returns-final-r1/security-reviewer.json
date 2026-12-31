@@ -1,0 +1,116 @@
+{
+  "agent": "security-reviewer",
+  "checks": [
+    {
+      "id": "SEC-001",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "The new fork_repo authorization boundary (route requireManage + evaluateRepoForkGate) and the Watchdog token/push boundaries ship with regression tests proving non-managers, unregistered repos, caller overrides and missing targets are refused; the suites pass.",
+      "evidence": [
+        "index.js:1503-1517 — fork_repo goes through requireManage() and forwards only containerId plus repo/cwd/root/remote/branch/provider; requiredConnections, artifactPath and principal never come from the request.",
+        "lib/containers.js:554-568,856-1004 — applyContainerChange evaluates evaluateRepoForkGate before recording fork_repo; the gate denies ACCESS_DENIED / REPO_FORK_UNREGISTERED / REPO_FORK_DENIED / pins / parent / connections / artifact, with artifactPath and requiredConnections as server-side policy.",
+        "test/container-deployment.test.mjs:57-67 — non-manager (role user) is DENY CONTAINER-ACCESS-DENIED; an unregistered remote is DENY CONTAINER-REPO-FORK-UNREGISTERED.",
+        "test/container-deployment.test.mjs:93-129 — fork_repo refuses an unregistered repository, ignores requiredConnections/artifactPath caller overrides, and refuses a fork with no repository target.",
+        "node --test --test-isolation=none test/container-deployment.test.mjs test/container-schemas.test.mjs test/container-artifact.test.mjs test/containers.test.mjs -> 40/40 pass, exit 0.",
+        "C:/Apps/WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/test/cloudflare-container-token.test.mjs + test/github-push-publish.test.mjs -> 30/30 pass, exit 0 (fail-closed seam/config, payload smuggling, allowlist/base-branch/fast-forward refusal tests)."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-002",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No plugin widens the standing sandbox or approval policy: the candidate adds only a deny-by-default fork_repo gate behind existing requireManage; the profile update only disables the board MCP and adds refs-based Watchdog config with no runner; Watchdog mutating operations stay owner-gated and the Project Manager container policy is restricted.",
+      "evidence": [
+        "git diff 8f24fcfbab7885f0b24af8d5c49014f768918ff5 06470138fe6bf7c614e561921b207fc4f216b9ae -- index.js — only the fork_repo action is added, behind requireManage() and the gate; no DSH sandbox, approval or tool-guard setting is changed.",
+        "C:/Users/jason/.dsh/profiles/desktop/cordis.patch.yml:155-158 — board MCP enabled:false; lines 183-231 — watchdog-admin cloudflare/github config by credential refs only and no runner block; Compare-Object against cordis.patch.yml.bak-vault-20261229T024201Z shows only board disabled + cloudflare/github refs added; watchdogMode: observe is unchanged pre-existing config.",
+        "docs/WATCHDOG.md (T-922 diff) — Findings On, Approvals On, Runner Off on Windows; the WSL dsh-web-host service is the sole runner; 'No live provider call was made in this change'.",
+        "C:/Apps/WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/index.js:540-560 — model tools only queue/read admin requests, run approved read-only parity inventory or owner-gated approval actions; issue_container_token, revoke_container_token and publish_push_branch are not direct model tools.",
+        "C:/Apps/WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/lib/host-runner.js:55-82,95-141 — routing fails closed to owner; the delegated route requires an approved plan envelope and an independent rt/reviewer decision; owner-reserved operations are refused.",
+        "docs/containers/dsh-bundle-aios-desktop.manifest.json managerContainers — Project Manager binds only the watchdog connection, allowedTools allowlist, deniedTools [mcp__board__*]; grants owner/admin manage, user use."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-003",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Untrusted inputs are treated as data: fork targets are only normalized, compared and rendered, manifest paths are pattern-restricted, GitHub pins use HEAD and read only HTTP status, and no eval/new Function/shell is added in the new code; Watchdog request payloads are JSON-validated with unknown/secret fields rejected.",
+      "evidence": [
+        "lib/containers.js:856-1004 — normalizeForkTarget trims/slices caller repo data; evaluateRepoForkGate only compares the target to the stored repo and formats it in messages; remote/root are never executed or opened as files.",
+        "lib/container-deployment.js:36-43,48-62 — manifest artifactPath and manager artifact paths must match docs/containers/<name>.(json|md) and reject absolute paths, drive letters, backslashes and '..'.",
+        "lib/github-pins.js:180-214 — verifyGithubPins sends method HEAD and reads only response.status; no body or HTML from GitHub is parsed or executed.",
+        "New/changed code scan (lib/container-deployment.js, lib/containers.js, scripts/container-deploy.mjs, lib/container-artifact.js, scripts/review-ledger.mjs): no eval/new Function/shell:true in new deployment/gate code; review-ledger spawns git with fixed argv only.",
+        "C:/Apps/WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/lib/cloudflare-container-token.js:52-65,219-266 and lib/github-host-adapter.js:84-85,301-315 — payload field allowlists plus SECRET_FIELD_RE reject unknown/secret fields before any network call; GitHub/Cloudflare responses are read as data only."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-004",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No credential value enters model content, tool output, logs or query strings: the candidate reads no credential and its artifact/evidence is value-free; Watchdog delivers minted Cloudflare token values only to ctx.credentials.set and deep-redacts receipts, git output and error text.",
+      "evidence": [
+        "Secret-shape scan (ghp_/github_pat_/sbp_/sk-/AKIA/xox/private key/cfat_/cfut_/JWT) across all 58 files changed by 8f24fcf..06470138 -> 0 hits.",
+        "docs/containers/dsh-bundle-aios-desktop.container-artifact.json sharedDshData.observed.notRead includes aios_profiles.json, aios_watchdog_connections.json, aios_review_artifacts.json, session bodies, credentials; test asserts sentinel SHOULD_NOT_LEAK absent and digest verifies at test/container-deployment.test.mjs:215-237 (passes).",
+        "scripts/container-deploy.mjs:126-174 — deploy/artifact pass only inspectSharedDshData's value-free counts to buildDeploymentArtifact; no vault/credential lookup or secret-file read.",
+        "C:/Apps/WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/index.js:160-169 — createContainerCredentialDelivery(ctx.credentials) uses credentials.set + describe; lib/cloudflare-container-token.js:546-638 — issue_container_token returns tokenId/credentialRef/expiry/scope only (secretsExposed:false) and every envelope is deepRedact(envelope, [parent token, minted value]).",
+        "lib/cloudflare-container-token.js:332-340,644-693 — revoke deletes by token id only; no token value in URL/query. lib/github-host-adapter.js:371-388,1063-1073,1171-1173 — token only in child env http.extraHeader, never argv; stdout/stderr redacted; receipt carries credentialRefs only.",
+        "Watchdog tests pass: 'issue_container_token immediately deletes the minted token and blocks when credential delivery fails, without leaking the value', 'publish_push_branch ... token is only in the child env, never argv or receipt', 'redacts a token echoed in git stdout/stderr'."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-005",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Overwrite, delete and push paths verify resolved targets: deploy refuses artifact paths outside docs/containers/ or $DSH_HOME/aios/containers/, saveStore re-checks the exact store path and revision CAS, and Watchdog push verifies the realpath repo top-level, local head and fast-forward and never uses --force.",
+      "evidence": [
+        "scripts/container-deploy.mjs:82-94 — saveStore verifies expected revision CAS and path.resolve(storeFile) === path.resolve(storages,'aios_containers.json'), then writes temp+rename.",
+        "scripts/container-deploy.mjs:131-173 — writeArtifact requires manifest.artifactPath === DEFAULT_CONTAINER_ARTIFACT_PATH and checks path.relative containment under docs/containers and $DSH_HOME/aios/containers, backing up existing files first.",
+        "lib/container-deployment.js:30-46,51-62 — artifactPath and manager artifact paths are validated to relative docs/containers/ paths; loadDeploymentManifest rejects ../, absolute, drive-letter and backslash paths (test/container-deployment.test.mjs:152-161 passes).",
+        "C:/Apps/WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/lib/github-host-adapter.js:954-982 — configured root must exist and realpathSync(root) === realpathSync(rev-parse --show-toplevel); 985-1006 local branch head must equal commit; 938-948 base branches and push patterns gated; 1040-1063 non-fast-forward refused with explicit refspec commit:refs/heads/<branch> and no --force.",
+        "C:/Apps/WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/lib/cloudflare-container-token.js:673-693 — revoke deletes only the validated token id under the account resolved from the credential ref and checks the returned id matches.",
+        "Watchdog tests pass: 'refuses a non-fast-forward update before pushing and never uses force', 'verifies the local branch head, commit object, configured root and repo top-level', 'blocks on git push failure, redacts stderr, observes the unchanged remote head and never uses force'."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-007",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Credentials come only from the Host credential seam by reference: the candidate reads none (fileReadsAllowed false); Watchdog resolves Cloudflare account/token and GitHub publish refs via ctx.credentials.resolve, delivers minted tokens only to ctx.credentials.set, caps TTL at 60 min with a read-only least-privilege scope, and provides tested revocation; no live token was issued.",
+      "evidence": [
+        "plans/dsh-bundle-container-deployment.manifest.json secretsAndCredentials — source DSH Host credential service / owner-only Vault by reference; credentialRefs [CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID]; fileReadsAllowed false; ownerEntryOnly true; T-922 reads no credential value.",
+        "C:/Users/jason/.dsh/profiles/desktop/cordis.patch.yml:192-210 — watchdog-admin cloudflare uses accountIdRef CLOUDFLARE_ACCOUNT_ID / apiTokenRef CLOUDFLARE_API_TOKEN, containerTokens enabled maxTtlMinutes 60 defaultTtlMinutes 30, scopeProfiles read-only [Workers Scripts Read, D1 Read, Workers KV Storage Read]; lines 211-231 github allowedRepos/baseBranches/localRepos only, no token values.",
+        "C:/Apps/WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/index.js:160-190 — adapters resolve credentials via ctx.credentials.resolve and wire storeCloudflareContainerCredential = createContainerCredentialDelivery(ctx.credentials); default GitHub refs GITHUB_PUBLISH_TOKEN/GITHUB_PAT (lib/github-host-adapter.js:67-73).",
+        "lib/cloudflare-container-token.js:366-639 — refuses to mint when the credential delivery seam is unavailable; enforces ttlMinutes 1..maxTtlMinutes and provider expires_on <= bound; verifies scope groups; deletes the minted token and blocks when delivery fails. lib/cloudflare-container-token.js:644-731 — revoke_container_token deletes the provider token by id.",
+        "docs/WATCHDOG.md (T-922 diff) — credential readiness proven from Host-seam metadata only for CLOUDFLARE_API_TOKEN/ACCOUNT_ID, GITHUB_PUBLISH_TOKEN/PAT, HOST_TOKEN, FINDINGS_TOKEN; 'No live token issuance or Watchdog push was exercised in this change'.",
+        "Watchdog tests (30/30 pass): 'createContainerCredentialDelivery writes via credentials.set and confirms with describe; absent set -> undefined', 'issue_container_token revokes and blocks when the provider ignores the TTL bound, swaps scope, or returns a non-active token', 'immediately deletes the minted token and blocks when credential delivery fails'."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-008",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No stray secret/parameter file is added or replicated: the candidate diff is code, tests, schemas, docs, plans and value-free evidence with 0 secret-shape hits; the .gitignore baseline covers env/secret/token/credential/key files and the value-free secrets.sweep map inventories host token files under owner decisions D-SEC008-01..03.",
+      "evidence": [
+        "git diff --name-status 8f24fcfbab7885f0b24af8d5c49014f768918ff5 06470138fe6bf7c614e561921b207fc4f216b9ae — 58 changed files are code, schemas, migrations, plans, docs, tests, .review records and value-free docs/containers/evidence; no .env/.token/.credentials/private-key file added; git status clean at end.",
+        "git ls-files secret-filename scan — only docs/references templates and docs/decisions/2026-12-30-sec-008-cordis-runtime-tokens.md; no tracked token or credential file in the repository tree.",
+        ".gitignore:11-24,38 — ignores .env, .env.*, *.env, .secrets.env, *.token, *-token.txt, .credentials.yaml/.yml, *.pem, *.key, sidecar/bridge-token.txt and vault local material.",
+        "secrets.sweep (tracked, value-free) + docs/decisions/2026-12-30-sec-008-cordis-runtime-tokens.md D-SEC008-01..03 — the three host MCP token files are inventoried and owner ignore-listed, stay in place and are never copied; unchanged by this candidate.",
+        "node scripts/security-structure-check.mjs --gate -> EXIT 0, 'RESULT: PASS - no workspace-blocking critical/high findings', workspace-blocking 0; 15 owner/host-blocked pre-existing profile-link findings reported separately, none workspace-controllable.",
+        "Absolute host-path scan of changed source/test/schema/doc files: 0 matches in code, plans and schemas; docs/containers/evidence/structure-gate.txt:39 and pm-container-security-gate.txt:44 reproduce a pre-existing owner/host OUT-OF-TREE-LINK wsl.localhost/.../home/jason/... profile dependency (a host literal in gate evidence, not a secret; REP-016 scope)."
+      ],
+      "reviewer": "model:security-reviewer"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "schema": "aios.evidence-acknowledgements/1",
   "planId": "aios-plugin-distribution",
-  "recordedAt": "2026-12-31T20:51:53.316Z",
+  "recordedAt": "2026-12-31T21:13:18.415Z",
   "policy": "Changed files since design.baseCommit that are not declared in design.fileStructure must be acknowledged here. Only review/audit evidence under the review-evidence roots may be acknowledged as evidence. Owner-facing governance artifacts under docs/updates/ and docs/decisions/ are NOT evidence-only: they must be acknowledged with kind \"governance-artifact\", and each must be an owner-approved decision or be covered by the latest completed-work review pass. Code, tests, specs, plans, scripts, package/config and docs outside those roots must be declared in design.fileStructure instead of being acknowledged here.",
   "allowedEvidenceRoots": [
     ".review/",
@@ -2058,6 +2058,34 @@
       "action": "create",
       "reason": "Owner-facing governance artifact from the FlowGate/base work; covered by the fresh completed-work pass at this HEAD (decision status remains as recorded: budget-change decisions open).",
       "acknowledgedIn": "T-923; G-217; covered by the fresh completed-work pass at this HEAD"
+    },
+    {
+      "kind": "review-return",
+      "path": ".review/returns-final-r1/mechanics-reviewer.json",
+      "action": "create",
+      "reason": "Independent completed-work review return, round 1 at candidate 06470138 (REP-008 documentation-accuracy fail; superseded by the round-2 review at the corrected HEAD).",
+      "acknowledgedIn": "T-923; G-217; completed-work review round 2"
+    },
+    {
+      "kind": "review-return",
+      "path": ".review/returns-final-r1/repository-reviewer.json",
+      "action": "create",
+      "reason": "Independent completed-work review return, round 1 at candidate 06470138 (REP-008 documentation-accuracy fail; superseded by the round-2 review at the corrected HEAD).",
+      "acknowledgedIn": "T-923; G-217; completed-work review round 2"
+    },
+    {
+      "kind": "review-return",
+      "path": ".review/returns-final-r1/security-reviewer.json",
+      "action": "create",
+      "reason": "Independent completed-work review return, round 1 at candidate 06470138 (REP-008 documentation-accuracy fail; superseded by the round-2 review at the corrected HEAD).",
+      "acknowledgedIn": "T-923; G-217; completed-work review round 2"
+    },
+    {
+      "kind": "review-return",
+      "path": ".review/returns-final-r1/policy-router.json",
+      "action": "create",
+      "reason": "Independent completed-work review return, round 1 at candidate 06470138 (REP-008 documentation-accuracy fail; superseded by the round-2 review at the corrected HEAD).",
+      "acknowledgedIn": "T-923; G-217; completed-work review round 2"
     }
   ],
   "governanceArtifactRoots": [

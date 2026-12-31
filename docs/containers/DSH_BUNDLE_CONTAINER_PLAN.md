@@ -272,7 +272,7 @@ Acceptance of done remains with the owner. Builder/planner do not move the task 
 
 | Check | Result | Evidence |
 |---|---|---|
-| Container + fork + deployment + artifact tests (`npm run container:test`, 7 files) | **60 pass, 0 fail** | [pm-container-tests.txt](evidence/pm-container-tests.txt) |
+| Container + fork + deployment + artifact tests (`npm run container:test`, 8 files) | **69 pass, 0 fail** | [pm-container-tests.txt](evidence/pm-container-tests.txt) |
 | Focused deployment + artifact files | **17 pass, 0 fail** | [pm-container-tests.txt](evidence/pm-container-tests.txt) |
 | New schema/contract/migration suite (`test/container-schemas.test.mjs`) | **9 pass, 0 fail** (includes node:sqlite migration 0003 forward/CHECK/FK/rollback) | citation C-02 in the plan package |
 | Plan manifest gate (`node scripts/plan-gate.mjs`) | **PASS — 6 plans validated**, including `dsh-bundle-container-deployment.manifest.json` (with `documentationGate MISSING` / `schemaGate MISSING` honestly open) | citation C-01; `evidence/plan-gate-pre-existing.txt` is historical only |
@@ -287,7 +287,7 @@ Acceptance of done remains with the owner. Builder/planner do not move the task 
 | Bundle packaging | `npm pack --dry-run --json` → **481 files**, includes the deployment artifact and `PROJECT_MANAGER_CONTAINER.md` | citation C-12 |
 | Project updates | `node scripts/update-artifact.mjs check` → PASS 8 artifacts | [update-artifact-check.txt](evidence/update-artifact-check.txt) |
 
-Historical evidence files from the pre-Project-Manager round (kept for traceability, superseded where noted): `container-tests.txt` (55 pass), `live-status.json` (store revision 11, artifact digest `34397658…`), `npm-pack-dry-run.json` (467 files), `verify-script.txt`, `structure-gate.txt`, `grounding-gate.txt`, `fork-gate.txt`, `artifact-ledger-verify.txt`, `update-artifact-check.txt`, `plan-gate-pre-existing.txt` (104-finding transcript, superseded by current PASS), `clean-install.txt`, `compat-0.2.1.txt`. Evidence files replace host paths with `$DSH_HOME`, `<workspace>`, `<home>`, `<host>` tokens.
+Historical evidence files from the pre-Project-Manager round (kept for traceability, superseded where noted): `container-tests.txt` (55 pass), `live-status.json` (store revision 11, artifact digest `34397658…`), `npm-pack-dry-run.json` (467 files), `verify-script.txt`, `structure-gate.txt`, `grounding-gate.txt`, `fork-gate.txt`, `artifact-ledger-verify.txt`, `update-artifact-check.txt`, `plan-gate-pre-existing.txt` (104-finding transcript, superseded by current PASS), `clean-install.txt`, `compat-0.2.1.txt`. Evidence files use `$DSH_HOME`, `<workspace>`, `<home>` and `<host>` tokens for paths the capture scripts control; the security-gate transcripts reproduce the pre-existing owner/host profile-link findings verbatim (including the WSL profile `link://wsl.localhost/...` entry and `~/.dsh` paths), which are owner/host-blocked and not workspace-blocking.
 
 ## 16. Limits / not claimed
 
@@ -311,8 +311,8 @@ Historical evidence files from the pre-Project-Manager round (kept for traceabil
 - Plan: [plans/dsh-bundle-container-deployment.plan.md](../../plans/dsh-bundle-container-deployment.plan.md) · Manifest: [plans/dsh-bundle-container-deployment.manifest.json](../../plans/dsh-bundle-container-deployment.manifest.json) · base commit `8f24fcfbab7885f0b24af8d5c49014f768918ff5` · `planId: aios-plugin-distribution` · `status: in_review`.
 - Schemas: `spec/schemas/aios-plugin-distribution/container-deployment-manifest.schema.json`, `container-deployment-artifact.schema.json`, `fork-repo-request.schema.json`, `fork-repo-response.schema.json`; derived migration `migrations/0003_container_deployment.sql` + `.rollback.sql`.
 - API contract: `spec/desktop-shell-api.json` (`shellExperience.containers.route`, `forkRepoContract`, `containerDeployment`).
-- Test: `test/container-schemas.test.mjs` (9 tests) — the root must add it to the `check`/container test entry in `package.json` (not edited by this plan's author); `package.json` currently runs the 7 container files (60 tests).
-- Review state: `.review/gate-result.json` = FAIL (prior advisory round); `.review/gate-result-dsh-bundle-container-deployment-plan.json` = not yet recorded; fresh independent reviews pending. Do not claim a pass until the independent records exist.
+- Test: `test/container-schemas.test.mjs` (9 tests) — root integration added it to the `check` and `container:test` entries in `package.json`; `npm run container:test` now runs the 8 container files (69 tests, 69 pass, 0 fail).
+- Review state: `.review/gate-result-t922-completed-work.json` = FAIL (prior advisory round); `.review/gate-result.json` = current gate slot overwritten by the fresh review; `.review/gate-result-dsh-bundle-container-deployment-plan.json` = not yet recorded; fresh independent reviews pending. Do not claim a pass until the independent records exist.
 
 ## 18. Sources
 

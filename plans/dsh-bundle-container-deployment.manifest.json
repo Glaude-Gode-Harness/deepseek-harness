@@ -262,7 +262,7 @@
       "The real builder driven by the real manifest produces a conforming artifact including the Project Manager role Container with watchdog-only connection, allow/deny policy, grants, 16 FlowGate pins and manager membership.",
       "fork_repo request/response fixtures validate; the real gate requires an explicit target and ignores caller override fields; real denial messages match the forkDenialError pattern.",
       "Migration 0003 applies on node:sqlite, accepts rows derived from the real manifest/artifact/fork fixtures, enforces CHECK/foreign-key guards and rolls back to zero application tables.",
-      "Container suites pass: deployment 12/12, artifact 5/5, schema 9/9, npm run container:test 60/60; verify, grounding 119/119, structure gate 0 workspace-blocking, update-artifact 8/8 and container-artifact verify 7 revisions/3 containers pass.",
+      "Container suites pass: deployment 12/12, artifact 5/5, schema 9/9, npm run container:test 69/69; verify, grounding 119/119, structure gate 0 workspace-blocking, update-artifact 8/8 and container-artifact verify 7 revisions/3 containers pass.",
       "Live deployment status: store revision 13, four noop actions, artifact bundle and desktop ok with equal digest d91899c5…; no owner acceptance is claimed."
     ],
     "evidence": [
@@ -295,7 +295,7 @@
       "The real builder driven by the real manifest produces a conforming artifact including the Project Manager role Container with watchdog-only connection, allow/deny policy, grants, 16 FlowGate pins and manager membership.",
       "fork_repo request/response fixtures validate; the real gate requires an explicit target and ignores caller override fields; real denial messages match the forkDenialError pattern.",
       "Migration 0003 applies on node:sqlite, accepts rows derived from the real manifest/artifact/fork fixtures, enforces CHECK/foreign-key guards and rolls back to zero application tables.",
-      "Container suites pass: deployment 12/12, artifact 5/5, schema 9/9, npm run container:test 60/60; verify, grounding 119/119, structure gate 0 workspace-blocking, update-artifact 8/8 and container-artifact verify 7 revisions/3 containers pass.",
+      "Container suites pass: deployment 12/12, artifact 5/5, schema 9/9, npm run container:test 69/69; verify, grounding 119/119, structure gate 0 workspace-blocking, update-artifact 8/8 and container-artifact verify 7 revisions/3 containers pass.",
       "Live deployment status: store revision 13, four noop actions, artifact bundle and desktop ok with equal digest d91899c5…; no owner acceptance is claimed."
     ],
     "evidence": [
@@ -851,7 +851,7 @@
       {
         "path": "docs/containers/evidence/pm-container-tests.txt",
         "action": "create",
-        "responsibility": "Focused 17/17 and npm run container:test 60/60 test output after PM work.",
+        "responsibility": "Focused 17/17 and npm run container:test 69/69 test output after PM work.",
         "requirements": [
           "EVIDENCE"
         ]
@@ -1072,6 +1072,15 @@
           "REQ-008",
           "REQ-009",
           "REQ-010"
+        ]
+      },
+      {
+        "path": "test/governance-graph.test.mjs",
+        "action": "modify",
+        "responsibility": "Governance graph test expectation updated for the observed repo-container role confidence (kind is now recorded).",
+        "requirements": [
+          "REQ-010",
+          "TOOLING"
         ]
       },
       {
@@ -1665,7 +1674,7 @@
       "goalId": "G-216",
       "gateId": "GATE-T922-DEPLOY",
       "reads": "docs/containers/DSH_BUNDLE_CONTAINER_PLAN.md; plans/dsh-bundle-container-deployment.plan.md; plans/dsh-bundle-container-deployment.manifest.json; docs/containers/dsh-bundle-aios-desktop.manifest.json; docs/containers/dsh-bundle-aios-desktop.container-artifact.json; docs/containers/PROJECT_MANAGER_CONTAINER.md; spec/schemas/aios-plugin-distribution/*.schema.json; test/container-schemas.test.mjs; test/container-deployment.test.mjs; test/container-artifact.test.mjs; docs/containers/evidence/pm-container-*.txt",
-      "pass": "node scripts/plan-gate.mjs exits 0 and lists dsh-bundle-container-deployment.manifest.json: PASS; node scripts/verify.mjs, node scripts/harness-grounding-gate.mjs, node scripts/security-structure-check.mjs --gate, node scripts/update-artifact.mjs check and node scripts/container-artifact.mjs verify exit 0; node --test --test-isolation=none test/container-schemas.test.mjs (9/9), test/container-deployment.test.mjs (12/12), test/container-artifact.test.mjs (5/5) and npm run container:test (60/60) pass; every behaviour spec B-01..B-12 passes",
+      "pass": "node scripts/plan-gate.mjs exits 0 and lists dsh-bundle-container-deployment.manifest.json: PASS; node scripts/verify.mjs, node scripts/harness-grounding-gate.mjs, node scripts/security-structure-check.mjs --gate, node scripts/update-artifact.mjs check and node scripts/container-artifact.mjs verify exit 0; node --test --test-isolation=none test/container-schemas.test.mjs (9/9), test/container-deployment.test.mjs (12/12), test/container-artifact.test.mjs (5/5) and npm run container:test (69/69) pass; every behaviour spec B-01..B-12 passes",
       "fail": "any non-zero exit, failing assertion, plan-gate failure, schema/real-artifact mismatch, non-noop second deploy, artifact digest mismatch, or a claimed pass without evidence; report open and do not waive",
       "evidence": "citation appendix C-01..C-13; live status output (revision 13, all-noop, artifact ok); docs/containers/evidence/pm-container-tests.txt, pm-container-plan.txt, pm-container-deploy.txt, pm-container-status.txt, pm-container-security-gate.txt; fresh independent completed-work review record when it exists (not yet recorded)",
       "behaviourSpecIds": [
