@@ -1,0 +1,143 @@
+{
+  "agent": "mechanics-reviewer",
+  "checks": [
+    {
+      "id": "PLG-001",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Host and plugin/skill versions recorded before reliance at 264030c: plan header pins DSH 0.4.0-rc.1, Node v24.6.0, repo @local/dsh-aios-desktop-native@0.1.0; manifest pins review-gate 1.3.0 checklist 1.1; grounding pins DSH 0.4.0-rc.1 at commit a27af8b2; pilot evidence pins DSH 0.2.1-rc.5 and plugin 0.1.0; live checks match.",
+      "evidence": [
+        "plans/aios-plugin-distribution.plan.md:11 -> records running DSH 0.4.0-rc.1, Node.js v24.6.0, repository @local/dsh-aios-desktop-native@0.1.0",
+        "dsh --version -> 0.4.0-rc.1 (exit 0); node --version -> v24.6.0; package.json -> @local/dsh-aios-desktop-native 0.1.0; review-gate package.json -> @local/dsh-review-gate 1.3.0; live review_gate_contract -> schemaVersion 1.1 total 55",
+        "plans/aios-plugin-distribution.manifest.json:480 -> planReview checklistVersion 1.1; :3862-3863 -> skill plugin @local/dsh-review-gate versionPin 1.3.0 checklist 1.1",
+        "docs/audits/aios-container-dsh-grounding-2026-12-30.md:4-5,20-30 -> pinned deepseek-ai/deepseek-harness tag dsh-v0.4.0-rc.1, version 0.4.0-rc.1, commit a27af8b2726eccfcbdbffc1c79b5100248bb81bc; every cited package reports 0.4.0-rc.1",
+        "research/aios-plugin-pilot/verification/verification.md:6-7 -> target runtime pinned DSH 0.2.1-rc.5; artifacts under test dsh-aios-artifact-inspector @ 0.1.0",
+        "docs/audits/aios-controlled-bundle-and-plugin-inventory-2026-12-30.md:13,26-50 -> @local/dsh-aios-desktop-native v0.1.0 and DSH base bundles 0.4.0-rc.1"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-003",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Scans stay read-only: inventory --check, verify, plan-gate, grounding gate, update-artifact, security/bundle gates, resource-gate --json, 102 tests and both engine proofs left git status clean; writes use explicit --out/--ledger/record commands and the load-time machine record writes only the local user profile. reference-cache --check fails closed (REFERENCE-PIN-DUPLICATE) without writing.",
+      "evidence": [
+        "git status --porcelain before and after node scripts/verify.mjs, node scripts/plan-gate.mjs, node scripts/harness-grounding-gate.mjs --json, node scripts/plugin-inventory.mjs --check, node scripts/update-artifact.mjs check, node scripts/security-structure-check.mjs --gate, node scripts/bundle-manifest-gate.mjs --all, node scripts/resource-gate.mjs --json, the 36+29+15+22 test runs, pilot check-spec 18/18, engine-proof-containers.mjs and governance-graph engine-proof.mjs -> empty both times",
+        "scripts/harness-grounding-gate.mjs:21-22,97-98,697,717 -> imports only readFileSync/existsSync/statSync plus read-only git rev-parse HEAD and git diff --quiet; no write/rename/unlink call; node scripts/harness-grounding-gate.mjs --json -> pass true, 51 checks, 0 failures, exit 0; test/harness-grounding-gate.test.mjs:42-43,61 -> mkdtemp temp dir + rmSync cleanup",
+        "scripts/plugin-inventory.mjs:1122,1254,1283 -> --check sets checkEvidence and validates committed evidence without writing; node scripts/plugin-inventory.mjs --check -> ok true status COMPLETE exit 0",
+        "AIOS_REFERENCE_CACHE=C:/Apps/ai-os-references node scripts/reference-cache.mjs --check -> exit 1 REFERENCE-PIN-DUPLICATE: duplicate reference pin for deepseek-ai/deepseek-harness (scripts/reference-cache.mjs:121) from REF-DEEPSEEK-HARNESS (research/aios-plugin-distribution/external-dependencies.json:121) and REF-DSH-040-GROUNDING (:247); failed closed, git status stayed clean (gate failure is REP/lead routing, not a write)",
+        "scripts/resource-gate.mjs:7,19,33,125 -> read-only probes, writes only with explicit --out or --record-profile (validated backup + atomic write to DSH storages aios_profiles.json); docs/decisions/2026-12-30-load-resource-gate.md D-RESOURCE-01/04 -> owner-directed machine record in local user profile, raw network values local-profile only; node scripts/resource-gate.mjs --json -> exit 0, tree clean",
+        "scripts/container-artifact.mjs:22-27,65-88 -> list/verify read-only, record appends only local $DSH_HOME/aios/container-artifacts.jsonl on explicit record; scripts/governance-graph.mjs -> build writes only local SQLite db; pilot/dsh-aios-artifact-inspector/README.md:13-14 -> plugin 'does not write, does not use the network'",
+        "node scripts/review-ledger.mjs check -> exit 1 with 3 expected pre-review problems (latest pass fail at e37507a; two docs/updates/2026-12-30-P-22-01 governance acknowledgements awaiting a fresh pass), no writes; new tests use in-memory/temp state and git status was clean after every run"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-004",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Findings carry evidence and remediation: round-1 returns at c80ad98 (repository 6 fails, security SEC-001) all have evidence and fix text; plan §23 Round-2 maps REP-003/021/022/025/026/028, SEC-001 and grounding to delivered files/tests (36/36 container, new SEC-001 test); schema gate 8/8 with 8 recommendedFix observations; grounding §4 corrections cite sources.",
+      "evidence": [
+        ".review/returns-t866-r6/repository-reviewer.json -> 6 fail checks (REP-003, REP-021, REP-022, REP-025, REP-026, REP-028), all with non-empty evidence arrays and fix text; .review/returns-t866-r6/security-reviewer.json -> SEC-001 fail with evidence and fix text; mechanics-reviewer.json 9/9 pass; policy-router.json 4 policy",
+        "git show -s --format=%B 264030c -> Round-2 remediation mapping for REP-003/021/022/025/026/028, SEC-001 and the DSH grounding requirement; plans/aios-plugin-distribution.plan.md:1855-1868 -> Round-2 plan/spec/manifest remediation and verification",
+        "docs/audits/aios-container-dsh-grounding-2026-12-30.md:73-85 -> §4 nine honest classification findings with AIOS file:line and pinned DSH source citations; :142-149 -> §8 limitations and unresolved items",
+        ".review/gate-result-aios-plugin-distribution-t866.json -> 10 fail checks all with evidence and fix; .review/gate-result-aios-plugin-distribution-schema-t866.json -> 8/8 checks pass with evidence, 8 nonBlockingObservations with recommendedFix",
+        "docs/audits/aios-flowgate-in-place-2026-12-30.md:60-63,95-96 -> F-FLOWGATE-01..06 each name observed evidence and a fix/recommendation; docs/decisions/2026-12-30-load-resource-gate.md:11-18 -> F-RESOURCE-01 root cause + correction",
+        "test/container-acceptance.test.mjs:271 -> new SEC-001 two-step attach regression test; node --test test/containers.test.mjs test/connections.test.mjs test/container-guard.test.mjs test/container-acceptance.test.mjs -> 36 pass, 0 fail; docs/audits/aios-plan-and-diagrams-review-2026-12-30.md:48-92 -> R-1..R-4 evidence + Required correction; findings JSON 29/29 source_of_truth, material_error 18 corrective_action"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-005",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Coverage gaps declared, never implied away: inventory COMPLETE carries coverageGapsDeclared true and four GAP records; grounding audit declares curated-snapshot scope, skipped manifest pin check, no remote verification and enumerator limits (§8); prior limits remain in inventory §6, governance graph 16 gaps, base assembly, pilot and schema proof.",
+      "evidence": [
+        "docs/audits/aios-plugin-inventory-2026-12-29.json -> status COMPLETE, coverageGapsDeclared true, 4 gaps with descriptions; node scripts/plugin-inventory.mjs --check -> ok true, 22 repositories, 63 items, 4 GAP ids, exit 0",
+        "docs/audits/aios-container-dsh-grounding-2026-12-30.md:142-149 -> §8 Limitations: curated 31-excerpt snapshot not full source; manifest pinnedDsh/dshPin not declared so declared-pin cross-check skipped (also gate note :97); no remote verification; enumerator scope; line-anchored AIOS citations; repo.cwd product gap",
+        "docs/audits/aios-controlled-bundle-and-plugin-inventory-2026-12-30.md:308-314 -> inventory limits (point-in-time, no licence audit, remote index not re-fetched, missing-tool causes not diagnosed); :14-15 -> 16 reference-only repos pin-verified not content-scanned; COMPLETE with four declared coverage gaps",
+        "docs/audits/aios-governance-graph-mvp-2026-12-30.md:111-121 -> 16 recorded gaps; :167-176 -> no conformance/runtime/end-to-end claim; docs/audits/aios-base-platform-assembly-2026-12-30.md:79-89,131-141 -> proven vs not proven, live gating 'Not yet exercised'",
+        "docs/audits/aios-flowgate-in-place-2026-12-30.md:65-72 -> 'Not yet verified'; research/aios-plugin-pilot/verification/verification.md:347-370 -> deviations/limitations and 'What was NOT verified'",
+        "docs/audits/aios-container-schema-engine-proof-2026-12-30.md:184-193 -> §11 limits; docs/decisions/2026-12-30-load-resource-gate.md:52-58 -> §5 Honest limits; docs/audits/aios-container-service-implementation-2026-12-30.md:78-85 -> six known limits"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-006",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Structured, gate-readable artifacts: manifest 135 fileStructure entries (103 create + 32 modify), plan-gate PASS (135 files, 21/21 citations, 25 specs, 16 journeys, 8 gates, 13 workflows/17 diagrams); 246 changed paths = 135 declared + 111 acknowledged, 0 unaccounted; grounding JSON/snapshot/gate and spec resourceGate added.",
+      "evidence": [
+        "node scripts/plan-gate.mjs -> PASS: 5 plans validated; aios manifest: 135 files in structure, 21 citation rows (21 verified, 0 unverified), 25 behaviour specs, 16 journey steps, 9 skills, 8 task gates, 13 workflows/17 diagrams, 5 entity schemas, 54 provenance entries; exit 0",
+        "plans/aios-plugin-distribution.manifest.json design.fileStructure -> 135 unique entries (103 create, 32 modify); moduleMap 50; node scripts/verify.mjs -> PASS exit 0",
+        "git diff --name-only 4944dbf..HEAD -> 246 changed files = 135 declared + 111 acknowledged, 0 unaccounted (verified by set comparison); node scripts/review-ledger.mjs check -> only 3 expected pre-review items (old e37507a fail; two docs/updates/2026-12-30-P-22-01 acks), 0 ORPHAN",
+        "research/aios-plugin-distribution/container-dsh-grounding.json -> 93 entries covering 93 schema paths (18 dsh-contract + 75 aios-extension), 8 components, 6 runtime bindings; research/aios-plugin-distribution/pinned/dsh-0.4.0-rc.1-container-grounding.md -> 31 excerpts; node scripts/harness-grounding-gate.mjs --json -> pass true, 51 checks, 0 failures, exit 0",
+        "spec/desktop-shell-api.json -> shellExperience.resourceGate (HOST-RESOURCE-GATE, aios.resource-gate/2), shellExperience.containers.grounding, profileManager.machine; docs/DEVELOPER_API.md updated for delivered operations/CLIs; research/aios-plugin-distribution/provenance.json -> 54 entries incl. SRC-DSH-040, 8 CAP-DSH-*, CON-CONTAINER-DSH-GROUNDING",
+        "node scripts/update-artifact.mjs check -> PASS 6 artifacts exit 0; node scripts/plugin-inventory.mjs --check -> ok true exit 0; node scripts/security-structure-check.mjs --gate -> PASS workspace-blocking 0 exit 0; node scripts/bundle-manifest-gate.mjs --all -> PASS 4 bundles exit 0; node research/aios-plugin-distribution/engine-proof-containers.mjs -> exit 0 (32 cases, 13/13 alignment, 9/9 SQL, tablesAfterRollback 0); research/governance-graph/engine-proof.mjs -> ok true exit 0",
+        "docs/audits/aios-plan-and-diagrams-review-findings-2026-12-30.json -> 29 findings with source_of_truth, 18 live_checks, limitations; docs/audits/aios-plugin-inventory-63-classification-2026-12-30.csv -> 63 rows + header; docs/audits/aios-governance-container-pins-2026-12-30.json; docs/audits/aios-plugin-pilot-verification/ 30 files; caveat: reference-cache --check exits 1 REFERENCE-PIN-DUPLICATE (structured registry inconsistency, REP bucket)"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-007",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: no base-skill-set/vertical composition is introduced at 264030c. No SKILL.md or skill-set file was added or changed; manifest skills[] stays 9 role bindings to 5 existing skills; the only new package remains pilot/dsh-aios-artifact-inspector, which declares no skills or verticals.",
+      "evidence": [
+        "git diff --name-status 4944dbf..HEAD -- '*SKILL.md' -> empty; git diff --name-status c80ad98..HEAD -- '*SKILL.md' '.dsh/skills' -> empty; Get-ChildItem .dsh/skills -Recurse -Filter SKILL.md -> only 4 pre-existing files: cloudflare-deploy-access, critical-security-audit, planning-runbook, schema-first",
+        "Select-String plans/aios-plugin-distribution.plan.md, spec/desktop-shell-api.json, package.json, docs/DEVELOPER_API.md, pilot/dsh-aios-artifact-inspector/package.json for vertical overlay|base skill|baseSkill|skillSet|ownerSeat|owner seat|one owner per subject -> 0 matches",
+        "pilot/dsh-aios-artifact-inspector/package.json -> fields name, version, description, license, private, type, main, exports, files, engines, scripts, dsh; no skills/base/verticals field; no SKILL.md under pilot/; git diff c80ad98..HEAD -- pilot/ -> empty",
+        "plans/aios-plugin-distribution.manifest.json skills[] -> 9 role entries over 5 existing skill names; plan §15 binds roles to existing skills; round-2 plan additions are §8.15-8.20 workflows/diagrams/specs/journeys/task gates, not skill sets or verticals"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-008",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: no base/vertical partition exists, so no skill can be defined twice or overlap. No SKILL.md was added, removed or changed; the four .dsh/skills files are distinct; manifest skills[] is unchanged (9 role bindings over 5 existing skills) and the pilot package defines no skills.",
+      "evidence": [
+        "git diff --name-status 4944dbf..HEAD -> 0 deleted (D) files; git diff --name-status c80ad98..HEAD -> 0 deleted files; git diff --name-status c80ad98..HEAD -- '*SKILL.md' '.dsh/skills' -> empty",
+        "Get-ChildItem .dsh/skills -Recurse -Filter SKILL.md -> 4 distinct files: cloudflare-deploy-access, critical-security-audit, planning-runbook, schema-first",
+        "plans/aios-plugin-distribution.manifest.json skills[] -> 9 role entries over 5 distinct existing names (planning-runbook x2, schema-first x3, critical-security-audit x2, plan-review, cloudflare-deploy-access): role bindings, not duplicate skill definitions; unchanged by round 2",
+        "pilot/dsh-aios-artifact-inspector -> no SKILL.md and no skills field; its only surface is the /aios-artifacts command in lib/index.js; node --test pilot/dsh-aios-artifact-inspector/test/plugin.test.mjs -> 15 pass, 0 fail"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-009",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: no vertical overlay is introduced, so no base skill, question or gate is removed or downgraded. The base..HEAD diff has zero deletions; all 14 prior check commands remain; taskGates keeps GATE-AIOS-PLUGIN-PH1 and GATE-AIOS-CONTAINER-T866 and adds six later-slice gates; r5 is unchanged.",
+      "evidence": [
+        "git diff --name-status 4944dbf..HEAD -> 0 deleted (D) files; git diff --name-status c80ad98..HEAD -> 0 deleted files; git diff --name-only 4944dbf..HEAD -- .review/gate-result-aios-plugin-distribution-r5.json -> empty (r5 record unchanged)",
+        "package.json scripts.check comparison 1e86a6d -> HEAD: old 14 '&&'-separated commands, missing in new: []; check adds node --check lib/containers.js, lib/review-artifacts.js, lib/resource-gate.js, scripts/resource-gate.mjs, scripts/harness-grounding-gate.mjs and new test files",
+        "plans/aios-plugin-distribution.manifest.json taskGates -> GATE-AIOS-PLUGIN-PH1, GATE-AIOS-CONTAINER-T866, GATE-AIOS-RESOURCE-T881, GATE-AIOS-REVIEW-T882, GATE-AIOS-CONTENTFIRST-T883, GATE-AIOS-GOVGRAPH-T872, GATE-AIOS-ARTIFACT-T874, GATE-AIOS-PILOT-T875 (two prior gates retained, six added); node scripts/plan-gate.mjs -> PASS exit 0",
+        "plans/aios-plugin-distribution.plan.md:1855-1868 -> 'without rewriting r5 or deleting prior text'; node --test container suites -> 36 pass; resource/review/artifact/governance suites -> 29 pass; pilot tests -> 15 pass; grounding tests -> 22 pass, 1 env-gated skip; node scripts/verify.mjs -> PASS exit 0"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-010",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: no owned-subject vertical is forked. No package was added since c80ad98 (only root package.json modified); the single new package is the pilot/dsh-aios-artifact-inspector@0.1.0 pilot plugin ('not a supported product surface') for its own /aios-artifacts command; no bundles/ or ai-os-plugins/, names stay unique, target-repo ownership is owner-gated.",
+      "evidence": [
+        "git diff --name-status c80ad98..HEAD -- '*package.json' -> only M package.json (no new package); git diff --name-status e37507a..HEAD -- '*package.json' -> M package.json and A pilot/dsh-aios-artifact-inspector/package.json only; names unique: @local/dsh-aios-desktop-native@0.1.0, examples @local/dsh-will-run@1.0.0 / @local/dsh-pulsegrid@0.1.0 / @local/dsh-hello-desktop-app@1.0.0, pilot dsh-aios-artifact-inspector@0.1.0",
+        "pilot/dsh-aios-artifact-inspector/README.md:3,13-14 -> 'Pilot host-only, read-only ... plugin for the pinned 0.2.1-rc.5 runtime', 'It is a pilot artifact, not a supported product surface'; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md D-PILOT-01/08 -> pilot objective and honest boundary",
+        "Test-Path ai-os-plugins -> False; Test-Path bundles -> False; docs/audits/aios-base-platform-assembly-2026-12-30.md:87 -> accounts/gating/Shell/Container/apps/marketplace split into base bundles 'Not achieved'; root bundle remains the single @local/dsh-aios-desktop-native",
+        "node scripts/bundle-manifest-gate.mjs --all -> PASS 4 bundles exit 0 with unchanged unique names; plans/aios-plugin-distribution.plan.md:140,148 -> DEC-MANIFEST-OWNER 'no split ownership', OQ-01 target repo name/owner/plane unconfirmed blocking Phase 2; Phase 2 target repository not created"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    }
+  ]
+}

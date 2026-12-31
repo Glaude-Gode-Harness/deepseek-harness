@@ -1,7 +1,7 @@
 {
   "schema": "aios.evidence-acknowledgements/1",
   "planId": "aios-plugin-distribution",
-  "recordedAt": "2026-12-31T08:22:43.013Z",
+  "recordedAt": "2026-12-31T08:32:08.629Z",
   "policy": "Changed files since design.baseCommit that are not declared in design.fileStructure must be acknowledged here. Only review/audit evidence under the review-evidence roots may be acknowledged as evidence. Owner-facing governance artifacts under docs/updates/ and docs/decisions/ are NOT evidence-only: they must be acknowledged with kind \"governance-artifact\", and each must be an owner-approved decision or be covered by the latest completed-work review pass. Code, tests, specs, plans, scripts, package/config and docs outside those roots must be declared in design.fileStructure instead of being acknowledged here.",
   "allowedEvidenceRoots": [
     ".review/",
@@ -784,6 +784,34 @@
       "action": "create",
       "reason": "Round-1 independent policy routing at c80ad98 (POL-001/002/006/007 needs_policy_legal_verification) — owner/counsel decisions remain open.",
       "acknowledgedIn": "T-866; tests/containers; review-ledger seq 7"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": ".review/returns-t866-r7/mechanics-reviewer.json",
+      "action": "create",
+      "reason": "Round-2 independent completed-work review return at 264030c (mechanics-reviewer: 9/9 pass) — superseded by the T4 re-confirmation after the duplicate reference-pin fix.",
+      "acknowledgedIn": "T-866 round-2 review; review-ledger seq 7"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": ".review/returns-t866-r7/repository-reviewer.json",
+      "action": "create",
+      "reason": "Round-2 independent completed-work review return at 264030c (repository-reviewer: 22 pass / 3 fail REP-001/REP-004/REP-008, all caused by the duplicate deepseek-harness referencePins row; REP-003/016/021/022/025/026/028 pass).",
+      "acknowledgedIn": "T-866 round-2 review; review-ledger seq 7"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": ".review/returns-t866-r7/security-reviewer.json",
+      "action": "create",
+      "reason": "Round-2 independent completed-work review return at 264030c (security-reviewer: 7/7 pass; SEC-001 two-step bypass verified closed).",
+      "acknowledgedIn": "T-866 round-2 review; review-ledger seq 7"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": ".review/returns-t866-r7/policy-router.json",
+      "action": "create",
+      "reason": "Round-2 independent policy routing at 264030c (POL-001/002/006/007 needs_policy_legal_verification; owner/counsel decisions remain open).",
+      "acknowledgedIn": "T-866 round-2 review; review-ledger seq 7"
     }
   ],
   "governanceArtifactRoots": [
