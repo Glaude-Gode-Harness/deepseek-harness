@@ -593,6 +593,76 @@
           "result": "All PASS; no pricing/budget/template/FlowGate/entitlement/application code changed."
         }
       ]
+    },
+    {
+      "id": "U-RESOURCE-01",
+      "title": "Load-time host resource gate: hardware, systems, local models and network identity recorded in the machine user profile; F-RESOURCE-01 corrected",
+      "state": "in-progress",
+      "gate": {
+        "id": "GATE-GRAPH-PHASE1",
+        "status": "pass"
+      },
+      "logic": "Owner direction 2026-12-30: the software must do a quick resource check when loading that determines what resources the user has and whether systems already exist; that is a gate; the failure was the lead missed local Ollama; this will be a situation repeatedly dealt with (system resources and models). Follow-up: the report must be recorded in the user profile for the machine the desktop is on along with MAC address, IP address, network gateway and subnet; the Watchdog has extensive security checks that can be enabled and a sidecar that can be loaded for browser controls. FAILURE F-RESOURCE-01 RECORDED: lead audited Ollama from the AIOS-OPS-001 standard and local boundary rule but did not check the host; Ollama 0.40.24 was installed/running on 127.0.0.1:11434 with six models and an RTX 4060 8GB GPU; root cause = no mandatory load-time resource probe and no rule requiring fresh observation before resource claims. IMPLEMENTED: lib/resource-gate.js (read-only hardware CPU/RAM/GPU/VRAM/disk, network identity, Ollama readiness/models/size-fit per AIOS-OPS-001, Node/Python/Git/Docker/Watchdog/sidecar, feature gates, redaction, runtime); scripts/resource-gate.mjs (human/JSON, --require, --out, --record-profile, --include-network); test/resource-gate.test.mjs (13 tests); index.js runs the gate in apply(ctx) on load, records the report in the local aios_profiles machine block after the profile store opens, registers read-only resource_status (refresh/includeNetwork), treats resource_status as a container-diagnostic tool, preserves machine on every profile write and adds machine metadata to snapshot; lib/profiles.js initialProfilesDocument/validateProfilesDocument include machine, buildMachineProfile, validation ≤512 KiB; lib/containers.js diagnostic tools includes resource_status; package.json/scripts/verify.mjs include resources commands and assertions; docs/decisions/2026-12-30-load-resource-gate.md D-RESOURCE-01..07; docs/audits/aios-resource-gate-2026-12-30.json redacted live evidence acknowledged. GATE SEMANTICS: gate.status pass/degraded/fail; gpu.acceleration only when GPU detected; local.models available only when Ollama running_ready and ≥1 model fits by size estimate; local.worker resource_ready but enabled:false pending D-BUDGET-16 approval/capability registration/disclosure/audit/measured pilot; local.firstSovereignClaim blocked; absence blocks dependent claims; running_ready = API reachable + models listed, no inference smoke test or model load; no install/pull/config write. OBSERVED HOST at 2026-12-31T06:26:50Z (redacted evidence): gate PASS (~0.94s); i7-14700F 28 logical processors; 31.79 GiB RAM; RTX 4060 8,188 MiB total, ~4.5 GiB free; Ollama 0.40.24 running_ready at 127.0.0.1:11434; models qwen3.8:27b 16.52GB cpu_ram_offload; qwen3:8b/jt_authoring_agent:latest 4.87GB gpu_contended_possible; gurubot/self-after-dark:latest, fluffy/l3-8b-stheno-v3.2:latest 4.58GB gpu_resident_possible at that snapshot; llama3.2:latest 1.88GB gpu_resident_possible; Python 3.13.7 and Git 2.50.1 present; Docker not found; Watchdog available_not_run (extensive read-only checks available via /aios-watchdog/security, not executed by quick gate); sidecar present/loadable, bridge not listening on 47821 (not auto-started/enabled). MACHINE PROFILE RECORD: aios_profiles top-level machine {machineId mach_6e8a3f4b31577d16, platform, arch, firstRecordedAt, lastRecordedAt, resourceReport}; profile revision 5; MAC, IPv4, gateway (powershell Get-NetRoute) and subnet recorded in the local profile; backup backups/aios_profiles-2026-12-31T06-26-50-197Z.json created; existing account preserved (validator added default fields only); raw network values redacted from tool/CLI output by default, from snapshots and from committed evidence; never commit raw values or send to remote services. LIVE RECORD via scripts/resource-gate.mjs --record-profile --require host,ollama,models,gpu,local-worker,network,watchdog exited 0. Tests: resource-gate 13/13, full suite 336/336; verify PASS. No application behavior other than the gate/profile record changed; no model loaded, no pull/install, no raw network values in repo or reports.",
+      "next": "Reload/restart the desktop plugin so the automatic load-time recording runs; keep the machine profile record refreshed when hardware/models/network change (resource_status refresh or CLI --record-profile). Owner to accept gate and decide whether to run the extensive Watchdog security checks and load/enable the browser-controls sidecar (currently reported available/not run and loadable/not running; not auto-enabled). D-BUDGET-16 local-worker approval remains separate; add other GPU vendor probes and model-load benchmark/pilot later. Raw MAC/IP/gateway/subnet stay in the local user profile only; evidence/reports are redacted.",
+      "deliverables": [
+        {
+          "path": "lib/resource-gate.js",
+          "kind": "implementation"
+        },
+        {
+          "path": "scripts/resource-gate.mjs",
+          "kind": "implementation"
+        },
+        {
+          "path": "test/resource-gate.test.mjs",
+          "kind": "test"
+        },
+        {
+          "path": "index.js",
+          "kind": "implementation"
+        },
+        {
+          "path": "lib/profiles.js",
+          "kind": "implementation"
+        },
+        {
+          "path": "lib/containers.js",
+          "kind": "implementation"
+        },
+        {
+          "path": "package.json",
+          "kind": "implementation"
+        },
+        {
+          "path": "scripts/verify.mjs",
+          "kind": "test"
+        },
+        {
+          "path": "docs/decisions/2026-12-30-load-resource-gate.md",
+          "kind": "design"
+        },
+        {
+          "path": "docs/audits/aios-resource-gate-2026-12-30.json",
+          "kind": "evidence"
+        }
+      ],
+      "evidence": [
+        {
+          "gate": "GATE-GRAPH-PHASE1",
+          "command": "node scripts/resource-gate.mjs --record-profile --require host,ollama,models,gpu,local-worker,network,watchdog --out docs/audits/aios-resource-gate-2026-12-30.json --json",
+          "result": "exit 0; gate PASS observedAt 2026-12-31T06:26:50.193Z duration 938 ms; Ollama running_ready 0.40.24; local.worker resource_ready but disabled pending D-BUDGET-16; machine profile recorded revision 5 machineId mach_6e8a3f4b31577d16; networkRecorded true (MAC/IPv4/gateway/subnet), backup created; evidence network redacted."
+        },
+        {
+          "gate": "GATE-GRAPH-PHASE1",
+          "command": "node --test test/resource-gate.test.mjs; node --disable-warning=ExperimentalWarning --test",
+          "result": "resource-gate 13/13 pass; full suite 336/336 pass."
+        },
+        {
+          "gate": "GATE-GRAPH-PHASE1",
+          "command": "node scripts/verify.mjs; node scripts/plan-gate.mjs; node scripts/security-structure-check.mjs --gate; node scripts/update-artifact.mjs check; node scripts/review-ledger.mjs check",
+          "result": "verify PASS; plan-gate PASS; security workspace-blocking 0; update-artifact PASS; review-ledger retains only the 4 pre-existing T-866 findings (no ORPHAN)."
+        }
+      ]
     }
   ],
   "decisions": [

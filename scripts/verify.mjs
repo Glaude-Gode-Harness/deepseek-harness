@@ -1099,6 +1099,8 @@ assert.ok(client.includes("className: 'aiosn-intent-detail-head'"))
 const host = read('index.js')
 assert.ok(host.includes('entry.oauth = oauth') && host.includes('manager.startAuthorization(name)'), 'Host must pass OAuth config to mcpManager and expose startAuthorization')
 assert.ok(host.includes("name: 'container_status'") && host.includes("CONTAINERS_ROUTE"), 'Host must register the container_status tool and the containers route')
+assert.ok(host.includes("name: 'resource_status'") && host.includes('createResourceGateRuntime'), 'Host must run the load-time resource gate and register the resource_status tool')
+assert.ok(host.includes('recordMachineResourceReport') && host.includes('machine: draft.machine !== undefined ? draft.machine : doc.machine'), 'Host must record the machine resource report in the local user profile and preserve it on profile writes')
 assert.ok(host.includes('aios-desktop-native.container-policy-guard'), 'Host must install the container policy guard')
 assert.ok(host.includes('canManageAccounts'), 'Host profile snapshot must gate the account directory to an active admin')
 assert.ok(host.includes('accounts: canManageAccounts ? current.accounts.map(publicProfileAccount) : []'), 'Host must return the full local account directory only to an active admin')
@@ -1324,7 +1326,7 @@ const networkResult = await networkVerifier.check('+14155550123', '123456')
 assert.equal(networkResult.ok, false)
 assert.match(networkResult.error, /unreachable/i)
 assert.equal(PROFILE_OTP_TTL_SECONDS, 600)
-assert.deepEqual(initialProfilesDocument(), { version: 1, revision: 0, activeAccountId: null, accounts: [], groups: [] })
+assert.deepEqual(initialProfilesDocument(), { version: 1, revision: 0, activeAccountId: null, accounts: [], groups: [], machine: null })
 const profileAccountBase = {
   id: 'usr_abcdef12', role: 'admin', plan: 'free', phone: '+14155550123', phoneVerifiedAt: '2026-12-28T20:00:00.000Z',
   apiKey: generateProfileApiKey(), firstName: '', lastName: '', email: '', profileComplete: false,

@@ -37,6 +37,7 @@ import {
   PROFILE_OTP_TTL_SECONDS,
   PROFILE_PAID_MAX_DESKTOPS,
   PROFILE_ROLES,
+  buildMachineProfile,
   generateGroupId,
   generateProfileApiKey,
   generateProfileId,
@@ -48,6 +49,7 @@ import {
   validateProfileContact,
   validateProfilesDocument,
 } from './lib/profiles.js'
+import { createResourceGateRuntime, redactResourceReport } from './lib/resource-gate.js'
 import { IDENTITY_MCP_SERVER_NAME, createIdentityMcpVerifier, createIdentityTools, startIdentityMcpServer } from './lib/identity-mcp.js'
 import { applyDecision, renderMarkdown, validateArtifact, SCHEMA as UPDATE_ARTIFACT_SCHEMA } from './scripts/update-artifact.mjs'
 import {
@@ -1474,7 +1476,7 @@ export function evaluateContainerGuard(execution, serviceRuntime, profileRuntime
   const toolName = execution && typeof execution.name === 'string' ? execution.name : ''
   const sessionId = execution && execution.agent && typeof execution.agent.id === 'string' ? execution.agent.id : ''
   if (!doc) {
-    if (toolName === 'container_status') return undefined
+    if (CONTAINER_DIAGNOSTIC_TOOLS.includes(toolName)) return undefined
     return {
       reason: 'Container policy CONTAINER-STORE-UNAVAILABLE: the container store is unavailable, so tool execution is blocked until it is restored. Unlock: reload the Host plugin or repair the aios_containers storage store, then retry.',
       info: { name: 'ContainerPolicy', code: 'CONTAINER-STORE-UNAVAILABLE', reason: 'Reload the Host plugin or repair the aios_containers storage store, then retry.' },
@@ -2406,6 +2408,7 @@ export function createProfilesRuntime(options = {}) {
       const next = validateProfilesDocument({
         version: PROFILE_DOCUMENT_VERSION, revision: doc.revision + 1,
         activeAccountId: draft.activeAccountId, accounts: draft.accounts, groups: draft.groups,
+        machine: draft.machine !== undefined ? draft.machine : doc.machine,
       })
       await runtime.domain.global.set(next)
       return next
@@ -2438,6 +2441,17 @@ export function createProfilesRuntime(options = {}) {
     if (!current) throw statusError(503, runtime.error || 'The local profile store is unavailable.')
     const active = activeProfileAccount(current)
     const canManageAccounts = Boolean(active && active.role === 'admin')
+    const machine = current.machine ? {
+      machineId: current.machine.machineId,
+      platform: current.machine.platform,
+      arch: current.machine.arch,
+      firstRecordedAt: current.machine.firstRecordedAt,
+      lastRecordedAt: current.machine.lastRecordedAt,
+      resourceGateSchema: current.machine.resourceReport && current.machine.resourceReport.schema ? current.machine.resourceReport.schema : null,
+      gateStatus: current.machine.resourceReport && current.machine.resourceReport.gate ? current.machine.resourceReport.gate.status : null,
+      networkRecorded: Boolean(current.machine.resourceReport && current.machine.resourceReport.network && current.machine.resourceReport.network.available),
+      note: 'Machine resource report (hardware, systems, models and local network identity) is recorded in the local user profile; raw MAC/IP/gateway/subnet are not echoed in this snapshot.',
+    } : null
     return {
       ok: true, preview: true, version: PROFILE_DOCUMENT_VERSION, revision: current.revision,
       smsConfigured: runtime.smsConfigured,
@@ -2455,6 +2469,7 @@ export function createProfilesRuntime(options = {}) {
       canManageAccounts,
       accounts: canManageAccounts ? current.accounts.map(publicProfileAccount) : [],
       groups: canManageAccounts ? current.groups.map(publicProfileGroup) : [],
+      machine,
       roles: PROFILE_ROLES,
       hasAccounts: current.accounts.length > 0,
       plans: {
@@ -2463,6 +2478,18 @@ export function createProfilesRuntime(options = {}) {
       },
     }
   }
+  runtime.recordMachineResourceReport = async (report) => {
+    if (!report || typeof report !== 'object' || Array.isArray(report)) throw statusError(400, 'A resource gate report is required.')
+    const current = runtime.document()
+    if (!current) throw statusError(503, runtime.error || 'The local profile store is unavailable, so the machine resource report could not be recorded.')
+    const existing = current.machine || null
+    const nextMachine = buildMachineProfile(existing, report)
+    if (existing && existing.lastRecordedAt === nextMachine.lastRecordedAt && existing.resourceReport && existing.resourceReport.observedAt === report.observedAt && existing.resourceReport.schema === report.schema) {
+      return current
+    }
+    return await runtime.mutate((doc) => Object.assign({}, doc, { machine: nextMachine }))
+  }
+
   runtime.sendOtp = async (input) => {
     const mode = String(input && (input.mode || input.purpose) || 'signup').trim().toLowerCase() === 'login' ? 'login' : 'signup'
     const phone = normalizeUsPhone(input && input.phone)
@@ -2915,6 +2942,14 @@ export function apply(ctx) {
   const videoReviewerRuntime = createVideoReviewerRuntime()
   const videoReviewStore = createVideoReviewStore()
   const profileRuntime = createProfilesRuntime()
+  const resourceGateRuntime = createResourceGateRuntime()
+  const resourceGateLoadPromise = Promise.resolve(resourceGateRuntime.refresh()).then((report) => {
+    resourceGateRuntime.loadObservedAt = report && report.observedAt ? report.observedAt : null
+    return report
+  }).catch((error) => {
+    resourceGateRuntime.loadError = error instanceof Error ? error.message : String(error)
+    return null
+  })
   videoReviewerRuntime.reviews = videoReviewStore
   ctx.inject(['storageDomain'], (scope) => {
     void policyRuntime.open(scope).catch((error) => {
@@ -2947,6 +2982,22 @@ export function apply(ctx) {
         } catch (error) {
           containerServiceRuntime.error = 'Could not migrate legacy chat container pins: ' + (error instanceof Error ? error.message : String(error))
         }
+      }
+      try {
+        const report = await resourceGateLoadPromise
+        if (report) {
+          const doc = await profileRuntime.recordMachineResourceReport(report)
+          resourceGateRuntime.profileRecord = {
+            recorded: true,
+            machineId: doc.machine ? doc.machine.machineId : null,
+            recordedAt: doc.machine ? doc.machine.lastRecordedAt : null,
+            profileRevision: doc.revision,
+          }
+        }
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error)
+        profileRuntime.machineReportError = 'Could not record the machine resource report in the local user profile: ' + message
+        resourceGateRuntime.profileRecord = { recorded: false, error: message }
       }
     })
   })
@@ -3384,6 +3435,49 @@ export function apply(ctx) {
         return containerStatusForExecution(exec, containerServiceRuntime, profileRuntime, connectionRuntime, args && typeof args.tool === 'string' ? args.tool : '')
       },
     }), 'aios-desktop-native.container-status-tool')
+  })
+
+  // Host resource gate: runs on plugin load and is recorded in the local machine
+  // user profile. Every agent can ask what resources/systems/models are observed;
+  // the same gate blocks claims and dependent features when resources are absent.
+  ctx.inject(['tools'], (scope) => {
+    const tools = scope.tools || hostService(scope, 'tools')
+    if (!tools || typeof tools.register !== 'function') return
+    scope.effect(() => tools.register({
+      name: 'resource_status',
+      description: 'Read-only Host resource gate: reports hardware (CPU, RAM, GPU/VRAM, workspace disk), existing systems (Ollama with AIOS-OPS-001 readiness, installed models and size-fit estimates, Node, Python, Git, Docker, Watchdog security-check availability, browser-controls sidecar), network-identity presence, and feature gates (GPU, local models, local worker, local-first claim). Runs on plugin load and is recorded in the local user profile for this machine. Raw MAC/IP/gateway/subnet are redacted from tool output unless includeNetwork is true; there is no auto-install, pull, model load or config write.',
+      parameters: {
+        type: 'object',
+        properties: {
+          refresh: { type: 'boolean', description: 'Run a fresh probe and update the machine record in the local user profile. Default false returns the load-time/cached report if fresh.' },
+          includeNetwork: { type: 'boolean', description: 'Owner/local display only: include raw MAC address, IPv4 address, gateway and subnet recorded in the local profile. Default false redacts them.' },
+        },
+        additionalProperties: false,
+      },
+      output: { schema: { type: 'object', additionalProperties: true }, render: (_args, value) => [{ type: 'text', text: JSON.stringify(value, null, 2) }] },
+      async execute(args) {
+        const report = await resourceGateRuntime.get({ refresh: Boolean(args && args.refresh === true) })
+        let profileRecord = resourceGateRuntime.profileRecord || null
+        try {
+          const doc = await profileRuntime.recordMachineResourceReport(report)
+          profileRecord = {
+            recorded: true,
+            machineId: doc.machine ? doc.machine.machineId : null,
+            recordedAt: doc.machine ? doc.machine.lastRecordedAt : null,
+            profileRevision: doc.revision,
+          }
+          resourceGateRuntime.profileRecord = profileRecord
+        } catch (error) {
+          profileRecord = { recorded: false, error: error instanceof Error ? error.message : String(error) }
+          resourceGateRuntime.profileRecord = profileRecord
+        }
+        return {
+          ...redactResourceReport(report, { includeNetwork: Boolean(args && args.includeNetwork === true) }),
+          profile: profileRecord,
+          loadCheck: { observedAt: resourceGateRuntime.loadObservedAt || null, error: resourceGateRuntime.loadError || null },
+        }
+      },
+    }), 'aios-desktop-native.resource-status-tool')
   })
 
   ctx.inject(['mcpManager'], (scope) => {

@@ -1595,6 +1595,50 @@
           "REQ-012",
           "REQ-013"
         ]
+      },
+      {
+        "path": "lib/resource-gate.js",
+        "action": "create",
+        "responsibility": "Host resource gate: hardware/GPU/network probes, Ollama AIOS-OPS-001 readiness and model fit, system probes (Node/Python/Git/Docker/Watchdog/sidecar), feature gates, redaction, load-time runtime",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "scripts/resource-gate.mjs",
+        "action": "create",
+        "responsibility": "Resource gate CLI: human/JSON, --require, --out, --include-network, and validated --record-profile (machine user-profile record with backup, atomic write and redaction default)",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "test/resource-gate.test.mjs",
+        "action": "create",
+        "responsibility": "13 tests: Ollama readiness, subnet/network selection, model fit, feature gates, redaction, formatter, runtime cache/coalesce/error, injected collection, machine profile validation/persistence",
+        "requirements": [
+          "REQ-012"
+        ]
+      },
+      {
+        "path": "docs/decisions/2026-12-30-load-resource-gate.md",
+        "action": "create",
+        "responsibility": "Owner-directed load-time host resource gate: F-RESOURCE-01 missed local Ollama, D-RESOURCE-01..07 (probe scope, gate semantics, machine user-profile record with MAC/IP/gateway/subnet, Watchdog/sidecar treatment, observed host, repeated-use rule), verification and limits",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
+      },
+      {
+        "path": "lib/profiles.js",
+        "action": "modify",
+        "responsibility": "Machine profile record for the load-time resource gate: machine field in initial/validated profiles document, buildMachineProfile, machine validation/bounds, preserved across profile writes",
+        "requirements": [
+          "REQ-012",
+          "REQ-013"
+        ]
       }
     ],
     "moduleMap": [

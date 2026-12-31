@@ -672,6 +672,13 @@
       "action": "create",
       "reason": "Worker 3 (verifier) raw output for the pinned DSH 0.2.1-rc.5 plugin pilot: check-spec, unit tests, Cordis probe, isolated aios-pilot profile create/link, dump-config, schema attribution, redacted boot/HTTP evidence, profile/artifact hashes. Raw outputs moved from research/aios-plugin-pilot/verification/evidence to docs/audits evidence root; no secrets (launch token redacted).",
       "acknowledgedIn": "research/aios-plugin-pilot/verification/verification.md; docs/decisions/2026-12-30-superadmin-worker-plugin-pilot.md; T-875"
+    },
+    {
+      "kind": "verification-evidence",
+      "path": "docs/audits/aios-resource-gate-2026-12-30.json",
+      "action": "create",
+      "reason": "Live run of the load-time host resource gate on this machine (network-redacted evidence): gate PASS, Ollama 0.40.24 running_ready with six models and size-fit estimates, MAC/IPv4/gateway/subnet recorded in the local machine user profile (raw values redacted from this committed evidence), Watchdog security checks available/not run, browser-controls sidecar loadable/not running, D-BUDGET-16 still pending. Evidence, not implementation.",
+      "acknowledgedIn": "docs/decisions/2026-12-30-load-resource-gate.md; plans/aios-plugin-distribution.plan.md §23"
     }
   ],
   "governanceArtifactRoots": [
