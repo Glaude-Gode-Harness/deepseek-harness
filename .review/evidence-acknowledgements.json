@@ -1,7 +1,7 @@
 {
   "schema": "aios.evidence-acknowledgements/1",
   "planId": "aios-plugin-distribution",
-  "recordedAt": "2026-12-31T21:13:18.415Z",
+  "recordedAt": "2026-12-31T21:24:07.718Z",
   "policy": "Changed files since design.baseCommit that are not declared in design.fileStructure must be acknowledged here. Only review/audit evidence under the review-evidence roots may be acknowledged as evidence. Owner-facing governance artifacts under docs/updates/ and docs/decisions/ are NOT evidence-only: they must be acknowledged with kind \"governance-artifact\", and each must be an owner-approved decision or be covered by the latest completed-work review pass. Code, tests, specs, plans, scripts, package/config and docs outside those roots must be declared in design.fileStructure instead of being acknowledged here.",
   "allowedEvidenceRoots": [
     ".review/",
@@ -2086,6 +2086,48 @@
       "action": "create",
       "reason": "Independent completed-work review return, round 1 at candidate 06470138 (REP-008 documentation-accuracy fail; superseded by the round-2 review at the corrected HEAD).",
       "acknowledgedIn": "T-923; G-217; completed-work review round 2"
+    },
+    {
+      "kind": "review-return",
+      "path": ".review/returns-final/mechanics-reviewer.json",
+      "action": "create",
+      "reason": "Independent completed-work review return, final round at candidate 6ee4d67 (supersedes round-1 returns; mechanics/security/repository pass, policy routed to owner).",
+      "acknowledgedIn": "T-923; G-217; completed-work review pass at 6ee4d67"
+    },
+    {
+      "kind": "review-return",
+      "path": ".review/returns-final/policy-router.json",
+      "action": "create",
+      "reason": "Independent completed-work review return, final round at candidate 6ee4d67 (supersedes round-1 returns; mechanics/security/repository pass, policy routed to owner).",
+      "acknowledgedIn": "T-923; G-217; completed-work review pass at 6ee4d67"
+    },
+    {
+      "kind": "review-return",
+      "path": ".review/returns-final/repository-reviewer.json",
+      "action": "create",
+      "reason": "Independent completed-work review return, final round at candidate 6ee4d67 (supersedes round-1 returns; mechanics/security/repository pass, policy routed to owner).",
+      "acknowledgedIn": "T-923; G-217; completed-work review pass at 6ee4d67"
+    },
+    {
+      "kind": "review-return",
+      "path": ".review/returns-final/security-reviewer.json",
+      "action": "create",
+      "reason": "Independent completed-work review return, final round at candidate 6ee4d67 (supersedes round-1 returns; mechanics/security/repository pass, policy routed to owner).",
+      "acknowledgedIn": "T-923; G-217; completed-work review pass at 6ee4d67"
+    },
+    {
+      "kind": "review-record",
+      "path": ".review/returns-final/merged-result.json",
+      "action": "create",
+      "reason": "Merged independent completed-work review result (45 checks: 41 pass, 4 policy/legal routed, 0 fail) at candidate 6ee4d67; input to the recorded gate result.",
+      "acknowledgedIn": "T-923; G-217; completed-work review pass at 6ee4d67"
+    },
+    {
+      "kind": "review-record",
+      "path": ".review/gate-result-t922-completed-work-6ee4d67.json",
+      "action": "create",
+      "reason": "Completed-work gate result recorded from the merged independent review at candidate 6ee4d67 (decision pass: 41 pass, 0 fail, 4 policy/legal advisory). Mirror/gate slot is .review/gate-result.json.",
+      "acknowledgedIn": "T-923; G-217; completed-work review pass at 6ee4d67"
     }
   ],
   "governanceArtifactRoots": [

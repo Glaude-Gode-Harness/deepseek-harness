@@ -1,0 +1,724 @@
+{
+  "schema_version": "1.0",
+  "review_type": "completed_work",
+  "target": {
+    "revision": "6ee4d67bae8745cf6a55af9aaa46f6c0858a63d3",
+    "base": "8f24fcfbab7885f0b24af8d5c49014f768918ff5",
+    "plan": "plans/dsh-bundle-container-deployment.plan.md"
+  },
+  "decision": "pass",
+  "reviewer": "team:lead",
+  "checks": [
+    {
+      "id": "PLG-001",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Host and plugin/skill versions are recorded before reliance: DSH 0.4.0-rc.1 and Node v24.6.0 live on HEAD 6ee4d67b, review-gate 1.3.0/checklist 1.1, package @local/dsh-aios-desktop-native 0.1.0, and pinned FlowGate 0.1.0 on the DSH 0.2.1-rc.5 host.",
+      "evidence": [
+        "HEAD 6ee4d67bae8745cf6a55af9aaa46f6c0858a63d3; live commands: dsh --version -> 0.4.0-rc.1; node --version -> v24.6.0; package.json -> @local/dsh-aios-desktop-native 0.1.0, engines.dsh >=0.4.0-rc.1 <0.5.0-0; review-gate package.json -> @local/dsh-review-gate 1.3.0; review_gate_contract -> schemaVersion 1.1",
+        "docs/containers/PROJECT_MANAGER_CONTAINER.md:58-66 on HEAD -> FlowGate package 0.1.0 @ 0ac2d48f3dedbc655e29f9f9ffadc449fcea5384, pinned host DSH 0.2.1-rc.5, engines.dsh >=0.2.1-rc.5 <0.3.0; AI OS bundle >=0.4.0-rc.1 <0.5.0-0",
+        "node scripts/harness-grounding-gate.mjs on HEAD 6ee4d67 -> PASS exit 0, pin deepseek-ai/deepseek-harness@a27af8b2726eccfcbdbffc1c79b5100248bb81bc (0.4.0-rc.1, tag dsh-v0.4.0-rc.1); docs/containers/evidence/grounding-gate.txt:2-7 records pin.commit/version/tag checks ok",
+        "docs/containers/evidence/compat-0.2.1.txt:1-9 -> pinned DSH 0.2.1-rc.5 runtime probe; @local/dsh-aios-desktop-native@0.1.0; dsh-flowgate@0.1.0 engines.dsh >=0.2.1-rc.5",
+        "docs/containers/dsh-bundle-aios-desktop.manifest.json -> schema aios.container-deployment/1, bundle @local/dsh-aios-desktop-native 0.1.0 profile aios-base; docs/containers/dsh-bundle-aios-desktop.container-artifact.json -> bundle 0.1.0, digest d91899c527f073d522811e5d3326ee7e7159839c33220f6a90a36143b3437544",
+        "git diff --name-only 06470138fe6bf7c614e561921b207fc4f216b9ae 6ee4d67bae8745cf6a55af9aaa46f6c0858a63d3 -- package.json lib scripts spec index.js .dsh/skills -> 0 paths; the version evidence from round 1 is unchanged at the final HEAD",
+        "plans/aios-plugin-distribution.manifest.json skills plan-reviewer -> plugin @local/dsh-review-gate versionPin 1.3.0 checklist 1.1"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-003",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Scans and checks stay read-only; write paths are explicit and bounded. review-ledger and security-structure-check have no write calls; container plan/status/fork-check only read; deploy/artifact/fork-admit back up first; Host fork_repo requires manage permission; the round-2/3 delta changes no product code.",
+      "evidence": [
+        "Delta 06470138..6ee4d67 on HEAD 6ee4d67b: git diff --name-status -> only docs/, plans/ and .review/ evidence/acknowledgement/history files; git diff --name-only -- package.json lib scripts spec index.js .dsh/skills -> 0 paths, so no product or skill code changed",
+        "scripts/review-ledger.mjs:1-39 -> 'Read-only: never writes a tracked file'; grep of scripts/review-ledger.mjs, scripts/security-structure-check.mjs and scripts/container-artifact.mjs for writeFile/appendFile/createWriteStream/rename/rmSync/unlinkSync/mkdirSync -> 0 matches",
+        "scripts/container-deploy.mjs:205-229,264-273 -> plan/status/fork-check only read the store, manifest and artifact and print; no write call on those branches",
+        "scripts/container-deploy.mjs:72-94,131-174,230-285 -> deploy and fork-admit call backupStore() before saveStore(); saveStore rejects revision drift and unexpected paths; writeArtifact verifies the digest and confines writes to docs/containers/ and $DSH_HOME/aios/containers/ with backup copies",
+        "index.js:1445-1449,1503-1517 -> fork_repo requires requireManage() and forwards only containerId plus repo/cwd/root/remote/branch/provider; requiredConnections, artifactPath and principal are not forwarded",
+        "node scripts/security-structure-check.mjs --gate on HEAD 6ee4d67 -> exit 0; output starts 'Security & structure check (read-only; no secret values read)'; 0 workspace-blocking, 15 owner/host OUT-OF-TREE-LINK; docs/containers/evidence/pm-container-security-gate.txt:6 records the read-only header",
+        "node scripts/container-deploy.mjs status on HEAD 6ee4d67 -> exit 0, revision=13, actions noop:super-container, noop:repository-container x2, noop:manager-container; git status --porcelain=v1 after read-only checks -> clean (empty), no product/plan/doc changes",
+        "node --test --test-isolation=none test/review-ledger.test.mjs on HEAD 6ee4d67 -> 19 pass, 0 fail; test/review-ledger.test.mjs:5 -> 'The real repository is never modified.'; test/container-deployment.test.mjs:153-160,211-241,339-343,411-433 -> fixture writes only under os.tmpdir() via mkdtemp and are removed in finally"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-004",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Findings name evidence and remediation: the 15 security-gate findings each carry file:line and a concrete fix; README pairs results with evidence files and names open items as owner decisions; review-ledger's 4 problems name the path and required fresh review/owner decision; the prior 13 REP fails each carried evidence and a fix.",
+      "evidence": [
+        "node scripts/security-structure-check.mjs --gate on HEAD 6ee4d67 -> exit 0; 15 [HIGH] OUT-OF-TREE-LINK findings, each with $DSH_HOME/profiles/desktop/package.json:<line>, category owner-host and a 'fix: Relocate the package into the approved structure and replace the link with a real path' line (15 findings / 15 fix lines); 0 workspace-blocking; recorded in docs/containers/evidence/pm-container-security-gate.txt",
+        "docs/containers/README.md:98-111 -> verification table pairs each check result with its evidence file; docs/containers/README.md:117-133 -> each REP finding mapped to what the cleanup did, POL-001/002/006/007 named as open owner/counsel decisions, fresh review pending",
+        "node scripts/review-ledger.mjs check --json on HEAD 6ee4d67 -> exit 1, 4 problems: STALE (pass d4bf299dd7df557895646e0684746853879a04ed does not cover HEAD 6ee4d67) and acknowledgements[290-292] naming docs/decisions/2026-12-31-budget-change-control.md and docs/updates/2026-12-31-P-22-04.json/.md, each saying 'a fresh review or owner decision is required'",
+        "plans/dsh-bundle-container-deployment.manifest.json -> research.gates.documentationGate.decision MISSING and schemaRefs.schemaGate.decision MISSING, each with a note naming the pending fresh review; node scripts/plan-gate.mjs on HEAD 6ee4d67 -> PASS 6 plans, exit 0, and lists [open: documentationGate MISSING; schemaGate MISSING; 7 open question(s)] for this plan",
+        ".review/gate-result-t922-completed-work.json -> decision fail, 13 failed REP checks and 13/13 have non-empty evidence and a concrete fix (e.g. REP-001 fix: resolve 104 plan-gate findings then run npm run check); docs/containers/README.md:5,117-129 keeps it as the prior advisory FAIL, not rewritten",
+        "docs/containers/evidence/fork-gate.txt -> DENY CONTAINER-REPO-FORK-DENIED with UNLOCK: 'Pass the fork repository remote or root so the gate can match it to a validated repository Container.'; DENY CONTAINER-REPO-FORK-UNREGISTERED with unlock text"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-005",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Coverage gaps are declared, not implied away: README section 10 and the PM record list owner acceptance, fresh review, Host reload, UI, session attachment, artifact-ledger and target-model gaps; plan documentationGate/schemaGate are MISSING, artifact notRead lists unread stores, and review-ledger declares 3 excluded snapshot roots.",
+      "evidence": [
+        "docs/containers/README.md:147-158 -> section 10 Limits and not done (honest): owner acceptance not recorded, fresh independent review pending, Host not restarted, UI not updated, Project Manager limits, partial-failure non-atomic, target model partial, no remote fork, graph DB not rebuilt",
+        "docs/containers/PROJECT_MANAGER_CONTAINER.md:201-240 -> section 8 Honest limits and not done (not in artifact ledger, no session/app attached, Watchdog token issuance pending, Host reload); docs/containers/README.md:60,111 -> PM snapshot not in immutable ledger and roleForContainer classifies it unclassified/open follow-up",
+        "node scripts/plan-gate.mjs on HEAD 6ee4d67 -> PASS 6 plans exit 0; dsh-bundle-container-deployment entry (57 fileStructure paths) reports [open: documentationGate MISSING; schemaGate MISSING; 7 open question(s)]; manifest planReview resultPath .review/gate-result-dsh-bundle-container-deployment-plan.json exists=False and reviewerIdentity pending",
+        "docs/containers/dsh-bundle-aios-desktop.container-artifact.json -> sharedDshData.observed.notRead = [aios_profiles.json, aios_watchdog_connections.json, aios_review_artifacts.json, aios_watchdog_policy.json, session bodies, credentials]",
+        "node scripts/review-ledger.mjs check --json on HEAD 6ee4d67 -> notes 'reference snapshots: 3 pinned roots, 28465 changed paths excluded' and 'file-change audit: 509 changed path(s) = 212 declared + 297 acknowledged evidence + 0 orphan'; docs/containers/README.md:5,126,162 state the stable reconciliation (212 declared product paths + acknowledged review/audit evidence; 3 pinned reference snapshot roots / 28465 paths excluded; 0 orphan; run the command for the current evidence count)",
+        "plans/aios-plugin-distribution.manifest.json openSourceRepos declares localPath + commit + pinned-snapshot usage for references/deepseek-harness, references/deepseek-harness-0.2.1, references/dsh-flowgate",
+        "docs/containers/README.md:145 -> FlowGate 0.1.0 requires DSH >=0.2.1-rc.5 while the AI OS bundle requires >=0.4.0-rc.1, cannot load in the same host; docs/containers/DSH_BUNDLE_CONTAINER_PLAN.md:299 -> flow_* only on the pinned 0.2.1-rc.5 host, daily desktop lacks dsh-flowgate",
+        "node scripts/container-artifact.mjs verify on HEAD 6ee4d67 -> PASS container artifacts: 7 revision(s), 3 container(s); docs/containers/README.md:60,111 disclose the Project Manager is not recorded; node scripts/container-deploy.mjs status -> revision 13, plan four targets all noop; read-only live store check -> revision 13 with 4 containers; no UI/session evidence claimed",
+        "security gate output on HEAD 6ee4d67 -> 15 owner/host OUT-OF-TREE-LINK findings disclosed as pre-existing; excluded scan roots listed; 0 workspace-blocking is not reported as full coverage"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-006",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "advisory",
+      "summary": "Structured gate-readable artifacts exist: four draft-2020-12 JSON Schemas with $id, the deployment manifest and self-digested artifact, a 57-path plan manifest, migration/rollback SQL, API contract entries, 297 JSON acknowledgements and review-ledger --json output; plan-gate PASS, container 69/69, schema 9/9.",
+      "evidence": [
+        "spec/schemas/aios-plugin-distribution/container-deployment-manifest.schema.json, container-deployment-artifact.schema.json, fork-repo-request.schema.json and fork-repo-response.schema.json -> each $schema https://json-schema.org/draft/2020-12/schema and $id https://local.aios/schemas/aios-plugin-distribution/<name>; all 4 raw JSON.parse true; unchanged in the round-2/3 delta",
+        "docs/containers/dsh-bundle-aios-desktop.manifest.json -> aios.container-deployment/1, id dsh-bundle-aios-desktop, keys product/artifactPath/bundle/sharedDshData/superContainer/repositoryContainers/managerContainers/sources; docs/containers/dsh-bundle-aios-desktop.container-artifact.json -> aios.container-deployment-artifact/1, digest d91899c527f073d522811e5d3326ee7e7159839c33220f6a90a36143b3437544, managerContainers[0] cnt_c1a0eae3bd58 parentId cnt_d10984492467",
+        "plans/dsh-bundle-container-deployment.manifest.json -> schemaVersion 2.0, planId aios-plugin-distribution, status in_review, 57 fileStructure paths incl test/governance-graph.test.mjs, 26 top-level keys incl apiDocs(14), schemaRefs(4 entities), design(5 diagrams), behaviourSpecs(12), journeyMap(11), taskGates(1), citationAppendix(13); node scripts/plan-gate.mjs on HEAD 6ee4d67 -> PASS: 6 plans validated, exit 0",
+        "npm run container:test on HEAD 6ee4d67 -> 69 pass, 0 fail across 8 files; docs/containers/evidence/pm-container-tests.txt:1-3,76-79 records the same 69 tests, 69 pass, 0 fail across 8 files (sha256 e8dc6f1a7eeda9dc8335f3740266337a00df3e6feebe33ca78f9b0a2999bb890); node --test --test-isolation=none test/container-schemas.test.mjs -> 9 pass, 0 fail; migration 0003 -> 4 CREATE TABLE, rollback -> 4 DROP TABLE",
+        "spec/desktop-shell-api.json diff -> adds shellExperience.containers.forkRepoContract and containerDeployment; docs/DEVELOPER_API.md updated (69 tests across eight files, 58-pin record)",
+        "node scripts/review-ledger.mjs check --json on HEAD 6ee4d67 -> machine-readable JSON {ok:false, ledgerEntries:7, problems:4, notes:3} exit 1; notes include '509 changed path(s) = 212 declared + 297 acknowledged evidence + 0 orphan', '4 recorded operation(s); 2 head-moving rewrite reflog entries checked' and 3 pinned snapshot roots / 28465 paths excluded; .review/evidence-acknowledgements.json -> schema aios.evidence-acknowledgements/1, 297 acknowledgements; .review/review-ledger.jsonl -> 7 entries; README:5,126,162 use the stable 0-orphan wording and point to the command for current counts",
+        "docs/containers/evidence/live-status.json and npm-pack-dry-run.json parse as JSON; package.json container:plan/deploy/status/artifact/fork-check scripts unchanged in delta; node scripts/container-deploy.mjs status on HEAD 6ee4d67 -> JSON {storeFile, revision:13, plan, artifact}"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-007",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: this change adds no base-skill-set/vertical composition. No SKILL.md or .dsh/skills file changed at HEAD 6ee4d67b (20 pre-existing skills untouched); package.json dsh field unchanged; the aios.container-deployment/1 manifest declares product/containers only, no skills or verticals; the round-2/3 delta changes no product code.",
+      "evidence": [
+        "git diff --name-only 8f24fcfbab7885f0b24af8d5c49014f768918ff5 6ee4d67bae8745cf6a55af9aaa46f6c0858a63d3 -- .dsh/skills '*SKILL.md' -> empty; 20 .dsh/skills directories unchanged",
+        "git diff --name-only 06470138fe6bf7c614e561921b207fc4f216b9ae 6ee4d67bae8745cf6a55af9aaa46f6c0858a63d3 -- package.json lib scripts spec index.js .dsh/skills -> 0 paths; package.json dsh field unchanged from base (bundle.patch ./cordis.patch.yml, client.inject list), no base-skill-set/vertical field; root package @local/dsh-aios-desktop-native@0.1.0",
+        "git grep at 6ee4d67b for 'base skill|baseSkill|skillSet|skill-set|owner seat|one owner per subject|vertical overlay|verticals' (excluding references/backups/artifacts/.review) -> 0 matches; targeted 'vertical' only matches pre-existing planning-runbook SKILL.md:185 research/<vertical>/ mapping",
+        "docs/containers/dsh-bundle-aios-desktop.manifest.json -> schema aios.container-deployment/1 keys product, artifactPath, bundle, sharedDshData, superContainer, repositoryContainers, managerContainers, sources; no skills[]/verticals/base-skill-set; container-deployment-manifest.schema.json unchanged and has no such properties",
+        "git diff --name-status 8f24fcfb..6ee4d67b -> container deployment/fork-gate/plan/schema/review-ledger/tests/docs/review-return changes only; no bundle-composition package or skill-set file added"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-008",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: no base/vertical partition exists, so no skill is defined twice or overlaps. The candidate changes 0 files under .dsh/skills and 0 SKILL.md; the 20 pre-existing skills have 20 unique frontmatter names, and neither package.json nor the deployment manifest/schema declares skills or verticals.",
+      "evidence": [
+        "git diff --name-only 8f24fcfbab7885f0b24af8d5c49014f768918ff5 6ee4d67bae8745cf6a55af9aaa46f6c0858a63d3 -- .dsh/skills '*SKILL.md' -> empty (0 files)",
+        "filesystem check at HEAD 6ee4d67b: 20 .dsh/skills directories, 20 SKILL.md frontmatter names, 20 unique names (cloudflare-deploy-access, critical-security-audit, flow-analysis, flow-clarify, flow-context, flow-debug, flow-design, flow-orchestrate, flow-plan, flow-qa, flow-retro, flow-review, flow-roadmap, flow-scope, flow-ship, flow-tdd, flow-verify, flowgate-session, planning-runbook, schema-first)",
+        "git grep at 6ee4d67b for base/vertical skill-set composition terms -> 0 matches; docs/containers/dsh-bundle-aios-desktop.manifest.json and container-deployment-manifest.schema.json declare no skills[] or verticals; package.json unchanged in the round-2/3 delta",
+        "git diff --name-status 8f24fcfb..6ee4d67b -> 0 deletions and no file added or renamed under .dsh/skills or any SKILL.md"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-009",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: the change introduces no vertical overlay, so no base skill, question or gate is removed or downgraded. The candidate has 0 deleted files; package.json is unchanged from round 1 (diff 0 lines) and retains every prior gate and test file (22->24 test files, 20->23 other checks, container:test 5->8).",
+      "evidence": [
+        "git diff --name-status 8f24fcfbab7885f0b24af8d5c49014f768918ff5 6ee4d67bae8745cf6a55af9aaa46f6c0858a63d3 -> 0 deleted paths (A/M only), no vertical overlay or skill/gate removal; git diff 06470138..6ee4d67 -- package.json -> 0 lines",
+        "package.json check comparison base vs HEAD 6ee4d67 (round 1 result, unchanged in round 2/3) via node: old 22 test files all present in new 24 (+test/container-deployment.test.mjs, +test/container-schemas.test.mjs); old 20 non-test check commands all present in new 23 (+3 node --check); container:test old 5 files all present in new 8 (+container-artifact, container-deployment, container-schemas); the only prior command change is node --test gaining --test-isolation=none",
+        "package.json:50 retains verify, plan-gate, harness-grounding-gate, review-ledger check, verify-baseline-manifest, bundle-manifest-gate --all, plugin-registry-check --self-test, plugin-inventory --check, update-artifact check, reference:verify, security-structure-check --gate and game:test; npm run container:test on HEAD 6ee4d67 -> 69 pass, 0 fail",
+        "git grep at 6ee4d67b for vertical/base-skill-set terms -> 0 matches; .dsh/skills unchanged (20 pre-existing skills); docs/containers/dsh-bundle-aios-desktop.manifest.json has no skill/question/gate ids"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "PLG-010",
+      "source": "confirmed_plugin_mechanic",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Not applicable: no owned-subject vertical or second bundle is forked. Only root package.json is modified and none is added; the 7 tracked packages have unique names; the manifest reuses product:ai-os-desktop / Super Container cnt_d10984492467 and adds Project Manager as a role child; the live store has one super-container.",
+      "evidence": [
+        "git diff --name-status 8f24fcfb..6ee4d67b | package.json filter -> only M package.json, and the round-2/3 delta 06470138..6ee4d67 has 0 package.json paths; tracked non-reference packages -> 7 with unique names (@local/dsh-aios-desktop-native 0.1.0, @local/dsh-hello-desktop-app 1.0.0, @local/dsh-pulsegrid 0.1.0, @local/dsh-will-run 1.0.0, dsh-aios-artifact-inspector 0.1.0, pulsegrid-service 0.1.0, react-example 0.0.0), 0 duplicate names",
+        "docs/containers/dsh-bundle-aios-desktop.manifest.json -> product.key product:ai-os-desktop existingId cnt_d10984492467; managerContainers[0] Project Manager key role:project-manager; docs/containers/dsh-bundle-aios-desktop.container-artifact.json -> managerContainers[0].parentId cnt_d10984492467, superContainer.members [cnt_ac9da952e2f2, cnt_7ee2bb9ef079, cnt_c1a0eae3bd58]",
+        "read-only live store $DSH_HOME/storages/aios_containers.json at HEAD 6ee4d67b -> revision 13, 4 containers, exactly 1 kind=super-container cnt_d10984492467 key product:ai-os-desktop; Project Manager cnt_c1a0eae3bd58 kind=container parent=cnt_d10984492467 key role:project-manager connections=watchdog",
+        "node scripts/container-deploy.mjs status on HEAD 6ee4d67 -> exit 0, revision=13, plan actions noop:super-container, noop:repository-container x2, noop:manager-container; artifact bundle/desktop ok digest d91899c527f073d522811e5d3326ee7e7159839c33220f6a90a36143b3437544",
+        "git grep at 6ee4d67b for vertical/owner-seat/one-owner-per-subject composition terms -> 0 matches; no new bundle package added"
+      ],
+      "reviewer": "model:mechanics-reviewer"
+    },
+    {
+      "id": "POL-001",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "HEAD 6ee4d67 keeps T-922's deployment artifact (repo + $DSH_HOME/aios/containers), per-run store/artifact backups and append-only $DSH_HOME/aios/container-artifacts.jsonl (7 lines, PM absent). No retention period or disposal record is added; settings/policy.json dataRetention covers only agency-foundation-phase1 defaults. Owner must confirm retention/deletion or none applies.",
+      "evidence": [
+        "git rev-parse HEAD -> 6ee4d67bae8745cf6a55af9aaa46f6c0858a63d3 (parent 5c64249ee6a31ef95db64ebc4d561d324a8460e9); git diff --name-status 5c64249e..6ee4d67 -> 3 files only: .review/history-operations.jsonl, docs/containers/README.md, plans/dsh-bundle-container-deployment.plan.md (docs-only wording; history seq 4 committed); git status --porcelain=v1 -> empty",
+        "docs/containers/README.md:11,54-60,111 - backups at $DSH_HOME/backups/containers-deploy-2026-12-31T13-53-57-081Z, .../20-38-28-843Z and .../20-38-32-385Z; artifact written to repo docs/containers and $DSH_HOME/aios/containers/ (sha256 1f3fb47da704931496b0758a9b60e2dd494c1ede8a41b0971041557da05629db at HEAD 6ee4d67, unchanged); artifact ledger PASS 7 revisions / 3 containers; PM not recorded",
+        "docs/containers/PROJECT_MANAGER_CONTAINER.md:45-50,189-192 - live store revision 13 (4 Containers); pre-deploy backup at $DSH_HOME/backups/containers-deploy-2026-12-31T20-38-28-843Z/aios_containers.json; artifact ledger 7 revisions / 3 containers and PM not recorded",
+        "docs/containers/DSH_BUNDLE_CONTAINER_PLAN.md:39,72,128 - backup directories are kept per run and the artifact ledger is append-only and never rewritten; recovery restores the recorded store backup",
+        "scripts/container-deploy.mjs:72-80,131-173 (unchanged vs base 8f24fcfb at HEAD 6ee4d67) - backupStore copies live $DSH_HOME/storages/aios_containers.json (and existing desktop artifact if present) into $DSH_HOME/backups/<label>-<stamp>/; writeArtifact backs up previous bundle/desktop artifacts under containers-artifact-<stamp>/ before overwriting",
+        "docs/containers/dsh-bundle-aios-desktop.container-artifact.json:24-31,48-79 (sha256 1f3fb47d..., unchanged at HEAD 6ee4d67) - desktopDsh.artifactLedger $DSH_HOME/aios/container-artifacts.jsonl; observed containers revision 13 / count 4, workspaceCount 17, defaultWorkspaceId 6e038eaf-0d2b-41e6-b2a0-d99c663247ed, sessions count 233, projectOffice present",
+        "lib/container-deployment.js:707-760 (unchanged at HEAD 6ee4d67) - inspectSharedDshData reads only aios_containers.json and workspace.json, counts session directories, checks project-office presence, records no whole-file hash; notRead lists profiles/watchdog/review stores, session bodies and credentials",
+        "settings/policy.json:3,5,84-170 (unchanged vs base 8f24fcfb) - dataRetention is scoped to P-27 / G-179 / agency-foundation-phase1, status recommended-defaults, carries counselConfirm flags and records no T-922 retention period, disposal method or signoff",
+        "docs/containers/README.md:131,150 and plans/dsh-bundle-container-deployment.plan.md:43,52 at HEAD 6ee4d67 - POL-001 retention/deletion remains open (owner/counsel); round-2 and round-3 docs/evidence edits add no retention or disposal record and remove only brittle review-ledger totals",
+        "read-only live check (node, 2026-12-31, HEAD 6ee4d67): $DSH_HOME/backups has 6 containers-* dirs (containers-deploy at 13-53-57-081Z, 20-38-28-843Z, 20-38-32-385Z; containers-artifact at 14-04-41-212Z, 20-38-29-414Z, 20-38-32-398Z); $DSH_HOME/aios/container-artifacts.jsonl has 7 lines over 3 container ids with cnt_c1a0eae3bd58 absent",
+        "history operation seq 4 in .review/history-operations.jsonl is committed at HEAD 6ee4d67 (git diff HEAD -- .review/history-operations.jsonl empty) and records the lead's commit-amend moving round-1 returns to .review/returns-final-r1; round-1 return preserved at .review/returns-final-r1/policy-router.json sha256 ff19d5b9c60bdc184188f37f21899b090850b1eec9a317bc430f553d371c6e52"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Owner human:Jason Trindade (with counsel/records reviewer as needed) records the retention/deletion period, storage location and disposal method for the T-922 deployment artifact (repo and $DSH_HOME/aios/containers), per-run pre-deploy store and artifact backups under $DSH_HOME/backups, append-only $DSH_HOME/aios/container-artifacts.jsonl revisions (PM not yet recorded), and shared-data metadata (workspace count/defaultWorkspaceId, session count, project-office presence), or records that no obligation applies; then signs POL-001. settings/policy.json does not sign it."
+    },
+    {
+      "id": "POL-002",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "Round-3 delta is docs-only wording; artifact unchanged. notRead lists profiles/watchdog/review stores; artifact records only container/workspace counts, defaultWorkspaceId, 233 sessions, project-office presence, owner id. PM adds no personal data (0 attachments), binds only watchdog; Super/repo children still bind identity (SMS), board, cloudflare, watchdog. No approval recorded.",
+      "evidence": [
+        "git rev-parse HEAD -> 6ee4d67bae8745cf6a55af9aaa46f6c0858a63d3; git diff --name-status 5c64249e..6ee4d67 -> only .review/history-operations.jsonl, docs/containers/README.md, plans/dsh-bundle-container-deployment.plan.md; artifact sha256 1f3fb47da704931496b0758a9b60e2dd494c1ede8a41b0971041557da05629db unchanged; no lib/, scripts/, settings/, package.json, spec/ or test/ change",
+        "lib/container-deployment.js:707-760 (unchanged at HEAD 6ee4d67) - inspectSharedDshData opens only aios_containers.json and workspace.json; never opens aios_profiles.json, credentials, aios_watchdog_connections.json, aios_watchdog_policy.json, aios_review_artifacts.json, review payloads or raw session bodies; returns notRead[] and records no whole-file hash",
+        "docs/containers/dsh-bundle-aios-desktop.container-artifact.json:36-79 (unchanged at HEAD 6ee4d67) - sharedDshData connections cloudflare/identity/microsoft_learn/watchdog/board; storages aios_containers.json, workspace.json; observed containers rev 13/count 4, workspaceCount 17/defaultWorkspaceId, sessions 233, projectOffice present; notRead[] lists profiles, watchdog connections/policy, review artifacts, session bodies, credentials",
+        "docs/containers/dsh-bundle-aios-desktop.container-artifact.json:6-14,86-92,143-149,196-202,236-307 - product.owner usr_8f9d670ab08e088a; Super Container and both repository children bind cloudflare/identity/microsoft_learn/watchdog/board; managerContainers[0] cnt_c1a0eae3bd58 connections ['watchdog'], repo/docs null, allowedTools pm_*/flow_*/mcp__watchdog__*/read/glob/grep/todo_write, deniedTools mcp__board__*",
+        "docs/containers/PROJECT_MANAGER_CONTAINER.md:29-50,75-102,191-198 - PM live record cnt_c1a0eae3bd58 revision 2, connections ['watchdog'] only, sessions: [], apps: []; identity/board/cloudflare/microsoft_learn excluded; existing Super/repo children keep their five shared connections; PM record carries no new personal data beyond the existing owner id",
+        "docs/containers/evidence/pm-container-status.txt:80-96,292-295,297-336 - PM owner usr_8f9d670ab08e088a, connections ['watchdog'], attachments sessions [] apps []; unchangedContainers list includes identity on the Super Container and both repository children",
+        "docs/containers/PROJECT_MANAGER_CONTAINER.md:81-85,215-218 - watchdog bound for scoped Cloudflare tokens/GitHub publishing; token issuance pending WSL reload and not exercised; no credential requested, read or stored",
+        "spec/schemas/aios-plugin-distribution/migrations/0003_container_deployment.sql:1-9 - derived, rebuildable local projection only; no production runtime path writes these tables",
+        "settings/policy.json:3,5 (unchanged vs base 8f24fcfb) - scope P-27 / G-179 / agency-foundation-phase1, status recommended-defaults; no T-922 personal-data processing approval or reviewer signoff recorded; docs/containers/README.md:131,150 and plans/dsh-bundle-container-deployment.plan.md:43,52 record POL-002 open at HEAD 6ee4d67",
+        "read-only live check (node, 2026-12-31, HEAD 6ee4d67): aios_containers.json revision 13, 4 containers; PM cnt_c1a0eae3bd58 connections ['watchdog'] with 0 session/app attachments; Super Container and both repository children connections include identity/board/cloudflare/watchdog; repository child cnt_ac9da952e2f2 keeps its 1 unchanged session attachment",
+        "history operation seq 4 committed at HEAD 6ee4d67 (git diff HEAD -- .review/history-operations.jsonl empty) records the lead's commit-amend moving round-1 returns to .review/returns-final-r1; round-1 return preserved at .review/returns-final-r1/policy-router.json sha256 ff19d5b9c60bdc184188f37f21899b090850b1eec9a317bc430f553d371c6e52; no policy signoff added"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Owner human:Jason Trindade with counsel/privacy reviewer confirms and records approval for processing the artifact's owner id (usr_8f9d670ab08e088a), workspace count/defaultWorkspaceId, session count and project-office presence, and for the shared identity/board/cloudflare/watchdog connection bindings retained on the Super Container and both repository children; confirms the PM Container's watchdog-only binding and no new personal data are acceptable, and signs POL-002. inspectSharedDshData reads no credential, profile, review or session body."
+    },
+    {
+      "id": "POL-006",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "Round-3 delta is docs-only wording; no messaging or connection change. PM excludes identity; Super and both repo children still bind the SMS-capable identity connection (Twilio Verify), and the fork gate still requires a child to bind every Super Container connection. Opt-in, verification, unsubscribe and sender-identity basis remain unconfirmed for the owner/counsel.",
+      "evidence": [
+        "git rev-parse HEAD -> 6ee4d67bae8745cf6a55af9aaa46f6c0858a63d3; git diff --name-status 5c64249e..6ee4d67 -> 3 docs/evidence/history paths only; lib/verification.js, lib/identity.js, settings/policy.json and the container artifact JSON unchanged; no messaging/provider code, template or send call added",
+        "docs/containers/dsh-bundle-aios-desktop.container-artifact.json:86-92,143-149,196-202,236-250 (unchanged at HEAD 6ee4d67) - Super Container and both repository children bind identity; Project Manager connections ['watchdog'] only",
+        "docs/containers/PROJECT_MANAGER_CONTAINER.md:75-102,233-237 - PM excludes identity (no identity/SMS duty) and board/cloudflare/microsoft_learn; existing Super/repository records keep them; removing board from existing records is a separate owner decision",
+        "lib/containers.js:987-995 - evaluateRepoForkGate requires the repository child to bind every Super Container connection; missing -> CONTAINER-REPO-FORK-DSH-DATA-UNBOUND",
+        "lib/verification.js:4-10,43,78-92 - existing Twilio Verify SMS OTP client posts to /api/verify/start with channel 'sms' and /api/verify/check; unchanged vs base 8f24fcfb at HEAD 6ee4d67",
+        "candidate diff scan: git diff 5c64249e..6ee4d67 touches no .js/.mjs/.sql file and adds no provider/messaging term; the prior scan of base..06470138 code found no messaging code, template or provider call (only historical .review policy-router records mention twilio/sms)",
+        "settings/policy.json:3,5,40-47 (unchanged vs base 8f24fcfb) - smsOtpConsent purpose 'Transactional verification only: sign-in and invitation-acceptance OTP via Twilio Verify', counselConfirm true, scoped to agency-foundation-phase1 / recommended-defaults; no reviewer signoff or T-922 consent/go-ahead recorded",
+        "docs/containers/README.md:131,150 and plans/dsh-bundle-container-deployment.plan.md:43 at HEAD 6ee4d67 - POL-006 recorded as open; T-922 adds no messaging code and no consent/go-ahead was exercised",
+        "docs/containers/README.md:30 and docs/containers/DSH_BUNDLE_CONTAINER_PLAN.md:32,37 - PM connections ['watchdog'] only; Super Container and both repository children keep cloudflare/identity/microsoft_learn/watchdog/board",
+        "read-only live check (node, 2026-12-31, HEAD 6ee4d67): live aios_containers revision 13; Super Container and both repo children list identity in resources.connections; PM cnt_c1a0eae3bd58 lists only ['watchdog']",
+        "round-1 routing preserved at .review/returns-final-r1/policy-router.json:44-61 (historical) to human:Jason Trindade; round-2 and round-3 documentation/evidence deltas do not alter the identity binding on the Super Container or repository children"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Owner human:Jason Trindade (with counsel) confirms the consent basis (opt-in, verification, unsubscribe, sender identity) for exposing the SMS-capable identity connection (Twilio Verify) to the Super Container and both repository children, including the fork gate's requirement that a repository child bind every Super Container connection; records the determination or that no outreach-consent obligation applies to this binding, and signs POL-006. Before any real send, record explicit go-ahead per settings/policy.json."
+    },
+    {
+      "id": "POL-007",
+      "source": "policy_legal_verification_needed",
+      "status": "needs_policy_legal_verification",
+      "severity": "advisory",
+      "summary": "Round-3 delta is docs-only wording; candidate adds no icon, image or font (zero artwork/font paths; docs/containers has no images). The private MIT package still ships four pre-existing icon.svg files (root + 3 examples), unchanged since baseline 4944dbf8 with no licence/attribution notice. OQ-08 licensing is still a Phase 2 blocker; owner must confirm they are original or licensed.",
+      "evidence": [
+        "git rev-parse HEAD -> 6ee4d67bae8745cf6a55af9aaa46f6c0858a63d3; git diff --name-status 5c64249e..6ee4d67 -> 3 files only (.review/history-operations.jsonl, docs/containers/README.md, plans/dsh-bundle-container-deployment.plan.md); ZERO .svg/.png/.jpg/.webp/.gif/.ico/.woff/.ttf/.otf paths; base..HEAD change set remains text-only (.js/.json/.md/.mjs/.sql/.txt)",
+        "docs/containers non-text check at HEAD 6ee4d67 -> all files are .md/.json/.txt; no image or font files added; round-2/round-3 README edits are counts/status/review-ledger wording only",
+        "package.json:4,7,8,17-21 (unchanged at HEAD 6ee4d67) - private true, license MIT, icon ./icon.svg; files[] includes docs, examples, icon.svg (not references/), so the four icons ship",
+        "git log --diff-filter=A -- <icon> -> icon.svg, examples/hello-desktop-app/icon.svg, examples/pulsegrid/icon.svg and examples/will-run/icon.svg first added in 4944dbf8 (2026-12-29), pre-existing and unchanged at HEAD 6ee4d67",
+        "icon sizes and SHA-256 at HEAD 6ee4d67 (identical to rounds 1-2): icon.svg 935 B 4f1260bf9e0c6458126d4d96717d8d794653192146ad345cc962bf2ac71e8900; examples/hello-desktop-app/icon.svg 334 B 2b7f1b78f5937b9a14518a8fe8aa7fd4e2faa6621a99aef195b05e7bb9066a28; examples/pulsegrid/icon.svg 908 B c6f221f2cd27e00a882eba59ff15b8160819e3cac36fed3588bcaafcfa27595; examples/will-run/icon.svg 2291 B 2e986eb961fff49b93f89e4f9990342303e78399f95481b9564d22ae0f33bd05; Select-String license|copyright|attribution|author|source -> 0 notices in each",
+        "root LICENSE absent (Test-Path LICENSE -> False); icon.svg headers carry no licence/copyright/attribution notice",
+        "research/aios-plugin-distribution/open-questions.json:44-46,69 (unchanged at HEAD 6ee4d67) - OQ-aios-plugin-distribution-08 asks for owner license/ownership review (shipping catalog and licensing unresolved; examples may be reference-only) and OQ-08 remains a Phase 2 blocker",
+        "settings/policy.json:3,5,203-233 (unchanged vs base 8f24fcfb) - assets and licensing settings are scoped to agency-foundation hosted /invite page and Cloudflare OS patterns; they do not clear the bundle icon.svg files; no reviewer signoff recorded",
+        "docs/containers/README.md:131,150 and plans/dsh-bundle-container-deployment.plan.md:43,52 at HEAD 6ee4d67 - POL-007 licensing/attribution for the four pre-existing icon.svg files still open; T-922 adds no artwork",
+        "round-1 routing preserved at .review/returns-final-r1/policy-router.json:62-78 (historical, sha256 ff19d5b9c60bdc184188f37f21899b090850b1eec9a317bc430f553d371c6e52); git status --porcelain=v1 empty at HEAD 6ee4d67; relay scratch return is gitignored"
+      ],
+      "reviewer": "human:Jason Trindade",
+      "fix": "Owner human:Jason Trindade (licence reviewer) confirms the four pre-existing icon.svg files shipped by the private MIT package are original or licensed for redistribution, records source/licence/attribution for each (or replaces/removes uncleared icons before shipping), confirms T-922 adds no artwork or fonts, and signs POL-007. settings/policy.json assets/licensing cover only the agency-foundation hosted /invite page and do not clear bundle icons."
+    },
+    {
+      "id": "REP-001",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "All non-review gate components pass on 6ee4d67; the only pre-record failure is the expected review-ledger STALE + 3 governance-artifact acknowledgements (0 orphan; 509 = 212 declared + 297 acknowledged, 28465 excluded), which clears when this fresh pass is recorded. npm run check as a whole is not claimed green before that record.",
+      "evidence": [
+        "package.json:50 -> check chains node scripts/review-ledger.mjs check",
+        "node scripts/plan-gate.mjs at 6ee4d67 -> PASS: plan manifest gate — 6 plans validated; dsh-bundle-container-deployment.manifest.json: PASS (57 files, 12 behaviour specs, 11 journey steps, 9 skills, 1 task gate, citation 13/13); exit 0",
+        "node scripts/verify.mjs -> PASS exit 0; node scripts/harness-grounding-gate.mjs -> PASS 119/119 exit 0; node scripts/verify-baseline-manifest.mjs -> mismatchCount 0 exit 0; node scripts/bundle-manifest-gate.mjs --all -> PASS exit 0",
+        "node scripts/plugin-registry-check.mjs --self-test -> exit 0; node scripts/plugin-inventory.mjs --check -> exit 0; node scripts/update-artifact.mjs check -> PASS 8 artifacts exit 0; node scripts/reference-cache.mjs --check -> checked 16, verified 16, unverified 0, globalErrors 0, exit 0",
+        "node scripts/security-structure-check.mjs --gate -> RESULT: PASS, workspace-blocking 0 (15 pre-existing owner/host OUT-OF-TREE-LINK), exit 0; node scripts/container-artifact.mjs verify -> PASS 7 revisions/3 containers exit 0; node scripts/container-deploy.mjs status -> rev 13, four noop, artifact bundle/desktop ok, digest d91899c5…, exit 0",
+        "node --test --test-isolation=none <23 check suites> at 6ee4d67 -> tests 214, pass 213, fail 0, skipped 1, exit 0; npm run game:test -> 50/50 pass exit 0; focused container-schemas 9/9, container-deployment+container-artifact 17/17, container:test 69/69; npm pack --dry-run --json -> 481 files exit 0",
+        "node scripts/review-ledger.mjs check at 6ee4d67 -> EXIT=1, 4 problems: STALE (prior completed_work pass at d4bf299dd7df557895646e0684746853879a04ed does not cover candidate HEAD 6ee4d67) + acknowledgements[290]/[291]/[292] governance artifacts docs/decisions/2026-12-31-budget-change-control.md, docs/updates/2026-12-31-P-22-04.json/.md not yet covered by a completed-work pass; no ORPHAN problem reported",
+        "audit reconciliation at 6ee4d67 (base 4944dbf..HEAD): 28974 changed, 28465 excluded under the 3 pinned reference snapshot roots, 509 non-reference changed = 212 declared in plans/aios-plugin-distribution.manifest.json design.fileStructure + 297 acknowledged, 0 uncovered; docs/containers/README.md:5,126,129 honestly state the 4 expected pre-record items and that npm run check is not claimed green before the pass record"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-002",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No runtime dependency was added: the package.json diff only edits the check/container scripts and adds container:* entries; no dependencies/devDependencies blocks, no lockfile change, and the new modules import only node: builtins and existing local libs.",
+      "evidence": [
+        "git diff 8f24fcfbab7885f0b24af8d5c49014f768918ff5..6ee4d67 -- package.json -> only scripts.check, container:test and container:* entries changed",
+        "package.json:49-88 -> no dependencies/devDependencies/peerDependencies/optionalDependencies entries",
+        "git -c core.quotePath=false diff --name-status 8f24fcfb..6ee4d67 -> no package-lock.json/pnpm-lock.yaml/yarn.lock/node_modules/.tgz path",
+        "lib/container-deployment.js:14-28 and scripts/container-deploy.mjs:19-30 -> imports node:crypto, node:fs, node:os, node:path and existing local lib/*.js only",
+        "node --test --test-isolation=none test/container-schemas.test.mjs at 6ee4d67 -> 9/9 pass exit 0; node scripts/plan-gate.mjs -> PASS exit 0"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-003",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Contract remediated: spec/desktop-shell-api.json now documents fork_repo's explicit target, ignored overrides, response and CONTAINER-REPO-FORK-* errors; fork request/response schemas exist and the handler allowlist matches. The handler-before-contract ordering is recorded honestly as after-the-fact remediation, not claimed contract-first.",
+      "evidence": [
+        "spec/desktop-shell-api.json:420-422 -> route includes fork_repo; forkRepoContract and containerDeployment added; request schema, response schema, rule ids and ignored override fields documented",
+        "spec/schemas/aios-plugin-distribution/fork-repo-request.schema.json -> action + containerId + explicit repo/cwd/root/remote required; requiredConnections/artifactPath/principal documented IGNORED; unknown fields ignored",
+        "spec/schemas/aios-plugin-distribution/fork-repo-response.schema.json -> HTTP 200 snapshot merged with action/containerId/container; $defs.forkDenialError matches <CONTAINER-REPO-FORK-*>: reason Unlock: hint",
+        "index.js:1503-1521 -> fork_repo requireManage + field allowlist (repo/cwd/root/remote/branch/provider only; overrides never forwarded)",
+        "node --test --test-isolation=none test/container-schemas.test.mjs at 6ee4d67 -> 9/9 pass incl. 'spec/desktop-shell-api.json documents the hardened fork_repo contract and the deployment schemas'",
+        "plans/dsh-bundle-container-deployment.plan.md:110 and docs/containers/README.md:80 -> record handler hardening 14:03 postdating API spec 13:55 and that the contract/schemas were updated after the handler; explicitly not claimed as original contract-first"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-004",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Generated outputs are fresh: artifact self-digest recomputes (d91899c5…), SHA-256 1f3fb47d… matches the record, bundle/desktop status verifies ok with equal digest, update-artifact check 8/8 and grounding 119/119 pass, and the updated grounding map locators pass.",
+      "evidence": [
+        "node recompute docs/containers/dsh-bundle-aios-desktop.container-artifact.json at 6ee4d67 -> stored digest d91899c527f073d522811e5d3326ee7e7159839c33220f6a90a36143b3437544 equals recomputed sha256 over body without digest; match true",
+        "Get-FileHash docs/containers/dsh-bundle-aios-desktop.container-artifact.json -Algorithm SHA256 at 6ee4d67 -> 1f3fb47da704931496b0758a9b60e2dd494c1ede8a41b0971041557da05629db (matches docs/containers/README.md:54,57); artifact unchanged since 06470138",
+        "node scripts/container-deploy.mjs status at 6ee4d67 -> revision 13, four noop actions, artifact bundle ok true and desktop ok true, equal digest d91899c5…, exit 0",
+        "node scripts/update-artifact.mjs check at 6ee4d67 -> PASS 8 artifacts exit 0; node scripts/harness-grounding-gate.mjs -> PASS 119/119 exit 0; node scripts/container-artifact.mjs verify -> PASS 7 revisions/3 containers exit 0",
+        "git diff 8f24fcfb..6ee4d67 -- research/aios-plugin-distribution/container-dsh-grounding.json -> locators relocated for shifted lines after lib/containers.js/index.js edits; grounding gate passes"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-005",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No full credential, token or key appears in any changed file: the structure gate reports 0 workspace-blocking findings, the artifact opens only aios_containers.json/workspace.json and lists credentials in notRead, and the secret scan found no usable values. README.md:93 carries only masked previews (cfut_W1qCR…, 6ebd6…c9da), not credential values.",
+      "evidence": [
+        "node scripts/security-structure-check.mjs --gate at 6ee4d67 -> RESULT: PASS, workspace-blocking 0 (critical 0/high 0/medium 0), exit 0",
+        "secret-pattern scan of changed files for cfut_/cfat_/ghp_/github_pat_/sbp_/sk-/AKIA/xox/JWT/private-key/credential-assignment -> no full credential; only README.md:93 masked previews cfut_W1qCR… and 6ebd6…c9da, plus negative test fixtures C:/tmp/escape.json in test/container-deployment.test.mjs:155,427 and test/container-schemas.test.mjs:339",
+        "docs/containers/dsh-bundle-aios-desktop.container-artifact.json -> sharedDshData.observed.notRead = [aios_profiles.json, aios_watchdog_connections.json, aios_review_artifacts.json, aios_watchdog_policy.json, session bodies, credentials]; artifact contains no cfut_ value",
+        "README.md:93 labels the credential status as masked metadata; docs/WATCHDOG.md:92,105 documents masked previews for built-in refs; docs/PROJECT_BOARD_SOURCE_OF_TRUTH.md:15 account/D1 IDs are identifiers (account IDs are tracked non-secret config in settings/cloudflare.json), not credentials"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-006",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No .staging/app-patch path is touched or relied on; the candidate (base 8f24fcfb..6ee4d67) consists of normal repository files under .review/, lib/, scripts/, test/, spec/, plans/, docs/, research/ and package.json.",
+      "evidence": [
+        "git -c core.quotePath=false diff --name-status 8f24fcfbab7885f0b24af8d5c49014f768918ff5..6ee4d67 -> 63 paths, none under .staging",
+        "Test-Path .staging/app-patch -> False",
+        "docs/containers/README.md:137-145 -> deployment is from the committed manifest/artifact and repo CLI, not a patch bundle",
+        "docs/containers/DSH_BUNDLE_CONTAINER_PLAN.md:185-191 -> clean-install contract uses the branch/repo bundle and pinned FlowGate install, no patch bundle"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-007",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Behaviour changes carry tests: new container-deployment and container-schemas suites plus updated container-artifact, review-ledger and governance-graph tests; the new modules and fork_repo are absent at base 8f24fcfb, and all suites were run and pass on 6ee4d67.",
+      "evidence": [
+        "test/container-deployment.test.mjs (12 tests: fork gate/action, overrides ignored, manifest path containment, reconcile, Project Manager create/update, shared-DSH non-read); test/container-schemas.test.mjs (9 tests: four schemas, real manifest/artifact, real builder+PM, fork contracts, node:sqlite migration/rollback, API spec); test/container-artifact.test.mjs (5 tests incl. Project Manager role observation); test/review-ledger.test.mjs (+5 reference-snapshot tests); test/governance-graph.test.mjs (observed confidence)",
+        "node --test --test-isolation=none test/container-schemas.test.mjs at 6ee4d67 -> 9/9 pass; test/container-deployment.test.mjs + test/container-artifact.test.mjs -> 17/17 pass; npm run container:test -> 69/69 pass; 23-suite check list -> 214 tests, 213 pass, 1 skipped, 0 fail, exit 0; npm run game:test -> 50/50 pass",
+        "git cat-file -e 8f24fcfbab7885f0b24af8d5c49014f768918ff5:lib/container-deployment.js -> absent; :test/container-schemas.test.mjs -> absent; :test/container-deployment.test.mjs -> absent; git grep fork_repo 8f24fcfb -- index.js lib/containers.js -> no matches (exit 1)",
+        "test/review-ledger.test.mjs diff -> adds 5 tests for design.referenceSnapshots / openSourceRepos localPath exclusion, prefix boundary, ORPHAN fallback and fail-closed malformed declarations; run passed on 6ee4d67"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-008",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "REP-008 corrections verified on 6ee4d67: container:test 69/69 across 8 files everywhere; README:5 states 4 pre-record items (STALE + 3 governance artifacts, 0 orphan); package.json follow-up removed; committed state, 17 evidence files and 57 declared product/plan paths + acknowledged evidence match the tree. Minor: plan/manifest baseline still names gate-result.json (prior FAIL).",
+      "evidence": [
+        "node scripts/review-ledger.mjs check at 6ee4d67 -> EXIT=1, 4 problems: STALE (prior pass d4bf299d does not cover HEAD 6ee4d67) + acknowledgements[290]/[291]/[292] (3 governance artifacts docs/decisions/2026-12-31-budget-change-control.md, docs/updates/2026-12-31-P-22-04.json/.md); no ORPHAN; docs/containers/README.md:5,126,129 state the same 4 expected items, 0 orphan, 212 declared product paths + acknowledged evidence, 3 pinned roots / 28465 excluded, 'run the command for the current evidence count'",
+        "audit reconciliation at 6ee4d67 (base 4944dbf..HEAD, core.quotePath=false): 28974 changed, 28465 under the 3 reference roots excluded, 509 non-reference changed = 212 declared in plans/aios-plugin-distribution.manifest.json design.fileStructure + 297 acknowledged, 0 uncovered; matches the stable wording",
+        "npm run container:test at 6ee4d67 -> tests 69, pass 69, fail 0 across 8 files; docs/containers/README.md:4,100, docs/containers/DSH_BUNDLE_CONTAINER_PLAN.md:275, docs/containers/PROJECT_MANAGER_CONTAINER.md:193, docs/DEVELOPER_API.md:266, plans/dsh-bundle-container-deployment.plan.md:521 (citation C-04) and plans/dsh-bundle-container-deployment.manifest.json:265,298,854,1677 record 69/69 across 8 files; docs/containers/evidence/pm-container-tests.txt regenerated: '# Result: 69 tests, 69 pass, 0 fail across 8 container test files'",
+        "docs/containers/README.md:93 follow-up removed; package.json:50,80 list test/container-schemas.test.mjs; plans/dsh-bundle-container-deployment.plan.md:5,6,9,475 and docs/containers/README.md:129 record the implementation committed at 06470138 plus doc-correction commit 5c64249e; HEAD is 6ee4d67 on top; git rev-parse HEAD -> 6ee4d67bae8745cf6a55af9aaa46f6c0858a63d3",
+        "docs/containers/README.md:168 -> 17 evidence files (Get-ChildItem docs/containers/evidence -File -> 17); README.md:115 and docs/containers/DSH_BUNDLE_CONTAINER_PLAN.md:290 now state the security-gate transcripts reproduce the pre-existing owner/host profile-link findings verbatim (owner/host-blocked, not workspace-blocking)",
+        "docs/containers/README.md:162 and plans/dsh-bundle-container-deployment.plan.md:39,398,459,512 -> 57 declared product/plan paths incl. test/governance-graph.test.mjs; review/audit evidence under allowed .review/ and docs/audits/ roots; base 8f24fcfb..6ee4d67 = 63 changed = 57 declared in the T-922 manifest + 6 acknowledged under .review/ (.review/evidence-acknowledgements.json, .review/history-operations.jsonl, .review/returns-final-r1/{mechanics,policy,repository,security}-reviewer.json), 0 uncovered, 0 action mismatch, review-ledger 0 orphan",
+        "minor residual: plans/dsh-bundle-container-deployment.plan.md:34,38, plans/dsh-bundle-container-deployment.manifest.json:314,1776 and docs/containers/DSH_BUNDLE_CONTAINER_PLAN.md:4,263,267 still name .review/gate-result.json for the baseline/prior advisory FAIL; at 6ee4d67 that file still contains the prior FAIL record (decision=fail), and README.md:5,119 name the preserved .review/gate-result-t922-completed-work.json and the gate slot explicitly"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-010",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No live publication, push or remote fork was performed for this change; npm pack ran with --dry-run only (481 files), the deployment was local DSH storage under owner direction, and the artifact copies are local.",
+      "evidence": [
+        "node scripts/container-deploy.mjs status at 6ee4d67 -> local $DSH_HOME store revision 13 and local artifact copies only; no remote call, exit 0",
+        "npm pack --dry-run --json at 6ee4d67 -> fileCount 481, exit 0, no tarball published",
+        "docs/containers/README.md:156 -> no GitHub fork or push performed; plans/dsh-bundle-container-deployment.plan.md:470-475 -> no live provider deployment/publish/install/repository creation; docs/containers/README.md:141-145 -> branch push was earlier via platform GCM, not this change",
+        "package.json:49-88 -> no publish/push workflow added; git status --porcelain=v1 at 6ee4d67 -> clean working tree"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-011",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Plan §15 and engineering plan §10 record actual identities and authored scope: owner human:Jason Trindade; planner governance-planner; builders lead/containers-engineer; prior independent reviewers mechanics-reviewer, repository-reviewer, security-reviewer and policy-router; gate lead and local release operator lead.",
+      "evidence": [
+        "plans/dsh-bundle-container-deployment.plan.md:353-368 -> role table and 'Role identities' (owner human:Jason Trindade; author/planner governance-planner delegated by lead; builders lead and containers-engineer; prior reviewers mechanics-reviewer/repository-reviewer/security-reviewer/policy-router; gate-lead lead; release-operator lead local deploy only)",
+        "docs/containers/DSH_BUNDLE_CONTAINER_PLAN.md:193-205 -> roles, skills and identities; combined builder/local-deploy duty disclosed",
+        ".review/returns-t922/{mechanics-reviewer,repository-reviewer,security-reviewer,policy-router}.json and preserved .review/returns-final-r1/* -> independent reviewer identities; repository review returns carry reviewer model:repository-reviewer",
+        "docs/containers/README.md:119,158 -> names what was authored by governance-planner, containers-engineer, lead root integration and independent reviewers"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-012",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Independent verdicts are returned by reviewers distinct from the authors/repairers: the candidate was authored by lead/governance-planner/containers-engineer; the completed-work verdict comes from model:repository-reviewer and peer reviewers, with the prior FAIL recorded and no self-review recorded.",
+      "evidence": [
+        "plans/dsh-bundle-container-deployment.plan.md:5,368 -> author/planner governance-planner (delegated by lead); builders lead and containers-engineer; reviewers mechanics-reviewer/repository-reviewer/security-reviewer/policy-router; 'No self-review is recorded'",
+        ".review/returns-t922/repository-reviewer.json and .review/returns-final-r1/repository-reviewer.json -> reviewer model:repository-reviewer; peer returns -> separate reviewer identities",
+        "this review return -> reviewer model:repository-reviewer, distinct from author lead, governance-planner and containers-engineer",
+        "docs/containers/README.md:5,129 -> prior advisory record (preserved .review/gate-result-t922-completed-work.json) FAIL; fresh independent review pending, no pass claimed or recorded"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-013",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Acceptance criteria are recorded with an AC-R0 baseline and AC-R1/AC-R2 revisions (recorded by, date, authority, before→after, reason); owner direction 2026-12-31 is cited, no owner acceptance of done is claimed, and revisions add scope rather than narrowing or relaxing criteria.",
+      "evidence": [
+        "plans/dsh-bundle-container-deployment.plan.md:28-45 -> §1.1 AC-R0 baseline (prior review findings + owner direction 2026-12-31), AC-R1 adds REQ-006/REQ-007 Project Manager scope, AC-R2 gate-status correction; each row has recorded by/authority/before-after/reason; 'No owner acceptance of done is recorded'",
+        "docs/containers/DSH_BUNDLE_CONTAINER_PLAN.md:257-269 -> §14 acceptance criteria and revision log; acceptance of done remains with the owner",
+        "docs/containers/README.md:133 -> AC-R0/R1/R2 recorded; owner acceptance of done NOT recorded",
+        "plans/dsh-bundle-container-deployment.plan.md:34 -> honestly states no owner-approved decision record for T-922 exists under docs/decisions and the authority is the owner direction of 2026-12-31 relayed by lead; no criteria removed, narrowed or relaxed"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-014",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Quality verdict and release authority are separate: owner human:Jason Trindade is acceptance/release authority and directed the local deployment; lead is local deploy operator; the release record cites the prior FAIL and pending fresh review separately, with no waiver of any failed gate.",
+      "evidence": [
+        "docs/containers/README.md:5,119,129,133 -> prior advisory FAIL; fresh independent review pending; owner acceptance not recorded; technical facts are not acceptance",
+        "plans/dsh-bundle-container-deployment.plan.md:470-475 -> owner direction approved the local deployment; no external publish/push/credential use; release authority is the owner",
+        "docs/containers/DSH_BUNDLE_CONTAINER_PLAN.md:197-205 -> owner is acceptance/release authority; lead is local deploy operator only (no external release)",
+        "plans/dsh-bundle-container-deployment.plan.md:44-45 -> not claimed: owner acceptance, a passing independent review, FlowGate stage/gate progression; no gate waived"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-015",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Combined builder/gate-lead/local-deploy duties are named and owner-directed: the owner approved the T-922 cleanup and Container work, the lead implemented/deployed as local deploy operator, and independent reviewers produce the verdicts; no silent self-approval is recorded.",
+      "evidence": [
+        "docs/containers/DSH_BUNDLE_CONTAINER_PLAN.md:193-205 -> combined builder/local-deploy duty disclosed; owner directed implement/deploy; the lead is not the acceptance authority; no self-review",
+        "plans/dsh-bundle-container-deployment.plan.md:355-368 -> role identities show gate-lead lead and independent reviewers separate; owner human:Jason Trindade; combined duty disclosed",
+        "docs/PROJECT_BOARD_SOURCE_OF_TRUTH.md:4-6 -> owner direction 2026-12-31 and owner 'Agreed' for local-only writes; docs/containers/README.md:3 -> owner direction recorded",
+        "this review -> independent reviewer return; lead merges returns and does not author the check verdicts"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-016",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Path contract is concrete: manifest applicationStructure declares approvedRoots ['.'], layout, parameterSource settings/cloudflare.json and env-token pathResolution; manifest/artifact/CLI resolve paths from $WORKSPACE/$DSH_HOME/$AIOS_DSH_FORK_ROOT and config; no absolute host paths in product/plan/evidence.",
+      "evidence": [
+        "plans/dsh-bundle-container-deployment.manifest.json:1694-1743 -> applicationStructure approvedRoots ['.'], 10 layout entries, parameterSource settings/cloudflare.json, pathResolution env tokens; mirrors design.parameterSource/credentialRefs equal",
+        "docs/containers/dsh-bundle-aios-desktop.manifest.json -> env-token roots ($DSH_HOME/$WORKSPACE/$AIOS_DSH_FORK_ROOT); docs/containers/README.md:58 -> artifact has no drive-letter host paths",
+        "scripts/container-deploy.mjs:32-34,50-62 -> repoRoot/dshHome from env, cwd or os.homedir()/.dsh; fork root from env or the deployed store record; no hardcoded host fallback",
+        "changed-file scan for C:/, C:\\\\, /Users/, /home/ -> only negative test fixtures (test/container-deployment.test.mjs:155,427; test/container-schemas.test.mjs:339) and pre-existing host-link findings in the security-gate evidence (README.md:115 now states this wording); node scripts/security-structure-check.mjs --gate at 6ee4d67 -> 0 workspace-blocking findings",
+        "Test-Path settings/cloudflare.json -> True"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-017",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No file relied on sits outside the approved root: all 63 changed paths base..6ee4d67 are repository-relative, no symlink/junction/link:/file: dependency was added (0 mode-120000 entries), and the 15 pre-existing owner/host profile links are reported separately with the relocation rule recorded.",
+      "evidence": [
+        "git -c core.quotePath=false diff --name-status 8f24fcfb..6ee4d67 -> 63 changed paths, all inside the repository; no rename; git diff --summary -> no mode change or symlink entry",
+        "git ls-files -s -> 0 entries with mode 120000; git diff 8f24fcfb..6ee4d67 -- package.json -> no link:/file: dependencies",
+        "node scripts/security-structure-check.mjs --gate at 6ee4d67 -> PASS, workspace-blocking 0, owner/host-blocked 15 pre-existing OUT-OF-TREE-LINK profile links, exit 0",
+        "docs/APPLICATION_STRUCTURE.md:86-93 -> relocation rule: relocate never link; deployment tooling in repo; host-only profile links relocated by owner/host, owner-approved exceptions recorded explicitly",
+        "docs/containers/evidence/pm-container-security-gate.txt and structure-gate.txt -> 15 pre-existing profile link findings recorded separately; docs/containers/README.md:153-155 -> target model limits declared"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-018",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Plan package conforms to schemaVersion 2.0: plan-gate passes 6 plans incl. the T-922 manifest (57 files, 12 specs, 11 journeys, 9 skills, 1 gate, 13/13 citations); research, schemaRefs, design, behaviourSpecs, journeyMap, skills, taskGates, citationAppendix, relatedBoard, applicationStructure, secretsAndCredentials, deploymentAccess and 14 apiDocs (4 external/10 contracts); in_review.",
+      "evidence": [
+        "node scripts/plan-gate.mjs at 6ee4d67 -> PASS: plan manifest gate — 6 plans validated; dsh-bundle-container-deployment.manifest.json: PASS schema 2.0, API docs 14 (external 4, contracts 10), research 54 provenance entries, 4 entity schemas, 3 workflows/5 diagrams, 57 files, 12 behaviour specs/11 journey steps, 9 skills, 1 task gate, citation 13/13; open documentationGate MISSING + schemaGate MISSING; exit 0",
+        "plans/dsh-bundle-container-deployment.manifest.json:1-9,807-1258,1259-1771 -> schemaVersion 2.0, planId aios-plugin-distribution, planType implementation, status in_review; all required blocks present; 14 apiDocs paths exist",
+        "plans/dsh-bundle-container-deployment.manifest.json:307-315,477-482 -> planReview pending (resultPath .review/gate-result-dsh-bundle-container-deployment-plan.json not written); in_review plan valid while awaiting review; prior FAIL record is not a plan review",
+        "plans/dsh-bundle-container-deployment.plan.md:510-532 -> manifest summary and 13-row citation appendix; plan-gate reconciled citation total 13/13/0/0"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-020",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Four authoritative draft-2020-12 JSON Schemas under spec/schemas/aios-plugin-distribution/ and schemaRefs (4 entities, tables, resolving researchEntries) exist; migration 0003 has a non-empty rollback, engine node:sqlite and engineEvidence, and re-ran 9/9 on node:sqlite; schemaGate MISSING is honest while in_review; the subset-validator limitation is disclosed.",
+      "evidence": [
+        "spec/schemas/aios-plugin-distribution/{container-deployment-manifest,container-deployment-artifact,fork-repo-request,fork-repo-response}.schema.json -> $schema draft 2020-12, $id under local.aios; PROV $comments resolve in provenance",
+        "plans/dsh-bundle-container-deployment.manifest.json:365-457 -> schemaRefs 4 entities with tables/researchEntries; migration 0003 path+rollbackPath+engine 'node:sqlite (Node v24.6.0...)'+engineEvidence+researchEntries; schemaGate decision MISSING with open note",
+        "spec/schemas/aios-plugin-distribution/migrations/0003_container_deployment.sql and .rollback.sql -> 4 CREATE TABLEs with CHECK/FK guards; rollback DROPs the 4 tables (leaves 0 application tables)",
+        "node --test --test-isolation=none test/container-schemas.test.mjs at 6ee4d67 -> 9/9 pass incl. 'migration 0003 applies, accepts manifest/artifact/fork rows, enforces CHECK and foreign-key guards, and rolls back to zero application tables'; real manifest/artifact/fork fixtures validated",
+        "node scripts/plan-gate.mjs at 6ee4d67 -> PASS: every table created by a cited migration, researchEntries and @prov/$comment PROV pointers resolve, schemaGate MISSING allowed for in_review; plans/dsh-bundle-container-deployment.plan.md:90-93 discloses dependency-free subset validator, not a full draft 2020-12 engine; independent schemaGate review pending (not a claimed pass)"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-021",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Plan models the system: component/context, data and control flow, sequence, state transitions, fork decision flow and error/retry/partial-failure table tied to requirements and tests; W1-W3 invariants/failure modes exist. Delivered deploy/fork/artifact code follows the documented flows, and the partial-failure path is now documented explicitly.",
+      "evidence": [
+        "plans/dsh-bundle-container-deployment.plan.md:112-304 -> §5 component/context (D-1), §6.1 W1-W3 steps+invariants+failureModes, §7 data/control flow (D-2), §8 sequence (D-3), §9 state transitions (D-4), §10 fork flow (D-5), §11 error/retry/partial-failure table with evidence refs",
+        "docs/containers/DSH_BUNDLE_CONTAINER_PLAN.md:45-237 -> same models plus requirement-to-test matrix and §14 acceptance revision log",
+        "scripts/container-deploy.mjs:230-247 -> backupStore -> applyContainerDeployment -> verifyTargets -> saveStore -> buildArtifact -> writeArtifact, matching documented W1 and the partial-failure boundary; plan §11 + docs/containers/README.md:154 document no automatic store rollback and explicit recovery",
+        "node --test --test-isolation=none test/container-deployment.test.mjs at 6ee4d67 -> pass (12 tests incl. second reconcile all-noop, fork gate denials, overrides ignored); test/container-schemas.test.mjs -> 9/9 pass",
+        "partial-failure recovery is documented and tied to REQ-009/§11 but has no dedicated automated test (recorded gap; explicit in plan §11 and docs/containers/README.md:154)"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-022",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Five machine-renderable Mermaid diagrams D-1..D-5 exist in docs/containers/DSH_BUNDLE_CONTAINER_PLAN.md under matching anchors (context, dataflow, sequence, state, flowchart), carry %% D-n tags, are referenced by the plan, cover W1-W3, and match manifest design.diagrams.",
+      "evidence": [
+        "docs/containers/DSH_BUNDLE_CONTAINER_PLAN.md:49-66 (D-1 context), :78-98 (D-2 dataflow), :102-126 (D-3 sequence), :132-153 (D-4 state), :159-179 (D-5 flowchart) -> fenced mermaid blocks with %% D-n under headings 'Component and context view', 'Data and control flow', 'Sequence and partial-failure path', 'State transitions', 'Fork admission gate decision flow'",
+        "plans/dsh-bundle-container-deployment.manifest.json:460-616 -> design.workflows W1-W3 and diagrams D-1..D-5 kinds context/dataflow/sequence/state/flowchart with workflowIds; every workflow covered; plan references diagram ids and path",
+        "plans/dsh-bundle-container-deployment.plan.md:126-281 -> D-1..D-5 also embedded under §5/§7/§8/§9/§10; diagrams updated for manager-container and StoreAheadOfArtifact",
+        "node scripts/plan-gate.mjs at 6ee4d67 -> PASS (hasMermaidBlock anchor/tag checks, workflow coverage, plan references); exit 0"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-023",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Diff reconciles to declared structure: 63 changed paths base..6ee4d67 = 57 declared product/plan paths in the T-922 manifest + 6 acknowledged review/audit evidence files under .review/ (evidence-control, history-operations, 4 round-1 returns), 0 orphan, 0 declared-vs-git action mismatch, no rename/symlink/out-of-tree; moduleMap, approved root '.' and parameter/credential mirrors agree.",
+      "evidence": [
+        "reconcile git -c core.quotePath=false diff --name-status 8f24fcfb..6ee4d67 (63 changed) vs plans/dsh-bundle-container-deployment.manifest.json design.fileStructure (57) + .review/evidence-acknowledgements.json (297 acks) -> 57 declared in the T-922 manifest + 6 acknowledged under the allowed .review/ root (.review/evidence-acknowledgements.json, .review/history-operations.jsonl, .review/returns-final-r1/{mechanics,policy,repository,security}-reviewer.json), 0 covered by none, 0 declared-vs-git action mismatch; all 57 declared entries are changed",
+        "node scripts/review-ledger.mjs check at 6ee4d67 -> only 4 problems (STALE + 3 governance artifacts); no ORPHAN problem reported; audit: 28465 paths under the 3 pinned reference roots excluded, 509 non-reference changed = 212 declared + 297 acknowledged, 0 uncovered (docs/containers/README.md:5,126,162 stable wording)",
+        "plans/dsh-bundle-container-deployment.manifest.json:617-1266 -> fileStructure entries carry action/responsibility/REQ-TOOLING-EVIDENCE trace (incl. test/governance-graph.test.mjs modify), moduleMap with dependencies, parameterSource settings/cloudflare.json matching applicationStructure, credentialRefs matching secretsAndCredentials, baseCommit 8f24fcfb; approvedRoots ['.']",
+        "git diff --summary 8f24fcfb..6ee4d67 -> no mode change or rename; git ls-files -s -> 0 symlink entries; node scripts/plan-gate.mjs -> PASS validates fileStructure/moduleMap/path resolution; exit 0"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-025",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Every REQ-001..REQ-010 is covered by behaviour specs B-01..B-12 with concrete inputs/outputs/errors/boundaries, named test files and runnable commands declared in validationMethod; every spec is covered by task gate GATE-T922-DEPLOY. Named tests exist, fail without the change, pass with it, and were run.",
+      "evidence": [
+        "plans/dsh-bundle-container-deployment.manifest.json:1259-1421 -> B-01..B-12 requirementIds cover REQ-001..REQ-010; each spec has inputs, outputs, errors, boundaries, testRef and command",
+        "plans/dsh-bundle-container-deployment.manifest.json:1661-1695 -> taskGate GATE-T922-DEPLOY behaviourSpecIds B-01..B-12; plan-gate PASS validates command membership, testRef existence, requirement/spec/gate coverage",
+        "node --test --test-isolation=none test/container-schemas.test.mjs at 6ee4d67 -> 9/9 pass (B-01..B-05,B-10,B-11); test/container-deployment.test.mjs -> 12/12 pass (B-06..B-08); test/container-artifact.test.mjs -> 5/5 pass (B-09); node scripts/container-artifact.mjs verify -> PASS 7 revisions/3 containers (B-12); npm run container:test -> 69/69 pass, matching the recorded 69/69 across 8 files",
+        "git cat-file -e 8f24fcfb:test/container-schemas.test.mjs / :test/container-deployment.test.mjs / :lib/container-deployment.js -> absent; git grep fork_repo 8f24fcfb -- index.js lib/containers.js -> no matches (named tests fail without the change)"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-026",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Journey map J-01..J-11 maps every in-scope operator/agent step (plan, deploy, status, artifact, fork-check, fork-admit, Host fork_repo route, schema validation, ledger verify, PM record, plan acceptance log) to a resolving job/API/evidence with testRef; unserved surfaces are recorded with reasons.",
+      "evidence": [
+        "plans/dsh-bundle-container-deployment.manifest.json:1422-1577 -> journeyMap J-01..J-11 with servedBy kind/ref/evidence and testRef; evidence paths resolve (scripts/container-deploy.mjs, index.js, test/container-schemas.test.mjs, docs/containers/evidence/*.txt, docs/containers/PROJECT_MANAGER_CONTAINER.md, plan manifest)",
+        "plans/dsh-bundle-container-deployment.plan.md:335-351 and docs/containers/DSH_BUNDLE_CONTAINER_PLAN.md:239-255 -> journey tables plus honest unserved surfaces (no Containers UI rendering for manager/pins, no remote fork, no PM artifact-ledger revision, Host not reloaded, Watchdog issuance separate)",
+        "node scripts/plan-gate.mjs at 6ee4d67 -> PASS (journey servedBy evidence/testRef resolve; journey steps referenced in plan); exit 0",
+        "delivered surfaces match the map: scripts/container-deploy.mjs plan/deploy/artifact/status/fork-check/fork-admit, index.js fork_repo, container-artifact verify and docs/containers/PROJECT_MANAGER_CONTAINER.md exist; node scripts/container-deploy.mjs status exit 0 at 6ee4d67"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-027",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "All six required roles have resolving skills: five repo SKILL.md paths exist with matching frontmatter names; plan-review and completed-work-review resolve to installed @local/dsh-review-gate 1.3.0. Plan §15/engineering plan §10 record owner, planner, builders, reviewers, gate lead and release operator; the cited reused research index records the researcher identity (lead, session-b6fac82c…).",
+      "evidence": [
+        ".dsh/skills/{planning-runbook,flowgate-session,schema-first,critical-security-audit,cloudflare-deploy-access}/SKILL.md -> exist; frontmatter name matches manifest skills[]",
+        "C:/Users/jason/OneDrive/Desktop/Hetibank/Coding Agent/.dsh-plugins/dsh-review-gate/package.json -> @local/dsh-review-gate 1.3.0; skills/plan-review/SKILL.md and skills/completed-work-review/SKILL.md exist (plugin registration verified)",
+        "plans/dsh-bundle-container-deployment.manifest.json:1578-1660 -> skills entries cover planner, builder, plan-reviewer, completed-work-reviewer, gate-lead, release-operator with path/plugin, versionPin and verifiedAt",
+        "plans/dsh-bundle-container-deployment.plan.md:353-368 and docs/containers/DSH_BUNDLE_CONTAINER_PLAN.md:193-205 -> identities owner human:Jason Trindade, planner governance-planner, builders lead/containers-engineer, prior reviewers, gate-lead/release-operator lead; no self-review",
+        "research/aios-plugin-distribution/research.md:4 -> 'Planner/researcher: lead (session-b6fac82c-6dce-4433-bde1-ae58b046916b)' (reused bundle cited by plan §2); .review/returns-t922 and .review/returns-final-r1 reviewer names agree with the plan's prior-reviewer list"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "REP-028",
+      "source": "repository_engineering_rule",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Task card T922-CLEANUP / gate GATE-T922-DEPLOY covers board task T-922 under goal G-216 with a unique gate id and exact Reads/Pass/Fail/Evidence, and covers all B-01..B-12; relatedBoard G-216/T-922 agree set-for-set. The gate's conditions were re-executed on 6ee4d67 and all pass.",
+      "evidence": [
+        "plans/dsh-bundle-container-deployment.manifest.json:1661-1695,316-321 -> taskGates cardId T922-CLEANUP, boardTaskId T-922, goalId G-216, gateId GATE-T922-DEPLOY, reads/pass/fail/evidence, behaviourSpecIds B-01..B-12; relatedBoard goalId G-216, taskIds [T-922]",
+        "node scripts/plan-gate.mjs at 6ee4d67 -> PASS (unique card/gate ids, boardTaskId set-equal relatedBoard.taskIds, B-spec coverage); exit 0",
+        "gate re-executed at 6ee4d67: plan-gate exit 0; verify PASS; grounding 119/119; security gate PASS 0 workspace-blocking; update-artifact 8 PASS; container-artifact verify PASS; container-schemas 9/9, container-deployment 12/12, container-artifact 5/5, npm run container:test 69/69 pass — Pass conditions met",
+        "docs/containers/evidence/pm-container-tests.txt regenerated: '# Result: 69 tests, 69 pass, 0 fail across 8 container test files' plus 17/17 focused; pm-container-status.txt, pm-container-plan.txt, pm-container-deploy.txt, pm-container-security-gate.txt; plan §17/§24 C-01..C-13; taskGate Pass now records npm run container:test (69/69)"
+      ],
+      "reviewer": "model:repository-reviewer"
+    },
+    {
+      "id": "SEC-001",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "The fork_repo authorization boundary (route requireManage + evaluateRepoForkGate) and the Watchdog token/push boundaries are unchanged at 6ee4d67 and remain covered by passing regression tests refusing non-managers, unregistered repos, caller overrides and missing targets.",
+      "evidence": [
+        "Round-3 candidate HEAD 6ee4d67bae8745cf6a55af9aaa46f6c0858a63d3 (parent 5c64249e): git diff 5c64249e..6ee4d67 touches only .review/history-operations.jsonl, docs/containers/README.md and plans/dsh-bundle-container-deployment.plan.md; no lib/, index.js, scripts/, test/ or spec/ change in round 2 or round 3.",
+        "index.js:1503-1517 — fork_repo goes through requireManage() and forwards only containerId plus repo/cwd/root/remote/branch/provider; requiredConnections, artifactPath and principal never come from the request.",
+        "lib/containers.js:554-568,856-1004 — applyContainerChange evaluates evaluateRepoForkGate before recording fork_repo; the gate denies ACCESS_DENIED / REPO_FORK_UNREGISTERED / REPO_FORK_DENIED / pins / parent / connections / artifact, with artifactPath and requiredConnections as server-side policy.",
+        "test/container-deployment.test.mjs:57-67,93-129 — non-manager DENY ACCESS_DENIED; unregistered repo DENY REPO_FORK_UNREGISTERED; fork_repo ignores requiredConnections/artifactPath caller overrides and refuses a fork with no repository target.",
+        "npm run container:test on 6ee4d67 -> 69 tests, 69 pass, 0 fail across 8 container test files, exit 0.",
+        "C:/Apps/WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/test/cloudflare-container-token.test.mjs + test/github-push-publish.test.mjs -> 30/30 pass (round-2 re-run); plugin files unchanged since then (mtime 2026-12-31 12:46/12:43)."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-002",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No sandbox or approval-policy widening at 6ee4d67: round 3 changes only README/plan wording and the history record; the candidate adds only a deny-by-default fork_repo gate behind requireManage, the profile only disables the board MCP and adds refs-based Watchdog config with no runner, and Watchdog mutations stay owner-gated.",
+      "evidence": [
+        "git diff --name-only 5c64249ee6a31ef95db64ebc4d561d324a8460e9 6ee4d67bae8745cf6a55af9aaa46f6c0858a63d3 -> .review/history-operations.jsonl, docs/containers/README.md, plans/dsh-bundle-container-deployment.plan.md only; git diff 8f24fcf..6ee4d67 outside docs/, plans/ and .review/ is empty — no DSH sandbox, approval or tool-guard setting is changed.",
+        "index.js:1503-1517 — the only candidate commit change to the route is the fork_repo action, behind requireManage() and the deny-by-default gate.",
+        "C:/Users/jason/.dsh/profiles/desktop/cordis.patch.yml unchanged (size 9871, mtime 2026-12-31 12:47:27): board MCP enabled:false at lines 155-158; watchdog-admin cloudflare/github config uses credential refs only and has no runner block (lines 183-231); watchdogMode: observe was verified pre-existing in the 2026-12-29 backup.",
+        "docs/WATCHDOG.md (unchanged) — Findings On, Approvals On, Runner Off on Windows; the WSL dsh-web-host service is the sole runner; 'No live provider call was made in this change'.",
+        "C:/Apps/WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/index.js:540-560 — model tools only queue/read admin requests, run approved read-only parity inventory or owner-gated approval actions; issue_container_token, revoke_container_token and publish_push_branch are not direct model tools; lib/host-runner.js:55-82,95-141 fails closed to owner routing.",
+        "docs/containers/dsh-bundle-aios-desktop.manifest.json (unchanged) managerContainers — Project Manager binds only the watchdog connection, allowedTools allowlist, deniedTools [mcp__board__*]; grants owner/admin manage, user use."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-003",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Untrusted inputs remain treated as data at 6ee4d67: round 3 changes no code; fork targets are only normalized, compared and rendered, manifest paths are pattern-restricted, GitHub pins use HEAD and read only HTTP status, no eval/new Function/shell is added, and Watchdog payloads reject unknown/secret fields.",
+      "evidence": [
+        "Round-3 delta 5c64249e..6ee4d67 is README/plan wording and the committed history-operations record only; no product, test, schema or script logic changed, so the round-1 data-handling paths are identical at 6ee4d67.",
+        "lib/containers.js:856-1004 — normalizeForkTarget trims/slices caller repo data; evaluateRepoForkGate only compares the target to the stored repo and formats it in messages; remote/root are never executed or opened as files.",
+        "lib/container-deployment.js:36-43,48-62 — manifest artifactPath and manager artifact paths must match docs/containers/<name>.(json|md) and reject absolute paths, drive letters, backslashes and '..'.",
+        "lib/github-pins.js:180-214 — verifyGithubPins sends method HEAD and reads only response.status; no body or HTML from GitHub is parsed or executed.",
+        "New/changed code scan (lib/container-deployment.js, lib/containers.js, scripts/container-deploy.mjs, lib/container-artifact.js, scripts/review-ledger.mjs): no eval/new Function/shell:true in new deployment/gate code; review-ledger spawns git with fixed argv only.",
+        "C:/Apps/WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/lib/cloudflare-container-token.js:52-65,219-266 and lib/github-host-adapter.js:84-85,301-315 — payload field allowlists plus SECRET_FIELD_RE reject unknown/secret fields before any network call; GitHub/Cloudflare responses are read as data only."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-004",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No credential value enters model content, tool output, logs or query strings: the 6ee4d67 tree adds no credential or secret (0 secret-shape hits across 63 changed files vs base), its docs/evidence are value-free, and Watchdog delivers minted tokens only to ctx.credentials.set and deep-redacts receipts.",
+      "evidence": [
+        "Secret-shape scan (ghp_/github_pat_/sbp_/sk-/AKIA/xox/private key/cfat_/cfut_/JWT) across all 63 files changed by 8f24fcf..6ee4d67 -> 0 hits; round-3 changed files are two docs and the history record.",
+        "docs/containers/dsh-bundle-aios-desktop.container-artifact.json unchanged at 6ee4d67; sharedDshData.observed.notRead lists aios_profiles.json, aios_watchdog_connections.json, aios_review_artifacts.json, aios_watchdog_policy.json, session bodies, credentials; test/container-deployment.test.mjs:215-237 asserts sentinel SHOULD_NOT_LEAK absent (container:test 69/69 passes on 6ee4d67).",
+        "scripts/container-deploy.mjs:126-174 — deploy/artifact pass only inspectSharedDshData's value-free summary to buildDeploymentArtifact; no vault/credential lookup or secret-file read.",
+        "C:/Apps/WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/index.js:160-169 — createContainerCredentialDelivery(ctx.credentials) uses credentials.set + describe; lib/cloudflare-container-token.js:546-638 — issue_container_token returns tokenId/credentialRef/expiry/scope only (secretsExposed:false) and every envelope is deepRedact(envelope, [parent token, minted value]).",
+        "lib/cloudflare-container-token.js:332-340,644-693 — revoke deletes by token id only; no token value in URL/query. lib/github-host-adapter.js:371-388,1063-1073,1171-1173 — token only in child env http.extraHeader, never argv; stdout/stderr redacted; receipt carries credentialRefs only.",
+        "Watchdog tests 30/30 pass (round-2 re-run, plugin unchanged at 6ee4d67): 'issue_container_token immediately deletes the minted token and blocks when credential delivery fails, without leaking the value', 'publish_push_branch ... token is only in the child env, never argv or receipt', 'redacts a token echoed in git stdout/stderr'."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-005",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Overwrite, delete and push paths remain verified at 6ee4d67: round 3 changes no code; deploy refuses artifact targets outside docs/containers/ or $DSH_HOME/aios/containers/, saveStore re-checks exact store path and revision CAS, and Watchdog push verifies the realpath repo top-level, local head and fast-forward with no --force.",
+      "evidence": [
+        "Round-3 delta 5c64249e..6ee4d67 is README/plan wording and the committed history-operations record only; scripts/container-deploy.mjs, lib/containers.js, lib/container-deployment.js and the deployed manifest/artifact are unchanged at 6ee4d67.",
+        "scripts/container-deploy.mjs:82-94 — saveStore verifies expected revision CAS and path.resolve(storeFile) === path.resolve(storages,'aios_containers.json'), then writes temp+rename.",
+        "scripts/container-deploy.mjs:131-173 — writeArtifact requires manifest.artifactPath === DEFAULT_CONTAINER_ARTIFACT_PATH and checks path.relative containment under docs/containers and $DSH_HOME/aios/containers, backing up existing files first; lib/container-deployment.js:30-46,51-62 rejects absolute, drive-letter, backslash and '..' artifact paths.",
+        "C:/Apps/WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/lib/github-host-adapter.js:954-982 — configured root must exist and realpathSync(root) === realpathSync(rev-parse --show-toplevel); 985-1006 local branch head must equal commit; 938-948 base branches and push patterns gated; 1040-1063 non-fast-forward refused with explicit refspec commit:refs/heads/<branch> and no --force.",
+        "C:/Apps/WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/lib/cloudflare-container-token.js:673-693 — revoke deletes only the validated token id under the account resolved from the credential ref and checks the returned id matches.",
+        "npm run container:test re-run on 6ee4d67 -> 69/69 pass; Watchdog tests -> 30/30 pass (round-2 re-run, plugin unchanged), including 'refuses a non-fast-forward update before pushing and never uses force', 'verifies the local branch head, commit object, configured root and repo top-level', 'blocks on git push failure ... never uses force'."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-007",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Credentials still come only from the Host credential seam by reference at 6ee4d67: no credential field or provider config changed; the candidate reads none (fileReadsAllowed false), Watchdog resolves account/token and GitHub publish refs via ctx.credentials.resolve, delivers minted tokens only to ctx.credentials.set, caps TTL at 60 min with read-only scope, and provides tested revocation.",
+      "evidence": [
+        "Round-3 delta 5c64249e..6ee4d67 touches no manifest or credential configuration; plans/dsh-bundle-container-deployment.manifest.json secretsAndCredentials is unchanged from round 2 (no secretsAndCredentials / credentialRefs / fileReadsAllowed / ownerEntryOnly edit), and docs/containers/dsh-bundle-aios-desktop.manifest.json and artifact are unchanged.",
+        "plans/dsh-bundle-container-deployment.manifest.json secretsAndCredentials — source DSH Host credential service / owner-only Vault by reference; credentialRefs [CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID]; fileReadsAllowed false; ownerEntryOnly true; T-922 reads no credential value.",
+        "C:/Users/jason/.dsh/profiles/desktop/cordis.patch.yml unchanged at 6ee4d67:192-210 — watchdog-admin cloudflare uses accountIdRef CLOUDFLARE_ACCOUNT_ID / apiTokenRef CLOUDFLARE_API_TOKEN, containerTokens enabled maxTtlMinutes 60 defaultTtlMinutes 30, scopeProfiles read-only [Workers Scripts Read, D1 Read, Workers KV Storage Read]; lines 211-231 github allowedRepos/baseBranches/localRepos only, no token values.",
+        "C:/Apps/WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/index.js:160-190 — adapters resolve credentials via ctx.credentials.resolve and wire storeCloudflareContainerCredential = createContainerCredentialDelivery(ctx.credentials); default GitHub refs GITHUB_PUBLISH_TOKEN/GITHUB_PAT (lib/github-host-adapter.js:67-73).",
+        "lib/cloudflare-container-token.js:366-639 — refuses to mint when the credential delivery seam is unavailable; enforces ttlMinutes 1..maxTtlMinutes and provider expires_on <= bound; verifies scope groups; deletes the minted token and blocks when delivery fails; lib/cloudflare-container-token.js:644-731 revoke_container_token deletes the provider token by id.",
+        "docs/WATCHDOG.md (unchanged) — credential readiness proven from Host-seam metadata only for CLOUDFLARE_API_TOKEN/ACCOUNT_ID, GITHUB_PUBLISH_TOKEN/PAT, HOST_TOKEN, FINDINGS_TOKEN; 'No live token issuance or Watchdog push was exercised in this change'; Watchdog tests 30/30 pass."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-008",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No stray secret/parameter file is added or replicated: the 6ee4d67 diff from base is the original product commit plus docs, plan package, evidence and review records, with 0 secret-shape hits across 63 changed files; the .gitignore baseline covers env/secret/token/credential/key files and the value-free secrets.sweep map inventories host token files under owner decisions D-SEC008-01..03.",
+      "evidence": [
+        "Round-3 delta 5c64249e..6ee4d67 — 3 files: .review/history-operations.jsonl (seq 4 committed), docs/containers/README.md and plans/dsh-bundle-container-deployment.plan.md (505/293 wording replaced with '212 declared product paths + acknowledged evidence; 3 pinned snapshot roots / 28465 excluded — run the command for the current evidence count'); no product, plan-manifest, evidence-file or secret file changed.",
+        "git diff --name-status 8f24fcf..6ee4d67 -> 63 changed files (original 58-path product/docs/test/schema commit plus docs wording, .review returns/acknowledgements/history records); secret-shape scan across all 63 -> 0 value-shaped hits; git status clean at 6ee4d67.",
+        "git ls-files secret-filename scan — only docs/references templates and docs/decisions/2026-12-30-sec-008-cordis-runtime-tokens.md; no tracked token or credential file in the repository tree.",
+        ".gitignore:11-24,38 — ignores .env, .env.*, *.env, .secrets.env, *.token, *-token.txt, .credentials.yaml/.yml, *.pem, *.key, sidecar/bridge-token.txt and vault local material; secrets.sweep (tracked, value-free) + D-SEC008-01..03 inventory the three host MCP token files as owner ignore-listed and never copied.",
+        "node scripts/security-structure-check.mjs --gate on 6ee4d67 -> EXIT 0, 'RESULT: PASS - no workspace-blocking critical/high findings', workspace-blocking 0; 15 owner/host-blocked pre-existing profile-link findings reported separately.",
+        "node scripts/review-ledger.mjs check --json on 6ee4d67 -> 4 expected problems (STALE + 3 governance-artifact acknowledgements), notes 'file-change audit: 509 changed path(s) = 212 declared + 297 acknowledged evidence + 0 orphan', 'reference snapshots: 3 pinned roots, 28465 changed paths excluded' and 'history operations: 4 recorded operation(s); 2 head-moving rewrite reflog entries checked'; no ORPHAN, so the sweep does not hide product files.",
+        "docs/containers/README.md:5,124,162 (round-3 wording) and DSH_BUNDLE_CONTAINER_PLAN.md:290 now state 212 declared product paths + acknowledged review/audit evidence and defer the evidence count to the command; the pre-existing owner/host WSL profile-link entry in security-gate transcripts is explicitly disclosed and is not a secret."
+      ],
+      "reviewer": "model:security-reviewer"
+    }
+  ]
+}

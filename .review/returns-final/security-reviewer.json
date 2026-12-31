@@ -1,0 +1,118 @@
+{
+  "agent": "security-reviewer",
+  "checks": [
+    {
+      "id": "SEC-001",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "The fork_repo authorization boundary (route requireManage + evaluateRepoForkGate) and the Watchdog token/push boundaries are unchanged at 6ee4d67 and remain covered by passing regression tests refusing non-managers, unregistered repos, caller overrides and missing targets.",
+      "evidence": [
+        "Round-3 candidate HEAD 6ee4d67bae8745cf6a55af9aaa46f6c0858a63d3 (parent 5c64249e): git diff 5c64249e..6ee4d67 touches only .review/history-operations.jsonl, docs/containers/README.md and plans/dsh-bundle-container-deployment.plan.md; no lib/, index.js, scripts/, test/ or spec/ change in round 2 or round 3.",
+        "index.js:1503-1517 — fork_repo goes through requireManage() and forwards only containerId plus repo/cwd/root/remote/branch/provider; requiredConnections, artifactPath and principal never come from the request.",
+        "lib/containers.js:554-568,856-1004 — applyContainerChange evaluates evaluateRepoForkGate before recording fork_repo; the gate denies ACCESS_DENIED / REPO_FORK_UNREGISTERED / REPO_FORK_DENIED / pins / parent / connections / artifact, with artifactPath and requiredConnections as server-side policy.",
+        "test/container-deployment.test.mjs:57-67,93-129 — non-manager DENY ACCESS_DENIED; unregistered repo DENY REPO_FORK_UNREGISTERED; fork_repo ignores requiredConnections/artifactPath caller overrides and refuses a fork with no repository target.",
+        "npm run container:test on 6ee4d67 -> 69 tests, 69 pass, 0 fail across 8 container test files, exit 0.",
+        "C:/Apps/WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/test/cloudflare-container-token.test.mjs + test/github-push-publish.test.mjs -> 30/30 pass (round-2 re-run); plugin files unchanged since then (mtime 2026-12-31 12:46/12:43)."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-002",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No sandbox or approval-policy widening at 6ee4d67: round 3 changes only README/plan wording and the history record; the candidate adds only a deny-by-default fork_repo gate behind requireManage, the profile only disables the board MCP and adds refs-based Watchdog config with no runner, and Watchdog mutations stay owner-gated.",
+      "evidence": [
+        "git diff --name-only 5c64249ee6a31ef95db64ebc4d561d324a8460e9 6ee4d67bae8745cf6a55af9aaa46f6c0858a63d3 -> .review/history-operations.jsonl, docs/containers/README.md, plans/dsh-bundle-container-deployment.plan.md only; git diff 8f24fcf..6ee4d67 outside docs/, plans/ and .review/ is empty — no DSH sandbox, approval or tool-guard setting is changed.",
+        "index.js:1503-1517 — the only candidate commit change to the route is the fork_repo action, behind requireManage() and the deny-by-default gate.",
+        "C:/Users/jason/.dsh/profiles/desktop/cordis.patch.yml unchanged (size 9871, mtime 2026-12-31 12:47:27): board MCP enabled:false at lines 155-158; watchdog-admin cloudflare/github config uses credential refs only and has no runner block (lines 183-231); watchdogMode: observe was verified pre-existing in the 2026-12-29 backup.",
+        "docs/WATCHDOG.md (unchanged) — Findings On, Approvals On, Runner Off on Windows; the WSL dsh-web-host service is the sole runner; 'No live provider call was made in this change'.",
+        "C:/Apps/WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/index.js:540-560 — model tools only queue/read admin requests, run approved read-only parity inventory or owner-gated approval actions; issue_container_token, revoke_container_token and publish_push_branch are not direct model tools; lib/host-runner.js:55-82,95-141 fails closed to owner routing.",
+        "docs/containers/dsh-bundle-aios-desktop.manifest.json (unchanged) managerContainers — Project Manager binds only the watchdog connection, allowedTools allowlist, deniedTools [mcp__board__*]; grants owner/admin manage, user use."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-003",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Untrusted inputs remain treated as data at 6ee4d67: round 3 changes no code; fork targets are only normalized, compared and rendered, manifest paths are pattern-restricted, GitHub pins use HEAD and read only HTTP status, no eval/new Function/shell is added, and Watchdog payloads reject unknown/secret fields.",
+      "evidence": [
+        "Round-3 delta 5c64249e..6ee4d67 is README/plan wording and the committed history-operations record only; no product, test, schema or script logic changed, so the round-1 data-handling paths are identical at 6ee4d67.",
+        "lib/containers.js:856-1004 — normalizeForkTarget trims/slices caller repo data; evaluateRepoForkGate only compares the target to the stored repo and formats it in messages; remote/root are never executed or opened as files.",
+        "lib/container-deployment.js:36-43,48-62 — manifest artifactPath and manager artifact paths must match docs/containers/<name>.(json|md) and reject absolute paths, drive letters, backslashes and '..'.",
+        "lib/github-pins.js:180-214 — verifyGithubPins sends method HEAD and reads only response.status; no body or HTML from GitHub is parsed or executed.",
+        "New/changed code scan (lib/container-deployment.js, lib/containers.js, scripts/container-deploy.mjs, lib/container-artifact.js, scripts/review-ledger.mjs): no eval/new Function/shell:true in new deployment/gate code; review-ledger spawns git with fixed argv only.",
+        "C:/Apps/WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/lib/cloudflare-container-token.js:52-65,219-266 and lib/github-host-adapter.js:84-85,301-315 — payload field allowlists plus SECRET_FIELD_RE reject unknown/secret fields before any network call; GitHub/Cloudflare responses are read as data only."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-004",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No credential value enters model content, tool output, logs or query strings: the 6ee4d67 tree adds no credential or secret (0 secret-shape hits across 63 changed files vs base), its docs/evidence are value-free, and Watchdog delivers minted tokens only to ctx.credentials.set and deep-redacts receipts.",
+      "evidence": [
+        "Secret-shape scan (ghp_/github_pat_/sbp_/sk-/AKIA/xox/private key/cfat_/cfut_/JWT) across all 63 files changed by 8f24fcf..6ee4d67 -> 0 hits; round-3 changed files are two docs and the history record.",
+        "docs/containers/dsh-bundle-aios-desktop.container-artifact.json unchanged at 6ee4d67; sharedDshData.observed.notRead lists aios_profiles.json, aios_watchdog_connections.json, aios_review_artifacts.json, aios_watchdog_policy.json, session bodies, credentials; test/container-deployment.test.mjs:215-237 asserts sentinel SHOULD_NOT_LEAK absent (container:test 69/69 passes on 6ee4d67).",
+        "scripts/container-deploy.mjs:126-174 — deploy/artifact pass only inspectSharedDshData's value-free summary to buildDeploymentArtifact; no vault/credential lookup or secret-file read.",
+        "C:/Apps/WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/index.js:160-169 — createContainerCredentialDelivery(ctx.credentials) uses credentials.set + describe; lib/cloudflare-container-token.js:546-638 — issue_container_token returns tokenId/credentialRef/expiry/scope only (secretsExposed:false) and every envelope is deepRedact(envelope, [parent token, minted value]).",
+        "lib/cloudflare-container-token.js:332-340,644-693 — revoke deletes by token id only; no token value in URL/query. lib/github-host-adapter.js:371-388,1063-1073,1171-1173 — token only in child env http.extraHeader, never argv; stdout/stderr redacted; receipt carries credentialRefs only.",
+        "Watchdog tests 30/30 pass (round-2 re-run, plugin unchanged at 6ee4d67): 'issue_container_token immediately deletes the minted token and blocks when credential delivery fails, without leaking the value', 'publish_push_branch ... token is only in the child env, never argv or receipt', 'redacts a token echoed in git stdout/stderr'."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-005",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Overwrite, delete and push paths remain verified at 6ee4d67: round 3 changes no code; deploy refuses artifact targets outside docs/containers/ or $DSH_HOME/aios/containers/, saveStore re-checks exact store path and revision CAS, and Watchdog push verifies the realpath repo top-level, local head and fast-forward with no --force.",
+      "evidence": [
+        "Round-3 delta 5c64249e..6ee4d67 is README/plan wording and the committed history-operations record only; scripts/container-deploy.mjs, lib/containers.js, lib/container-deployment.js and the deployed manifest/artifact are unchanged at 6ee4d67.",
+        "scripts/container-deploy.mjs:82-94 — saveStore verifies expected revision CAS and path.resolve(storeFile) === path.resolve(storages,'aios_containers.json'), then writes temp+rename.",
+        "scripts/container-deploy.mjs:131-173 — writeArtifact requires manifest.artifactPath === DEFAULT_CONTAINER_ARTIFACT_PATH and checks path.relative containment under docs/containers and $DSH_HOME/aios/containers, backing up existing files first; lib/container-deployment.js:30-46,51-62 rejects absolute, drive-letter, backslash and '..' artifact paths.",
+        "C:/Apps/WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/lib/github-host-adapter.js:954-982 — configured root must exist and realpathSync(root) === realpathSync(rev-parse --show-toplevel); 985-1006 local branch head must equal commit; 938-948 base branches and push patterns gated; 1040-1063 non-fast-forward refused with explicit refspec commit:refs/heads/<branch> and no --force.",
+        "C:/Apps/WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/lib/cloudflare-container-token.js:673-693 — revoke deletes only the validated token id under the account resolved from the credential ref and checks the returned id matches.",
+        "npm run container:test re-run on 6ee4d67 -> 69/69 pass; Watchdog tests -> 30/30 pass (round-2 re-run, plugin unchanged), including 'refuses a non-fast-forward update before pushing and never uses force', 'verifies the local branch head, commit object, configured root and repo top-level', 'blocks on git push failure ... never uses force'."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-007",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "Credentials still come only from the Host credential seam by reference at 6ee4d67: no credential field or provider config changed; the candidate reads none (fileReadsAllowed false), Watchdog resolves account/token and GitHub publish refs via ctx.credentials.resolve, delivers minted tokens only to ctx.credentials.set, caps TTL at 60 min with read-only scope, and provides tested revocation.",
+      "evidence": [
+        "Round-3 delta 5c64249e..6ee4d67 touches no manifest or credential configuration; plans/dsh-bundle-container-deployment.manifest.json secretsAndCredentials is unchanged from round 2 (no secretsAndCredentials / credentialRefs / fileReadsAllowed / ownerEntryOnly edit), and docs/containers/dsh-bundle-aios-desktop.manifest.json and artifact are unchanged.",
+        "plans/dsh-bundle-container-deployment.manifest.json secretsAndCredentials — source DSH Host credential service / owner-only Vault by reference; credentialRefs [CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID]; fileReadsAllowed false; ownerEntryOnly true; T-922 reads no credential value.",
+        "C:/Users/jason/.dsh/profiles/desktop/cordis.patch.yml unchanged at 6ee4d67:192-210 — watchdog-admin cloudflare uses accountIdRef CLOUDFLARE_ACCOUNT_ID / apiTokenRef CLOUDFLARE_API_TOKEN, containerTokens enabled maxTtlMinutes 60 defaultTtlMinutes 30, scopeProfiles read-only [Workers Scripts Read, D1 Read, Workers KV Storage Read]; lines 211-231 github allowedRepos/baseBranches/localRepos only, no token values.",
+        "C:/Apps/WatchDogAdmin/.dsh-plugins/dsh-watchdog-admin/index.js:160-190 — adapters resolve credentials via ctx.credentials.resolve and wire storeCloudflareContainerCredential = createContainerCredentialDelivery(ctx.credentials); default GitHub refs GITHUB_PUBLISH_TOKEN/GITHUB_PAT (lib/github-host-adapter.js:67-73).",
+        "lib/cloudflare-container-token.js:366-639 — refuses to mint when the credential delivery seam is unavailable; enforces ttlMinutes 1..maxTtlMinutes and provider expires_on <= bound; verifies scope groups; deletes the minted token and blocks when delivery fails; lib/cloudflare-container-token.js:644-731 revoke_container_token deletes the provider token by id.",
+        "docs/WATCHDOG.md (unchanged) — credential readiness proven from Host-seam metadata only for CLOUDFLARE_API_TOKEN/ACCOUNT_ID, GITHUB_PUBLISH_TOKEN/PAT, HOST_TOKEN, FINDINGS_TOKEN; 'No live token issuance or Watchdog push was exercised in this change'; Watchdog tests 30/30 pass."
+      ],
+      "reviewer": "model:security-reviewer"
+    },
+    {
+      "id": "SEC-008",
+      "source": "security_review_criterion",
+      "status": "pass",
+      "severity": "blocker",
+      "summary": "No stray secret/parameter file is added or replicated: the 6ee4d67 diff from base is the original product commit plus docs, plan package, evidence and review records, with 0 secret-shape hits across 63 changed files; the .gitignore baseline covers env/secret/token/credential/key files and the value-free secrets.sweep map inventories host token files under owner decisions D-SEC008-01..03.",
+      "evidence": [
+        "Round-3 delta 5c64249e..6ee4d67 — 3 files: .review/history-operations.jsonl (seq 4 committed), docs/containers/README.md and plans/dsh-bundle-container-deployment.plan.md (505/293 wording replaced with '212 declared product paths + acknowledged evidence; 3 pinned snapshot roots / 28465 excluded — run the command for the current evidence count'); no product, plan-manifest, evidence-file or secret file changed.",
+        "git diff --name-status 8f24fcf..6ee4d67 -> 63 changed files (original 58-path product/docs/test/schema commit plus docs wording, .review returns/acknowledgements/history records); secret-shape scan across all 63 -> 0 value-shaped hits; git status clean at 6ee4d67.",
+        "git ls-files secret-filename scan — only docs/references templates and docs/decisions/2026-12-30-sec-008-cordis-runtime-tokens.md; no tracked token or credential file in the repository tree.",
+        ".gitignore:11-24,38 — ignores .env, .env.*, *.env, .secrets.env, *.token, *-token.txt, .credentials.yaml/.yml, *.pem, *.key, sidecar/bridge-token.txt and vault local material; secrets.sweep (tracked, value-free) + D-SEC008-01..03 inventory the three host MCP token files as owner ignore-listed and never copied.",
+        "node scripts/security-structure-check.mjs --gate on 6ee4d67 -> EXIT 0, 'RESULT: PASS - no workspace-blocking critical/high findings', workspace-blocking 0; 15 owner/host-blocked pre-existing profile-link findings reported separately.",
+        "node scripts/review-ledger.mjs check --json on 6ee4d67 -> 4 expected problems (STALE + 3 governance-artifact acknowledgements), notes 'file-change audit: 509 changed path(s) = 212 declared + 297 acknowledged evidence + 0 orphan', 'reference snapshots: 3 pinned roots, 28465 changed paths excluded' and 'history operations: 4 recorded operation(s); 2 head-moving rewrite reflog entries checked'; no ORPHAN, so the sweep does not hide product files.",
+        "docs/containers/README.md:5,124,162 (round-3 wording) and DSH_BUNDLE_CONTAINER_PLAN.md:290 now state 212 declared product paths + acknowledged review/audit evidence and defer the evidence count to the command; the pre-existing owner/host WSL profile-link entry in security-gate transcripts is explicitly disclosed and is not a secret."
+      ],
+      "reviewer": "model:security-reviewer"
+    }
+  ]
+}
