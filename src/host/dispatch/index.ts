@@ -18,6 +18,7 @@
  * 由负责人改用 inline 模式（/flow 里提示），绝不静默丢任务。
  */
 import type { DshAgent, DshContext, DshToolRuntime, DshSubagentRuntime } from '../adapters/dsh-types.js'
+import { runtimeContextMessage } from '../adapters/user-message.js'
 import type { EngineLike } from '../types.js'
 import type { HostRuntime } from '../runtime.js'
 import type { DispatchTaskEnvelope, TaskStatus } from '../../core/types.js'
@@ -593,7 +594,7 @@ async function finalizeTask(
   const target = runtime.mainAgent()
   if (target) {
     try {
-      await target.inject({ content: [{ type: 'text', text: lines.join('\n') }], source: { kind: 'runtime-context', form: 'relay' } })
+      await target.inject(runtimeContextMessage(lines.join('\n')))
     } catch {
       // 忽略通知失败。
     }

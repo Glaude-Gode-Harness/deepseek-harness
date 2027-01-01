@@ -454,6 +454,16 @@ export function createFakeSession(options: { id?: string; cwd?: string; events?:
   return session as unknown as DshSession & { state: FakeSessionState }
 }
 
+/** Mirror DSH 0.4's persisted-inbox contract in the fake agent. */
+function assertUserMessage(api: string, message: DshUserMessage | undefined): void {
+  if (!message || typeof message.id !== 'string' || message.id.trim() === '') {
+    throw new Error(`FakeAgent.${api}: DSH 0.4 UserMessage requires a non-empty string id`)
+  }
+  if (message.role !== 'user') {
+    throw new Error(`FakeAgent.${api}: DSH 0.4 UserMessage requires role "user"`)
+  }
+}
+
 export function createFakeAgent(options: { id?: string; cwd?: string; ctx?: DshContext; session?: DshSession; sourceCwd?: string } = {}): FakeAgent {
   const state: FakeAgentState = { injected: [], steered: [], followups: [], disposed: false }
   const session = options.session ?? createFakeSession({ id: options.id ?? 'session-1', cwd: options.cwd ?? '/fake/project' })
@@ -464,12 +474,15 @@ export function createFakeAgent(options: { id?: string; cwd?: string; ctx?: DshC
     ctx: options.ctx,
     status: 'idle',
     inject(message: DshUserMessage): void {
+      assertUserMessage('inject', message)
       state.injected.push(message)
     },
     steer(message: DshUserMessage): void {
+      assertUserMessage('steer', message)
       state.steered.push(message)
     },
     followup(message: DshUserMessage): void {
+      assertUserMessage('followup', message)
       state.followups.push(message)
     },
     cancel(): void {},

@@ -43,9 +43,10 @@ export interface DshContentBlock {
 
 /** 面向模型的 user 消息（dsh-session UserMessage，索引类型已放宽）。 */
 export interface DshUserMessage {
-  role?: 'user'
+  id: string
+  role: 'user'
   content: DshContentBlock[]
-  source?: { kind: string; [key: string]: unknown }
+  source: { kind: string; [key: string]: unknown }
   [key: string]: unknown
 }
 

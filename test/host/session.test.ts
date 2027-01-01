@@ -252,6 +252,22 @@ describe('会话启动注入（H2）', () => {
     expect(text).not.toContain('当前任务卡 T2')
   })
 
+  it('注入消息符合 DSH 0.4 UserMessage 契约：唯一非空 id 且 role=user', async () => {
+    const engine = createFakeEngine()
+    const state = engineState(engine)
+    state.current = interruptedChange()
+    state.tasks = [makeTaskCard({ id: 'T3', title: '任务T3' })]
+    const h = await start(engine)
+    const messages = h.agent.state.injected
+    expect(messages.length).toBeGreaterThan(0)
+    for (const message of messages) {
+      expect(typeof message.id).toBe('string')
+      expect(message.id.length).toBeGreaterThan(0)
+      expect(message.role).toBe('user')
+    }
+    expect(new Set(messages.map((message) => message.id)).size).toBe(messages.length)
+  })
+
   it('有 running 任务时仍优先注入 running 任务卡（不回退到 interrupted）', async () => {
     const engine = createFakeEngine()
     const state = engineState(engine)

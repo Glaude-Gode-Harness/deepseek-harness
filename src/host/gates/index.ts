@@ -7,6 +7,7 @@
  * 消息落在下一个被接纳的步骤（H7/H23）。
  */
 import type { DshAgent } from '../adapters/dsh-types.js'
+import { runtimeContextMessage } from '../adapters/user-message.js'
 import type { HostRuntime } from '../runtime.js'
 import type { GateId } from '../../core/types.js'
 import { HostError, toAgentError } from '../errors.js'
@@ -24,10 +25,7 @@ export async function notifyAgent(runtime: HostRuntime, text: string, agent?: Ds
   const target = agent ?? runtime.mainAgent()
   if (!target || text.trim() === '') return
   try {
-    await target.inject({
-      content: [{ type: 'text', text: text.startsWith('[FlowGate]') ? text : `[FlowGate] ${text}` }],
-      source: { kind: 'runtime-context', form: 'relay' },
-    })
+    await target.inject(runtimeContextMessage(text.startsWith('[FlowGate]') ? text : `[FlowGate] ${text}`))
   } catch (error) {
     runtime.noteFeature('gates', `通知 agent 失败：${toAgentError(error).error}`)
   }

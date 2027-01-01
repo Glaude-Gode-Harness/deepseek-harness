@@ -14,6 +14,7 @@
  * 3. 当前输入下没有新鲜 GREEN 回执。每轮最多 steer 2 次（config.limits.turn_continue_max）。
  */
 import type { DshAgent, DshContext, DshSession, DshUserMessage } from '../adapters/dsh-types.js'
+import { runtimeContextMessage } from '../adapters/user-message.js'
 import type { HostRuntime } from '../runtime.js'
 import type { EvidenceReceipt, RuntimeSnapshot } from '../../core/types.js'
 import { toAgentError } from '../errors.js'
@@ -213,10 +214,7 @@ export function installContext(runtime: HostRuntime): void {
       const shouldAppend = state.lastHash !== hash || state.steps % REPEAT_INTERVAL_STEPS === 0
       injectionStates.set(agentId, { lastHash: hash, steps: state.steps })
       if (!shouldAppend) return result
-      const message: DshUserMessage = {
-        content: [{ type: 'text', text }],
-        source: { kind: 'runtime-context', form: 'relay' },
-      }
+      const message: DshUserMessage = runtimeContextMessage(text)
       return {
         ...result,
         messages: [...(result.messages ?? []), message],
@@ -321,7 +319,7 @@ async function onTurnStopping(runtime: HostRuntime, payload: { agent?: DshAgent;
     '请立即运行对应验证命令（优先 `flow_verify`），用真实输出证明；如果还没做完，继续做完再宣布完成。' +
     '负责人可以看到回执与失败用例。'
   try {
-    agent.steer({ content: [{ type: 'text', text: steerText }], source: { kind: 'runtime-context', form: 'relay' } })
+    agent.steer(runtimeContextMessage(steerText))
     state.count += 1
     runtime.noteFeature('turn', `已 steer 继续（第 ${state.count}/${maxContinues} 次，turn=${turn}）`)
     void engine

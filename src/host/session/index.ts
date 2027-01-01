@@ -19,6 +19,7 @@
  * 注入交接摘要 + 当前任务卡；与启动注入共用 `buildHandoffParts`，避免两处漂移。
  */
 import type { DshAgent, DshContext, DshSession } from '../adapters/dsh-types.js'
+import { runtimeContextMessage } from '../adapters/user-message.js'
 import type { HostRuntime } from '../runtime.js'
 import type { EngineLike } from '../types.js'
 import type { ChangeStatus, TaskCard, TaskState } from '../../core/types.js'
@@ -183,7 +184,7 @@ async function reinjectAfterCompact(runtime: HostRuntime, agent: DshAgent): Prom
       `[FlowGate] 上下文已压缩：重新注入变更 ${change.id} 的交接摘要与当前任务卡（压缩前对话的细节已折叠，以任务卡、验证组与 .flowgate 产物为准）。`,
       ...parts,
     ].join('\n')
-    await agent.inject({ content: [{ type: 'text', text }], source: { kind: 'runtime-context', form: 'relay' } })
+    await agent.inject(runtimeContextMessage(text))
     runtime.noteFeature('session', `上下文压缩后已重新注入交接摘要/任务卡（${change.id}）`)
   } catch (error) {
     runtime.noteFeature('session', `上下文压缩后重注入失败：${toAgentError(error).error}`)
@@ -206,15 +207,11 @@ export async function onEngineReady(runtime: HostRuntime, agent: DshAgent, engin
       runtime.noteFeature('session', `未自动接续：${info.error}（${info.hint}）`)
       // 有多个活动变更时明确提示到面板/授权卡片接续。
       try {
-        await agent.inject({
-          content: [
-            {
-              type: 'text',
-              text: `[FlowGate] 项目已启用，但没有自动接续到进行中的变更：${info.error}。下一步：${info.hint}；或用一句话描述你想做的变更，让 agent 立项。`,
-            },
-          ],
-          source: { kind: 'runtime-context', form: 'relay' },
-        })
+        await agent.inject(
+          runtimeContextMessage(
+            `[FlowGate] 项目已启用，但没有自动接续到进行中的变更：${info.error}。下一步：${info.hint}；或用一句话描述你想做的变更，让 agent 立项。`,
+          ),
+        )
       } catch {
         // agent 已不可用：忽略。
       }
@@ -238,7 +235,7 @@ export async function onEngineReady(runtime: HostRuntime, agent: DshAgent, engin
     if (notices.length > 0) parts.push(`通知：${notices.join('；')}`)
     const text = parts.join('\n')
     try {
-      await agent.inject({ content: [{ type: 'text', text }], source: { kind: 'runtime-context', form: 'relay' } })
+      await agent.inject(runtimeContextMessage(text))
     } catch (error) {
       runtime.noteFeature('session', `交接摘要注入失败：${toAgentError(error).error}`)
     }
