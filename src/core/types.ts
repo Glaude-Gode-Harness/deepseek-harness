@@ -397,6 +397,14 @@ export interface LimitSettings {
   test_output_summary_tokens: number
   context_warn_ratio: number
   token_budget: Record<Complexity, number>
+  /**
+   * Billable-equivalent USD budget per complexity (FR-6.7). Optional for legacy
+   * frozen contracts; when absent it is derived from token_budget at the
+   * telemetry-calibrated rate.
+   */
+  usd_budget?: Record<Complexity, number>
+  /** USD per 1M raw tokens (FlowGate-scale mix); default 0.0431. */
+  usd_per_million_tokens?: number
 }
 
 export interface ParallelSettings {
@@ -1019,8 +1027,12 @@ export interface ChangeStatus {
   externalChanges?: { path: string; at: string; origin: 'external' | 'unknown'; confirmedAt?: string }[]
   /** 会话释放/暂停时记录的工作区状态；新会话接续时对比出「会话之间的非 agent 改动」。 */
   worktreeSnapshot?: { at: string; statusPorcelain: string; paths: string[] }
-  /** 宿主上报的本变更累计 token 用量（token-meter 可用时）；无数据不填。 */
+  /** 本变更累计 token 用量（按变更计量，不再直接等于会话累计；token-meter 可用时）。 */
   tokenUsage?: number
+  /** 上一次看到的宿主会话累计 token 读数；用于把会话累计换算为本变更累计（FR-6.7）。 */
+  tokenUsageSessionTotal?: number
+  /** 负责人最近一次批准 token/USD 预算后可继续使用的用量水位；超过它才会再次生成 RK（F-BUDGET-04）。 */
+  tokenBudgetWatermark?: number
   /** 已经被加载过的阶段技能回执（T2.4：核心技能必须在过门前加载）。 */
   skillReceipts?: { name: string; hash: string; at: string; sessionId?: string }[]
   /** G1/G2 核验过的源码引用及其文件哈希；文件改动后标记待复核（T2.10）。 */

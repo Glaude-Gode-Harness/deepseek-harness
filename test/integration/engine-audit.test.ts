@@ -173,6 +173,9 @@ describe('风险提高效应与缺失触发器（T4.1）', () => {
     await toS4(harness)
     const { engine } = harness
     await engine.taskStart('T1')
+    // FR-6.7: the first reading anchors the session counter; the next reading
+    // is the change-scoped usage that trips the budget.
+    await engine.recordTokenUsage(1_000)
     await engine.recordTokenUsage(999_999_999)
     const pending = engine.currentChange()?.pending.find((item) => item.data?.trigger === 'token-budget')
     expect(pending?.kind).toBe('risk')
@@ -188,6 +191,69 @@ describe('风险提高效应与缺失触发器（T4.1）', () => {
       { tool: 'write', agentRole: 'main' },
     )
     expect(allowed.effect).toBe('allow')
+  })
+
+  it('token 预算批准后在同一水位内不重复生成 RK（F-BUDGET-04）', async () => {
+    const harness = await createHarness()
+    await harness.engine.newChange({ title: '预算水位', summary: '回归' })
+    const { engine } = harness
+    const change = engine.currentChange()!
+    change.complexity = 'low'
+    // First reading only anchors the session counter; usage stays 0.
+    await engine.recordTokenUsage(10_000)
+    expect(engine.currentChange()?.tokenUsage).toBe(0)
+    await engine.recordTokenUsage(710_000)
+    const pending = engine.currentChange()?.pending.find((item) => item.data?.trigger === 'token-budget')
+    expect(pending?.kind).toBe('risk')
+    expect(pending?.data?.used).toBe(700_000)
+    expect(pending?.data?.budget).toBe(600_000)
+    await engine.decidePending(pending!.id, 'approved')
+    const watermark = engine.currentChange()?.tokenBudgetWatermark
+    expect(watermark).toBeGreaterThan(700_000)
+    // Reaching the watermark is allowed; no new RK within the approved allowance.
+    await engine.recordTokenUsage(10_000 + watermark!)
+    expect(
+      engine.currentChange()?.pending.filter((item) => item.kind === 'risk' && item.status === 'open' && item.data?.trigger === 'token-budget'),
+    ).toHaveLength(0)
+    // Crossing the watermark raises exactly one new RK.
+    await engine.recordTokenUsage(10_000 + watermark! + 1)
+    expect(
+      engine.currentChange()?.pending.filter((item) => item.kind === 'risk' && item.status === 'open' && item.data?.trigger === 'token-budget'),
+    ).toHaveLength(1)
+  })
+
+  it('token 用量按变更计量：会话累计中变更之前的部分不计入本变更预算', async () => {
+    const harness = await createHarness()
+    await harness.engine.newChange({ title: '变更作用域', summary: '回归' })
+    const { engine } = harness
+    const change = engine.currentChange()!
+    change.complexity = 'low'
+    await engine.recordTokenUsage(9_000_000)
+    expect(engine.currentChange()?.tokenUsage).toBe(0)
+    await engine.recordTokenUsage(9_100_000)
+    expect(engine.currentChange()?.tokenUsage).toBe(100_000)
+    expect(
+      engine.currentChange()?.pending.some((item) => item.data?.trigger === 'token-budget'),
+    ).toBe(false)
+  })
+
+  it('USD 守卫独立触发：token 未超但估算 USD 超预算时也生成 RK', async () => {
+    const harness = await createHarness()
+    await harness.engine.newChange({ title: 'USD 守卫', summary: '回归' })
+    const { engine } = harness
+    const change = engine.currentChange()!
+    change.complexity = 'low'
+    // Sharpen the frozen contract for this test: $1 per token, $0.50 USD budget.
+    const limits = change.contract!.snapshot!.limits
+    limits.usd_per_million_tokens = 1_000_000
+    limits.usd_budget = { low: 0.5, medium: 0.5, high: 0.5, ultra: 0.5 }
+    await engine.recordTokenUsage(1)
+    await engine.recordTokenUsage(2)
+    const pending = engine.currentChange()?.pending.find((item) => item.data?.trigger === 'token-budget')
+    expect(pending?.kind).toBe('risk')
+    expect(pending?.data?.used).toBe(1)
+    expect(pending?.data?.usd).toBe(1)
+    expect(pending?.data?.usdBudget).toBe(0.5)
   })
 
   it('风险提高为高：已完成任务审查重新要求（回执保留）并生成 RK 提醒', async () => {

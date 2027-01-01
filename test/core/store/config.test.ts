@@ -17,7 +17,19 @@ describe('config defaults', () => {
     expect(DEFAULT_CONFIG.limits.task_max_files).toBe(5)
     expect(DEFAULT_CONFIG.limits.change_max_tasks).toBe(12)
     expect(DEFAULT_CONFIG.limits.test_output_summary_tokens).toBe(400)
-    expect(DEFAULT_CONFIG.limits.token_budget.low).toBe(200_000)
+    expect(DEFAULT_CONFIG.limits.token_budget).toEqual({
+      low: 600_000,
+      medium: 2_000_000,
+      high: 6_000_000,
+      ultra: 15_000_000,
+    })
+    expect(DEFAULT_CONFIG.limits.usd_budget).toEqual({
+      low: 0.0058,
+      medium: 0.0193,
+      high: 0.058,
+      ultra: 0.1449,
+    })
+    expect(DEFAULT_CONFIG.limits.usd_per_million_tokens).toBe(0.009662)
     expect(DEFAULT_CONFIG.parallel).toEqual({ max_agents: 3, setup: null, hotspots_extra: [] })
     expect(DEFAULT_CONFIG.session.lease_minutes).toBe(10)
     expect(DEFAULT_CONFIG.git).toEqual({ change_branch: true, auto_commit: true, commit_flowgate: false })
