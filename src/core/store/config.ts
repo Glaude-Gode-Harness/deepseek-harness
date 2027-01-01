@@ -52,11 +52,7 @@ function buildDefaultConfig(): FlowgateConfig {
       turn_continue_max: 2,
       test_output_summary_tokens: 400,
       context_warn_ratio: 0.6,
-      // FR-6.7 telemetry-calibrated tiers (docs/impl/token-budget.md).
-      token_budget: { low: 600_000, medium: 2_000_000, high: 6_000_000, ultra: 15_000_000 },
-      // Billable-equivalent guard alongside the raw-token work-volume guard.
-      usd_budget: { low: 0.0058, medium: 0.0193, high: 0.058, ultra: 0.1449 },
-      usd_per_million_tokens: 0.009662,
+      token_budget: { low: 200_000, medium: 600_000, high: 1_200_000, ultra: 2_000_000 },
     },
     parallel: { max_agents: 3, setup: null, hotspots_extra: [] },
     session: { lease_minutes: 10 },
@@ -243,13 +239,6 @@ function validateConfig(config: FlowgateConfig): void {
   for (const complexity of ['low', 'medium', 'high', 'ultra']) {
     expectFiniteNumber((limits.token_budget as Record<string, unknown>)[complexity], `limits.token_budget.${complexity}`, { min: 1 })
   }
-  if (!isPlainObject(limits.usd_budget)) {
-    failValidation('limits.usd_budget', '必须是对象', 'usd_budget 需要为 low / medium / high / ultra 各填一个不小于 0 的数字（0 表示关闭该档 USD 守卫）。')
-  }
-  for (const complexity of ['low', 'medium', 'high', 'ultra']) {
-    expectFiniteNumber((limits.usd_budget as Record<string, unknown>)[complexity], `limits.usd_budget.${complexity}`, { min: 0 })
-  }
-  expectFiniteNumber(limits.usd_per_million_tokens, 'limits.usd_per_million_tokens', { min: 0 })
   const parallel: unknown = config.parallel
   if (!isPlainObject(parallel)) failValidation('parallel', '必须是对象', 'parallel 使用默认值或逐项覆盖。')
   expectFiniteNumber(parallel.max_agents, 'parallel.max_agents', { min: 1, integer: true })

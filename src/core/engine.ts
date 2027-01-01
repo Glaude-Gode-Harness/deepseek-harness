@@ -95,14 +95,6 @@ import {
 } from './flow/repair-admission'
 import { sha256, stableJson, containsSecret, redactSecrets } from './util/hash'
 import type { FileSystem } from './util/fs'
-import {
-  advanceTokenUsage,
-  approvalWatermark,
-  effectiveBudget,
-  estimateUsd,
-  tokenGuardExceeded,
-  usdGuardExceeded,
-} from './budget'
 
 import {
   STAGE_LABELS,
@@ -2861,53 +2853,28 @@ export class FlowEngine {
 
   /**
    * 宿主上报本变更累计 token 用量（token-meter 的 tokenUsage 投影，取不到不调用）。
-   * FR-6.7 / F-BUDGET-04:
-   * - 宿主给的是**会话累计**读数；这里换算成**变更累计**（首次只锚定基线）。
-   * - raw token 工作量和 USD/billable-equivalent 两个守卫同时生效。
-   * - 负责人批准后记录水位（已批准用量 + 一档额度），同一水位内不再重复生成 RK。
+   * 超过复杂度预算时生成 RK 待处理项并把写操作切到 R-BUDGET，直到负责人批准。
    */
   async recordTokenUsage(total: number): Promise<void> {
     const change = this.current
     if (!change || !Number.isFinite(total) || total < 0) return
     const rounded = Math.round(total)
-    if (change.tokenUsageSessionTotal === rounded) return
-    const advanced = advanceTokenUsage(change.tokenUsage, change.tokenUsageSessionTotal, rounded)
-    change.tokenUsage = advanced.usage
-    change.tokenUsageSessionTotal = advanced.sessionTotal
-    const budget = effectiveBudget(this.configFor(change).limits, change.complexity)
-    const usd = estimateUsd(advanced.usage, budget.usdPerMillionTokens)
+    if (change.tokenUsage === rounded) return
+    change.tokenUsage = rounded
+    const budget = this.configFor(change).limits.token_budget[change.complexity]
     const existing = change.pending.find(
       (item) => item.kind === 'risk' && item.status === 'open' && item.data?.trigger === 'token-budget',
     )
-    const exceeded = tokenGuardExceeded(advanced.usage, budget.tokenBudget) || usdGuardExceeded(usd, budget.usdBudget)
-    const watermark = change.tokenBudgetWatermark
-    const beyondApproval = watermark === undefined || advanced.usage > watermark
-    if (exceeded && beyondApproval && !existing) {
-      const tokenText = `${advanced.usage} / ${budget.tokenBudget}`
-      const usdText = `$${usd.toFixed(6)} / $${budget.usdBudget.toFixed(6)}`
+    if (budget > 0 && rounded > budget && !existing) {
       const item = this.createPending(change, {
         kind: 'risk',
         title: 'token 预算超支，已暂停转人工',
-        detail: `本变更累计约 ${advanced.usage} token（${tokenText}），估算 ${usdText}，超过${complexityLabel(change.complexity)}复杂度预算。负责人确认后写操作恢复，或暂停本会话。`,
-        data: {
-          trigger: 'token-budget',
-          used: advanced.usage,
-          budget: budget.tokenBudget,
-          usd,
-          usdBudget: budget.usdBudget,
-          usdPerMillionTokens: budget.usdPerMillionTokens,
-        },
+        detail: `本变更累计约 ${rounded} token，超过${complexityLabel(change.complexity)}复杂度预算 ${budget}。负责人确认后写操作恢复，或暂停本会话。`,
+        data: { trigger: 'token-budget', used: rounded, budget },
       })
-      item.detail = `本变更累计约 ${advanced.usage} token（预算 ${tokenText}），估算 ${usdText}。请在授权卡片上确认继续，或暂停本会话。`
-      await this.appendLedger('budget.exceeded', {
-        changeId: change.id,
-        pendingId: item.id,
-        used: advanced.usage,
-        budget: budget.tokenBudget,
-        usd,
-        usdBudget: budget.usdBudget,
-      })
-      this.pushNotice(`token 预算超支：累计 ${tokenText} token，估算 ${usdText}。已暂停写操作，等负责人处理 ${item.id}。`)
+      item.detail = `本变更累计约 ${rounded} token，超过${complexityLabel(change.complexity)}复杂度预算 ${budget}。请在授权卡片上确认继续，或暂停本会话。`
+      await this.appendLedger('budget.exceeded', { changeId: change.id, pendingId: item.id, used: rounded, budget })
+      this.pushNotice(`token 预算超支：累计 ${rounded} / 预算 ${budget}。已暂停写操作，等负责人处理 ${item.id}。`)
     }
     await this.saveChange(change)
   }
@@ -4337,7 +4304,6 @@ export class FlowEngine {
         // Approving a risk takeover unlocks exactly the action that triggered it, once.
         const ruleId = item.scope?.ruleId
         const fingerprint = item.scope?.actionFingerprint
-        let budgetWatermark: number | undefined
         if (ruleId) {
           const all = this.state?.changes.flatMap((entry) => entry.overrides) ?? []
           const overrideId = store.nextPendingId(
@@ -4354,17 +4320,7 @@ export class FlowEngine {
           })
           await this.appendLedger('override.granted', { changeId: change.id, overrideId, ruleId, pendingId: id })
         }
-        if (item.data?.trigger === 'token-budget') {
-          // F-BUDGET-04: one approval buys one full budget allowance beyond the
-          // usage observed at approval; the next RK only appears beyond it.
-          budgetWatermark = approvalWatermark(change.tokenUsage ?? 0, effectiveBudget(this.configFor(change).limits, change.complexity))
-          change.tokenBudgetWatermark = budgetWatermark
-        }
-        await this.appendLedger('risk.approved', {
-          changeId: change.id,
-          pendingId: id,
-          ...(budgetWatermark !== undefined ? { budgetWatermark } : {}),
-        })
+        await this.appendLedger('risk.approved', { changeId: change.id, pendingId: id })
       } else if (item.kind === 'rule') {
         await this.persistRule(item)
         await this.appendLedger('rule.adopted', { changeId: change.id, pendingId: id })

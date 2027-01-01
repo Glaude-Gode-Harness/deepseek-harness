@@ -22,16 +22,6 @@ FlowGate（npm 包名 `dsh-flowgate`）的重要变更记录在这里。格式�
 - `scripts/smoke-host.mjs`：支持 JS CLI 入口（`--dsh`/`DSH`）、Windows `HOME`/`USERPROFILE`/`HOMEDRIVE`/`HOMEPATH` 隔离、`--plugin <tgz>`（`file:` 安装）、`--flowgate <dir>` fixture（默认仍要求仓库 `.flowgate/`）、`plugin add -w`（DSH profile 的 pnpm workspace 根校验）、`--ledger-key`/`FLOWGATE_LEDGER_KEY`（临时宿主复用源 home 的 ledger key，已初始化账本不会因随机 key 被误判锁定）；`verify-dsh-compat.mjs` 要求显式 `DSH_HOME` 并新增运行时版本在 `engines.dsh` 范围内的检查；`verify-package.mjs` / `measure-startup.mjs` 适配 Windows。
 - `src/dev/admin.ts`（tools/admin.js，不发布）：新增 `init` 命令（调用与 `/flow init` 相同的 `engine.init()`）；ledger key 首次使用时自动创建并与宿主同路径；插件版本读 `package.json`。
 
-### Fixed — token/USD budgets (FR-6.7 / F-BUDGET-04)
-
-- **F-BUDGET-04 重触发循环修复**：批准 token-budget RK 时写入 `tokenBudgetWatermark = 批准时用量 + 一档 allowance`（允许额度取 raw-token 预算与 USD 等值 token 预算的较大者，向上取整）；同一水位内不再生成新 RK，一次批准买一档完整额度而不是一次 emit。
-- **变更作用域计量**：宿主 token-meter 给的是会话累计读数；`recordTokenUsage` 首次只锚定基线，后续仅把增量计入变更（`tokenUsageSessionTotal`/`tokenUsage`），会话计数器回绕按新工作计入；旧变更保留已记录用量。
-- **双守卫**：raw-token 工作容用量守卫 + USD/billable-equivalent 守卫（`limits.usd_budget` 按复杂度 + `limits.usd_per_million_tokens`）；旧冻结契约没有 USD 预算时按 token 预算 × 默认费率推导，不抛错、不丢守卫。
-- **新档位**：`600,000 / 2,000,000 / 6,000,000 / 15,000,000`（low/medium/high/ultra）；费率按 owner 选择的 Harness 计费口径 **$0.009662 / 1M raw tokens**，USD 预算 `$0.0058 / $0.0193 / $0.0580 / $0.1449`。核心纯函数在 `src/core/budget/index.ts`；新增 `test/core/budget.test.ts` 与 `test/integration/engine-audit.test.ts` 回归。
-- **遥测工具**：`scripts/telemetry-budget.mjs`（`pnpm telemetry:budget`）扫描一个或多个 `--home`（Windows 与 WSL UNC）的 DSH 会话遥测，校验档位表与可选账单导出，生成 `docs/impl/token-budget-decision.json` 与 `docs/impl/token-budget-telemetry.md`；配套需求/设计见 `docs/impl/token-budget.md`（FR-6.7 追加到 `docs/02-需求规格说明.md`）。
-- **验证（2026-12-31）**：定向 budget/config/engine 测试 61 passed；lint/typecheck GREEN（155 源文件）；build 重建（`lib/host.js` 1,404,708 B / `lib/client.js` 389,499 B）；全量 **1926 passed / 10 failed**（既有 Windows 路径/parser/dispatch 环境测试，与预算改动无关）。
-- **注意**：本次修复在工作区以修复/回归形式落地时 FlowGate 处于 paused/未过正式 change/fix gate；已有 `PROJECT` 变更的冻结契约仍保存旧档位（low 200k / medium 600k / high 1.2M / ultra 2M，且无 USD 档），重开后在新建变更或重置项目等级前仍按旧契约计量（见 `docs/impl/token-budget.md` 与运行记录）。
-
 ### Verified at 0.2.0-rc.1
 
 - `pnpm lint` / typecheck GREEN（154 源文件）；`pnpm test` **10 failed / 1915 passed**（134 文件）——10 个失败与移植前基线完全相同的 Windows/路径既有失败（coverage-host ×4、dispatch-checkpoint ×1、dispatch cwd ×1、guard ×2、review cwd ×1、evidence cargo ×1）；新增 29 个通过用例（容器产物 29）。
